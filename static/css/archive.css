@@ -41,3 +41,41 @@
 .archive-main .admin-button--danger:hover { background: #fff0ed; }
 .archive-main p > a.admin-button { margin-right: 8px; }
 .archive-main .table-scroll .admin-button + form { margin-left: 6px; }
+
+/* Keep each search label and its control together when the filter form wraps. */
+.admin-content > form.filter-form .filter-field,
+.admin-content > form.filter-form .filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+}
+.filter-form .filter-field label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.filter-form .filter-field input,
+.filter-form .filter-field select {
+    min-width: 0;
+}
+.filter-form .filter-field input[type="number"] {
+    width: 100px;
+}
+.filter-form .filter-actions {
+    flex-wrap: wrap;
+}
+@media (max-width: 600px) {
+    .admin-content > form.filter-form .filter-field {
+        flex: 1 1 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+    .filter-form .filter-field input,
+    .filter-form .filter-field select,
+    .filter-form .filter-field input[type="number"] {
+        width: 100%;
+    }
+}

@@ -8,27 +8,39 @@
         <a class="admin-button admin-button--primary" href="/trips/add">여행 추가</a>
     </p>
 
-    <form method="get" action="/trips">
+    <form class="filter-form" method="get" action="/trips">
         <input type="hidden" name="sort" value="{{ sort }}">
         <input type="hidden" name="direction" value="{{ direction }}">
 
-        <label for="trip_name">여행 이름</label>
-        <input type="text" id="trip_name" name="trip_name" value="{{ filters.trip_name }}">
+        <div class="filter-field">
+            <label for="trip_name">여행 이름</label>
+            <input type="text" id="trip_name" name="trip_name" value="{{ filters.trip_name }}">
+        </div>
 
-        <label for="in_date">시작일</label>
-        <input type="date" id="in_date" name="in_date" value="{{ filters.in_date }}">
+        <div class="filter-field">
+            <label for="in_date">시작일</label>
+            <input type="date" id="in_date" name="in_date" value="{{ filters.in_date }}">
+        </div>
 
-        <label for="out_date">종료일</label>
-        <input type="date" id="out_date" name="out_date" value="{{ filters.out_date }}">
+        <div class="filter-field">
+            <label for="out_date">종료일</label>
+            <input type="date" id="out_date" name="out_date" value="{{ filters.out_date }}">
+        </div>
 
-        <label for="period_start">검색 기간 시작일</label>
-        <input type="date" id="period_start" name="period_start" value="{{ filters.period_start }}">
+        <div class="filter-field">
+            <label for="period_start">검색 기간 시작일</label>
+            <input type="date" id="period_start" name="period_start" value="{{ filters.period_start }}">
+        </div>
 
-        <label for="period_end">검색 기간 종료일</label>
-        <input type="date" id="period_end" name="period_end" value="{{ filters.period_end }}">
+        <div class="filter-field">
+            <label for="period_end">검색 기간 종료일</label>
+            <input type="date" id="period_end" name="period_end" value="{{ filters.period_end }}">
+        </div>
 
-        <button type="submit">검색</button>
-        <a class="admin-button admin-button--secondary" href="/trips">초기화</a>
+        <div class="filter-actions">
+            <button type="submit">검색</button>
+            <a class="admin-button admin-button--secondary" href="/trips">초기화</a>
+        </div>
     </form>
 
     <div class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
