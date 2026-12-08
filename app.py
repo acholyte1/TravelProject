@@ -620,6 +620,7 @@ def locations():
 
 @app.route("/locations/add", methods=["GET", "POST"])
 def add_location():
+    modal = "add" if request.args.get("modal") == "add" else None
     conn = get_connection()
     error = None
 
@@ -663,7 +664,13 @@ def add_location():
                                 region_id,
                             ),
                         )
+                        if modal:
+                            detail_url = url_for(
+                                "edit_location", location_id=cursor.lastrowid, modal="detail"
+                            )
                         conn.commit()
+                        if modal:
+                            return redirect(detail_url, code=303)
                         return redirect("/locations")
 
             cursor.execute(
@@ -688,16 +695,22 @@ def add_location():
         conn.close()
 
     return render_template(
-        "locations/add.html",
+        "locations/_form.html" if modal else "locations/add.html",
         countries=countries,
         regions=regions,
         error=error,
         form_data=request.form,
+        adding=True,
+        modal=modal,
     )
 
 
 @app.route("/locations/<int:location_id>/edit", methods=["GET", "POST"])
 def edit_location(location_id):
+    modal = request.args.get("modal")
+    templates = {"detail": "locations/_detail.html", "edit": "locations/_form.html"}
+    if modal not in templates:
+        modal = None
     conn = get_connection()
     error = None
 
@@ -768,6 +781,11 @@ def edit_location(location_id):
                             ),
                         )
                         conn.commit()
+                        if modal == "edit":
+                            return redirect(
+                                url_for("edit_location", location_id=location_id, modal="detail"),
+                                code=303,
+                            )
                         return redirect("/locations")
 
                 form_data = {
@@ -803,12 +821,13 @@ def edit_location(location_id):
         conn.close()
 
     return render_template(
-        "locations/edit.html",
+        templates.get(modal, "locations/edit.html"),
         location=location,
         countries=countries,
         regions=regions,
         error=error,
         form_data=form_data,
+        modal=modal,
     )
 
 

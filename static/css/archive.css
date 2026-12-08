@@ -34,7 +34,7 @@
 }
 .archive-main .admin-button--primary { background: var(--green); color: white !important; }
 
-.archive-main .country-name-button {
+.archive-main .record-name-button {
     min-height: 0;
     padding: 0;
     background: transparent;
@@ -43,10 +43,10 @@
     text-underline-offset: 4px;
 }
 
-html:has(#country-dialog) { scrollbar-gutter: stable; }
-html:has(#country-dialog[open]) { overflow: hidden; }
+html:has(#record-dialog) { scrollbar-gutter: stable; }
+html:has(#record-dialog[open]) { overflow: hidden; }
 
-#country-dialog {
+#record-dialog {
     width: min(480px, calc(100% - 32px));
     max-height: calc(100% - 32px);
     padding: 24px;
@@ -56,11 +56,11 @@ html:has(#country-dialog[open]) { overflow: hidden; }
     color: var(--ink);
 }
 
-#country-dialog::backdrop { background: rgb(0 0 0 / 45%); }
-#country-dialog h2 { margin: 0 0 16px; }
-#country-dialog dl { padding: 0; }
-#country-dialog input, #country-dialog select { width: 100%; }
-.country-dialog-actions {
+#record-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+#record-dialog h2 { margin: 0 0 16px; }
+#record-dialog dl { padding: 0; }
+#record-dialog input, #record-dialog select { width: 100%; }
+.record-dialog-actions {
     display: flex;
     gap: 8px;
 }

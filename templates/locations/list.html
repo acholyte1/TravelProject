@@ -5,7 +5,9 @@
 
     <p>
         <a class="admin-button admin-button--neutral" href="/">홈</a>
-        <a class="admin-button admin-button--primary" href="/locations/add">도시 추가</a>
+        <a class="admin-button admin-button--primary" id="record-add"
+           href="{{ url_for('add_location') }}" aria-haspopup="dialog"
+           data-record-view="{{ url_for('add_location', modal='add') }}">도시 추가</a>
     </p>
 
     <form class="filter-form" method="get" action="/locations">
@@ -63,7 +65,7 @@
         </div>
     </form>
 
-    <div class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
+    <div id="record-list" class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
         <thead>
             <tr>
                 {% set sort_fields = [
@@ -82,7 +84,6 @@
                     {% if sort == field %}({{ direction|upper }}){% endif %}
                 </th>
                 {% endfor %}
-                <th>작업</th>
             </tr>
         </thead>
         <tbody>
@@ -90,18 +91,20 @@
             <tr>
                 <td>{{ location.location_id }}</td>
                 <td>{{ location.country_name }}</td>
-                <td>{{ location.location_name }}</td>
+                <td><button type="button" class="record-name-button" aria-haspopup="dialog"
+                            data-record-view="{{ url_for('edit_location', location_id=location.location_id, modal='detail') }}">{{ location.location_name }}</button></td>
                 <td>{{ visit_status_labels.get(location.visit_status, location.visit_status or '') }}</td>
                 <td>{{ location.visit_count }}</td>
                 <td>{{ location.region_name or "" }}</td>
-                <td><a class="admin-button admin-button--secondary admin-button--compact" href="/locations/{{ location.location_id }}/edit">수정</a></td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="7">등록된 도시가 없습니다.</td>
+                <td colspan="6">등록된 도시가 없습니다.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table></div>
 
+    {% set record_label = "도시" %}
+    {% include "_record_dialog.html" %}
 {% endblock %}

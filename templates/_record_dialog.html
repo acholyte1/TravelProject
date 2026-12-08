@@ -1,0 +1,8 @@
+    <dialog id="record-dialog" aria-labelledby="record-dialog-title"
+            data-detail-title="{{ record_label }} 상세" data-add-title="{{ record_label }} 추가">
+        <h2 id="record-dialog-title">{{ record_label }} 상세</h2>
+        <div id="record-dialog-content"></div>
+        <p id="record-dialog-status" role="status" hidden></p>
+        <button type="button" class="admin-button admin-button--neutral" id="record-dialog-close" autofocus>닫기</button>
+    </dialog>
+    <script defer src="{{ url_for('static', filename='js/record-dialog.js') }}"></script>

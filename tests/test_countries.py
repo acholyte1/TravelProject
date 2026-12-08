@@ -42,9 +42,9 @@ class CountryModalTest(unittest.TestCase):
 
         html = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
-        self.assertIn('data-country-view="/countries/1/edit?modal=detail">일본</button>', html)
-        self.assertIn('<dialog id="country-dialog"', html)
-        self.assertIn(f'data-country-view="{self.add_url}">국가 추가</a>', html)
+        self.assertIn('data-record-view="/countries/1/edit?modal=detail">일본</button>', html)
+        self.assertIn('<dialog id="record-dialog"', html)
+        self.assertIn(f'data-record-view="{self.add_url}">국가 추가</a>', html)
         self.assertIn('name="country_name" value="Japan"', html)
         self.assertIn('name="sort" value="visit_count"', html)
         self.assertNotIn("<th>작업</th>", html)
@@ -61,12 +61,12 @@ class CountryModalTest(unittest.TestCase):
 
         for value in ("Japan", "일본", "여행", "아시아"):
             self.assertIn(f"<dd>{value}</dd>", detail)
-        self.assertIn(f'data-country-view="{self.edit_url}"', detail)
-        self.assertIn('class="country-dialog-actions"', detail)
+        self.assertIn(f'data-record-view="{self.edit_url}"', detail)
+        self.assertIn('class="record-dialog-actions"', detail)
         self.assertIn(f'action="{self.edit_url}"', edit)
-        self.assertIn('class="country-dialog-actions"', edit)
+        self.assertIn('class="record-dialog-actions"', edit)
         self.assertIn('<button type="submit" class="admin-button admin-button--primary">수정</button>', edit)
-        self.assertIn(f'data-country-view="{self.detail_url}">취소</button>', edit)
+        self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
         self.assertIn('name="country_name" value="Japan"', edit)
         self.assertNotIn("<html", edit)
 
@@ -139,7 +139,7 @@ class CountryModalTest(unittest.TestCase):
             form = self.client.get(self.add_url).get_data(as_text=True)
             response = self.client.post(self.add_url, data=self.form)
 
-        self.assertIn('data-country-title="국가 추가"', form)
+        self.assertIn('data-record-title="국가 추가"', form)
         self.assertIn(f'action="{self.add_url}"', form)
         self.assertIn('value="TRIP" selected', form)
         self.assertNotIn("<html", form)

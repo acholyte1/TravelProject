@@ -12,7 +12,7 @@
     <dt>대륙</dt>
     <dd>{% for region in regions if region.region_id == country.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
 </dl>
-<div class="country-dialog-actions">
+<div class="record-dialog-actions">
     <button type="button" class="admin-button admin-button--primary"
-            data-country-view="{{ url_for('edit_country', country_id=country.country_id, modal='edit') }}">수정</button>
+            data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='edit') }}">수정</button>
 </div>
