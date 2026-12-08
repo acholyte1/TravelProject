@@ -1,6 +1,6 @@
 import pymysql
 from datetime import datetime
-from flask import Flask, abort, jsonify, redirect, render_template, request
+from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from db import get_connection
 
 app = Flask(__name__)
@@ -316,6 +316,7 @@ def countries():
 
 @app.route("/countries/add", methods=["GET", "POST"])
 def add_country():
+    modal = "add" if request.args.get("modal") == "add" else None
     conn = get_connection()
     error = None
 
@@ -351,7 +352,13 @@ def add_country():
                             """,
                             (country_name, country_name_ko, visit_status, visit_count, region_id),
                         )
+                        if modal:
+                            detail_url = url_for(
+                                "edit_country", country_id=cursor.lastrowid, modal="detail"
+                            )
                         conn.commit()
+                        if modal:
+                            return redirect(detail_url, code=303)
                         return redirect("/countries")
                     except pymysql.err.IntegrityError as exc:
                         conn.rollback()
@@ -371,14 +378,17 @@ def add_country():
         conn.close()
 
     return render_template(
-        "countries/add.html",
+        "countries/_form.html" if modal else "countries/add.html",
         regions=regions,
         error=error,
         form_data=request.form,
+        adding=True,
+        modal=modal,
     )
 
 @app.route("/countries/<int:country_id>/edit", methods=["GET", "POST"])
 def edit_country(country_id):
+    modal = request.args.get("modal")
     conn = get_connection()
     error = None
 
@@ -446,6 +456,11 @@ def edit_country(country_id):
                             ),
                         )
                         conn.commit()
+                        if modal == "edit":
+                            return redirect(
+                                url_for("edit_country", country_id=country_id, modal="detail"),
+                                code=303,
+                            )
                         return redirect("/countries")
                     except pymysql.err.IntegrityError as exc:
                         conn.rollback()
@@ -474,12 +489,17 @@ def edit_country(country_id):
     finally:
         conn.close()
 
+    template = {
+        "detail": "countries/_detail.html",
+        "edit": "countries/_form.html",
+    }.get(modal, "countries/edit.html")
     return render_template(
-        "countries/edit.html",
+        template,
         country=country,
         regions=regions,
         error=error,
         form_data=form_data,
+        modal=modal,
     )
 
 

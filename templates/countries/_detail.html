@@ -1,0 +1,18 @@
+<dl>
+    <dt>번호</dt>
+    <dd>{{ country.country_id }}</dd>
+    <dt>국가명 (영문)</dt>
+    <dd>{{ country.country_name }}</dd>
+    <dt>국가명 (한글)</dt>
+    <dd>{{ country.country_name_ko or '—' }}</dd>
+    <dt>방문 상태</dt>
+    <dd>{{ visit_status_labels.get(country.visit_status, country.visit_status or '—') }}</dd>
+    <dt>방문 횟수</dt>
+    <dd>{{ country.visit_count }}</dd>
+    <dt>대륙</dt>
+    <dd>{% for region in regions if region.region_id == country.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
+</dl>
+<div class="country-dialog-actions">
+    <button type="button" class="admin-button admin-button--primary"
+            data-country-view="{{ url_for('edit_country', country_id=country.country_id, modal='edit') }}">수정</button>
+</div>

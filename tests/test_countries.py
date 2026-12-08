@@ -1,0 +1,173 @@
+import unittest
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+import pymysql
+
+from app import app
+from test_locations import FakeConnection, FakeCursor
+
+
+class CountryModalTest(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+        self.country = {
+            "country_id": 1,
+            "country_name": "Japan",
+            "country_name_ko": "일본",
+            "visit_status": "TRIP",
+            "visit_count": 1,
+            "region_id": 2,
+        }
+        self.regions = [{"region_id": 2, "region_name_ko": "아시아"}]
+        self.detail_url = "/countries/1/edit?modal=detail"
+        self.edit_url = "/countries/1/edit?modal=edit"
+        self.add_url = "/countries/add?modal=add"
+        self.form = {
+            "country_name": " Japan ",
+            "country_name_ko": " 일본 ",
+            "visit_status": "STAY",
+            "visit_count": "3",
+            "region_id": "2",
+        }
+
+    def connection(self, records):
+        return FakeConnection(FakeCursor(records, [self.regions]))
+
+    def test_list_opens_country_detail_and_keeps_search_and_sort(self):
+        row = dict(self.country, country_name="일본", region_name="아시아")
+        cursor = FakeCursor(fetchall_results=[self.regions, [row]])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get("/countries?country_name=Japan&sort=visit_count&direction=asc")
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('data-country-view="/countries/1/edit?modal=detail">일본</button>', html)
+        self.assertIn('<dialog id="country-dialog"', html)
+        self.assertIn(f'data-country-view="{self.add_url}">국가 추가</a>', html)
+        self.assertIn('name="country_name" value="Japan"', html)
+        self.assertIn('name="sort" value="visit_count"', html)
+        self.assertNotIn("<th>작업</th>", html)
+        query, params = cursor.executions[-1]
+        self.assertIn("ORDER BY visit_count ASC", query)
+        self.assertEqual(params, ["%Japan%", "%Japan%"])
+
+    def test_detail_and_edit_fragments_link_back_to_each_other(self):
+        with patch("app.get_connection", side_effect=[
+            self.connection([self.country]), self.connection([self.country]),
+        ]):
+            detail = self.client.get(self.detail_url).get_data(as_text=True)
+            edit = self.client.get(self.edit_url).get_data(as_text=True)
+
+        for value in ("Japan", "일본", "여행", "아시아"):
+            self.assertIn(f"<dd>{value}</dd>", detail)
+        self.assertIn(f'data-country-view="{self.edit_url}"', detail)
+        self.assertIn('class="country-dialog-actions"', detail)
+        self.assertIn(f'action="{self.edit_url}"', edit)
+        self.assertIn('class="country-dialog-actions"', edit)
+        self.assertIn('<button type="submit" class="admin-button admin-button--primary">수정</button>', edit)
+        self.assertIn(f'data-country-view="{self.detail_url}">취소</button>', edit)
+        self.assertIn('name="country_name" value="Japan"', edit)
+        self.assertNotIn("<html", edit)
+
+    def test_modal_save_commits_and_redirects_to_updated_detail(self):
+        connection = self.connection([self.country, None])
+        updated = dict(self.country, visit_status="STAY", visit_count=3)
+        with patch("app.get_connection", side_effect=[connection, self.connection([updated])]):
+            response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
+
+        redirect = response.history[0]
+        self.assertEqual(redirect.status_code, 303)
+        self.assertEqual(parse_qs(urlsplit(redirect.location).query), {"modal": ["detail"]})
+        self.assertTrue(connection.committed)
+        self.assertIn("UPDATE country_list", connection.test_cursor.executions[-1][0])
+        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", 3, "2", 1))
+        html = response.get_data(as_text=True)
+        self.assertIn("<dd>체류</dd>", html)
+        self.assertIn("<dd>3</dd>", html)
+
+    def test_duplicate_keeps_modal_form_and_submitted_values(self):
+        connection = self.connection([self.country, {"country_id": 3}])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post(self.edit_url, data=self.form)
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("이미 등록된 국가입니다.", html)
+        self.assertIn('name="visit_count" min="0" value="3"', html)
+        self.assertIn(f'action="{self.edit_url}"', html)
+        self.assertFalse(connection.committed)
+
+    def test_duplicate_detected_by_database_rolls_back_modal_save(self):
+        connection = self.connection([self.country, None])
+        cursor = connection.test_cursor
+        with (
+            patch("app.get_connection", return_value=connection),
+            patch.object(
+                cursor, "execute",
+                side_effect=[None, None, pymysql.err.IntegrityError(1062), None],
+            ),
+            patch.object(connection, "rollback", create=True) as rollback,
+        ):
+            response = self.client.post(self.edit_url, data=self.form)
+
+        self.assertIn("이미 등록된 국가입니다.", response.get_data(as_text=True))
+        rollback.assert_called_once_with()
+        self.assertFalse(connection.committed)
+
+    def test_direct_edit_still_returns_to_list_after_save(self):
+        with patch("app.get_connection", side_effect=[
+            self.connection([self.country]), self.connection([self.country, None]),
+        ]):
+            page = self.client.get("/countries/1/edit").get_data(as_text=True)
+            response = self.client.post("/countries/1/edit", data=self.form)
+
+        self.assertIn('<form method="post" action="/countries/1/edit">', page)
+        self.assertIn('<button type="submit">저장</button>', page)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, "/countries")
+
+    def test_missing_country_returns_not_found(self):
+        with patch("app.get_connection", return_value=self.connection([None])):
+            response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_add_modal_loads_form_and_duplicate_keeps_entered_values(self):
+        duplicate = self.connection([{"country_id": 1}])
+        with patch("app.get_connection", side_effect=[self.connection([]), duplicate]):
+            form = self.client.get(self.add_url).get_data(as_text=True)
+            response = self.client.post(self.add_url, data=self.form)
+
+        self.assertIn('data-country-title="국가 추가"', form)
+        self.assertIn(f'action="{self.add_url}"', form)
+        self.assertIn('value="TRIP" selected', form)
+        self.assertNotIn("<html", form)
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        self.assertIn("이미 등록된 국가입니다.", html)
+        self.assertIn('name="country_name_ko" value=" 일본 "', html)
+        self.assertFalse(duplicate.committed)
+
+    def test_modal_add_redirects_to_new_country_detail(self):
+        connection = self.connection([None])
+        connection.test_cursor.lastrowid = 41
+        new_country = dict(self.country, country_id=41, visit_count=3, visit_status="STAY")
+        with patch("app.get_connection", side_effect=[connection, self.connection([new_country])]):
+            response = self.client.post(self.add_url, data=self.form, follow_redirects=True)
+
+        redirect = response.history[0]
+        self.assertEqual(redirect.status_code, 303)
+        self.assertEqual(redirect.location, "/countries/41/edit?modal=detail")
+        self.assertTrue(connection.committed)
+        self.assertIn("INSERT INTO country_list", connection.test_cursor.executions[-1][0])
+        self.assertIn("<dd>41</dd>", response.get_data(as_text=True))
+
+    def test_direct_add_still_returns_to_list_after_save(self):
+        with patch("app.get_connection", side_effect=[self.connection([]), self.connection([None])]):
+            page = self.client.get("/countries/add").get_data(as_text=True)
+            response = self.client.post("/countries/add", data=self.form)
+
+        self.assertIn('<form method="post" action="/countries/add">', page)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, "/countries")

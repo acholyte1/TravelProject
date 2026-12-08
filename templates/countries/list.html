@@ -5,7 +5,10 @@
 
     <p>
         <a class="admin-button admin-button--neutral" href="/">홈</a>
-        <a class="admin-button admin-button--primary" href="/countries/add">국가 추가</a>
+        <a class="admin-button admin-button--primary" id="country-add"
+           href="{{ url_for('add_country') }}"
+           aria-haspopup="dialog"
+           data-country-view="{{ url_for('add_country', modal='add') }}">국가 추가</a>
     </p>
 
     <form class="filter-form" method="get" action="/countries">
@@ -53,7 +56,7 @@
         </div>
     </form>
 
-    <div class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
+    <div id="country-list" class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
         <thead>
             <tr>
                 {% set sort_fields = [
@@ -71,25 +74,31 @@
                     {% if sort == field %}({{ direction|upper }}){% endif %}
                 </th>
                 {% endfor %}
-                <th>작업</th>
             </tr>
         </thead>
         <tbody>
             {% for country in countries %}
             <tr>
                 <td>{{ country.country_id }}</td>
-                <td>{{ country.country_name }}</td>
+                <td><button type="button" class="country-name-button" aria-haspopup="dialog"
+                            data-country-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail') }}">{{ country.country_name }}</button></td>
                 <td>{{ visit_status_labels.get(country.visit_status, country.visit_status or '') }}</td>
                 <td>{{ country.visit_count }}</td>
                 <td>{{ country.region_name or "" }}</td>
-                <td><a class="admin-button admin-button--secondary admin-button--compact" href="/countries/{{ country.country_id }}/edit">수정</a></td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="6">등록된 국가가 없습니다.</td>
+                <td colspan="5">등록된 국가가 없습니다.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table></div>
 
+    <dialog id="country-dialog" aria-labelledby="country-dialog-title">
+        <h2 id="country-dialog-title">국가 상세</h2>
+        <div id="country-dialog-content"></div>
+        <p id="country-dialog-status" role="status" hidden></p>
+        <button type="button" class="admin-button admin-button--neutral" id="country-dialog-close" autofocus>닫기</button>
+    </dialog>
+    <script defer src="{{ url_for('static', filename='js/countries.js') }}"></script>
 {% endblock %}

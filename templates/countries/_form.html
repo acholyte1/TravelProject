@@ -1,0 +1,51 @@
+    {% if error %}
+    <p role="alert" {% if modal %}tabindex="-1"{% endif %}>{{ error }}</p>
+    {% endif %}
+
+    {% set form_action = url_for('add_country', modal=modal) if adding else url_for('edit_country', country_id=country.country_id, modal=modal) %}
+    <form method="post" action="{{ form_action }}"{% if modal %} data-country-title="{{ '국가 추가' if adding else '국가 수정' }}"{% endif %}>
+        <p>
+            <label for="edit_country_name">국가명 (영문)</label><br>
+            <input type="text" id="edit_country_name" name="country_name" value="{{ form_data.get('country_name', '') }}" required>
+        </p>
+
+        <p>
+            <label for="edit_country_name_ko">국가명 (한글)</label><br>
+            <input type="text" id="edit_country_name_ko" name="country_name_ko" value="{{ form_data.get('country_name_ko', '') or '' }}">
+        </p>
+
+        <p>
+            <label for="edit_visit_status">방문 상태</label><br>
+            <select id="edit_visit_status" name="visit_status" required>
+                <option value="TRIP" {% if form_data.get('visit_status', 'TRIP') == 'TRIP' %}selected{% endif %}>여행</option>
+                <option value="STAY" {% if form_data.get('visit_status') == 'STAY' %}selected{% endif %}>체류</option>
+                <option value="WANT" {% if form_data.get('visit_status') == 'WANT' %}selected{% endif %}>방문 희망</option>
+            </select>
+        </p>
+
+        <p>
+            <label for="edit_visit_count">방문 횟수</label><br>
+            <input type="number" id="edit_visit_count" name="visit_count" min="0" value="{{ form_data.get('visit_count', '0') }}" required>
+        </p>
+
+        <p>
+            <label for="edit_region_id">대륙</label><br>
+            <select id="edit_region_id" name="region_id" required>
+                {% for region in regions %}
+                <option value="{{ region.region_id }}" {% if form_data.get('region_id')|string == region.region_id|string %}selected{% endif %}>{{ region.region_name_ko }}</option>
+                {% endfor %}
+            </select>
+        </p>
+
+        {% if modal %}
+        <div class="country-dialog-actions">
+            <button type="submit" class="admin-button admin-button--primary">{{ '저장' if adding else '수정' }}</button>
+            {% if not adding %}
+            <button type="button" class="admin-button admin-button--secondary"
+                    data-country-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail') }}">취소</button>
+            {% endif %}
+        </div>
+        {% else %}
+        <button type="submit">저장</button>
+        {% endif %}
+    </form>

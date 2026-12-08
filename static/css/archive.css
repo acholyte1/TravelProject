@@ -33,6 +33,37 @@
     cursor: pointer;
 }
 .archive-main .admin-button--primary { background: var(--green); color: white !important; }
+
+.archive-main .country-name-button {
+    min-height: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--green) !important;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+html:has(#country-dialog) { scrollbar-gutter: stable; }
+html:has(#country-dialog[open]) { overflow: hidden; }
+
+#country-dialog {
+    width: min(480px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--cream);
+    color: var(--ink);
+}
+
+#country-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+#country-dialog h2 { margin: 0 0 16px; }
+#country-dialog dl { padding: 0; }
+#country-dialog input, #country-dialog select { width: 100%; }
+.country-dialog-actions {
+    display: flex;
+    gap: 8px;
+}
 .archive-main .admin-button--neutral { border-color: #9ca39d; color: #4d574f !important; }
 .archive-main .admin-button--danger { border-color: #b91c1c; color: #b91c1c !important; }
 .archive-main .admin-button--compact { min-height: 32px; padding: 6px 12px; font-size: 13px; }
