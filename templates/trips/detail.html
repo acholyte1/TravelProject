@@ -9,18 +9,7 @@
     </p>
 
     <h2>여행 정보</h2>
-    <dl>
-        <dt>여행 이름</dt>
-        <dd>{{ trip.trip_name }}</dd>
-        <dt>여행 메모</dt>
-        <dd>{{ trip.trip_memo or "" }}</dd>
-        <dt>시작일</dt>
-        <dd>{{ trip.in_date }}</dd>
-        <dt>종료일</dt>
-        <dd>{{ trip.out_date }}</dd>
-        <dt>체류 일수</dt>
-        <dd>{{ trip.stayed_day }}</dd>
-    </dl>
+    {% include "trips/_info.html" %}
 
     {% if error %}
     <p role="alert">{{ error }}</p>

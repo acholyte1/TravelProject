@@ -162,5 +162,104 @@ class TripRoutesTest(unittest.TestCase):
         self.assertTrue(connection.committed)
 
 
+class TripModalTest(unittest.TestCase):
+    def setUp(self):
+        self.client = app.test_client()
+        self.trip = {
+            "trip_id": 7,
+            "trip_name": "Summer Trip",
+            "trip_memo": "First memo",
+            "in_date": date(2026, 6, 1),
+            "out_date": date(2026, 6, 5),
+            "stayed_day": 4,
+        }
+        self.form = dict(
+            trip_name="New Name", trip_memo="Updated memo",
+            in_date="2026-07-10", out_date="2026-07-13",
+        )
+        self.detail_url = "/trips/7?modal=detail"
+        self.edit_url = "/trips/7/edit?modal=edit"
+        self.add_url = "/trips/add?modal=add"
+
+    def test_list_opens_detail_without_action_column(self):
+        cursor = FakeCursor(fetchall_result=[self.trip])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get("/trips?trip_name=Summer&sort=name&direction=asc")
+
+        html = response.text
+        self.assertIn(f'data-record-view="{self.detail_url}">Summer Trip</button>', html)
+        self.assertIn(f'data-record-view="{self.add_url}">여행 추가</a>', html)
+        self.assertNotIn('action="/trips/7/delete', html)
+        self.assertNotIn("<th>작업</th>", html)
+        self.assertNotIn('href="/trips/7/edit"', html)
+        query, params = cursor.executions[0]
+        self.assertIn("ORDER BY trip_name ASC", query)
+        self.assertEqual(params, ["%Summer%"])
+
+    def test_detail_links_to_edit_and_existing_itinerary_page(self):
+        detail_cursor = FakeCursor(fetchone_result=self.trip)
+        with patch("app.get_connection", side_effect=[
+            FakeConnection(detail_cursor), FakeConnection(FakeCursor(fetchone_result=self.trip)),
+        ]):
+            detail = self.client.get(self.detail_url).text
+            edit = self.client.get(self.edit_url).text
+
+        self.assertIn("<dd>First memo</dd>", detail)
+        self.assertIn(f'data-record-view="{self.edit_url}">수정</button>', detail)
+        self.assertIn('href="/trips/7">방문 국가 관리</a>', detail)
+        self.assertIn('action="/trips/7/delete?modal=delete"', detail)
+        self.assertIn('data-record-confirm="이 여행 기록을 삭제하시겠습니까?"', detail)
+        self.assertEqual(len(detail_cursor.executions), 1)
+        self.assertIn(f'action="{self.edit_url}" data-record-title="여행 수정"', edit)
+        self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
+        self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
+        self.assertNotIn("<html", edit)
+
+    def test_modal_add_and_edit_redirect_to_saved_detail(self):
+        for url, current_trip in ((self.add_url, None), (self.edit_url, self.trip)):
+            with self.subTest(url=url):
+                cursor = FakeCursor(fetchone_result=current_trip)
+                cursor.lastrowid = 7
+                saved = FakeConnection(cursor)
+                updated = dict(self.trip, trip_name="New Name", stayed_day=3)
+                with patch("app.get_connection", side_effect=[
+                    saved, FakeConnection(FakeCursor(fetchone_result=updated)),
+                ]):
+                    response = self.client.post(url, data=self.form, follow_redirects=True)
+
+                self.assertEqual(response.history[0].status_code, 303)
+                self.assertEqual(response.history[0].location, self.detail_url)
+                self.assertTrue(saved.committed)
+                self.assertIn("<dd>New Name</dd>", response.text)
+                self.assertIn("<dd>3</dd>", response.text)
+
+    def test_modal_validation_keeps_entered_values(self):
+        for url in (self.add_url, self.edit_url):
+            with self.subTest(url=url):
+                saved = FakeConnection(FakeCursor(fetchone_result=self.trip))
+                with patch("app.get_connection", return_value=saved):
+                    response = self.client.post(url, data=dict(self.form, out_date="2026-07-01"))
+
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("시작일은 종료일보다 늦을 수 없습니다.", response.text)
+                self.assertIn('name="trip_name" maxlength="100" value="New Name"', response.text)
+                self.assertIn(f'action="{url}"', response.text)
+                self.assertNotIn("<html", response.text)
+                self.assertFalse(saved.committed)
+
+    def test_modal_delete_soft_deletes_and_returns_no_content(self):
+        cursor = FakeCursor()
+        connection = FakeConnection(cursor)
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post("/trips/7/delete?modal=delete")
+
+        self.assertEqual(response.status_code, 204)
+        self.assertEqual(response.data, b"")
+        query, params = cursor.executions[0]
+        self.assertIn("SET is_deleted = 1", query)
+        self.assertEqual(params, (7,))
+        self.assertTrue(connection.committed)
+
+
 if __name__ == "__main__":
     unittest.main()

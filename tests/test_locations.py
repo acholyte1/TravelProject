@@ -170,6 +170,7 @@ class LocationModalTest(unittest.TestCase):
             self.assertIn(f"<dd>{value}</dd>", detail)
         self.assertIn(f'data-record-view="{self.edit_url}">수정</button>', detail)
         self.assertIn(f'action="{self.edit_url}" data-record-title="도시 수정"', edit)
+        self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
         self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
         self.assertNotIn("<html", edit)
 

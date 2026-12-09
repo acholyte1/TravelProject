@@ -65,7 +65,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn('class="record-dialog-actions"', detail)
         self.assertIn(f'action="{self.edit_url}"', edit)
         self.assertIn('class="record-dialog-actions"', edit)
-        self.assertIn('<button type="submit" class="admin-button admin-button--primary">수정</button>', edit)
+        self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
         self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
         self.assertIn('name="country_name" value="Japan"', edit)
         self.assertNotIn("<html", edit)

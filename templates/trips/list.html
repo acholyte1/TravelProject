@@ -5,7 +5,9 @@
 
     <p>
         <a class="admin-button admin-button--neutral" href="/">홈</a>
-        <a class="admin-button admin-button--primary" href="/trips/add">여행 추가</a>
+        <a class="admin-button admin-button--primary" id="record-add"
+           href="{{ url_for('add_trip') }}" aria-haspopup="dialog"
+           data-record-view="{{ url_for('add_trip', modal='add') }}">여행 추가</a>
     </p>
 
     <form class="filter-form" method="get" action="/trips">
@@ -43,7 +45,7 @@
         </div>
     </form>
 
-    <div class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
+    <div id="record-list" class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
         <thead>
             <tr>
                 {% set sort_fields = [
@@ -62,31 +64,27 @@
                 </th>
                 {% endfor %}
                 <th>메모</th>
-                <th>작업</th>
             </tr>
         </thead>
         <tbody>
             {% for trip in trips %}
             <tr>
                 <td>{{ trip.trip_id }}</td>
-                <td><a href="/trips/{{ trip.trip_id }}">{{ trip.trip_name }}</a></td>
+                <td><button type="button" class="record-name-button" aria-haspopup="dialog"
+                            data-record-view="{{ url_for('trip_detail', trip_id=trip.trip_id, modal='detail') }}">{{ trip.trip_name }}</button></td>
                 <td>{{ trip.in_date }}</td>
                 <td>{{ trip.out_date }}</td>
                 <td>{{ trip.stayed_day }}</td>
                 <td>{{ trip.trip_memo or "" }}</td>
-                <td>
-                    <a class="admin-button admin-button--secondary admin-button--compact" href="/trips/{{ trip.trip_id }}/edit">수정</a>
-                    <form method="post" action="/trips/{{ trip.trip_id }}/delete" style="display: inline;" onsubmit="return confirm('이 여행 기록을 삭제하시겠습니까?');">
-                        <button class="admin-button admin-button--danger admin-button--compact" type="submit">삭제</button>
-                    </form>
-                </td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="7">등록된 여행이 없습니다.</td>
+                <td colspan="6">등록된 여행이 없습니다.</td>
             </tr>
             {% endfor %}
         </tbody>
     </table></div>
 
+    {% set record_label = "여행" %}
+    {% include "_record_dialog.html" %}
 {% endblock %}

@@ -854,6 +854,9 @@ def trip_detail(trip_id):
             if trip is None:
                 abort(404)
 
+            if request.method == "GET" and request.args.get("modal") == "detail":
+                return render_template("trips/_detail.html", trip=trip)
+
             if request.method == "POST":
                 action = request.form.get("action", "")
                 country_id = request.form.get("country_id", "").strip()
@@ -1238,6 +1241,7 @@ def trips():
 
 @app.route("/trips/add", methods=["GET", "POST"])
 def add_trip():
+    modal = "add" if request.args.get("modal") == "add" else None
     error = None
 
     if request.method == "POST":
@@ -1267,21 +1271,26 @@ def add_trip():
                         """,
                         (trip_name, trip_memo, in_date, out_date, stayed_day),
                     )
+                    if modal:
+                        detail_url = url_for("trip_detail", trip_id=cursor.lastrowid, modal="detail")
                 conn.commit()
             finally:
                 conn.close()
 
-            return redirect("/trips")
+            return redirect(detail_url, code=303) if modal else redirect("/trips")
 
     return render_template(
-        "trips/add.html",
+        "trips/_form.html" if modal else "trips/add.html",
         error=error,
         form_data=request.form,
+        adding=True,
+        modal=modal,
     )
 
 
 @app.route("/trips/<int:trip_id>/edit", methods=["GET", "POST"])
 def edit_trip(trip_id):
+    modal = "edit" if request.args.get("modal") == "edit" else None
     conn = get_connection()
     error = None
 
@@ -1338,6 +1347,8 @@ def edit_trip(trip_id):
                         ),
                     )
                     conn.commit()
+                    if modal:
+                        return redirect(url_for("trip_detail", trip_id=trip_id, modal="detail"), code=303)
                     return redirect("/trips")
 
                 form_data = {
@@ -1352,10 +1363,11 @@ def edit_trip(trip_id):
         conn.close()
 
     return render_template(
-        "trips/edit.html",
+        "trips/_form.html" if modal else "trips/edit.html",
         trip=trip,
         error=error,
         form_data=form_data,
+        modal=modal,
     )
 
 
@@ -1377,6 +1389,8 @@ def delete_trip(trip_id):
     finally:
         conn.close()
 
+    if request.args.get("modal") == "delete":
+        return "", 204
     return redirect("/trips")
 
 @app.route("/db-test")

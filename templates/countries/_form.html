@@ -39,7 +39,7 @@
 
         {% if modal %}
         <div class="record-dialog-actions">
-            <button type="submit" class="admin-button admin-button--primary">{{ '저장' if adding else '수정' }}</button>
+            <button type="submit" class="admin-button admin-button--primary">저장</button>
             {% if not adding %}
             <button type="button" class="admin-button admin-button--secondary"
                     data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail') }}">취소</button>

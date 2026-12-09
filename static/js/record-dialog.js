@@ -42,19 +42,28 @@ async function showRecordView(url, formData) {
         });
         if (!response.ok) throw new Error("Record request failed");
 
-        dialogContent.innerHTML = await response.text();
-        dialogContent.querySelector(".record-dialog-actions").append(closeButton);
-        const form = dialogContent.querySelector("form");
-        dialogTitle.textContent = form ? form.dataset.recordTitle : recordDialog.dataset.detailTitle;
-        const focusTarget = dialogContent.querySelector("[role='alert'], input[type='text'], button");
-        if (focusTarget) focusTarget.focus();
+        const deleted = response.status === 204;
+        const html = await response.text();
+        recordDialog.append(closeButton);
+        dialogContent.innerHTML = html;
+        const form = dialogContent.querySelector("form[data-record-title]");
+        if (!deleted) {
+            dialogContent.querySelector(".record-dialog-actions").append(closeButton);
+            dialogTitle.textContent = form ? form.dataset.recordTitle : recordDialog.dataset.detailTitle;
+            const focusTarget = dialogContent.querySelector("[role='alert'], input[type='text'], button");
+            if (focusTarget) focusTarget.focus();
+        } else {
+            closeButton.focus();
+        }
         showStatus("");
 
         if (formData && !form) {
             try {
                 await refreshRecordList();
+                if (deleted) recordDialog.close();
             } catch {
-                showStatus("저장했습니다. 목록을 갱신하려면 페이지를 새로고침해 주세요.");
+                const result = deleted ? "삭제했습니다." : "저장했습니다.";
+                showStatus(`${result} 목록을 갱신하려면 페이지를 새로고침해 주세요.`);
             }
         }
     } catch {
@@ -92,7 +101,11 @@ dialogContent.addEventListener("click", (event) => {
 
 dialogContent.addEventListener("submit", (event) => {
     event.preventDefault();
-    showRecordView(event.target.action, new FormData(event.target));
+    if (loading) return;
+    const form = event.target;
+    const confirmation = form.dataset.recordConfirm;
+    if (confirmation && !window.confirm(confirmation)) return;
+    showRecordView(form.action, new FormData(form));
 });
 
 closeButton.addEventListener("click", () => {

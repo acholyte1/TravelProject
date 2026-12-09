@@ -59,9 +59,10 @@ html:has(#record-dialog[open]) { overflow: hidden; }
 #record-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 #record-dialog h2 { margin: 0 0 16px; }
 #record-dialog dl { padding: 0; }
-#record-dialog input, #record-dialog select { width: 100%; }
+#record-dialog input, #record-dialog select, #record-dialog textarea { width: 100%; }
 .record-dialog-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
 }
 .archive-main .admin-button--neutral { border-color: #9ca39d; color: #4d574f !important; }
