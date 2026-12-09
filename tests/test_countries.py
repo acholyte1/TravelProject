@@ -64,14 +64,17 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn(f'data-record-view="{self.edit_url}"', detail)
         self.assertIn('class="record-dialog-actions"', detail)
         self.assertIn(f'action="{self.edit_url}"', edit)
+        self.assertIn('data-name-check="/countries/1/edit/check-name"', edit)
         self.assertIn('class="record-dialog-actions"', edit)
         self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
         self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
         self.assertIn('name="country_name" value="Japan"', edit)
+        for html in (detail, edit):
+            self.assertLess(html.index("국가명 (한글)"), html.index("국가명 (영문)"))
         self.assertNotIn("<html", edit)
 
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
-        connection = self.connection([self.country, None])
+        connection = self.connection([{"acquired": 1}, self.country, None])
         updated = dict(self.country, visit_status="STAY", visit_count=3)
         with patch("app.get_connection", side_effect=[connection, self.connection([updated])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
@@ -87,7 +90,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn("<dd>3</dd>", html)
 
     def test_duplicate_keeps_modal_form_and_submitted_values(self):
-        connection = self.connection([self.country, {"country_id": 3}])
+        connection = self.connection([{"acquired": 1}, self.country, {"country_id": 3}])
         with patch("app.get_connection", return_value=connection):
             response = self.client.post(self.edit_url, data=self.form)
 
@@ -96,16 +99,19 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn("이미 등록된 국가입니다.", html)
         self.assertIn('name="visit_count" min="0" value="3"', html)
         self.assertIn(f'action="{self.edit_url}"', html)
+        query, params = connection.test_cursor.executions[2]
+        self.assertIn("(country_name = %s OR country_name_ko = %s) AND country_id <> %s", query)
+        self.assertEqual(params, ("Japan", "일본", 1))
         self.assertFalse(connection.committed)
 
     def test_duplicate_detected_by_database_rolls_back_modal_save(self):
-        connection = self.connection([self.country, None])
+        connection = self.connection([{"acquired": 1}, self.country, None])
         cursor = connection.test_cursor
         with (
             patch("app.get_connection", return_value=connection),
             patch.object(
                 cursor, "execute",
-                side_effect=[None, None, pymysql.err.IntegrityError(1062), None],
+                side_effect=[None, None, None, pymysql.err.IntegrityError(1062), None],
             ),
             patch.object(connection, "rollback", create=True) as rollback,
         ):
@@ -117,12 +123,12 @@ class CountryModalTest(unittest.TestCase):
 
     def test_direct_edit_still_returns_to_list_after_save(self):
         with patch("app.get_connection", side_effect=[
-            self.connection([self.country]), self.connection([self.country, None]),
+            self.connection([self.country]), self.connection([{"acquired": 1}, self.country, None]),
         ]):
             page = self.client.get("/countries/1/edit").get_data(as_text=True)
             response = self.client.post("/countries/1/edit", data=self.form)
 
-        self.assertIn('<form method="post" action="/countries/1/edit">', page)
+        self.assertIn('<form method="post" action="/countries/1/edit" data-name-check="/countries/1/edit/check-name">', page)
         self.assertIn('<button type="submit">저장</button>', page)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/countries")
@@ -134,12 +140,14 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
     def test_add_modal_loads_form_and_duplicate_keeps_entered_values(self):
-        duplicate = self.connection([{"country_id": 1}])
+        duplicate = self.connection([{"acquired": 1}, {"country_id": 1}])
         with patch("app.get_connection", side_effect=[self.connection([]), duplicate]):
             form = self.client.get(self.add_url).get_data(as_text=True)
             response = self.client.post(self.add_url, data=self.form)
 
         self.assertIn('data-record-title="국가 추가"', form)
+        self.assertIn('data-name-check="/countries/add/check-name"', form)
+        self.assertLess(form.index("국가명 (한글)"), form.index("국가명 (영문)"))
         self.assertIn(f'action="{self.add_url}"', form)
         self.assertIn('value="TRIP" selected', form)
         self.assertNotIn("<html", form)
@@ -147,10 +155,14 @@ class CountryModalTest(unittest.TestCase):
         html = response.get_data(as_text=True)
         self.assertIn("이미 등록된 국가입니다.", html)
         self.assertIn('name="country_name_ko" value=" 일본 "', html)
+        query, params = duplicate.test_cursor.executions[1]
+        self.assertIn("WHERE (country_name = %s OR country_name_ko = %s)", query)
+        self.assertEqual(params, ("Japan", "일본"))
+        self.assertFalse(any("INSERT" in sql for sql, _ in duplicate.test_cursor.executions))
         self.assertFalse(duplicate.committed)
 
     def test_modal_add_redirects_to_new_country_detail(self):
-        connection = self.connection([None])
+        connection = self.connection([{"acquired": 1}, None])
         connection.test_cursor.lastrowid = 41
         new_country = dict(self.country, country_id=41, visit_count=3, visit_status="STAY")
         with patch("app.get_connection", side_effect=[connection, self.connection([new_country])]):
@@ -164,10 +176,56 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn("<dd>41</dd>", response.get_data(as_text=True))
 
     def test_direct_add_still_returns_to_list_after_save(self):
-        with patch("app.get_connection", side_effect=[self.connection([]), self.connection([None])]):
+        connection = self.connection([None])
+        with patch("app.get_connection", side_effect=[self.connection([]), connection]):
             page = self.client.get("/countries/add").get_data(as_text=True)
-            response = self.client.post("/countries/add", data=self.form)
+            response = self.client.post("/countries/add", data=dict(self.form, country_name_ko="  "))
 
-        self.assertIn('<form method="post" action="/countries/add">', page)
+        self.assertIn('<form method="post" action="/countries/add" data-name-check="/countries/add/check-name">', page)
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/countries")
+        self.assertEqual(connection.test_cursor.executions[0][1], ("Japan", None))
+        self.assertEqual(connection.test_cursor.executions[1][1][:2], ("Japan", None))
+
+    def test_country_add_wait_timeout_keeps_form_without_inserting(self):
+        connection = self.connection([{"acquired": 0}])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post(self.add_url, data=self.form)
+
+        self.assertIn("다른 국가를 등록 중입니다.", response.get_data(as_text=True))
+        self.assertFalse(connection.committed)
+        self.assertTrue(connection.closed)
+
+    def test_check_name_uses_each_language_and_ignores_whitespace(self):
+        for query, expected in (
+            ({"name": " Japan ", "name_ko": " "}, ("Japan", None)),
+            ({"name_ko": " 일본 "}, (None, "일본")),
+        ):
+            with self.subTest(query=query):
+                connection = self.connection([{"country_id": 1}])
+                with patch("app.get_connection", return_value=connection):
+                    response = self.client.get("/countries/add/check-name", query_string=query)
+
+                self.assertEqual(response.json, {"duplicate": True})
+                self.assertEqual(connection.test_cursor.executions[0][1], expected)
+                self.assertEqual(len(connection.test_cursor.executions), 1)
+                self.assertTrue(connection.closed)
+
+    def test_empty_name_check_skips_database(self):
+        with patch("app.get_connection") as connect:
+            response = self.client.get("/countries/add/check-name?name=%20")
+
+        self.assertEqual(response.json, {"duplicate": False})
+        connect.assert_not_called()
+
+    def test_edit_name_check_excludes_current_country(self):
+        connection = self.connection([None])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get("/countries/1/edit/check-name", query_string={
+                "name": "Japan", "name_ko": "일본",
+            })
+
+        self.assertEqual(response.json, {"duplicate": False})
+        query, params = connection.test_cursor.executions[0]
+        self.assertIn("AND country_id <> %s", query)
+        self.assertEqual(params, ("Japan", "일본", 1))

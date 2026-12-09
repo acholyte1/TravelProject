@@ -1,10 +1,10 @@
 <dl>
     <dt>번호</dt>
     <dd>{{ country.country_id }}</dd>
-    <dt>국가명 (영문)</dt>
-    <dd>{{ country.country_name }}</dd>
     <dt>국가명 (한글)</dt>
     <dd>{{ country.country_name_ko or '—' }}</dd>
+    <dt>국가명 (영문)</dt>
+    <dd>{{ country.country_name }}</dd>
     <dt>방문 상태</dt>
     <dd>{{ visit_status_labels.get(country.visit_status, country.visit_status or '—') }}</dd>
     <dt>방문 횟수</dt>

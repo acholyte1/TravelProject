@@ -314,6 +314,44 @@ def countries():
         direction=direction,
     )
 
+def country_name_exists(cursor, name, name_ko, exclude_id=None):
+    exclusion = "AND country_id <> %s" if exclude_id is not None else ""
+    params = (name, name_ko) if exclude_id is None else (name, name_ko, exclude_id)
+    cursor.execute(
+        f"""
+        SELECT country_id
+        FROM country_list
+        WHERE (country_name = %s OR country_name_ko = %s)
+        {exclusion}
+        LIMIT 1
+        """,
+        params,
+    )
+    return cursor.fetchone() is not None
+
+
+def lock_country_names(cursor):
+    # The connection releases this lock when it closes.
+    cursor.execute("SELECT GET_LOCK('TravelProject.country_add', 5) AS acquired")
+    return cursor.fetchone()["acquired"] == 1
+
+
+@app.get("/countries/add/check-name")
+@app.get("/countries/<int:country_id>/edit/check-name")
+def check_country_name(country_id=None):
+    name = request.args.get("name", "").strip() or None
+    name_ko = request.args.get("name_ko", "").strip() or None
+    if not (name or name_ko):
+        return jsonify(duplicate=False)
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            return jsonify(duplicate=country_name_exists(cursor, name, name_ko, country_id))
+    finally:
+        conn.close()
+
+
 @app.route("/countries/add", methods=["GET", "POST"])
 def add_country():
     modal = "add" if request.args.get("modal") == "add" else None
@@ -329,19 +367,13 @@ def add_country():
                 visit_count = int(request.form.get("visit_count") or 0)
                 region_id = request.form.get("region_id") or None
 
-                cursor.execute(
-                    """
-                    SELECT country_id
-                    FROM country_list
-                    WHERE country_name = %s
-                    LIMIT 1
-                    """,
-                    (country_name,),
-                )
+                if country_name_ko and not lock_country_names(cursor):
+                    error = "다른 국가를 등록 중입니다. 잠시 후 다시 시도해 주세요."
 
-                if cursor.fetchone():
+                if error is None and country_name_exists(cursor, country_name, country_name_ko):
                     error = "이미 등록된 국가입니다."
-                else:
+
+                if error is None:
                     try:
                         cursor.execute(
                             """
@@ -391,9 +423,13 @@ def edit_country(country_id):
     modal = request.args.get("modal")
     conn = get_connection()
     error = None
+    country_name_ko = request.form.get("country_name_ko", "").strip() or None
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            if request.method == "POST" and country_name_ko and not lock_country_names(cursor):
+                error = "다른 국가를 저장 중입니다. 잠시 후 다시 시도해 주세요."
+
             cursor.execute(
                 """
                 SELECT
@@ -415,25 +451,14 @@ def edit_country(country_id):
 
             if request.method == "POST":
                 country_name = request.form["country_name"].strip()
-                country_name_ko = request.form.get("country_name_ko", "").strip() or None
                 visit_status = request.form["visit_status"]
                 visit_count = int(request.form.get("visit_count") or 0)
                 region_id = request.form.get("region_id") or None
 
-                cursor.execute(
-                    """
-                    SELECT country_id
-                    FROM country_list
-                    WHERE country_name = %s
-                      AND country_id <> %s
-                    LIMIT 1
-                    """,
-                    (country_name, country_id),
-                )
-
-                if cursor.fetchone():
+                if error is None and country_name_exists(cursor, country_name, country_name_ko, country_id):
                     error = "이미 등록된 국가입니다."
-                else:
+
+                if error is None:
                     try:
                         cursor.execute(
                             """
@@ -618,6 +643,44 @@ def locations():
     )
 
 
+def location_name_exists(cursor, country_id, name, name_ko, exclude_id=None, *, lock=False):
+    exclusion = "AND location_id <> %s" if exclude_id is not None else ""
+    params = (country_id, name, name_ko)
+    if exclude_id is not None:
+        params += (exclude_id,)
+    locking_clause = "FOR UPDATE" if lock else ""
+    cursor.execute(
+        f"""
+        SELECT location_id
+        FROM location_list
+        WHERE country_id = %s
+          AND (location_name = %s OR location_name_ko = %s)
+        {exclusion}
+        LIMIT 1
+        {locking_clause}
+        """,
+        params,
+    )
+    return cursor.fetchone() is not None
+
+
+@app.get("/locations/add/check-name")
+@app.get("/locations/<int:location_id>/edit/check-name")
+def check_location_name(location_id=None):
+    country_id = request.args.get("country_id", type=int)
+    name = request.args.get("name", "").strip() or None
+    name_ko = request.args.get("name_ko", "").strip() or None
+    if not country_id or country_id < 1 or not (name or name_ko):
+        return jsonify(duplicate=False)
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cursor:
+            return jsonify(duplicate=location_name_exists(cursor, country_id, name, name_ko, location_id))
+    finally:
+        conn.close()
+
+
 @app.route("/locations/add", methods=["GET", "POST"])
 def add_location():
     modal = "add" if request.args.get("modal") == "add" else None
@@ -642,12 +705,15 @@ def add_location():
                     error = "국가, 도시명, 방문 상태를 입력해 주세요."
                 else:
                     cursor.execute(
-                        "SELECT country_id FROM country_list WHERE country_id = %s",
+                        "SELECT country_id FROM country_list WHERE country_id = %s FOR UPDATE",
                         (int(country_id),),
                     )
                     if cursor.fetchone() is None:
                         error = "등록된 국가를 선택해 주세요."
-                    else:
+                    elif location_name_exists(cursor, int(country_id), location_name, location_name_ko, lock=True):
+                        error = "선택한 국가에 이미 등록된 도시입니다."
+
+                    if error is None:
                         cursor.execute(
                             """
                             INSERT INTO location_list
@@ -752,12 +818,17 @@ def edit_location(location_id):
                     error = "국가, 도시명, 방문 상태를 입력해 주세요."
                 else:
                     cursor.execute(
-                        "SELECT country_id FROM country_list WHERE country_id = %s",
+                        "SELECT country_id FROM country_list WHERE country_id = %s FOR UPDATE",
                         (int(country_id),),
                     )
                     if cursor.fetchone() is None:
                         error = "등록된 국가를 선택해 주세요."
-                    else:
+                    elif location_name_exists(
+                        cursor, int(country_id), location_name, location_name_ko, location_id, lock=True
+                    ):
+                        error = "선택한 국가에 이미 등록된 도시입니다."
+
+                    if error is None:
                         cursor.execute(
                             """
                             UPDATE location_list

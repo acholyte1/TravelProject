@@ -3,15 +3,18 @@
     {% endif %}
 
     {% set form_action = url_for('add_country', modal=modal) if adding else url_for('edit_country', country_id=country.country_id, modal=modal) %}
-    <form method="post" action="{{ form_action }}"{% if modal %} data-record-title="{{ '국가 추가' if adding else '국가 수정' }}"{% endif %}>
+    {% set name_check_url = url_for('check_country_name') if adding else url_for('check_country_name', country_id=country.country_id) %}
+    <form method="post" action="{{ form_action }}"{% if modal %} data-record-title="{{ '국가 추가' if adding else '국가 수정' }}"{% endif %} data-name-check="{{ name_check_url }}">
         <p>
-            <label for="edit_country_name">국가명 (영문)</label><br>
-            <input type="text" id="edit_country_name" name="country_name" value="{{ form_data.get('country_name', '') }}" required>
+            <label for="edit_country_name_ko">국가명 (한글)</label><br>
+            <input type="text" id="edit_country_name_ko" name="country_name_ko" value="{{ form_data.get('country_name_ko', '') or '' }}" data-name-check-key="name_ko" aria-describedby="country-name-check-status">
         </p>
 
         <p>
-            <label for="edit_country_name_ko">국가명 (한글)</label><br>
-            <input type="text" id="edit_country_name_ko" name="country_name_ko" value="{{ form_data.get('country_name_ko', '') or '' }}">
+            <label for="edit_country_name">국가명 (영문)</label><br>
+            <input type="text" id="edit_country_name" name="country_name" value="{{ form_data.get('country_name', '') }}" required data-name-check-key="name" aria-describedby="country-name-check-status">
+            <span id="country-name-check-status" class="name-check-status" role="status"
+                  data-name-check-message="이미 등록된 국가입니다."></span>
         </p>
 
         <p>

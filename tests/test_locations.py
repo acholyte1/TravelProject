@@ -76,7 +76,7 @@ class LocationRoutesTest(unittest.TestCase):
         self.assertNotIn("<th>작업</th>", html)
 
     def test_add_location_saves_optional_korean_name(self):
-        cursor = FakeCursor(fetchone_results=[{"country_id": 1}])
+        cursor = FakeCursor(fetchone_results=[{"country_id": 1}, None])
         connection = FakeConnection(cursor)
 
         with patch("app.get_connection", return_value=connection):
@@ -92,7 +92,7 @@ class LocationRoutesTest(unittest.TestCase):
                 },
             )
 
-        query, params = cursor.executions[1]
+        query, params = cursor.executions[2]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", query)
         self.assertEqual(params, (1, "Seoul", "서울", "TRIP", 2, "1"))
@@ -108,7 +108,7 @@ class LocationRoutesTest(unittest.TestCase):
             "visit_count": 2,
             "region_id": 1,
         }
-        cursor = FakeCursor(fetchone_results=[location, {"country_id": 1}])
+        cursor = FakeCursor(fetchone_results=[location, {"country_id": 1}, None])
         connection = FakeConnection(cursor)
 
         with patch("app.get_connection", return_value=connection):
@@ -125,7 +125,7 @@ class LocationRoutesTest(unittest.TestCase):
             )
 
         select_query, _ = cursor.executions[0]
-        update_query, params = cursor.executions[2]
+        update_query, params = cursor.executions[3]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", select_query)
         self.assertIn("location_name_ko = %s", update_query)
@@ -170,12 +170,15 @@ class LocationModalTest(unittest.TestCase):
             self.assertIn(f"<dd>{value}</dd>", detail)
         self.assertIn(f'data-record-view="{self.edit_url}">수정</button>', detail)
         self.assertIn(f'action="{self.edit_url}" data-record-title="도시 수정"', edit)
+        self.assertIn('data-name-check="/locations/1/edit/check-name"', edit)
         self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
         self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
+        for html in (detail, edit):
+            self.assertLess(html.index("도시명 (한글)"), html.index("도시명 (영문)"))
         self.assertNotIn("<html", edit)
 
     def test_modal_edit_returns_updated_detail(self):
-        save = self.connection([self.location, {"country_id": 1}])
+        save = self.connection([self.location, {"country_id": 1}, None])
         updated = dict(self.location, location_name="Busan", location_name_ko="부산", visit_count=3)
         with patch("app.get_connection", side_effect=[save, self.connection([updated])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
@@ -186,7 +189,7 @@ class LocationModalTest(unittest.TestCase):
         self.assertIn("<dd>부산</dd>", response.get_data(as_text=True))
 
     def test_modal_add_returns_created_detail(self):
-        save = self.connection([{"country_id": 1}])
+        save = self.connection([{"country_id": 1}, None])
         save.test_cursor.lastrowid = 25
         created = dict(self.location, location_id=25, location_name="Busan", location_name_ko="부산")
         with patch("app.get_connection", side_effect=[
@@ -196,11 +199,76 @@ class LocationModalTest(unittest.TestCase):
             response = self.client.post(self.add_url, data=self.form, follow_redirects=True)
 
         self.assertIn(f'action="{self.add_url}" data-record-title="도시 추가"', form)
+        self.assertIn('data-name-check="/locations/add/check-name"', form)
+        self.assertLess(form.index("도시명 (한글)"), form.index("도시명 (영문)"))
         self.assertNotIn("<html", form)
         self.assertTrue(save.committed)
         self.assertEqual(response.history[0].status_code, 303)
         self.assertEqual(response.history[0].location, "/locations/25/edit?modal=detail")
         self.assertIn("<dd>25</dd>", response.get_data(as_text=True))
+
+    def test_add_rejects_name_conflict_within_selected_country(self):
+        connection = self.connection([{"country_id": 1}, {"location_id": 9}])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post(self.add_url, data=self.form)
+
+        query, params = connection.test_cursor.executions[1]
+        self.assertIn("WHERE country_id = %s AND (location_name = %s OR location_name_ko = %s)", query)
+        self.assertEqual(params, (1, "Busan", "부산"))
+        html = response.get_data(as_text=True)
+        self.assertIn("선택한 국가에 이미 등록된 도시입니다.", html)
+        self.assertIn('name="location_name" value="Busan"', html)
+        self.assertFalse(any("INSERT" in sql for sql, _ in connection.test_cursor.executions))
+        self.assertFalse(connection.committed)
+
+    def test_add_without_korean_name_checks_english_name_only(self):
+        connection = self.connection([{"country_id": 1}, None])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post("/locations/add", data=dict(self.form, location_name_ko=" "))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(connection.test_cursor.executions[1][1], (1, "Busan", None))
+        self.assertEqual(connection.test_cursor.executions[2][1][:3], (1, "Busan", None))
+
+    def test_check_name_uses_selected_country(self):
+        for country_id, record in ((1, {"location_id": 9}), (2, None)):
+            with self.subTest(country_id=country_id):
+                connection = self.connection([record])
+                with patch("app.get_connection", return_value=connection):
+                    response = self.client.get("/locations/add/check-name", query_string={
+                        "country_id": country_id, "name": " Busan ", "name_ko": " 부산 ",
+                    })
+
+                self.assertEqual(response.json, {"duplicate": record is not None})
+                query, params = connection.test_cursor.executions[0]
+                self.assertIn("WHERE country_id = %s AND (location_name = %s OR location_name_ko = %s)", query)
+                self.assertEqual(params, (country_id, "Busan", "부산"))
+                self.assertEqual(len(connection.test_cursor.executions), 1)
+
+    def test_check_name_requires_a_country(self):
+        with patch("app.get_connection") as connect:
+            response = self.client.get("/locations/add/check-name?name=Busan")
+
+        self.assertEqual(response.json, {"duplicate": False})
+        connect.assert_not_called()
+
+    def test_edit_checks_name_in_destination_country_and_excludes_current_city(self):
+        existing = {"location_id": 9}
+        check = self.connection([existing])
+        save = self.connection([self.location, {"country_id": 2}, existing])
+        with patch("app.get_connection", side_effect=[check, save]):
+            preview = self.client.get("/locations/1/edit/check-name", query_string={
+                "country_id": 2, "name_ko": "부산",
+            })
+            result = self.client.post(self.edit_url, data=dict(self.form, country_id="2"))
+
+        self.assertEqual(preview.json, {"duplicate": True})
+        self.assertIn("선택한 국가에 이미 등록된 도시입니다.", result.get_data(as_text=True))
+        for query, params in (check.test_cursor.executions[0], save.test_cursor.executions[2]):
+            self.assertIn("AND location_id <> %s", query)
+            self.assertEqual(params[0], 2)
+            self.assertEqual(params[-2:], ("부산", 1))
+        self.assertFalse(save.committed)
 
     def test_modal_add_and_edit_keep_values_when_country_does_not_exist(self):
         for url, records in ((self.add_url, [None]), (self.edit_url, [self.location, None])):

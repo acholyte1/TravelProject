@@ -65,6 +65,8 @@ html:has(#record-dialog[open]) { overflow: hidden; }
     flex-wrap: wrap;
     gap: 8px;
 }
+.name-check-status { display: block; color: var(--muted); }
+.name-check-status[data-duplicate] { color: #b91c1c; }
 .archive-main .admin-button--neutral { border-color: #9ca39d; color: #4d574f !important; }
 .archive-main .admin-button--danger { border-color: #b91c1c; color: #b91c1c !important; }
 .archive-main .admin-button--compact { min-height: 32px; padding: 6px 12px; font-size: 13px; }

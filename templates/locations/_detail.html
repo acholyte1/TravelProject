@@ -3,10 +3,10 @@
     <dd>{{ location.location_id }}</dd>
     <dt>국가</dt>
     <dd>{% for country in countries if country.country_id == location.country_id %}{{ country.country_name }}{% else %}—{% endfor %}</dd>
-    <dt>도시명 (영문)</dt>
-    <dd>{{ location.location_name }}</dd>
     <dt>도시명 (한글)</dt>
     <dd>{{ location.location_name_ko or '—' }}</dd>
+    <dt>도시명 (영문)</dt>
+    <dd>{{ location.location_name }}</dd>
     <dt>방문 상태</dt>
     <dd>{{ visit_status_labels.get(location.visit_status, location.visit_status or '—') }}</dd>
     <dt>방문 횟수</dt>
