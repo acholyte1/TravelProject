@@ -12,6 +12,18 @@
     <dt>대륙</dt>
     <dd>{% for region in regions if region.region_id == country.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
 </dl>
+<section aria-labelledby="country-locations-title">
+    <h3 id="country-locations-title">등록된 도시</h3>
+    {% if country_locations %}
+    <ul>
+        {% for location in country_locations %}
+        <li>{{ location.location_name }}</li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>등록된 도시가 없습니다.</p>
+    {% endif %}
+</section>
 <div class="record-dialog-actions">
     <button type="button" class="admin-button admin-button--primary"
             data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='edit') }}">수정</button>

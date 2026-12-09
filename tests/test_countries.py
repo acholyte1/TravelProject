@@ -31,8 +31,9 @@ class CountryModalTest(unittest.TestCase):
             "region_id": "2",
         }
 
-    def connection(self, records):
-        return FakeConnection(FakeCursor(records, [self.regions]))
+    def connection(self, records, *, locations=None):
+        results = [self.regions] if locations is None else [locations, self.regions]
+        return FakeConnection(FakeCursor(records, results))
 
     def test_list_opens_country_detail_and_keeps_search_and_sort(self):
         row = dict(self.country, country_name="일본", region_name="아시아")
@@ -53,8 +54,9 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(params, ["%Japan%", "%Japan%"])
 
     def test_detail_and_edit_fragments_link_back_to_each_other(self):
+        edit_connection = self.connection([self.country])
         with patch("app.get_connection", side_effect=[
-            self.connection([self.country]), self.connection([self.country]),
+            self.connection([self.country], locations=[]), edit_connection,
         ]):
             detail = self.client.get(self.detail_url).get_data(as_text=True)
             edit = self.client.get(self.edit_url).get_data(as_text=True)
@@ -72,11 +74,31 @@ class CountryModalTest(unittest.TestCase):
         for html in (detail, edit):
             self.assertLess(html.index("국가명 (한글)"), html.index("국가명 (영문)"))
         self.assertNotIn("<html", edit)
+        self.assertIn("등록된 도시가 없습니다.", detail)
+        self.assertFalse(any("location_list" in sql for sql, _ in edit_connection.test_cursor.executions))
+
+    def test_detail_lists_only_cities_belonging_to_country(self):
+        connection = self.connection([self.country], locations=[
+            {"location_name": "Osaka"},
+            {"location_name": "도쿄"},
+        ])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get(self.detail_url)
+
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        self.assertIn("<li>Osaka</li>", html)
+        self.assertIn("<li>도쿄</li>", html)
+        self.assertNotIn("등록된 도시가 없습니다.", html)
+        query, params = connection.test_cursor.executions[1]
+        self.assertIn("COALESCE(NULLIF(location_name_ko, ''), location_name)", query)
+        self.assertIn("FROM location_list WHERE country_id = %s ORDER BY location_name, location_id", query)
+        self.assertEqual(params, (1,))
 
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
         connection = self.connection([{"acquired": 1}, self.country, None])
         updated = dict(self.country, visit_status="STAY", visit_count=3)
-        with patch("app.get_connection", side_effect=[connection, self.connection([updated])]):
+        with patch("app.get_connection", side_effect=[connection, self.connection([updated], locations=[])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
 
         redirect = response.history[0]
@@ -165,7 +187,7 @@ class CountryModalTest(unittest.TestCase):
         connection = self.connection([{"acquired": 1}, None])
         connection.test_cursor.lastrowid = 41
         new_country = dict(self.country, country_id=41, visit_count=3, visit_status="STAY")
-        with patch("app.get_connection", side_effect=[connection, self.connection([new_country])]):
+        with patch("app.get_connection", side_effect=[connection, self.connection([new_country], locations=[])]):
             response = self.client.post(self.add_url, data=self.form, follow_redirects=True)
 
         redirect = response.history[0]

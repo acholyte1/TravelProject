@@ -423,6 +423,7 @@ def edit_country(country_id):
     modal = request.args.get("modal")
     conn = get_connection()
     error = None
+    country_locations = []
     country_name_ko = request.form.get("country_name_ko", "").strip() or None
 
     try:
@@ -503,6 +504,18 @@ def edit_country(country_id):
             else:
                 form_data = country
 
+            if modal == "detail":
+                cursor.execute(
+                    """
+                    SELECT COALESCE(NULLIF(location_name_ko, ''), location_name) AS location_name
+                    FROM location_list
+                    WHERE country_id = %s
+                    ORDER BY location_name, location_id
+                    """,
+                    (country_id,),
+                )
+                country_locations = cursor.fetchall()
+
             cursor.execute(
                 """
                 SELECT region_id, region_name_ko
@@ -521,6 +534,7 @@ def edit_country(country_id):
     return render_template(
         template,
         country=country,
+        country_locations=country_locations,
         regions=regions,
         error=error,
         form_data=form_data,
