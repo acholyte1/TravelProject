@@ -242,6 +242,18 @@ class TripModalTest(unittest.TestCase):
         self.assertIn("<dd>New Name</dd>", result.text)
         self.assertIn(f'data-record-view="{back_path}">뒤로 가기</button>', result.text)
 
+    def test_trip_back_link_returns_directly_to_city_detail(self):
+        connection = FakeConnection(FakeCursor(fetchone_result=self.trip))
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get(
+                self.detail_url + "&from_location=8&location_origin_country=2",
+            )
+
+        back = (
+            "/locations/8/edit?modal=detail&amp;from_country=2"
+        )
+        self.assertIn(f'data-record-view="{back}">뒤로 가기</button>', response.text)
+
     def test_modal_add_and_edit_redirect_to_saved_detail(self):
         for url, current_trip in ((self.add_url, None), (self.edit_url, self.trip)):
             with self.subTest(url=url):

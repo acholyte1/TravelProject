@@ -1,10 +1,15 @@
 {% include "trips/_info.html" %}
-<div class="record-dialog-actions" data-record-title="여행 상세"{% if country_context %} data-record-keep-list{% endif %}>
+<div class="record-dialog-actions" data-record-title="여행 상세"{% if trip_context %} data-record-keep-list{% endif %}>
     <button type="button" class="admin-button admin-button--primary"
-            data-record-view="{{ url_for('edit_trip', trip_id=trip.trip_id, modal='edit', **country_context) }}">수정</button>
-    {% if country_context %}
+            data-record-view="{{ url_for('edit_trip', trip_id=trip.trip_id, modal='edit', **trip_context) }}">수정</button>
+    {% if trip_context %}
+    {% if trip_context.from_location %}
+        {% set back_url = url_for('edit_location', location_id=trip_context.from_location, modal='detail', from_country=trip_context.location_origin_country, city_name=trip_context.city_name, city_page=trip_context.city_page) %}
+    {% else %}
+        {% set back_url = url_for('edit_country', country_id=trip_context.from_country, modal='detail', country_tab='trips', city_name=trip_context.city_name, city_page=trip_context.city_page) %}
+    {% endif %}
     <button type="button" class="admin-button admin-button--secondary"
-            data-record-view="{{ url_for('edit_country', country_id=country_context.from_country, modal='detail', country_tab='trips', city_name=country_context.city_name, city_page=country_context.city_page) }}">뒤로 가기</button>
+            data-record-view="{{ back_url }}">뒤로 가기</button>
     {% endif %}
     <a class="admin-button admin-button--secondary"
        href="{{ url_for('trip_detail', trip_id=trip.trip_id) }}">방문 국가 관리</a>

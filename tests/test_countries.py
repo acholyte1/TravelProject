@@ -149,6 +149,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn('/trips/7?modal=detail&amp;from_country=1&amp;city_name=Tokyo&amp;city_page=2">봄 여행</button>', html)
         self.assertIn("<td>2026-04-01</td>", html)
         self.assertIn("<td>2026-04-05</td>", html)
+        self.assertNotIn("도시 체류 기간", html)
         self.assertIn("country_tab=cities&amp;city_name=Tokyo&amp;city_page=2", html)
         self.assertIn('id="country-panel-cities" aria-labelledby="country-tab-cities" hidden', html)
         query, params = cursor.executions[1]
@@ -163,6 +164,22 @@ class CountryModalTest(unittest.TestCase):
             response = self.client.get(self.detail_url + "&country_tab=trips")
 
         self.assertIn("연결된 여행이 없습니다.", response.get_data(as_text=True))
+
+    def test_country_opened_from_city_shows_basic_information_and_back(self):
+        cursor = FakeCursor([self.country], [self.regions])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get(
+                self.detail_url + "&return_location=7&location_origin_country=2&city_name=Tokyo&city_page=3",
+            )
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('data-record-title="국가 상세"', html)
+        self.assertIn("<dd>일본</dd>", html)
+        self.assertNotIn("연결된 여행", html)
+        self.assertIn('/locations/7/edit?modal=detail&amp;from_country=2&amp;city_name=Tokyo&amp;city_page=3">뒤로 가기</button>', html)
+        self.assertNotIn('role="tablist"', html)
+        self.assertFalse(any("location_list" in sql for sql, _ in cursor.executions))
 
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
         connection = self.connection([{"acquired": 1}, self.country, None])

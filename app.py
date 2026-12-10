@@ -426,6 +426,7 @@ def edit_country(country_id):
     country_locations = []
     country_trips = []
     country_tab = "cities"
+    return_location = location_origin_country = None
     city_name = ""
     city_page = city_pages = 1
     country_name_ko = request.form.get("country_name_ko", "").strip() or None
@@ -509,11 +510,14 @@ def edit_country(country_id):
                 form_data = country
 
             if modal == "detail":
-                country_tab = "trips" if request.args.get("country_tab") == "trips" else "cities"
+                return_location = request.args.get("return_location", type=int)
+                location_origin_country = request.args.get("location_origin_country", type=int)
+                if request.args.get("country_tab") == "trips":
+                    country_tab = "trips"
                 city_name = request.args.get("city_name", "").strip()
                 city_page = max(1, request.args.get("city_page", 1, type=int))
 
-            if modal == "detail" and country_tab == "trips":
+            if modal == "detail" and not return_location and country_tab == "trips":
                 cursor.execute(
                     """
                     SELECT t.trip_id, t.trip_name, t.in_date, t.out_date
@@ -528,7 +532,7 @@ def edit_country(country_id):
                     (country_id,),
                 )
                 country_trips = cursor.fetchall()
-            elif modal == "detail":
+            elif modal == "detail" and not return_location:
                 params = (country_id,)
                 name_filter = ""
                 if city_name:
@@ -576,6 +580,8 @@ def edit_country(country_id):
         country_locations=country_locations,
         country_trips=country_trips,
         country_tab=country_tab,
+        return_location=return_location,
+        location_origin_country=location_origin_country,
         city_name=city_name,
         city_page=city_page,
         city_pages=city_pages,
@@ -844,6 +850,7 @@ def edit_location(location_id):
         }
     conn = get_connection()
     error = None
+    location_trips = []
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
@@ -957,12 +964,30 @@ def edit_location(location_id):
                 """
             )
             regions = cursor.fetchall()
+            if modal == "detail":
+                cursor.execute(
+                    """
+                    SELECT t.trip_id, t.trip_name, t.in_date, t.out_date,
+                           tl.location_in, tl.location_out
+                    FROM trip_list t
+                    JOIN trip_location_list tl ON tl.trip_id = t.trip_id
+                    WHERE t.is_deleted = 0 AND tl.location_id = %s
+                    ORDER BY t.in_date DESC, t.trip_id DESC, tl.location_in, tl.trip_location_id
+                    """,
+                    (location_id,),
+                )
+                trips_by_id = {}
+                for row in cursor.fetchall():
+                    trip = trips_by_id.setdefault(row["trip_id"], {**row, "city_stays": []})
+                    trip["city_stays"].append((row["location_in"], row["location_out"]))
+                location_trips = list(trips_by_id.values())
     finally:
         conn.close()
 
     return render_template(
         templates.get(modal, "locations/edit.html"),
         location=location,
+        location_trips=location_trips,
         from_country=from_country,
         country_list_state=country_list_state,
         countries=countries,
@@ -973,14 +998,17 @@ def edit_location(location_id):
     )
 
 
-def country_trip_context():
+def trip_modal_context():
     country_id = request.args.get("from_country", type=int)
-    if not country_id:
+    location_id = request.args.get("from_location", type=int)
+    if not (country_id or location_id):
         return {}
     return {
         "from_country": country_id,
+        "from_location": location_id,
         "city_name": request.args.get("city_name") or None,
         "city_page": request.args.get("city_page", type=int),
+        "location_origin_country": request.args.get("location_origin_country", type=int),
     }
 
 
@@ -1008,7 +1036,7 @@ def trip_detail(trip_id):
                 abort(404)
 
             if request.method == "GET" and request.args.get("modal") == "detail":
-                return render_template("trips/_detail.html", trip=trip, country_context=country_trip_context())
+                return render_template("trips/_detail.html", trip=trip, trip_context=trip_modal_context())
 
             if request.method == "POST":
                 action = request.form.get("action", "")
@@ -1444,7 +1472,7 @@ def add_trip():
 @app.route("/trips/<int:trip_id>/edit", methods=["GET", "POST"])
 def edit_trip(trip_id):
     modal = "edit" if request.args.get("modal") == "edit" else None
-    country_context = country_trip_context() if modal else {}
+    trip_context = trip_modal_context() if modal else {}
     conn = get_connection()
     error = None
 
@@ -1503,7 +1531,7 @@ def edit_trip(trip_id):
                     conn.commit()
                     if modal:
                         return redirect(
-                            url_for("trip_detail", trip_id=trip_id, modal="detail", **country_context),
+                            url_for("trip_detail", trip_id=trip_id, modal="detail", **trip_context),
                             code=303,
                         )
                     return redirect("/trips")
@@ -1522,7 +1550,7 @@ def edit_trip(trip_id):
     return render_template(
         "trips/_form.html" if modal else "trips/edit.html",
         trip=trip,
-        country_context=country_context,
+        trip_context=trip_context,
         error=error,
         form_data=form_data,
         modal=modal,

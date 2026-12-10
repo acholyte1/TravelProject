@@ -1,0 +1,37 @@
+<section aria-labelledby="linked-trips-title">
+    <h3 id="linked-trips-title">연결된 여행</h3>
+    {% if linked_trips %}
+    <div class="table-scroll country-detail-table" role="region"
+         aria-labelledby="linked-trips-title" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">여행명</th>
+                    <th scope="col">시작일</th>
+                    <th scope="col">종료일</th>
+                    {% if show_city_stay %}<th scope="col">도시 체류 기간</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for trip in linked_trips %}
+                <tr>
+                    <td><button type="button" class="record-name-button"
+                                data-record-view="{{ url_for('trip_detail', trip_id=trip.trip_id, modal='detail', **trip_link_context) }}">{{ trip.trip_name }}</button></td>
+                    <td>{{ trip.in_date }}</td>
+                    <td>{{ trip.out_date }}</td>
+                    {% if show_city_stay %}
+                    <td>
+                        {% for start, end in trip.city_stays %}
+                        <div>{% if start or end %}{{ start or '—' }} ~ {{ end or '—' }}{% else %}—{% endif %}</div>
+                        {% endfor %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>연결된 여행이 없습니다.</p>
+    {% endif %}
+</section>

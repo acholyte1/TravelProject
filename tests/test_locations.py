@@ -153,10 +153,11 @@ class LocationModalTest(unittest.TestCase):
         self.edit_url = "/locations/1/edit?modal=edit"
         self.add_url = "/locations/add?modal=add"
 
-    def connection(self, records=()):
+    def connection(self, records=(), *, trips=()):
         return FakeConnection(FakeCursor(records, [
             [{"country_id": 1, "country_name": "대한민국"}],
             [{"region_id": 2, "region_name_ko": "아시아"}],
+            list(trips),
         ]))
 
     def test_detail_and_edit_fragments_link_to_each_other(self):
@@ -166,8 +167,11 @@ class LocationModalTest(unittest.TestCase):
             detail = self.client.get(self.detail_url).get_data(as_text=True)
             edit = self.client.get(self.edit_url).get_data(as_text=True)
 
-        for value in ("대한민국", "Seoul", "서울", "여행", "아시아"):
+        for value in ("Seoul", "서울", "여행", "아시아"):
             self.assertIn(f"<dd>{value}</dd>", detail)
+        self.assertIn('<dd><a href="/countries/1/edit?modal=detail&amp;return_location=1"', detail)
+        self.assertIn('return_location=1">대한민국</a></dd>', detail)
+        self.assertIn("연결된 여행이 없습니다.", detail)
         self.assertIn(f'data-record-view="{self.edit_url}">수정</button>', detail)
         self.assertNotIn("뒤로 가기", detail)
         self.assertNotIn("data-record-keep-list", detail)
@@ -178,6 +182,29 @@ class LocationModalTest(unittest.TestCase):
         for html in (detail, edit):
             self.assertLess(html.index("도시명 (한글)"), html.index("도시명 (영문)"))
         self.assertNotIn("<html", edit)
+
+    def test_city_detail_lists_trips_linked_to_that_city(self):
+        trip = {"trip_id": 7, "trip_name": "봄 여행", "in_date": "2026-04-01", "out_date": "2026-04-05"}
+        connection = self.connection([self.location], trips=[
+            dict(trip, location_in="2026-04-01", location_out="2026-04-02"),
+            dict(trip, location_in="2026-04-04", location_out=None),
+        ])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get(self.detail_url + "&from_country=2")
+
+        html = response.get_data(as_text=True)
+        self.assertIn('/trips/7?modal=detail&amp;from_location=1&amp;location_origin_country=2">봄 여행</button>', html)
+        self.assertLess(html.index("</dl>"), html.index("연결된 여행"))
+        self.assertNotIn("연결된 여행이 없습니다.", html)
+        self.assertIn('<th scope="col">도시 체류 기간</th>', html)
+        self.assertEqual(html.count(">봄 여행</button>"), 1)
+        self.assertIn("<div>2026-04-01 ~ 2026-04-02</div>", html)
+        self.assertIn("<div>2026-04-04 ~ —</div>", html)
+        query, params = connection.test_cursor.executions[-1]
+        self.assertIn("tl.location_in, tl.location_out", query)
+        self.assertIn("JOIN trip_location_list tl ON tl.trip_id = t.trip_id", query)
+        self.assertIn("WHERE t.is_deleted = 0 AND tl.location_id = %s", query)
+        self.assertEqual(params, (1,))
 
     def test_modal_edit_returns_updated_detail(self):
         save = self.connection([self.location, {"country_id": 1}, None])

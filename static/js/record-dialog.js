@@ -100,7 +100,10 @@ recordList.addEventListener("click", (event) => {
 
 dialogContent.addEventListener("click", (event) => {
     const button = event.target.closest("[data-record-view]");
-    if (button) showRecordView(button.dataset.recordView, undefined, { focusTab: button.matches("[role='tab']") });
+    if (!button) return;
+    if (button.matches("a") && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+    event.preventDefault();
+    showRecordView(button.dataset.recordView, undefined, { focusTab: button.matches("[role='tab']") });
 });
 
 dialogContent.addEventListener("keydown", (event) => {
