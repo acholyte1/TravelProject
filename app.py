@@ -424,6 +424,10 @@ def edit_country(country_id):
     conn = get_connection()
     error = None
     country_locations = []
+    country_trips = []
+    country_tab = "cities"
+    city_name = ""
+    city_page = city_pages = 1
     country_name_ko = request.form.get("country_name_ko", "").strip() or None
 
     try:
@@ -505,14 +509,49 @@ def edit_country(country_id):
                 form_data = country
 
             if modal == "detail":
+                country_tab = "trips" if request.args.get("country_tab") == "trips" else "cities"
+                city_name = request.args.get("city_name", "").strip()
+                city_page = max(1, request.args.get("city_page", 1, type=int))
+
+            if modal == "detail" and country_tab == "trips":
                 cursor.execute(
                     """
-                    SELECT COALESCE(NULLIF(location_name_ko, ''), location_name) AS location_name
-                    FROM location_list
-                    WHERE country_id = %s
-                    ORDER BY location_name, location_id
+                    SELECT t.trip_name, t.in_date, t.out_date
+                    FROM trip_list t
+                    WHERE t.is_deleted = 0
+                      AND EXISTS (
+                          SELECT 1 FROM trip_country_list tc
+                          WHERE tc.trip_id = t.trip_id AND tc.country_id = %s
+                      )
+                    ORDER BY t.in_date DESC, t.trip_id DESC
                     """,
                     (country_id,),
+                )
+                country_trips = cursor.fetchall()
+            elif modal == "detail":
+                params = (country_id,)
+                name_filter = ""
+                if city_name:
+                    name_filter = "AND (LOCATE(%s, location_name) > 0 OR LOCATE(%s, location_name_ko) > 0)"
+                    params += (city_name, city_name)
+                cursor.execute(
+                    f"SELECT COUNT(*) AS total FROM location_list WHERE country_id = %s {name_filter}",
+                    params,
+                )
+                page_size = 5
+                city_pages = max(1, (cursor.fetchone()["total"] + page_size - 1) // page_size)
+                city_page = min(city_pages, city_page)
+                cursor.execute(
+                    f"""
+                    SELECT location_id,
+                           COALESCE(NULLIF(location_name_ko, ''), location_name) AS location_name,
+                           visit_status, visit_count
+                    FROM location_list
+                    WHERE country_id = %s {name_filter}
+                    ORDER BY location_name, location_id
+                    LIMIT %s OFFSET %s
+                    """,
+                    (*params, page_size, (city_page - 1) * page_size),
                 )
                 country_locations = cursor.fetchall()
 
@@ -535,6 +574,11 @@ def edit_country(country_id):
         template,
         country=country,
         country_locations=country_locations,
+        country_trips=country_trips,
+        country_tab=country_tab,
+        city_name=city_name,
+        city_page=city_page,
+        city_pages=city_pages,
         regions=regions,
         error=error,
         form_data=form_data,
@@ -791,6 +835,13 @@ def edit_location(location_id):
     templates = {"detail": "locations/_detail.html", "edit": "locations/_form.html"}
     if modal not in templates:
         modal = None
+    from_country = request.args.get("from_country", type=int) if modal else None
+    country_list_state = {}
+    if from_country:
+        country_list_state = {
+            "city_name": request.args.get("city_name") or None,
+            "city_page": request.args.get("city_page", type=int),
+        }
     conn = get_connection()
     error = None
 
@@ -868,7 +919,11 @@ def edit_location(location_id):
                         conn.commit()
                         if modal == "edit":
                             return redirect(
-                                url_for("edit_location", location_id=location_id, modal="detail"),
+                                url_for(
+                                    "edit_location", location_id=location_id,
+                                    modal="detail", from_country=from_country,
+                                    **country_list_state,
+                                ),
                                 code=303,
                             )
                         return redirect("/locations")
@@ -908,6 +963,8 @@ def edit_location(location_id):
     return render_template(
         templates.get(modal, "locations/edit.html"),
         location=location,
+        from_country=from_country,
+        country_list_state=country_list_state,
         countries=countries,
         regions=regions,
         error=error,

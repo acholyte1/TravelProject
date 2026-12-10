@@ -1,0 +1,46 @@
+<section aria-labelledby="country-locations-title">
+    <h3 id="country-locations-title">등록된 도시</h3>
+    <form class="country-city-search" method="get"
+          action="{{ url_for('edit_country', country_id=country.country_id) }}" data-record-filter>
+        <input type="hidden" name="modal" value="detail">
+        <label for="country-city-name">도시명 검색</label>
+        <input type="search" id="country-city-name" name="city_name" value="{{ city_name }}"
+               placeholder="한글명 또는 영문명">
+        <button type="submit" class="admin-button admin-button--secondary">검색</button>
+    </form>
+    {% if country_locations %}
+    <div class="table-scroll country-detail-table" role="region"
+         aria-labelledby="country-locations-title" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">도시명</th>
+                    <th scope="col">방문 상태</th>
+                    <th scope="col">방문 횟수</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for location in country_locations %}
+                <tr>
+                    <td><button type="button" class="record-name-button"
+                                data-record-view="{{ url_for('edit_location', location_id=location.location_id, modal='detail', from_country=country.country_id, city_name=city_name or none, city_page=city_page if city_page > 1 else none) }}">{{ location.location_name }}</button></td>
+                    <td>{{ visit_status_labels.get(location.visit_status, location.visit_status or '') }}</td>
+                    <td>{{ location.visit_count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>{{ '검색 조건에 맞는 도시가 없습니다.' if city_name else '등록된 도시가 없습니다.' }}</p>
+    {% endif %}
+    {% if city_pages > 1 %}
+    <nav class="country-city-pages" aria-label="등록된 도시 페이지">
+        <button type="button" class="admin-button admin-button--secondary admin-button--compact"
+                {% if city_page == 1 %}disabled{% else %}data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail', city_name=city_name or none, city_page=city_page - 1) }}"{% endif %}>이전</button>
+        <span>{{ city_page }} / {{ city_pages }}</span>
+        <button type="button" class="admin-button admin-button--secondary admin-button--compact"
+                {% if city_page == city_pages %}disabled{% else %}data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail', city_name=city_name or none, city_page=city_page + 1) }}"{% endif %}>다음</button>
+    </nav>
+    {% endif %}
+</section>

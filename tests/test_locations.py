@@ -169,6 +169,8 @@ class LocationModalTest(unittest.TestCase):
         for value in ("대한민국", "Seoul", "서울", "여행", "아시아"):
             self.assertIn(f"<dd>{value}</dd>", detail)
         self.assertIn(f'data-record-view="{self.edit_url}">수정</button>', detail)
+        self.assertNotIn("뒤로 가기", detail)
+        self.assertNotIn("data-record-keep-list", detail)
         self.assertIn(f'action="{self.edit_url}" data-record-title="도시 수정"', edit)
         self.assertIn('data-name-check="/locations/1/edit/check-name"', edit)
         self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
@@ -187,6 +189,34 @@ class LocationModalTest(unittest.TestCase):
         self.assertEqual(response.history[0].status_code, 303)
         self.assertEqual(response.history[0].location, self.detail_url)
         self.assertIn("<dd>부산</dd>", response.get_data(as_text=True))
+
+    def test_city_opened_from_country_keeps_return_path_through_edit_and_save(self):
+        detail_url = f"{self.detail_url}&from_country=1&city_name=Busan&city_page=2"
+        edit_url = f"{self.edit_url}&from_country=1&city_name=Busan&city_page=2"
+        return_url = "/countries/1/edit?modal=detail&amp;city_name=Busan&amp;city_page=2"
+        save = self.connection([self.location, {"country_id": 2}, None])
+        updated = dict(self.location, country_id=2, location_name_ko="부산", visit_count=3)
+        with patch("app.get_connection", side_effect=[
+            self.connection([self.location]), self.connection([self.location]),
+            save, self.connection([updated]),
+        ]):
+            detail = self.client.get(detail_url).get_data(as_text=True)
+            edit = self.client.get(edit_url).get_data(as_text=True)
+            response = self.client.post(
+                edit_url, data=dict(self.form, country_id="2"), follow_redirects=True,
+            )
+
+        self.assertIn('data-record-title="도시 상세" data-record-keep-list', detail)
+        self.assertIn(f'data-record-view="{edit_url.replace("&", "&amp;")}">수정</button>', detail)
+        self.assertIn(f'data-record-view="{return_url}">뒤로 가기</button>', detail)
+        self.assertIn(f'action="{edit_url.replace("&", "&amp;")}"', edit)
+        self.assertIn(f'data-record-view="{detail_url.replace("&", "&amp;")}">취소</button>', edit)
+        self.assertEqual(response.history[0].status_code, 303)
+        self.assertEqual(response.history[0].location, detail_url)
+        self.assertTrue(save.committed)
+        updated_html = response.get_data(as_text=True)
+        self.assertIn("<dd>부산</dd>", updated_html)
+        self.assertIn(f'data-record-view="{return_url}">뒤로 가기</button>', updated_html)
 
     def test_modal_add_returns_created_detail(self):
         save = self.connection([{"country_id": 1}, None])

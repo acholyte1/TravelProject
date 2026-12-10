@@ -14,7 +14,11 @@
     <dt>대륙</dt>
     <dd>{% for region in regions if region.region_id == location.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
 </dl>
-<div class="record-dialog-actions">
+<div class="record-dialog-actions" data-record-title="도시 상세"{% if from_country %} data-record-keep-list{% endif %}>
     <button type="button" class="admin-button admin-button--primary"
-            data-record-view="{{ url_for('edit_location', location_id=location.location_id, modal='edit') }}">수정</button>
+            data-record-view="{{ url_for('edit_location', location_id=location.location_id, modal='edit', from_country=from_country, **country_list_state) }}">수정</button>
+    {% if from_country %}
+    <button type="button" class="admin-button admin-button--secondary"
+            data-record-view="{{ url_for('edit_country', country_id=from_country, modal='detail', **country_list_state) }}">뒤로 가기</button>
+    {% endif %}
 </div>

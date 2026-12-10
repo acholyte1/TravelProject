@@ -67,6 +67,11 @@ html:has(#record-dialog[open]) { overflow: hidden; }
 }
 .name-check-status { display: block; color: var(--muted); }
 .name-check-status[data-duplicate] { color: #b91c1c; }
+#record-dialog .country-detail-table { max-height: 16rem; margin: 0 0 16px; }
+.country-detail-tabs { display: flex; gap: 8px; }
+.country-city-search, .country-city-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
+#record-dialog .country-city-search input { width: auto; min-width: 0; flex: 1 1 140px; }
+.country-city-pages button:disabled { opacity: .5; cursor: default; }
 .archive-main .admin-button--neutral { border-color: #9ca39d; color: #4d574f !important; }
 .archive-main .admin-button--danger { border-color: #b91c1c; color: #b91c1c !important; }
 .archive-main .admin-button--compact { min-height: 32px; padding: 6px 12px; font-size: 13px; }

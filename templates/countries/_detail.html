@@ -12,18 +12,21 @@
     <dt>대륙</dt>
     <dd>{% for region in regions if region.region_id == country.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
 </dl>
-<section aria-labelledby="country-locations-title">
-    <h3 id="country-locations-title">등록된 도시</h3>
-    {% if country_locations %}
-    <ul>
-        {% for location in country_locations %}
-        <li>{{ location.location_name }}</li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p>등록된 도시가 없습니다.</p>
-    {% endif %}
-</section>
+<div class="country-detail-tabs" role="tablist" aria-label="국가 관련 기록">
+    {% for value, label in [("cities", "도시"), ("trips", "여행")] %}
+    <button type="button" class="admin-button {{ 'admin-button--primary' if country_tab == value else 'admin-button--secondary' }}"
+            role="tab" id="country-tab-{{ value }}" aria-controls="country-panel-{{ value }}"
+            aria-selected="{{ 'true' if country_tab == value else 'false' }}"
+            tabindex="{{ 0 if country_tab == value else -1 }}"
+            data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail', country_tab=value, city_name=city_name or none, city_page=city_page if city_page > 1 else none) }}">{{ label }}</button>
+    {% endfor %}
+</div>
+<div role="tabpanel" id="country-panel-cities" aria-labelledby="country-tab-cities"{% if country_tab != "cities" %} hidden{% endif %}>
+    {% if country_tab == "cities" %}{% include "countries/_cities.html" %}{% endif %}
+</div>
+<div role="tabpanel" id="country-panel-trips" aria-labelledby="country-tab-trips"{% if country_tab != "trips" %} hidden{% endif %}>
+    {% if country_tab == "trips" %}{% include "countries/_trips.html" %}{% endif %}
+</div>
 <div class="record-dialog-actions">
     <button type="button" class="admin-button admin-button--primary"
             data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='edit') }}">수정</button>

@@ -31,8 +31,10 @@ class CountryModalTest(unittest.TestCase):
             "region_id": "2",
         }
 
-    def connection(self, records, *, locations=None):
+    def connection(self, records, *, locations=None, total=None):
         results = [self.regions] if locations is None else [locations, self.regions]
+        if locations is not None:
+            records = [*records, {"total": len(locations) if total is None else total}]
         return FakeConnection(FakeCursor(records, results))
 
     def test_list_opens_country_detail_and_keeps_search_and_sort(self):
@@ -79,21 +81,88 @@ class CountryModalTest(unittest.TestCase):
 
     def test_detail_lists_only_cities_belonging_to_country(self):
         connection = self.connection([self.country], locations=[
-            {"location_name": "Osaka"},
-            {"location_name": "도쿄"},
+            {"location_id": 6, "location_name": "Osaka", "visit_status": "WANT", "visit_count": 0},
+            {"location_id": 7, "location_name": "도쿄", "visit_status": "TRIP", "visit_count": 3},
         ])
         with patch("app.get_connection", return_value=connection):
             response = self.client.get(self.detail_url)
 
         self.assertEqual(response.status_code, 200)
         html = response.get_data(as_text=True)
-        self.assertIn("<li>Osaka</li>", html)
-        self.assertIn("<li>도쿄</li>", html)
+        self.assertIn("<table>", html)
+        self.assertIn('role="tablist" aria-label="국가 관련 기록"', html)
+        self.assertIn('id="country-panel-trips" aria-labelledby="country-tab-trips" hidden', html)
+        self.assertIn('<th scope="col">도시명</th>', html)
+        self.assertIn('<th scope="col">방문 상태</th>', html)
+        self.assertIn('<th scope="col">방문 횟수</th>', html)
+        self.assertIn('/locations/6/edit?modal=detail&amp;from_country=1">Osaka</button>', html)
+        self.assertIn('/locations/7/edit?modal=detail&amp;from_country=1">도쿄</button>', html)
+        self.assertIn("<td>방문 희망</td>", html)
+        self.assertIn("<td>3</td>", html)
         self.assertNotIn("등록된 도시가 없습니다.", html)
-        query, params = connection.test_cursor.executions[1]
+        query, params = connection.test_cursor.executions[2]
         self.assertIn("COALESCE(NULLIF(location_name_ko, ''), location_name)", query)
         self.assertIn("FROM location_list WHERE country_id = %s ORDER BY location_name, location_id", query)
+        self.assertIn("LIMIT %s OFFSET %s", query)
+        self.assertEqual(params, (1, 5, 0))
+
+    def test_detail_searches_both_names_and_keeps_search_in_page_links(self):
+        connection = self.connection([self.country], locations=[
+            {"location_id": 7, "location_name": "도쿄", "visit_status": "TRIP", "visit_count": 3},
+        ], total=6)
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get("/countries/1/edit", query_string={
+                "modal": "detail", "city_name": " Tokyo ", "city_page": 20,
+            })
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('name="city_name" value="Tokyo"', html)
+        self.assertIn("<span>2 / 2</span>", html)
+        self.assertIn("city_name=Tokyo&amp;city_page=1", html)
+        self.assertIn("from_country=1&amp;city_name=Tokyo&amp;city_page=2", html)
+        count, page = connection.test_cursor.executions[1:3]
+        for sql, _ in (count, page):
+            self.assertIn("LOCATE(%s, location_name) > 0 OR LOCATE(%s, location_name_ko) > 0", sql)
+        self.assertEqual(count[1], (1, "Tokyo", "Tokyo"))
+        self.assertEqual(page[1], (1, "Tokyo", "Tokyo", 5, 5))
+
+    def test_detail_keeps_search_when_no_cities_match(self):
+        connection = self.connection([self.country], locations=[])
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get(self.detail_url + "&city_name=Missing")
+
+        html = response.get_data(as_text=True)
+        self.assertIn("검색 조건에 맞는 도시가 없습니다.", html)
+        self.assertIn('name="city_name" value="Missing"', html)
+        self.assertNotIn('aria-label="등록된 도시 페이지"', html)
+
+    def test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state(self):
+        cursor = FakeCursor([self.country], [[
+            {"trip_name": "봄 여행", "in_date": "2026-04-01", "out_date": "2026-04-05"},
+        ], self.regions])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get(self.detail_url + "&country_tab=trips&city_name=Tokyo&city_page=2")
+
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        self.assertIn("<td>봄 여행</td>", html)
+        self.assertIn("<td>2026-04-01</td>", html)
+        self.assertIn("<td>2026-04-05</td>", html)
+        self.assertIn("country_tab=cities&amp;city_name=Tokyo&amp;city_page=2", html)
+        self.assertIn('id="country-panel-cities" aria-labelledby="country-tab-cities" hidden', html)
+        query, params = cursor.executions[1]
+        self.assertIn("WHERE t.is_deleted = 0 AND EXISTS", query)
+        self.assertIn("FROM trip_country_list tc WHERE tc.trip_id = t.trip_id AND tc.country_id = %s", query)
         self.assertEqual(params, (1,))
+        self.assertFalse(any("location_list" in sql for sql, _ in cursor.executions))
+
+    def test_trips_tab_shows_empty_state(self):
+        cursor = FakeCursor([self.country], [[], self.regions])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get(self.detail_url + "&country_tab=trips")
+
+        self.assertIn("연결된 여행이 없습니다.", response.get_data(as_text=True))
 
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
         connection = self.connection([{"acquired": 1}, self.country, None])

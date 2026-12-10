@@ -1,0 +1,28 @@
+<section aria-labelledby="country-trips-title">
+    <h3 id="country-trips-title">연결된 여행</h3>
+    {% if country_trips %}
+    <div class="table-scroll country-detail-table" role="region"
+         aria-labelledby="country-trips-title" tabindex="0">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">여행명</th>
+                    <th scope="col">시작일</th>
+                    <th scope="col">종료일</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trip in country_trips %}
+                <tr>
+                    <td>{{ trip.trip_name }}</td>
+                    <td>{{ trip.in_date }}</td>
+                    <td>{{ trip.out_date }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>연결된 여행이 없습니다.</p>
+    {% endif %}
+</section>

@@ -28,7 +28,7 @@ async function refreshRecordList() {
     window.scrollTo(scrollX, scrollY);
 }
 
-async function showRecordView(url, formData) {
+async function showRecordView(url, formData, { focusTab = false } = {}) {
     if (loading) return;
 
     loading = true;
@@ -47,17 +47,21 @@ async function showRecordView(url, formData) {
         recordDialog.append(closeButton);
         dialogContent.innerHTML = html;
         const form = dialogContent.querySelector("form[data-record-title]");
+        const actions = dialogContent.querySelector(".record-dialog-actions");
         if (!deleted) {
-            dialogContent.querySelector(".record-dialog-actions").append(closeButton);
-            dialogTitle.textContent = form ? form.dataset.recordTitle : recordDialog.dataset.detailTitle;
-            const focusTarget = dialogContent.querySelector("[role='alert'], input[type='text'], button");
-            if (focusTarget) focusTarget.focus();
+            actions.append(closeButton);
+            dialogTitle.textContent = form?.dataset.recordTitle || actions.dataset.recordTitle ||
+                recordDialog.dataset.detailTitle;
+            recordDialog.scrollTop = 0;
+            const focusSelector = focusTab ? "[role='tab'][aria-selected='true']" : "[role='alert'], input[type='text']";
+            const focusTarget = dialogContent.querySelector(focusSelector) || dialogTitle;
+            focusTarget.focus();
         } else {
             closeButton.focus();
         }
         showStatus("");
 
-        if (formData && !form) {
+        if (formData && !form && !actions?.hasAttribute("data-record-keep-list")) {
             try {
                 await refreshRecordList();
                 if (deleted) recordDialog.close();
@@ -96,13 +100,33 @@ recordList.addEventListener("click", (event) => {
 
 dialogContent.addEventListener("click", (event) => {
     const button = event.target.closest("[data-record-view]");
-    if (button) showRecordView(button.dataset.recordView);
+    if (button) showRecordView(button.dataset.recordView, undefined, { focusTab: button.matches("[role='tab']") });
+});
+
+dialogContent.addEventListener("keydown", (event) => {
+    const tab = event.target.closest("[role='tab']");
+    if (!tab || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+
+    event.preventDefault();
+    const tabs = Array.from(tab.closest("[role='tablist']").querySelectorAll("[role='tab']"));
+    const current = tabs.indexOf(tab);
+    const direction = event.key === "ArrowLeft" ? -1 : 1;
+    let next = (current + direction + tabs.length) % tabs.length;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = tabs.length - 1;
+    if (next !== current) tabs[next].click();
 });
 
 dialogContent.addEventListener("submit", (event) => {
     event.preventDefault();
     if (loading) return;
     const form = event.target;
+    if (form.hasAttribute("data-record-filter")) {
+        const url = new URL(form.action);
+        url.search = new URLSearchParams(new FormData(form)).toString();
+        showRecordView(url);
+        return;
+    }
     const confirmation = form.dataset.recordConfirm;
     if (confirmation && !window.confirm(confirmation)) return;
     showRecordView(form.action, new FormData(form));
