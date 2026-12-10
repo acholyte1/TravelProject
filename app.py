@@ -516,7 +516,7 @@ def edit_country(country_id):
             if modal == "detail" and country_tab == "trips":
                 cursor.execute(
                     """
-                    SELECT t.trip_name, t.in_date, t.out_date
+                    SELECT t.trip_id, t.trip_name, t.in_date, t.out_date
                     FROM trip_list t
                     WHERE t.is_deleted = 0
                       AND EXISTS (
@@ -973,6 +973,17 @@ def edit_location(location_id):
     )
 
 
+def country_trip_context():
+    country_id = request.args.get("from_country", type=int)
+    if not country_id:
+        return {}
+    return {
+        "from_country": country_id,
+        "city_name": request.args.get("city_name") or None,
+        "city_page": request.args.get("city_page", type=int),
+    }
+
+
 @app.route("/trips/<int:trip_id>", methods=["GET", "POST"])
 def trip_detail(trip_id):
     conn = get_connection()
@@ -997,7 +1008,7 @@ def trip_detail(trip_id):
                 abort(404)
 
             if request.method == "GET" and request.args.get("modal") == "detail":
-                return render_template("trips/_detail.html", trip=trip)
+                return render_template("trips/_detail.html", trip=trip, country_context=country_trip_context())
 
             if request.method == "POST":
                 action = request.form.get("action", "")
@@ -1433,6 +1444,7 @@ def add_trip():
 @app.route("/trips/<int:trip_id>/edit", methods=["GET", "POST"])
 def edit_trip(trip_id):
     modal = "edit" if request.args.get("modal") == "edit" else None
+    country_context = country_trip_context() if modal else {}
     conn = get_connection()
     error = None
 
@@ -1490,7 +1502,10 @@ def edit_trip(trip_id):
                     )
                     conn.commit()
                     if modal:
-                        return redirect(url_for("trip_detail", trip_id=trip_id, modal="detail"), code=303)
+                        return redirect(
+                            url_for("trip_detail", trip_id=trip_id, modal="detail", **country_context),
+                            code=303,
+                        )
                     return redirect("/trips")
 
                 form_data = {
@@ -1507,6 +1522,7 @@ def edit_trip(trip_id):
     return render_template(
         "trips/_form.html" if modal else "trips/edit.html",
         trip=trip,
+        country_context=country_context,
         error=error,
         form_data=form_data,
         modal=modal,

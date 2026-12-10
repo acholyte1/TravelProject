@@ -14,7 +14,8 @@
             <tbody>
                 {% for trip in country_trips %}
                 <tr>
-                    <td>{{ trip.trip_name }}</td>
+                    <td><button type="button" class="record-name-button"
+                                data-record-view="{{ url_for('trip_detail', trip_id=trip.trip_id, modal='detail', from_country=country.country_id, city_name=city_name or none, city_page=city_page if city_page > 1 else none) }}">{{ trip.trip_name }}</button></td>
                     <td>{{ trip.in_date }}</td>
                     <td>{{ trip.out_date }}</td>
                 </tr>

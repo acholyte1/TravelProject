@@ -209,11 +209,38 @@ class TripModalTest(unittest.TestCase):
         self.assertIn('href="/trips/7">방문 국가 관리</a>', detail)
         self.assertIn('action="/trips/7/delete?modal=delete"', detail)
         self.assertIn('data-record-confirm="이 여행 기록을 삭제하시겠습니까?"', detail)
+        self.assertNotIn("뒤로 가기", detail)
         self.assertEqual(len(detail_cursor.executions), 1)
         self.assertIn(f'action="{self.edit_url}" data-record-title="여행 수정"', edit)
         self.assertIn('<button type="submit" class="admin-button admin-button--primary">저장</button>', edit)
         self.assertIn(f'data-record-view="{self.detail_url}">취소</button>', edit)
         self.assertNotIn("<html", edit)
+
+    def test_trip_opened_from_country_returns_to_trips_tab_through_edit(self):
+        context = "from_country=1&city_name=Tokyo&city_page=2"
+        detail_url = f"{self.detail_url}&{context}"
+        edit_url = f"{self.edit_url}&{context}"
+        back_path = "/countries/1/edit?modal=detail&amp;country_tab=trips&amp;city_name=Tokyo&amp;city_page=2"
+        save = FakeConnection(FakeCursor(fetchone_result=self.trip))
+        updated = dict(self.trip, trip_name="New Name")
+        with patch("app.get_connection", side_effect=[
+            FakeConnection(FakeCursor(fetchone_result=self.trip)),
+            FakeConnection(FakeCursor(fetchone_result=self.trip)),
+            save, FakeConnection(FakeCursor(fetchone_result=updated)),
+        ]):
+            detail = self.client.get(detail_url).text
+            edit = self.client.get(edit_url).text
+            result = self.client.post(edit_url, data=self.form, follow_redirects=True)
+
+        self.assertIn('data-record-title="여행 상세" data-record-keep-list', detail)
+        self.assertIn(f'data-record-view="{edit_url.replace("&", "&amp;")}">수정</button>', detail)
+        self.assertIn(f'data-record-view="{back_path}">뒤로 가기</button>', detail)
+        self.assertIn(f'action="{edit_url.replace("&", "&amp;")}"', edit)
+        self.assertIn(f'data-record-view="{detail_url.replace("&", "&amp;")}">취소</button>', edit)
+        self.assertTrue(save.committed)
+        self.assertEqual(result.history[0].location, detail_url)
+        self.assertIn("<dd>New Name</dd>", result.text)
+        self.assertIn(f'data-record-view="{back_path}">뒤로 가기</button>', result.text)
 
     def test_modal_add_and_edit_redirect_to_saved_detail(self):
         for url, current_trip in ((self.add_url, None), (self.edit_url, self.trip)):

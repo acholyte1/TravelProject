@@ -139,14 +139,14 @@ class CountryModalTest(unittest.TestCase):
 
     def test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state(self):
         cursor = FakeCursor([self.country], [[
-            {"trip_name": "봄 여행", "in_date": "2026-04-01", "out_date": "2026-04-05"},
+            {"trip_id": 7, "trip_name": "봄 여행", "in_date": "2026-04-01", "out_date": "2026-04-05"},
         ], self.regions])
         with patch("app.get_connection", return_value=FakeConnection(cursor)):
             response = self.client.get(self.detail_url + "&country_tab=trips&city_name=Tokyo&city_page=2")
 
         self.assertEqual(response.status_code, 200)
         html = response.get_data(as_text=True)
-        self.assertIn("<td>봄 여행</td>", html)
+        self.assertIn('/trips/7?modal=detail&amp;from_country=1&amp;city_name=Tokyo&amp;city_page=2">봄 여행</button>', html)
         self.assertIn("<td>2026-04-01</td>", html)
         self.assertIn("<td>2026-04-05</td>", html)
         self.assertIn("country_tab=cities&amp;city_name=Tokyo&amp;city_page=2", html)
