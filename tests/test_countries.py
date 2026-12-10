@@ -192,10 +192,36 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(redirect.location).query), {"modal": ["detail"]})
         self.assertTrue(connection.committed)
         self.assertIn("UPDATE country_list", connection.test_cursor.executions[-1][0])
-        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", 3, "2", 1))
+        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", 3, "N", "2", 1))
         html = response.get_data(as_text=True)
         self.assertIn("<dd>체류</dd>", html)
         self.assertIn("<dd>3</dd>", html)
+
+    def test_unlimited_country_edit_preserves_null(self):
+        country = dict(self.country, visit_count=None, unlimited_visit_yn="Y")
+        with patch("app.get_connection", return_value=self.connection([country])):
+            html = self.client.get(self.edit_url).get_data(as_text=True)
+        self.assertIn('name="unlimited_visit_yn" value="Y" checked', html)
+        self.assertIn('step="1" disabled', html)
+        connection = self.connection([{"acquired": 1}, country, None])
+        data = dict(self.form, unlimited_visit_yn="Y")
+        del data["visit_count"]
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post(self.edit_url, data=data)
+        self.assertEqual(response.status_code, 303)
+        self.assertEqual(connection.test_cursor.executions[-1][1],
+                         ("Japan", "일본", "STAY", None, "Y", "2", 1))
+        self.assertTrue(connection.committed)
+
+    def test_invalid_visit_count_does_not_write(self):
+        for value in ("-1", "-2", "abc", "1.5", "", "2147483648"):
+            with self.subTest(value=value):
+                connection = self.connection([])
+                with patch("app.get_connection", return_value=connection):
+                    response = self.client.post(self.add_url, data=dict(self.form, visit_count=value))
+                self.assertIn("방문 횟수는 0 이상의 정수", response.get_data(as_text=True))
+                self.assertFalse(connection.committed)
+                self.assertFalse(any("INSERT" in sql for sql, _ in connection.test_cursor.executions))
 
     def test_duplicate_keeps_modal_form_and_submitted_values(self):
         connection = self.connection([{"acquired": 1}, self.country, {"country_id": 3}])

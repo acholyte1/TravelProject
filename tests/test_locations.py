@@ -95,7 +95,7 @@ class LocationRoutesTest(unittest.TestCase):
         query, params = cursor.executions[2]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", query)
-        self.assertEqual(params, (1, "Seoul", "서울", "TRIP", 2, "1"))
+        self.assertEqual(params, (1, "Seoul", "서울", "TRIP", 2, "N", "1"))
         self.assertTrue(connection.committed)
 
     def test_edit_location_loads_and_updates_korean_name(self):
@@ -129,7 +129,7 @@ class LocationRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", select_query)
         self.assertIn("location_name_ko = %s", update_query)
-        self.assertEqual(params, (1, "Busan", "부산", "STAY", 3, "1", 1))
+        self.assertEqual(params, (1, "Busan", "부산", "STAY", 3, "N", "1", 1))
         self.assertTrue(connection.committed)
 
 
@@ -205,6 +205,25 @@ class LocationModalTest(unittest.TestCase):
         self.assertIn("JOIN trip_location_list tl ON tl.trip_id = t.trip_id", query)
         self.assertIn("WHERE t.is_deleted = 0 AND tl.location_id = %s", query)
         self.assertEqual(params, (1,))
+
+    def test_unlimited_location_edit_and_release(self):
+        location = dict(self.location, visit_count=None, unlimited_visit_yn="Y")
+        with patch("app.get_connection", return_value=self.connection([location])):
+            html = self.client.get(self.edit_url).get_data(as_text=True)
+        self.assertIn('name="unlimited_visit_yn" value="Y" checked', html)
+        self.assertIn('step="1" disabled', html)
+        for flag, count in (("Y", None), ("N", 3)):
+            with self.subTest(flag=flag):
+                save = self.connection([location, {"country_id": 1}, None])
+                data = dict(self.form, unlimited_visit_yn=flag)
+                if count is None:
+                    del data["visit_count"]
+                with patch("app.get_connection", return_value=save):
+                    response = self.client.post(self.edit_url, data=data)
+                self.assertEqual(response.status_code, 303)
+                self.assertTrue(save.committed)
+                self.assertEqual(save.test_cursor.executions[-1][1],
+                                 (1, "Busan", "부산", "STAY", count, flag, "2", 1))
 
     def test_modal_edit_returns_updated_detail(self):
         save = self.connection([self.location, {"country_id": 1}, None])

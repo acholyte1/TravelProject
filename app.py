@@ -30,6 +30,22 @@ def page_error(error):
     return response
 
 
+def parse_visit_count(form):
+    unlimited = form.get("unlimited_visit_yn", "N")
+    raw = form.get("visit_count", "")
+    if unlimited == "Y":
+        return None, "Y", None
+    if unlimited != "N":
+        return raw, unlimited, "무제한 방문 여부를 확인해 주세요."
+    try:
+        count = int(raw)
+        if not 0 <= count <= 2147483647:
+            raise ValueError
+    except (ValueError, TypeError):
+        return raw, unlimited, "방문 횟수는 0 이상의 정수로 입력해 주세요."
+    return count, unlimited, None
+
+
 def parse_date(value):
     if not value:
         return None
@@ -177,7 +193,8 @@ def travel_search():
                     country_name,
                     region_name,
                     visit_status,
-                    visit_count
+                    visit_count,
+                    unlimited_visit_yn
                 FROM (
                     SELECT
                         c.country_id AS id,
@@ -188,7 +205,8 @@ def travel_search():
                         c.country_name AS country_name_en,
                         r.region_name_ko AS region_name,
                         c.visit_status AS visit_status,
-                        c.visit_count AS visit_count
+                        c.visit_count AS visit_count,
+                        c.unlimited_visit_yn AS unlimited_visit_yn
                     FROM country_list c
                     LEFT JOIN region_list r
                         ON c.region_id = r.region_id
@@ -204,7 +222,8 @@ def travel_search():
                         c.country_name AS country_name_en,
                         COALESCE(lr.region_name_ko, cr.region_name_ko) AS region_name,
                         l.visit_status AS visit_status,
-                        l.visit_count AS visit_count
+                        l.visit_count AS visit_count,
+                        l.unlimited_visit_yn AS unlimited_visit_yn
                     FROM location_list l
                     INNER JOIN country_list c
                         ON l.country_id = c.country_id
@@ -293,6 +312,8 @@ def countries():
                     COALESCE(NULLIF(country_name_ko, ''), country_name) AS country_name,
                     visit_status,
                     visit_count,
+                    (SELECT c.unlimited_visit_yn FROM country_list c
+                     WHERE c.country_id = country_region_view.country_id) AS unlimited_visit_yn,
                     region_id,
                     region_name_ko AS region_name
                 FROM country_region_view
@@ -364,10 +385,11 @@ def add_country():
                 country_name = request.form["country_name"].strip()
                 country_name_ko = request.form.get("country_name_ko", "").strip() or None
                 visit_status = request.form["visit_status"]
-                visit_count = int(request.form.get("visit_count") or 0)
+                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                error = error or count_error
                 region_id = request.form.get("region_id") or None
 
-                if country_name_ko and not lock_country_names(cursor):
+                if error is None and country_name_ko and not lock_country_names(cursor):
                     error = "다른 국가를 등록 중입니다. 잠시 후 다시 시도해 주세요."
 
                 if error is None and country_name_exists(cursor, country_name, country_name_ko):
@@ -378,11 +400,11 @@ def add_country():
                         cursor.execute(
                             """
                             INSERT INTO country_list
-                                (country_name, country_name_ko, visit_status, visit_count, region_id)
+                                (country_name, country_name_ko, visit_status, visit_count, unlimited_visit_yn, region_id)
                             VALUES
-                                (%s, %s, %s, %s, %s)
+                                (%s, %s, %s, %s, %s, %s)
                             """,
-                            (country_name, country_name_ko, visit_status, visit_count, region_id),
+                            (country_name, country_name_ko, visit_status, visit_count, unlimited_visit_yn, region_id),
                         )
                         if modal:
                             detail_url = url_for(
@@ -444,6 +466,7 @@ def edit_country(country_id):
                     country_name_ko,
                     visit_status,
                     visit_count,
+                    unlimited_visit_yn,
                     region_id
                 FROM country_list
                 WHERE country_id = %s
@@ -458,7 +481,8 @@ def edit_country(country_id):
             if request.method == "POST":
                 country_name = request.form["country_name"].strip()
                 visit_status = request.form["visit_status"]
-                visit_count = int(request.form.get("visit_count") or 0)
+                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if error is None and country_name_exists(cursor, country_name, country_name_ko, country_id):
@@ -474,6 +498,7 @@ def edit_country(country_id):
                                 country_name_ko = %s,
                                 visit_status = %s,
                                 visit_count = %s,
+                                unlimited_visit_yn = %s,
                                 region_id = %s
                             WHERE country_id = %s
                             """,
@@ -482,6 +507,7 @@ def edit_country(country_id):
                                 country_name_ko,
                                 visit_status,
                                 visit_count,
+                                unlimited_visit_yn,
                                 region_id,
                                 country_id,
                             ),
@@ -504,6 +530,7 @@ def edit_country(country_id):
                     "country_name_ko": country_name_ko or "",
                     "visit_status": visit_status,
                     "visit_count": visit_count,
+                    "unlimited_visit_yn": unlimited_visit_yn,
                     "region_id": region_id,
                 }
             else:
@@ -549,7 +576,7 @@ def edit_country(country_id):
                     f"""
                     SELECT location_id,
                            COALESCE(NULLIF(location_name_ko, ''), location_name) AS location_name,
-                           visit_status, visit_count
+                           visit_status, visit_count, unlimited_visit_yn
                     FROM location_list
                     WHERE country_id = %s {name_filter}
                     ORDER BY location_name, location_id
@@ -680,6 +707,7 @@ def locations():
                     COALESCE(NULLIF(c.location_name_ko, ''), c.location_name) AS location_name,
                     c.visit_status,
                     c.visit_count,
+                    c.unlimited_visit_yn,
                     c.region_id,
                     r.region_name_ko AS region_name
                 FROM location_list c
@@ -758,7 +786,8 @@ def add_location():
                 location_name = request.form.get("location_name", "").strip()
                 location_name_ko = request.form.get("location_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                visit_count = int(request.form.get("visit_count") or 0)
+                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if (
@@ -767,7 +796,7 @@ def add_location():
                     or visit_status not in {"TRIP", "STAY", "WANT"}
                 ):
                     error = "국가, 도시명, 방문 상태를 입력해 주세요."
-                else:
+                elif error is None:
                     cursor.execute(
                         "SELECT country_id FROM country_list WHERE country_id = %s FOR UPDATE",
                         (int(country_id),),
@@ -782,8 +811,8 @@ def add_location():
                             """
                             INSERT INTO location_list
                                 (country_id, location_name, location_name_ko,
-                                 visit_status, visit_count, region_id)
-                            VALUES (%s, %s, %s, %s, %s, %s)
+                                 visit_status, visit_count, unlimited_visit_yn, region_id)
+                            VALUES (%s, %s, %s, %s, %s, %s, %s)
                             """,
                             (
                                 int(country_id),
@@ -791,6 +820,7 @@ def add_location():
                                 location_name_ko,
                                 visit_status,
                                 visit_count,
+                                unlimited_visit_yn,
                                 region_id,
                             ),
                         )
@@ -863,6 +893,7 @@ def edit_location(location_id):
                     location_name_ko,
                     visit_status,
                     visit_count,
+                    unlimited_visit_yn,
                     region_id
                 FROM location_list
                 WHERE location_id = %s
@@ -879,7 +910,8 @@ def edit_location(location_id):
                 location_name = request.form.get("location_name", "").strip()
                 location_name_ko = request.form.get("location_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                visit_count = int(request.form.get("visit_count") or 0)
+                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if (
@@ -888,7 +920,7 @@ def edit_location(location_id):
                     or visit_status not in {"TRIP", "STAY", "WANT"}
                 ):
                     error = "국가, 도시명, 방문 상태를 입력해 주세요."
-                else:
+                elif error is None:
                     cursor.execute(
                         "SELECT country_id FROM country_list WHERE country_id = %s FOR UPDATE",
                         (int(country_id),),
@@ -910,6 +942,7 @@ def edit_location(location_id):
                                 location_name_ko = %s,
                                 visit_status = %s,
                                 visit_count = %s,
+                                unlimited_visit_yn = %s,
                                 region_id = %s
                             WHERE location_id = %s
                             """,
@@ -919,6 +952,7 @@ def edit_location(location_id):
                                 location_name_ko,
                                 visit_status,
                                 visit_count,
+                                unlimited_visit_yn,
                                 region_id,
                                 location_id,
                             ),
@@ -941,6 +975,7 @@ def edit_location(location_id):
                     "location_name_ko": location_name_ko or "",
                     "visit_status": visit_status,
                     "visit_count": visit_count,
+                    "unlimited_visit_yn": unlimited_visit_yn,
                     "region_id": region_id,
                 }
             else:

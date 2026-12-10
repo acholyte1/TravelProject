@@ -50,3 +50,12 @@ function scheduleNameCheck(event) {
 document.addEventListener("input", scheduleNameCheck);
 document.addEventListener("change", scheduleNameCheck);
 document.addEventListener("compositionend", scheduleNameCheck);
+
+document.addEventListener("change", (event) => {
+    const checkbox = event.target;
+    if (!checkbox.matches('input[type="checkbox"][name="unlimited_visit_yn"]')) return;
+    const count = checkbox.form.elements.visit_count;
+    count.value = "";
+    count.disabled = checkbox.checked;
+    count.required = !checkbox.checked;
+});

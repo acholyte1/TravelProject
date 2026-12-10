@@ -196,7 +196,7 @@
         const details = [
             ["대륙", valueOrDash(item.region_name)],
             ["소속 국가", valueOrDash(item.country_name)],
-            ["방문 횟수", Number(item.visit_count || 0) ? `${item.visit_count}회` : "아직 없음"],
+            ["방문 횟수", item.unlimited_visit_yn === "Y" ? "무제한" : (Number(item.visit_count || 0) ? `${item.visit_count}회` : "아직 없음")],
         ];
 
         for (const [label, value] of details) {

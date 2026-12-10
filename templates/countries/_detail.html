@@ -8,7 +8,7 @@
     <dt>방문 상태</dt>
     <dd>{{ visit_status_labels.get(country.visit_status, country.visit_status or '—') }}</dd>
     <dt>방문 횟수</dt>
-    <dd>{{ country.visit_count }}</dd>
+    <dd>{{ '무제한' if country.unlimited_visit_yn == 'Y' else country.visit_count }}</dd>
     <dt>대륙</dt>
     <dd>{% for region in regions if region.region_id == country.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
 </dl>

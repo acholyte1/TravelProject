@@ -94,7 +94,7 @@
                 <td><button type="button" class="record-name-button" aria-haspopup="dialog"
                             data-record-view="{{ url_for('edit_location', location_id=location.location_id, modal='detail') }}">{{ location.location_name }}</button></td>
                 <td>{{ visit_status_labels.get(location.visit_status, location.visit_status or '') }}</td>
-                <td>{{ location.visit_count }}</td>
+                <td>{{ '무제한' if location.unlimited_visit_yn == 'Y' else location.visit_count }}</td>
                 <td>{{ location.region_name or "" }}</td>
             </tr>
             {% else %}
