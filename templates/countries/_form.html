@@ -29,8 +29,10 @@
         <p>
             <label for="edit_visit_count">방문 횟수</label><br>
             {% set unlimited = form_data.get('unlimited_visit_yn', 'N') == 'Y' %}
-            <input type="number" id="edit_visit_count" name="visit_count" min="0" value="{{ '' if unlimited else (form_data.get('visit_count', '0') if form_data.get('visit_count', '0') is not none else '') }}" max="2147483647" step="1" {% if unlimited %}disabled{% else %}required{% endif %}>
-            <label><input type="checkbox" name="unlimited_visit_yn" value="Y" {% if unlimited %}checked{% endif %}> 무제한</label>
+            <span class="visit-count-controls">
+                <input type="number" id="edit_visit_count" name="visit_count" min="0" value="{{ '' if unlimited else (form_data.get('visit_count', '0') if form_data.get('visit_count', '0') is not none else '') }}" max="2147483647" step="1" {% if unlimited %}disabled{% else %}required{% endif %}>
+                <label class="unlimited-visit-check"><input type="checkbox" name="unlimited_visit_yn" value="Y" {% if unlimited %}checked{% endif %}> 무제한</label>
+            </span>
         </p>
 
         <p>
