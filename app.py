@@ -384,7 +384,9 @@ def add_country():
             if request.method == "POST":
                 country_name = request.form["country_name"].strip()
                 country_name_ko = request.form.get("country_name_ko", "").strip() or None
-                visit_status = request.form["visit_status"]
+                visit_status = request.form.get("visit_status", "")
+                if visit_status not in {"TRIP", "STAY", "WANT"}:
+                    error = error or "방문 상태를 선택해 주세요."
                 visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
                 error = error or count_error
                 region_id = request.form.get("region_id") or None
@@ -480,7 +482,9 @@ def edit_country(country_id):
 
             if request.method == "POST":
                 country_name = request.form["country_name"].strip()
-                visit_status = request.form["visit_status"]
+                visit_status = request.form.get("visit_status", "")
+                if visit_status not in {"TRIP", "STAY", "WANT"}:
+                    error = error or "방문 상태를 선택해 주세요."
                 visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
                 error = error or count_error
                 region_id = request.form.get("region_id") or None

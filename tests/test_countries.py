@@ -223,6 +223,43 @@ class CountryModalTest(unittest.TestCase):
                 self.assertFalse(connection.committed)
                 self.assertFalse(any("INSERT" in sql for sql, _ in connection.test_cursor.executions))
 
+    def test_invalid_visit_status_rejected_on_add_and_edit(self):
+        for url in (self.add_url, self.edit_url):
+            for status in ("TEST", "trip", "", None):
+                with self.subTest(url=url, status=status):
+                    data = dict(self.form)
+                    if status is None:
+                        del data["visit_status"]
+                    else:
+                        data["visit_status"] = status
+                    records = [] if url == self.add_url else [{"acquired": 1}, self.country]
+                    connection = self.connection(records)
+                    with patch("app.get_connection", return_value=connection):
+                        response = self.client.post(url, data=data)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertIn("방문 상태를 선택해 주세요.", response.get_data(as_text=True))
+                    self.assertFalse(connection.committed)
+                    self.assertFalse(any(
+                        sql.startswith(("INSERT ", "UPDATE "))
+                        for sql, _ in connection.test_cursor.executions
+                    ))
+
+    def test_valid_visit_status_saved_on_add_and_edit(self):
+        for url in (self.add_url, self.edit_url):
+            for status in ("TRIP", "STAY", "WANT"):
+                with self.subTest(url=url, status=status):
+                    data = dict(self.form, visit_status=status, visit_count="0" if status == "WANT" else "3")
+                    records = [{"acquired": 1}, None] if url == self.add_url else [{"acquired": 1}, self.country, None]
+                    connection = self.connection(records)
+                    connection.test_cursor.lastrowid = 41
+                    with patch("app.get_connection", return_value=connection):
+                        response = self.client.post(url, data=data)
+                    self.assertEqual(response.status_code, 303)
+                    self.assertTrue(connection.committed)
+                    sql, params = connection.test_cursor.executions[-1]
+                    self.assertTrue(sql.startswith("INSERT " if url == self.add_url else "UPDATE "))
+                    self.assertEqual(params[2], status)
+
     def test_duplicate_keeps_modal_form_and_submitted_values(self):
         connection = self.connection([{"acquired": 1}, self.country, {"country_id": 3}])
         with patch("app.get_connection", return_value=connection):
