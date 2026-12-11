@@ -1618,17 +1618,5 @@ def delete_trip(trip_id):
         return "", 204
     return redirect("/trips")
 
-@app.route("/db-test")
-def db_test():
-    conn = get_connection()
-    
-    with conn.cursor() as cursor:
-        cursor.execute("SELECT VERSION()")
-        result = cursor.fetchone()
-
-    conn.close()
-    
-    return f"MySQL 버전 {result[0]}"
-
 if __name__ == "__main__":
     app.run(debug=True)
