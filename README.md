@@ -18,7 +18,7 @@
 
 - Python 3
 - Flask: 웹 서버 및 화면 처리
-- MySQL: 여행 데이터 저장 (방문 횟수 관련 CHECK 제약을 강제하려면 8.0.16 이상 필요)
+- MySQL: 여행 데이터 저장 (CHECK 강제 적용에 필요한 최소 버전 8.0.16, 전체 검증 버전은 9.7.0 및 8.0.46). MariaDB는 지원 대상이 아니다.
 - PyMySQL: 데이터베이스 연결
 - python-dotenv: 환경변수 관리
 - HTML, CSS, JavaScript: 화면 구성 및 사용자 입력 처리
@@ -39,7 +39,8 @@ py -m pip install -r requirements.txt
 
 MySQL 서버를 실행하고 접속 가능한 계정과 데이터베이스를 준비한다.
 
-- 기존 데이터베이스를 사용하는 경우 현재 스키마와 마이그레이션 적용 상태를 확인한다.
+- 신규 설치 또는 기존 DB 변경 전 [마이그레이션 사전 점검 SQL](scripts/check_migration_readiness.sql)의 해당 구역만 실행하고 결과를 확인한다. 신규 설치는 대상 DB에 테이블·뷰 등 객체가 없어야 한다.
+- 기존 데이터베이스를 사용하는 경우 현재 스키마와 마이그레이션 적용 상태를 확인한다. 003 등으로 국가명 UNIQUE가 이미 존재하면 010을 그대로 실행하지 않는다.
 - 신규 데이터베이스는 비어 있는 대상 DB를 선택하고 다음 SQL을 순서대로 실행한다: [baseline_009.sql](migrations/baseline_009.sql) → [010_add_country_name_unique.sql](migrations/010_add_country_name_unique.sql) → [011_add_trip_is_deleted_constraints.sql](migrations/011_add_trip_is_deleted_constraints.sql). 이후 추가되는 변경분은 번호 순으로 적용한다.
 - 기준 스키마는 데이터 없는 구조만 생성한다. 지역 마스터는 승인된 ID와 영문·한글 이름으로 별도 등록하고, 여행 데이터는 필요한 경우 별도 복원한다. 지역 ID는 자동 증가하지 않는다.
 - 기존 000~009 SQL은 `migrations/archive/`에 보관하며 신규 설치 시 재실행하지 않는다.

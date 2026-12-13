@@ -1,0 +1,82 @@
+-- 마이그레이션 사전 점검 (조회 전용, MySQL)
+-- DBeaver에서 올바른 대상 DB를 선택하고 필요한 구역만 개별 실행한다.
+-- A는 신규 설치, B는 기존 DB 또는 기준 스키마 생성 후 010/011 적용 전 점검이다.
+-- 이 파일은 자동 승인/마이그레이션 도구가 아니다. 결과를 직접 확인하고 이상 시 중단한다.
+-- 데이터 수정, DDL, 마이그레이션 재실행은 하지 않는다.
+
+-- A. 신규 설치 전: 선택한 DB가 NULL이 아니고 객체 수가 모두 0이어야 한다.
+SELECT DATABASE() AS target_database, VERSION() AS server_version;
+
+SELECT COUNT(*) AS table_or_view_count
+FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE();
+
+SELECT COUNT(*) AS routine_count
+FROM information_schema.ROUTINES
+WHERE ROUTINE_SCHEMA = DATABASE();
+
+SELECT COUNT(*) AS event_count
+FROM information_schema.EVENTS
+WHERE EVENT_SCHEMA = DATABASE();
+
+-- B. 기존 DB 변경 전: A의 첫 SELECT로 대상 DB와 버전을 먼저 확인한다.
+-- 아래 메타데이터 결과로 필수 테이블/컬럼, 타입, 정렬 규칙, 적용 상태를 확인한다.
+-- 기준 스키마와 다른 구조이면 원인을 확인하기 전 변경하지 않는다.
+SELECT TABLE_NAME, COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE,
+       COLUMN_DEFAULT, COLLATION_NAME
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE()
+  AND ((TABLE_NAME = 'country_list'
+        AND COLUMN_NAME IN ('country_name', 'country_name_ko'))
+       OR (TABLE_NAME = 'trip_list' AND COLUMN_NAME = 'is_deleted'))
+ORDER BY TABLE_NAME, ORDINAL_POSITION;
+
+-- B-1. 기존 국가명 UNIQUE 및 인덱스 이름 충돌 확인.
+-- 복합 UNIQUE, 접두 인덱스, 표현식 인덱스도 구별할 수 있도록 전체 구성을 조회한다.
+-- 두 이름 중 하나라도 이미 단일 컬럼 UNIQUE이거나 010의 인덱스명이 존재하면
+-- 010을 그대로 실행하지 말고 실제 상태에 맞는 별도 변경안을 검토한다.
+SELECT INDEX_NAME, NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME, SUB_PART, EXPRESSION
+FROM information_schema.STATISTICS
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'country_list'
+ORDER BY INDEX_NAME, SEQ_IN_INDEX;
+
+-- B-2. 국가명 중복: 각 컬럼의 실제 정렬 규칙으로 GROUP BY 한다.
+-- 두 결과 모두 0행이어야 한다. 한글명 NULL은 의도적으로 제외한다.
+SELECT country_name, COUNT(*) AS duplicate_count
+FROM country_list
+GROUP BY country_name
+HAVING COUNT(*) > 1;
+
+SELECT country_name_ko, COUNT(*) AS duplicate_count
+FROM country_list
+WHERE country_name_ko IS NOT NULL
+GROUP BY country_name_ko
+HAVING COUNT(*) > 1;
+
+-- 빈 문자열, 공백만 있는 값, 앞뒤 공백: 각 건수가 0인지 확인한다.
+-- REGEXP_LIKE로 일반 공백과 탭/줄바꿈 등 공백 문자를 함께 점검한다.
+SELECT
+    COUNT(CASE WHEN CHAR_LENGTH(country_name) = 0 THEN 1 END) AS en_empty,
+    COUNT(CASE WHEN REGEXP_LIKE(country_name, '^[[:space:]]+$') THEN 1 END) AS en_whitespace_only,
+    COUNT(CASE WHEN REGEXP_LIKE(country_name, '^[[:space:]]|[[:space:]]$') THEN 1 END) AS en_edge_whitespace,
+    COUNT(CASE WHEN CHAR_LENGTH(country_name_ko) = 0 THEN 1 END) AS ko_empty,
+    COUNT(CASE WHEN REGEXP_LIKE(country_name_ko, '^[[:space:]]+$') THEN 1 END) AS ko_whitespace_only,
+    COUNT(CASE WHEN REGEXP_LIKE(country_name_ko, '^[[:space:]]|[[:space:]]$') THEN 1 END) AS ko_edge_whitespace
+FROM country_list;
+
+-- B-3. 011 적용 상태 및 비정상 삭제 상태 확인.
+SELECT tc.CONSTRAINT_NAME, tc.ENFORCED, cc.CHECK_CLAUSE
+FROM information_schema.TABLE_CONSTRAINTS AS tc
+JOIN information_schema.CHECK_CONSTRAINTS AS cc
+  ON cc.CONSTRAINT_SCHEMA = tc.CONSTRAINT_SCHEMA
+ AND cc.CONSTRAINT_NAME = tc.CONSTRAINT_NAME
+WHERE tc.TABLE_SCHEMA = DATABASE()
+  AND tc.TABLE_NAME = 'trip_list' AND tc.CONSTRAINT_TYPE = 'CHECK';
+
+SELECT
+    COUNT(CASE WHEN is_deleted IS NULL THEN 1 END) AS null_count,
+    COUNT(CASE WHEN is_deleted NOT IN (0, 1) THEN 1 END) AS invalid_count
+FROM trip_list;
+
+-- 이미 010/011이 적용된 DB는 재실행하지 않는다.
+-- 결과가 예상과 다르면 백업 및 별도 승인 후 변경안을 마련한다.
