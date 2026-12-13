@@ -182,7 +182,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertFalse(any("location_list" in sql for sql, _ in cursor.executions))
 
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
-        connection = self.connection([{"acquired": 1}, self.country, None])
+        connection = self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}])
         updated = dict(self.country, visit_status="STAY", visit_count=3)
         with patch("app.get_connection", side_effect=[connection, self.connection([updated], locations=[])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
@@ -192,7 +192,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(redirect.location).query), {"modal": ["detail"]})
         self.assertTrue(connection.committed)
         self.assertIn("UPDATE country_list", connection.test_cursor.executions[-1][0])
-        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", 3, "N", "2", 1))
+        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", 3, "N", 2, 1))
         html = response.get_data(as_text=True)
         self.assertIn("<dd>체류</dd>", html)
         self.assertIn("<dd>3</dd>", html)
@@ -203,14 +203,14 @@ class CountryModalTest(unittest.TestCase):
             html = self.client.get(self.edit_url).get_data(as_text=True)
         self.assertIn('name="unlimited_visit_yn" value="Y" checked', html)
         self.assertIn('step="1" disabled', html)
-        connection = self.connection([{"acquired": 1}, country, None])
+        connection = self.connection([{"acquired": 1}, country, None, {"region_id": 2}])
         data = dict(self.form, unlimited_visit_yn="Y")
         del data["visit_count"]
         with patch("app.get_connection", return_value=connection):
             response = self.client.post(self.edit_url, data=data)
         self.assertEqual(response.status_code, 303)
         self.assertEqual(connection.test_cursor.executions[-1][1],
-                         ("Japan", "일본", "STAY", None, "Y", "2", 1))
+                         ("Japan", "일본", "STAY", None, "Y", 2, 1))
         self.assertTrue(connection.committed)
 
     def test_invalid_visit_count_does_not_write(self):
@@ -249,7 +249,7 @@ class CountryModalTest(unittest.TestCase):
             for status in ("TRIP", "STAY", "WANT"):
                 with self.subTest(url=url, status=status):
                     data = dict(self.form, visit_status=status, visit_count="0" if status == "WANT" else "3")
-                    records = [{"acquired": 1}, None] if url == self.add_url else [{"acquired": 1}, self.country, None]
+                    records = [{"acquired": 1}, None, {"region_id": 2}] if url == self.add_url else [{"acquired": 1}, self.country, None, {"region_id": 2}]
                     connection = self.connection(records)
                     connection.test_cursor.lastrowid = 41
                     with patch("app.get_connection", return_value=connection):
@@ -276,13 +276,13 @@ class CountryModalTest(unittest.TestCase):
         self.assertFalse(connection.committed)
 
     def test_duplicate_detected_by_database_rolls_back_modal_save(self):
-        connection = self.connection([{"acquired": 1}, self.country, None])
+        connection = self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}])
         cursor = connection.test_cursor
         with (
             patch("app.get_connection", return_value=connection),
             patch.object(
                 cursor, "execute",
-                side_effect=[None, None, None, pymysql.err.IntegrityError(1062), None],
+                side_effect=[None, None, None, None, pymysql.err.IntegrityError(1062), None],
             ),
             patch.object(connection, "rollback", create=True) as rollback,
         ):
@@ -294,7 +294,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_direct_edit_still_returns_to_list_after_save(self):
         with patch("app.get_connection", side_effect=[
-            self.connection([self.country]), self.connection([{"acquired": 1}, self.country, None]),
+            self.connection([self.country]), self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}]),
         ]):
             page = self.client.get("/countries/1/edit").get_data(as_text=True)
             response = self.client.post("/countries/1/edit", data=self.form)
@@ -333,7 +333,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertFalse(duplicate.committed)
 
     def test_modal_add_redirects_to_new_country_detail(self):
-        connection = self.connection([{"acquired": 1}, None])
+        connection = self.connection([{"acquired": 1}, None, {"region_id": 2}])
         connection.test_cursor.lastrowid = 41
         new_country = dict(self.country, country_id=41, visit_count=3, visit_status="STAY")
         with patch("app.get_connection", side_effect=[connection, self.connection([new_country], locations=[])]):
@@ -347,7 +347,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn("<dd>41</dd>", response.get_data(as_text=True))
 
     def test_direct_add_still_returns_to_list_after_save(self):
-        connection = self.connection([None])
+        connection = self.connection([None, {"region_id": 2}])
         with patch("app.get_connection", side_effect=[self.connection([]), connection]):
             page = self.client.get("/countries/add").get_data(as_text=True)
             response = self.client.post("/countries/add", data=dict(self.form, country_name_ko="  "))
@@ -356,7 +356,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/countries")
         self.assertEqual(connection.test_cursor.executions[0][1], ("Japan", None))
-        self.assertEqual(connection.test_cursor.executions[1][1][:2], ("Japan", None))
+        self.assertEqual(connection.test_cursor.executions[2][1][:2], ("Japan", None))
 
     def test_country_add_wait_timeout_keeps_form_without_inserting(self):
         connection = self.connection([{"acquired": 0}])

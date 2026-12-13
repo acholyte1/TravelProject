@@ -76,7 +76,7 @@ class LocationRoutesTest(unittest.TestCase):
         self.assertNotIn("<th>작업</th>", html)
 
     def test_add_location_saves_optional_korean_name(self):
-        cursor = FakeCursor(fetchone_results=[{"country_id": 1}, None])
+        cursor = FakeCursor(fetchone_results=[{"country_id": 1}, None, {"region_id": 1}])
         connection = FakeConnection(cursor)
 
         with patch("app.get_connection", return_value=connection):
@@ -92,10 +92,10 @@ class LocationRoutesTest(unittest.TestCase):
                 },
             )
 
-        query, params = cursor.executions[2]
+        query, params = cursor.executions[3]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", query)
-        self.assertEqual(params, (1, "Seoul", "서울", "TRIP", 2, "N", "1"))
+        self.assertEqual(params, (1, "Seoul", "서울", "TRIP", 2, "N", 1))
         self.assertTrue(connection.committed)
 
     def test_edit_location_loads_and_updates_korean_name(self):
@@ -108,7 +108,7 @@ class LocationRoutesTest(unittest.TestCase):
             "visit_count": 2,
             "region_id": 1,
         }
-        cursor = FakeCursor(fetchone_results=[location, {"country_id": 1}, None])
+        cursor = FakeCursor(fetchone_results=[location, {"country_id": 1}, None, {"region_id": 1}])
         connection = FakeConnection(cursor)
 
         with patch("app.get_connection", return_value=connection):
@@ -125,11 +125,11 @@ class LocationRoutesTest(unittest.TestCase):
             )
 
         select_query, _ = cursor.executions[0]
-        update_query, params = cursor.executions[3]
+        update_query, params = cursor.executions[4]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", select_query)
         self.assertIn("location_name_ko = %s", update_query)
-        self.assertEqual(params, (1, "Busan", "부산", "STAY", 3, "N", "1", 1))
+        self.assertEqual(params, (1, "Busan", "부산", "STAY", 3, "N", 1, 1))
         self.assertTrue(connection.committed)
 
 
@@ -214,7 +214,7 @@ class LocationModalTest(unittest.TestCase):
         self.assertIn('step="1" disabled', html)
         for flag, count in (("Y", None), ("N", 3)):
             with self.subTest(flag=flag):
-                save = self.connection([location, {"country_id": 1}, None])
+                save = self.connection([location, {"country_id": 1}, None, {"region_id": 2}])
                 data = dict(self.form, unlimited_visit_yn=flag)
                 if count is None:
                     del data["visit_count"]
@@ -223,10 +223,10 @@ class LocationModalTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 303)
                 self.assertTrue(save.committed)
                 self.assertEqual(save.test_cursor.executions[-1][1],
-                                 (1, "Busan", "부산", "STAY", count, flag, "2", 1))
+                                 (1, "Busan", "부산", "STAY", count, flag, 2, 1))
 
     def test_modal_edit_returns_updated_detail(self):
-        save = self.connection([self.location, {"country_id": 1}, None])
+        save = self.connection([self.location, {"country_id": 1}, None, {"region_id": 2}])
         updated = dict(self.location, location_name="Busan", location_name_ko="부산", visit_count=3)
         with patch("app.get_connection", side_effect=[save, self.connection([updated])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
@@ -240,7 +240,7 @@ class LocationModalTest(unittest.TestCase):
         detail_url = f"{self.detail_url}&from_country=1&city_name=Busan&city_page=2"
         edit_url = f"{self.edit_url}&from_country=1&city_name=Busan&city_page=2"
         return_url = "/countries/1/edit?modal=detail&amp;city_name=Busan&amp;city_page=2"
-        save = self.connection([self.location, {"country_id": 2}, None])
+        save = self.connection([self.location, {"country_id": 2}, None, {"region_id": 2}])
         updated = dict(self.location, country_id=2, location_name_ko="부산", visit_count=3)
         with patch("app.get_connection", side_effect=[
             self.connection([self.location]), self.connection([self.location]),
@@ -265,7 +265,7 @@ class LocationModalTest(unittest.TestCase):
         self.assertIn(f'data-record-view="{return_url}">뒤로 가기</button>', updated_html)
 
     def test_modal_add_returns_created_detail(self):
-        save = self.connection([{"country_id": 1}, None])
+        save = self.connection([{"country_id": 1}, None, {"region_id": 2}])
         save.test_cursor.lastrowid = 25
         created = dict(self.location, location_id=25, location_name="Busan", location_name_ko="부산")
         with patch("app.get_connection", side_effect=[
@@ -298,13 +298,13 @@ class LocationModalTest(unittest.TestCase):
         self.assertFalse(connection.committed)
 
     def test_add_without_korean_name_checks_english_name_only(self):
-        connection = self.connection([{"country_id": 1}, None])
+        connection = self.connection([{"country_id": 1}, None, {"region_id": 2}])
         with patch("app.get_connection", return_value=connection):
             response = self.client.post("/locations/add", data=dict(self.form, location_name_ko=" "))
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(connection.test_cursor.executions[1][1], (1, "Busan", None))
-        self.assertEqual(connection.test_cursor.executions[2][1][:3], (1, "Busan", None))
+        self.assertEqual(connection.test_cursor.executions[3][1][:3], (1, "Busan", None))
 
     def test_check_name_uses_selected_country(self):
         for country_id, record in ((1, {"location_id": 9}), (2, None)):

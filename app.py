@@ -46,6 +46,24 @@ def parse_visit_count(form):
     return count, unlimited, None
 
 
+def validate_region_id(cursor, raw):
+    if raw is None or raw == "":
+        return None, None
+    error = "등록된 지역을 선택해 주세요."
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
+        return raw, error
+    region_id = int(raw)
+    if not 1 <= region_id <= 2147483647:
+        return raw, error
+    cursor.execute(
+        "SELECT region_id FROM region_list WHERE region_id = %s FOR SHARE",
+        (region_id,),
+    )
+    if cursor.fetchone() is None:
+        return raw, error
+    return region_id, None
+
+
 def parse_date(value):
     if not value:
         return None
@@ -398,6 +416,9 @@ def add_country():
                     error = "이미 등록된 국가입니다."
 
                 if error is None:
+                    region_id, error = validate_region_id(cursor, region_id)
+
+                if error is None:
                     try:
                         cursor.execute(
                             """
@@ -491,6 +512,9 @@ def edit_country(country_id):
 
                 if error is None and country_name_exists(cursor, country_name, country_name_ko, country_id):
                     error = "이미 등록된 국가입니다."
+
+                if error is None:
+                    region_id, error = validate_region_id(cursor, region_id)
 
                 if error is None:
                     try:
@@ -811,6 +835,9 @@ def add_location():
                         error = "선택한 국가에 이미 등록된 도시입니다."
 
                     if error is None:
+                        region_id, error = validate_region_id(cursor, region_id)
+
+                    if error is None:
                         cursor.execute(
                             """
                             INSERT INTO location_list
@@ -935,6 +962,9 @@ def edit_location(location_id):
                         cursor, int(country_id), location_name, location_name_ko, location_id, lock=True
                     ):
                         error = "선택한 국가에 이미 등록된 도시입니다."
+
+                    if error is None:
+                        region_id, error = validate_region_id(cursor, region_id)
 
                     if error is None:
                         cursor.execute(
