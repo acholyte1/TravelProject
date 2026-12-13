@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch
 
+import pymysql
+
 from app import app
 
 
@@ -359,6 +361,57 @@ class LocationModalTest(unittest.TestCase):
                 self.assertIn('name="location_name" value="Busan"', html)
                 self.assertIn(f'action="{url}"', html)
                 self.assertFalse(connection.committed)
+
+    def test_database_duplicate_rolls_back_add_and_edit(self):
+        for modal in (False, True):
+            for adding in (True, False):
+                url = "/locations/add" if adding else "/locations/1/edit"
+                if modal:
+                    url += "?modal=" + ("add" if adding else "edit")
+                records = [{"country_id": 1}, None, {"region_id": 2}]
+                if not adding:
+                    records.insert(0, self.location)
+                with self.subTest(url=url):
+                    connection = self.connection(records)
+                    cursor = connection.test_cursor
+                    original_execute = cursor.execute
+
+                    def execute(query, params=None):
+                        if query.lstrip().startswith(("INSERT ", "UPDATE ")):
+                            raise pymysql.err.IntegrityError(1062, "duplicate")
+                        original_execute(query, params)
+
+                    with (
+                        patch("app.get_connection", return_value=connection),
+                        patch.object(cursor, "execute", side_effect=execute),
+                        patch.object(connection, "rollback", create=True) as rollback,
+                    ):
+                        response = self.client.post(url, data=self.form)
+
+                    self.assertEqual(response.status_code, 200)
+                    html = response.get_data(as_text=True)
+                    self.assertIn("선택한 국가에 이미 등록된 도시입니다.", html)
+                    self.assertIn('name="location_name" value="Busan"', html)
+                    rollback.assert_called_once_with()
+                    self.assertFalse(connection.committed)
+                    self.assertTrue(connection.closed)
+
+    def test_unrelated_integrity_error_is_not_reported_as_duplicate(self):
+        connection = self.connection([{"country_id": 1}, None, {"region_id": 2}])
+        cursor = connection.test_cursor
+        with (
+            patch("app.get_connection", return_value=connection),
+            patch.object(cursor, "execute", side_effect=[
+                None, None, None, pymysql.err.IntegrityError(1452, "foreign key"),
+            ]),
+            patch.object(connection, "rollback", create=True) as rollback,
+            patch.dict(app.config, {"TESTING": True, "PROPAGATE_EXCEPTIONS": True}),
+        ):
+            with self.assertRaises(pymysql.err.IntegrityError):
+                self.client.post(self.add_url, data=self.form)
+        rollback.assert_called_once_with()
+        self.assertFalse(connection.committed)
+        self.assertTrue(connection.closed)
 
 
 if __name__ == "__main__":

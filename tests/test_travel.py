@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch
 
+import pymysql
+
 from app import app
 
 
@@ -81,6 +83,37 @@ class TravelSearchRoutesTest(unittest.TestCase):
         self.assertEqual(
             params, ["%Ger%", "%Ger%", "%Ger%", "%Ger%", "country", "TRIP"]
         )
+        self.assertTrue(connection.closed)
+
+    def test_search_connection_failure_returns_json_503(self):
+        with patch("app.get_connection", side_effect=pymysql.err.OperationalError(2003, "test DB details")):
+            response = self.client.get("/api/travel/search")
+        self.assertEqual(response.status_code, 503)
+        self.assertTrue(response.is_json)
+        self.assertEqual(set(response.get_json()), {"error"})
+        self.assertNotIn("test DB details", response.get_data(as_text=True))
+
+    def test_search_query_or_fetch_failure_closes_connection(self):
+        for operation in ("execute", "fetchall"):
+            with self.subTest(operation=operation):
+                cursor = FakeCursor()
+                connection = FakeConnection(cursor)
+                with (
+                    patch("app.get_connection", return_value=connection),
+                    patch.object(cursor, operation, side_effect=pymysql.err.OperationalError(2013, "test DB details")),
+                ):
+                    response = self.client.get("/api/travel/search")
+                self.assertEqual(response.status_code, 503)
+                self.assertEqual(set(response.get_json()), {"error"})
+                self.assertNotIn("test DB details", response.get_data(as_text=True))
+                self.assertTrue(connection.closed)
+
+    def test_search_empty_results_are_success(self):
+        connection = FakeConnection(FakeCursor())
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.get("/api/travel/search")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {"items": [], "total": 0})
         self.assertTrue(connection.closed)
 
 

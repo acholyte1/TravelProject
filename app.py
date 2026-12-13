@@ -198,9 +198,10 @@ def travel_search():
     if where_clauses:
         where_sql = "WHERE " + " AND ".join(where_clauses)
 
-    conn = get_connection()
+    conn = None
 
     try:
+        conn = get_connection()
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             cursor.execute(
                 f"""
@@ -256,8 +257,12 @@ def travel_search():
                 query_params,
             )
             items = cursor.fetchall()
+    except pymysql.MySQLError:
+        app.logger.exception("Travel search database read failed")
+        return jsonify({"error": "여행 기록을 검색하지 못했습니다. 잠시 후 다시 시도해 주세요."}), 503
     finally:
-        conn.close()
+        if conn is not None:
+            conn.close()
 
     return jsonify({"items": items, "total": len(items)})
 
@@ -838,31 +843,37 @@ def add_location():
                         region_id, error = validate_region_id(cursor, region_id)
 
                     if error is None:
-                        cursor.execute(
-                            """
-                            INSERT INTO location_list
-                                (country_id, location_name, location_name_ko,
-                                 visit_status, visit_count, unlimited_visit_yn, region_id)
-                            VALUES (%s, %s, %s, %s, %s, %s, %s)
-                            """,
-                            (
-                                int(country_id),
-                                location_name,
-                                location_name_ko,
-                                visit_status,
-                                visit_count,
-                                unlimited_visit_yn,
-                                region_id,
-                            ),
-                        )
-                        if modal:
-                            detail_url = url_for(
-                                "edit_location", location_id=cursor.lastrowid, modal="detail"
+                        try:
+                            cursor.execute(
+                                """
+                                INSERT INTO location_list
+                                    (country_id, location_name, location_name_ko,
+                                     visit_status, visit_count, unlimited_visit_yn, region_id)
+                                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                                """,
+                                (
+                                    int(country_id),
+                                    location_name,
+                                    location_name_ko,
+                                    visit_status,
+                                    visit_count,
+                                    unlimited_visit_yn,
+                                    region_id,
+                                ),
                             )
-                        conn.commit()
-                        if modal:
-                            return redirect(detail_url, code=303)
-                        return redirect("/locations")
+                            if modal:
+                                detail_url = url_for(
+                                    "edit_location", location_id=cursor.lastrowid, modal="detail"
+                                )
+                            conn.commit()
+                            if modal:
+                                return redirect(detail_url, code=303)
+                            return redirect("/locations")
+                        except pymysql.err.IntegrityError as exc:
+                            conn.rollback()
+                            if exc.args[0] != 1062:
+                                raise
+                            error = "선택한 국가에 이미 등록된 도시입니다."
 
             cursor.execute(
                 """
@@ -967,41 +978,47 @@ def edit_location(location_id):
                         region_id, error = validate_region_id(cursor, region_id)
 
                     if error is None:
-                        cursor.execute(
-                            """
-                            UPDATE location_list
-                            SET
-                                country_id = %s,
-                                location_name = %s,
-                                location_name_ko = %s,
-                                visit_status = %s,
-                                visit_count = %s,
-                                unlimited_visit_yn = %s,
-                                region_id = %s
-                            WHERE location_id = %s
-                            """,
-                            (
-                                int(country_id),
-                                location_name,
-                                location_name_ko,
-                                visit_status,
-                                visit_count,
-                                unlimited_visit_yn,
-                                region_id,
-                                location_id,
-                            ),
-                        )
-                        conn.commit()
-                        if modal == "edit":
-                            return redirect(
-                                url_for(
-                                    "edit_location", location_id=location_id,
-                                    modal="detail", from_country=from_country,
-                                    **country_list_state,
+                        try:
+                            cursor.execute(
+                                """
+                                UPDATE location_list
+                                SET
+                                    country_id = %s,
+                                    location_name = %s,
+                                    location_name_ko = %s,
+                                    visit_status = %s,
+                                    visit_count = %s,
+                                    unlimited_visit_yn = %s,
+                                    region_id = %s
+                                WHERE location_id = %s
+                                """,
+                                (
+                                    int(country_id),
+                                    location_name,
+                                    location_name_ko,
+                                    visit_status,
+                                    visit_count,
+                                    unlimited_visit_yn,
+                                    region_id,
+                                    location_id,
                                 ),
-                                code=303,
                             )
-                        return redirect("/locations")
+                            conn.commit()
+                            if modal == "edit":
+                                return redirect(
+                                    url_for(
+                                        "edit_location", location_id=location_id,
+                                        modal="detail", from_country=from_country,
+                                        **country_list_state,
+                                    ),
+                                    code=303,
+                                )
+                            return redirect("/locations")
+                        except pymysql.err.IntegrityError as exc:
+                            conn.rollback()
+                            if exc.args[0] != 1062:
+                                raise
+                            error = "선택한 국가에 이미 등록된 도시입니다."
 
                 form_data = {
                     "country_id": country_id,
