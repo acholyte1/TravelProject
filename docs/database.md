@@ -4,8 +4,10 @@
 
 - 데이터베이스: `mytripdb`
 - DBMS: MySQL
-- 기준 파일: `migrations/000_init_schema.sql`
-- 테이블: 7개
+- 검증 환경: MySQL 9.7.0 (2026-12-12 조사 및 후속 변경 작업 보고 기준)
+- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql)
+- 테이블: 8개
+- 문자 집합 및 정렬 규칙: `utf8mb4`, `utf8mb4_0900_ai_ci`
 - 뷰: 1개
 
 ## `region_list`
@@ -14,8 +16,11 @@
 
 | 컬럼 | 타입 | NULL | 키/제약 | 기본값 |
 | --- | --- | --- | --- | --- |
-| `region_id` | `INT` | 불가 | PK, AUTO_INCREMENT | - |
+| `region_id` | `INT` | 불가 | PK | - |
 | `region_name` | `VARCHAR(100)` | 불가 | - | - |
+| `region_name_ko` | `VARCHAR(100)` | 불가 | - | - |
+
+지역은 고정 마스터로 관리하며 ID는 자동 증가하지 않는다.
 
 ## `country_list`
 
@@ -24,14 +29,14 @@
 | 컬럼 | 타입 | NULL | 키/제약 | 기본값 |
 | --- | --- | --- | --- | --- |
 | `country_id` | `INT` | 불가 | PK, AUTO_INCREMENT | - |
-| `country_name` | `VARCHAR(100)` | 불가 | UNIQUE | - |
-| `country_name_ko` | `VARCHAR(100)` | 가능 | - | `NULL` |
+| `country_name` | `VARCHAR(100)` | 불가 | `uq_country_list_country_name` (UNIQUE) | - |
+| `country_name_ko` | `VARCHAR(100)` | 가능 | `uq_country_list_country_name_ko` (UNIQUE) | `NULL` |
 | `visit_status` | `ENUM('TRIP','STAY','WANT')` | 가능 | - | `NULL` |
 | `visit_count` | `INT` | 가능 | `chk_country_unlimited_visit_count` (009) | `0` |
 | `unlimited_visit_yn` (009) | `CHAR(1)` | 불가 | `chk_country_unlimited_visit_count` | `'N'` |
 | `region_id` | `INT` | 가능 | FK -> `region_list.region_id` | `NULL` |
 
-애플리케이션은 국가명을 저장하기 전에 앞뒤 공백을 제거한다. 기존 DB에는 `migrations/003_add_unique_country_name.sql`을 적용해야 `UNIQUE` 제약이 반영된다.
+애플리케이션은 국가명을 저장하기 전에 앞뒤 공백을 제거한다. 010 적용 후 영문 및 한글 국가명은 각각 독립적으로 유일해야 한다. 한글명은 여러 행에서 `NULL`을 허용하며 빈 문자열은 `NULL`과 다르다. 문자열 동등성은 컬럼의 정렬 규칙을 따른다. 기존 003은 보관 이력이며 현재 DB에는 010이 적용되어 있다.
 
 ## `location_list`
 
@@ -55,10 +60,14 @@
 | 컬럼 | 타입 | NULL | 키/제약 | 기본값 |
 | --- | --- | --- | --- | --- |
 | `trip_id` | `INT` | 불가 | PK, AUTO_INCREMENT | - |
+| `trip_name` | `VARCHAR(100)` | 불가 | - | - |
+| `trip_memo` | `TEXT` | 가능 | - | `NULL` |
 | `in_date` | `DATE` | 가능 | - | `NULL` |
 | `out_date` | `DATE` | 가능 | - | `NULL` |
 | `stayed_day` | `INT` | 가능 | - | `NULL` |
-| `is_deleted` | `TINYINT` | 가능 | - | `0` |
+| `is_deleted` | `INT` | 불가 | `chk_trip_list_is_deleted` | `0` |
+
+011 적용 후 삭제 상태는 0(정상) 또는 1(삭제)만 허용한다. 삭제는 행을 제거하지 않고 상태를 변경하는 방식이다.
 
 ## `trip_country_list`
 
@@ -85,6 +94,7 @@
 | `location_id` | `INT` | 불가 | FK -> `location_list.location_id` | - |
 | `location_in` | `DATE` | 가능 | - | `NULL` |
 | `location_out` | `DATE` | 가능 | - | `NULL` |
+| `stayed_day` | `INT` | 가능 | - | `NULL` |
 
 ## `trip_country_score`
 
@@ -106,6 +116,25 @@
 | `trip_location_id` | `INT` | 불가 | FK -> `trip_location_list.trip_location_id` | - |
 | `location_score` | `INT` | 가능 | - | `NULL` |
 
+## 키 및 인덱스
+
+기본 키는 8개이며 지역 ID를 제외한 7개는 자동 증가한다. 010 적용 후 별도 UNIQUE 인덱스는 국가명 2개이다. 외래 키 10개에는 각각 동일 이름의 비고유 단일 컬럼 보조 인덱스가 있으며 삭제 및 갱신 참조 동작은 모두 `NO ACTION`이다.
+
+| 외래 키 및 인덱스 | 참조 관계 |
+| --- | --- |
+| `fk_country_region` | country_list.region_id → region_list.region_id |
+| `fk_location_country` | location_list.country_id → country_list.country_id |
+| `fk_location_region` | location_list.region_id → region_list.region_id |
+| `fk_trip_country_country` | trip_country_list.country_id → country_list.country_id |
+| `fk_trip_country_trip` | trip_country_list.trip_id → trip_list.trip_id |
+| `fk_trip_location_country` | trip_location_list.country_id → country_list.country_id |
+| `fk_trip_location_location` | trip_location_list.location_id → location_list.location_id |
+| `fk_trip_location_trip` | trip_location_list.trip_id → trip_list.trip_id |
+| `fk_country_score_trip_country` | trip_country_score.trip_country_id → trip_country_list.trip_country_id |
+| `fk_location_score_trip_location` | trip_location_score.trip_location_id → trip_location_list.trip_location_id |
+
+CHECK 제약은 국가 및 도시의 방문 횟수 2개와 여행 삭제 상태 1개, 총 3개이다.
+
 ## `country_region_view`
 
 국가 목록 화면에서 국가와 지역 정보를 함께 조회하기 위한 뷰다.
@@ -114,31 +143,52 @@
 | --- | --- |
 | `country_id` | `country_list.country_id` |
 | `country_name` | `country_list.country_name` |
+| `country_name_ko` | `country_list.country_name_ko` |
 | `visit_status` | `country_list.visit_status` |
 | `visit_count` | `country_list.visit_count` |
 | `region_id` | `region_list.region_id` |
 | `region_name` | `region_list.region_name` |
+| `region_name_ko` | `region_list.region_name_ko` |
 
-`country_list`와 `region_list`는 `LEFT JOIN`으로 연결된다.
+`country_list`와 `region_list`는 `c.region_id = r.region_id` 조건의 `LEFT JOIN`으로 연결된다. 권역이 없는 국가도 조회되며 권역 관련 세 컬럼은 NULL이다. 뷰는 `ALGORITHM=UNDEFINED`, `SQL SECURITY DEFINER`로 생성된다. 신규 설치 시 설치 계정이 정의자가 되므로 필요한 권한과 계정 유지 여부를 확인한다. `unlimited_visit_yn`은 뷰에 포함하지 않고 기존 애플리케이션의 상관 서브쿼리로 조회한다.
 
 ## 마이그레이션 상태
 
-| 파일 | 내용 | 저장소 기준 상태 |
-| --- | --- | --- |
-| `000_init_schema.sql` | 신규 DB 전체 구조 생성 | 기준 스키마 |
-| `001_alter_trip_id_auto_increment.sql` | `trip_id` 자동 증가 보정 | 2026-06-10 수동 적용 기록 |
-| `002_alter_visit_status_enum.sql` | 국가 및 여행지 방문 상태를 `ENUM`으로 제한 | 적용 예정 |
-| `003_add_unique_country_name.sql` | 국가명 공백 정리 및 `UNIQUE` 제약 추가 | 적용 예정 |
-| `007_add_country_name_ko.sql` | 한국어 국가명 컬럼 추가 및 국가-권역 뷰 갱신 | 적용 예정 |
-| `008_add_location_name_ko.sql` | 한국어 도시명 컬럼 추가 | 적용 예정 |
-| `009_add_unlimited_visit_yn.sql` | 국가 및 도시의 무제한 방문 여부와 방문 횟수 제약 추가 | 2026-12-10 로컬 `mytripdb` 적용 및 검증 |
+다음 표는 2026-12-12 실제 DB 조사 및 이후 010·011 적용 보고 기준이다. 현재 구조에 반영되어 있다는 사실과 과거 SQL 파일 전체 실행 증거는 구분한다.
 
-현재 `mytripdb`의 두 대상 테이블에 `ENUM('TRIP','STAY','WANT')`이 적용되어 있다.
+| 번호 | 변경 내용 | 현재 반영 상태 | 실행 이력 근거 |
+| --- | --- | --- | --- |
+| 000 | 초기 구조 | 일부 구조 차이, 보관 이력 | 작성 기록, 실행 미확인 |
+| 001 | 여행 ID 자동 증가 | 반영 | 2026-06-10 수동 적용 문서 기록 |
+| 002 | 방문 상태 ENUM | 반영 | 실행 미확인 |
+| 003 | 국가명 공백 정리 및 UNIQUE | 010으로 대체 | 기존 003 실행 미확인 |
+| 004 | 여행 이름과 메모 | 반영 | 실행 미확인 |
+| 005 | 여행 도시 체류 일수 | 반영 | 실행 미확인 |
+| 006 | 한글 지역명 | 반영 | 실행 미확인 |
+| 007 | 한글 국가명 및 뷰 | 반영 | 실행 미확인 |
+| 008 | 한글 도시명 | 반영 | 실행 미확인 |
+| 009 | 무제한 방문 여부 및 CHECK | 반영 | 2026-12-10 적용 기록 및 DDL 4건 로그 확인, 파일 전체 실행 미확인 |
+| 010 | 영문·한글 국가명 UNIQUE | 적용 및 검증 완료 | Codex 적용·검증 보고 |
+| 011 | 삭제 상태 NOT NULL 및 CHECK | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 
-### 009 방문 횟수 관리
+별도 실행 이력 테이블은 현재 없다. 이후 변경은 번호, 적용 대상 DB, 시각, SQL 파일 체크섬 및 검증 결과를 기록하도록 권장한다.
+
+## 신규 설치 및 기존 DB 변경 절차
+
+- 신규 설치: 비어 있는 대상 DB를 선택한 뒤 `baseline_009.sql → 010_add_country_name_unique.sql → 011_add_trip_is_deleted_constraints.sql` 순서로 실행한다. 기준 스키마에는 010·011 변경분이 포함되지 않는다. 향후 추가되는 마이그레이션은 번호 순서대로 적용한다.
+- 기준 스키마는 구조만 생성한다. 지역 마스터 및 개인 여행 데이터는 포함하지 않는다. 지역 사용 전 승인된 지역 ID·영문명·한글명을 직접 등록하거나 기존 백업에서 복원한다. ID는 직접 지정한다. 기존 데이터 복원 시에는 백업의 스키마 및 마이그레이션 상태를 먼저 확인하여 중복 생성하지 않는다.
+- 기존 DB: 적용 상태와 데이터를 확인하고 백업한 뒤 아직 반영되지 않은 변경만 실행한다. 현재 로컬 mytripdb에는 010·011이 이미 적용되었으므로 재실행하지 않는다. 보관된 [000~009](../migrations/archive/)는 과거 이력이며 신규 설치에 일괄 실행하지 않는다.
+- 010 적용 전 실제 정렬 규칙 기준으로 두 국가명 컬럼의 중복, 공백 및 빈 문자열을 확인한다. 011 적용 전 NULL 및 0·1 이외 값을 확인한다. 이상 데이터는 임의 변경하지 않는다.
+- MySQL DDL은 암시적으로 커밋된다. 오류 발생 시 후속 적용을 중단하고 현재 스키마를 확인한다. 역변경 SQL은 010·011 파일 주석에 있다. 둘 다 적용한 상태에서 되돌릴 경우 011 → 010 순서로 진행한다. 전체 복원은 백업을 별도 DB에 복원·검증한 후 수행한다. 백업에는 개인 데이터가 있으므로 Git에 올리지 않는다.
+
+Codex 보고 기준으로 별도 DB에서 신규 설치와 백업 복원 후 업그레이드의 최종 스키마 일치, 역변경, 기존 8개 테이블의 행과 뷰 결과 보존 및 자동화 테스트 68건 통과가 확인되었다. 문서 작성자가 독립적으로 DB를 재실행한 결과는 아니다.
+
+### 009 방문 횟수 관리 (기존 이력)
 
 `unlimited_visit_yn`은 대문자 `Y` 또는 `N`이다. `Y`이면 `visit_count`는 `NULL`이고, `N`이면 0 이상의 정수다. 방문 상태와 무제한 방문 여부는 독립적이다.
 
 MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적용 전 두 테이블의 스키마와 데이터를 백업하고 쓰지 않는 시간에 실행한다. `--force` 없이 실행해 사전 검증 오류에서 중단되도록 한다. 기존 `-1`은 `Y/NULL`로 변환하고, 0 이상은 기존 횟수를 유지하며 `N`을 부여한다. 승인된 예외인 `Korea Republic`(`country_id=1`)의 기존 `NULL`은 `Y/NULL`로 변환한다. 그 외 기존 `NULL`이나 `-1`보다 작은 값이 있으면 적용을 중단한다. `WANT`이면서 횟수가 0이 아닌 행은 사전 조회에서 보고한다.
 
-009 적용에 성공한 DB를 되돌릴 때는 `migrations/rollback/009_add_unlimited_visit_yn.sql`을 실행한다. 롤백은 `Y` 행을 `-1`로 복원하며, `Korea Republic`(`country_id=1`)의 `Y` 행은 적용 전 확인한 값인 `NULL`로 복원한다. 이후 제약과 신규 컬럼을 제거한다. MySQL의 DDL은 암시적으로 커밋되므로 일부 단계가 실패하면 현재 스키마와 백업을 대조한 뒤 복구한다.
+009 직후 상태를 역사적으로 되돌리는 경우에는 `migrations/archive/rollback/009_add_unlimited_visit_yn.sql`을 실행한다. 롤백은 `Y` 행을 `-1`로 복원하며, `Korea Republic`(`country_id=1`)의 `Y` 행은 적용 전 확인한 값인 `NULL`로 복원한다. 이후 제약과 신규 컬럼을 제거한다. MySQL의 DDL은 암시적으로 커밋되므로 일부 단계가 실패하면 현재 스키마와 백업을 대조한 뒤 복구한다.
+
+현재 DB에서 009 이전으로 되돌리려면 이후 변경 및 애플리케이션 호환성을 먼저 검토해야 한다. 보관된 롤백은 신규 설치 절차가 아니다.
