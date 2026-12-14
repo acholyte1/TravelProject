@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from app import app
+from app import app, visit_period_conflicts
 
 
 class FakeCursor:
@@ -110,7 +110,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7")
         self.assertEqual(
-            cursor.executions[2][1],
+            cursor.executions[3][1],
             (7, 3, date(2026, 6, 1), date(2026, 6, 5), 4),
         )
         self.assertTrue(connection.committed)
@@ -140,7 +140,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7")
         self.assertEqual(
-            cursor.executions[3][1],
+            cursor.executions[4][1],
             (4, date(2026, 7, 10), date(2026, 7, 13), 3, 11, 7),
         )
         self.assertTrue(connection.committed)
@@ -227,6 +227,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         }
         cursor = FakeCursor(
             fetchone_results=[
+                {"trip_id": 7},
                 trip_country,
                 {"location_id": 21},
             ]
@@ -247,7 +248,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7/countries/3/locations")
         self.assertEqual(
-            cursor.executions[2][1],
+            cursor.executions[4][1],
             (7, 3, 21, date(2026, 6, 1), date(2026, 6, 3), 2),
         )
         self.assertTrue(connection.committed)
@@ -261,6 +262,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         }
         cursor = FakeCursor(
             fetchone_results=[
+                {"trip_id": 7},
                 trip_country,
                 {"trip_location_id": 31},
                 {"location_id": 22},
@@ -283,7 +285,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7/countries/3/locations")
         self.assertEqual(
-            cursor.executions[3][1],
+            cursor.executions[5][1],
             (22, date(2026, 6, 2), date(2026, 6, 4), 2, 31, 7, 3),
         )
         self.assertTrue(connection.committed)
@@ -297,6 +299,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         }
         cursor = FakeCursor(
             fetchone_results=[
+                {"trip_id": 7},
                 trip_country,
                 None,
             ],
@@ -318,6 +321,116 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("선택한 국가에 등록된 도시를 선택해 주세요.", response.text)
         self.assertFalse(connection.committed)
+
+
+    def visit_request(self, kind, action, start, end, existing=()):
+        country = kind == "country"
+        url = "/trips/7" if country else "/trips/7/countries/3/locations"
+        target = "country_id" if country else "location_id"
+        first, last = ("in_date", "out_date") if country else ("location_in", "location_out")
+        pk = "trip_country_id" if country else "trip_location_id"
+        data = {"action": action, target: "3" if country else "21", first: start, last: end}
+        records = [self.trip] if country else [
+            {"trip_id": 7},
+            {"trip_id": 7, "trip_name": "Summer Trip", "country_id": 3, "country_name": "Korea"},
+        ]
+        if action == "edit":
+            data[pk] = "11"
+            records.append({pk: 11})
+        records.append({target: int(data[target])})
+        rows = [{"period_start": a, "period_end": b} for a, b in existing]
+        cursor = FakeCursor(records, [rows, [], []])
+        connection = FakeConnection(cursor)
+        with patch("app.get_connection", return_value=connection):
+            response = self.client.post(url, data=data)
+        return response, connection, cursor
+
+    def test_visit_conflict_policy(self):
+        d = lambda day: date(2026, 6, day)
+        cases = [
+            (d(17), d(21), d(17), d(21), True),
+            (d(18), d(20), d(17), d(21), True),
+            (d(15), d(19), d(17), d(21), True),
+            (d(19), d(23), d(17), d(21), True),
+            (d(15), d(23), d(17), d(21), True),
+            (d(21), d(23), d(17), d(21), False),
+            (d(15), d(17), d(17), d(21), False),
+            (d(19), d(19), d(17), d(21), True),
+            (d(17), d(17), d(17), d(21), False),
+            (d(21), d(21), d(17), d(21), False),
+            (d(19), d(19), d(19), d(19), True),
+            (d(23), d(25), d(17), d(21), False),
+            (None, d(21), d(17), d(21), False),
+            (d(17), None, d(17), d(21), False),
+            (None, None, None, None, False),
+            (d(17), d(21), None, d(21), False),
+            (date(2011, 2, 25), date(2011, 2, 26), date(2011, 2, 12), date(2011, 2, 17), False),
+            (date(2013, 3, 2), date(2013, 3, 2), date(2013, 2, 22), date(2013, 2, 22), False),
+        ]
+        for start, end, old_start, old_end, expected in cases:
+            with self.subTest(case=(start, end, old_start, old_end)):
+                self.assertEqual(visit_period_conflicts(start, end, old_start, old_end), expected)
+                self.assertEqual(visit_period_conflicts(old_start, old_end, start, end), expected)
+
+    def test_visit_add_and_edit_reject_duplicate_and_overlap(self):
+        for kind in ("country", "location"):
+            for action in ("add", "edit"):
+                for start, end in (("2026-06-17", "2026-06-21"), ("2026-06-18", "2026-06-20"), ("2026-06-19", "2026-06-19")):
+                    with self.subTest(kind=kind, action=action, start=start, end=end):
+                        response, connection, cursor = self.visit_request(
+                            kind, action, start, end, [(date(2026, 6, 17), date(2026, 6, 21))],
+                        )
+                        self.assertEqual(response.status_code, 200)
+                        self.assertIn("중복되거나 겹치는 방문 기간", response.text)
+                        self.assertFalse(connection.committed)
+                        self.assertFalse(any(q.startswith(("INSERT ", "UPDATE ")) for q, _ in cursor.executions))
+                        self.assertIn("FOR UPDATE", cursor.executions[0][0])
+
+    def test_visit_add_and_edit_allow_boundary_and_revisit(self):
+        for kind in ("country", "location"):
+            for action in ("add", "edit"):
+                for start, end in (("2026-06-21", "2026-06-23"), ("2026-06-23", "2026-06-25")):
+                    with self.subTest(kind=kind, action=action, start=start):
+                        response, connection, cursor = self.visit_request(
+                            kind, action, start, end, [(date(2026, 6, 17), date(2026, 6, 21))],
+                        )
+                        self.assertEqual(response.status_code, 302)
+                        self.assertTrue(connection.committed)
+                        query, params = next((q, p) for q, p in cursor.executions if "AS period_start" in q)
+                        self.assertIn("trip_id = %s AND " + ("country_id" if kind == "country" else "location_id") + " = %s", query)
+                        self.assertEqual(params, (7, 3 if kind == "country" else 21) + ((11,) if action == "edit" else ()))
+                        self.assertEqual(" <> %s" in query, action == "edit")
+                        self.assertTrue(query.endswith("FOR UPDATE"))
+
+    def test_visit_unknown_dates_allowed_and_invalid_dates_rejected(self):
+        for kind in ("country", "location"):
+            for action in ("add", "edit"):
+                for start, end in (("", ""), ("2026-06-17", ""), ("", "2026-06-21")):
+                    with self.subTest(kind=kind, action=action, start=start, end=end):
+                        response, connection, cursor = self.visit_request(kind, action, start, end)
+                        self.assertEqual(response.status_code, 302)
+                        self.assertTrue(connection.committed)
+                        self.assertFalse(any("AS period_start" in q for q, _ in cursor.executions))
+                        params = cursor.executions[-1][1]
+                        self.assertIsNone(params[(4 if kind == "country" else 5) if action == "add" else 3])
+                for start, end in (("invalid", ""), ("2026-06-22", "2026-06-21")):
+                    with self.subTest(kind=kind, action=action, start=start, end=end):
+                        response, connection, cursor = self.visit_request(kind, action, start, end)
+                        self.assertEqual(response.status_code, 200)
+                        self.assertFalse(connection.committed)
+                        self.assertFalse(any(q.startswith(("INSERT ", "UPDATE ")) for q, _ in cursor.executions))
+
+    def test_visit_query_is_scoped_to_same_trip_and_target(self):
+        for kind in ("country", "location"):
+            for action in ("add", "edit"):
+                with self.subTest(kind=kind, action=action):
+                    # DB returns no records for the selected target, even if other cities overlap.
+                    response, connection, cursor = self.visit_request(kind, action, "2026-02-18", "2026-02-18")
+                    self.assertEqual(response.status_code, 302)
+                    self.assertTrue(connection.committed)
+                    query, params = next((q, p) for q, p in cursor.executions if "AS period_start" in q)
+                    self.assertIn("WHERE trip_id = %s AND ", query)
+                    self.assertEqual(params[:2], (7, 3 if kind == "country" else 21))
 
 
 if __name__ == "__main__":

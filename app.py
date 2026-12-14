@@ -83,6 +83,39 @@ def parse_optional_date(value):
     return parsed, parsed is not None
 
 
+def visit_period_conflicts(start, end, existing_start, existing_end):
+    # Missing dates are unknown, not open-ended intervals.
+    if None in (start, end, existing_start, existing_end):
+        return False
+    if start == existing_start and end == existing_end:
+        return True
+    # A shared arrival/departure boundary is allowed; interior day visits conflict.
+    return start < existing_end and existing_start < end
+
+
+def has_visit_period_conflict(cursor, kind, trip_id, target_id, start, end, exclude_id=None):
+    if start is None or end is None:
+        return False
+    table, target, pk, first, last = {
+        "country": ("trip_country_list", "country_id", "trip_country_id", "in_date", "out_date"),
+        "location": ("trip_location_list", "location_id", "trip_location_id", "location_in", "location_out"),
+    }[kind]
+    query = (
+        f"SELECT {first} AS period_start, {last} AS period_end FROM {table} "
+        f"WHERE trip_id = %s AND {target} = %s"
+    )
+    params = (trip_id, target_id)
+    if exclude_id is not None:
+        query += f" AND {pk} <> %s"
+        params += (exclude_id,)
+    # Locking read sees committed changes even under REPEATABLE READ.
+    cursor.execute(query + " FOR UPDATE", params)
+    return any(
+        visit_period_conflicts(start, end, row["period_start"], row["period_end"])
+        for row in cursor.fetchall()
+    )
+
+
 def calculate_stayed_day(in_date, out_date):
     if in_date is None or out_date is None:
         return None
@@ -1113,7 +1146,7 @@ def trip_detail(trip_id):
                 SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
-                """,
+                """ + (" FOR UPDATE" if request.method == "POST" else ""),
                 (trip_id,),
             )
             trip = cursor.fetchone()
@@ -1129,8 +1162,8 @@ def trip_detail(trip_id):
                 country_id = request.form.get("country_id", "").strip()
                 in_date_value = request.form.get("in_date", "").strip()
                 out_date_value = request.form.get("out_date", "").strip()
-                in_date = parse_date(in_date_value)
-                out_date = parse_date(out_date_value)
+                in_date, in_date_valid = parse_optional_date(in_date_value)
+                out_date, out_date_valid = parse_optional_date(out_date_value)
 
                 if action == "add":
                     add_form_data = request.form
@@ -1155,9 +1188,9 @@ def trip_detail(trip_id):
 
                 if not country_id.isdigit():
                     error = "국가를 선택해 주세요."
-                elif in_date is None or out_date is None:
-                    error = "시작일과 종료일을 입력해 주세요."
-                elif in_date > out_date:
+                elif not in_date_valid or not out_date_valid:
+                    error = "올바른 시작일과 종료일을 입력해 주세요."
+                elif in_date is not None and out_date is not None and in_date > out_date:
                     error = "시작일은 종료일보다 늦을 수 없습니다."
                 else:
                     cursor.execute(
@@ -1166,8 +1199,13 @@ def trip_detail(trip_id):
                     )
                     if cursor.fetchone() is None:
                         error = "등록된 국가를 선택해 주세요."
+                    elif has_visit_period_conflict(
+                        cursor, "country", trip_id, int(country_id), in_date, out_date,
+                        editing_trip_country_id,
+                    ):
+                        error = "이 여행에 같은 국가의 중복되거나 겹치는 방문 기간이 있습니다."
                     else:
-                        stayed_day = (out_date - in_date).days
+                        stayed_day = calculate_stayed_day(in_date, out_date)
                         try:
                             if action == "add":
                                 cursor.execute(
@@ -1263,6 +1301,14 @@ def trip_locations(trip_id, country_id):
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            if request.method == "POST":
+                # Serialize both country and city writes on the same parent trip.
+                cursor.execute(
+                    "SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
+                    (trip_id,),
+                )
+                if cursor.fetchone() is None:
+                    abort(404)
             cursor.execute(
                 """
                 SELECT
@@ -1341,6 +1387,11 @@ def trip_locations(trip_id, country_id):
                     )
                     if cursor.fetchone() is None:
                         error = "선택한 국가에 등록된 도시를 선택해 주세요."
+                    elif has_visit_period_conflict(
+                        cursor, "location", trip_id, int(location_id), location_in, location_out,
+                        editing_trip_location_id,
+                    ):
+                        error = "이 여행에 같은 도시의 중복되거나 겹치는 방문 기간이 있습니다."
                     else:
                         stayed_day = calculate_stayed_day(location_in, location_out)
                         if action == "add":
