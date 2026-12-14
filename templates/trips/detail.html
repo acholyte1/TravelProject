@@ -62,7 +62,7 @@
                 </td>
                 <td><input type="date" name="in_date" aria-label="입국일" form="edit-country-{{ trip_country.trip_country_id }}" value="{{ row_form.get('in_date') or '' }}"></td>
                 <td><input type="date" name="out_date" aria-label="출국일" form="edit-country-{{ trip_country.trip_country_id }}" value="{{ row_form.get('out_date') or '' }}"></td>
-                <td>{{ trip_country.stayed_day }}</td>
+                <td>{{ trip_country.stayed_day if trip_country.stayed_day is not none else "" }}</td>
                 <td>
                     <form id="edit-country-{{ trip_country.trip_country_id }}" method="post" action="/trips/{{ trip.trip_id }}">
                         <input type="hidden" name="action" value="edit">

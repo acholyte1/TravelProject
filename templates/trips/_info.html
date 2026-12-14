@@ -8,5 +8,5 @@
         <dt>종료일</dt>
         <dd>{{ trip.out_date or "—" }}</dd>
         <dt>체류 일수</dt>
-        <dd>{{ trip.stayed_day }}</dd>
+        <dd>{{ trip.stayed_day if trip.stayed_day is not none else "" }}</dd>
     </dl>

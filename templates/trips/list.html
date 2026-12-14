@@ -74,7 +74,7 @@
                             data-record-view="{{ url_for('trip_detail', trip_id=trip.trip_id, modal='detail') }}">{{ trip.trip_name }}</button></td>
                 <td>{{ trip.in_date }}</td>
                 <td>{{ trip.out_date }}</td>
-                <td>{{ trip.stayed_day }}</td>
+                <td>{{ trip.stayed_day if trip.stayed_day is not none else "" }}</td>
                 <td>{{ trip.trip_memo or "" }}</td>
             </tr>
             {% else %}
