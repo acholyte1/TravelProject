@@ -4,6 +4,7 @@ import os
 import sys
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 from threading import Barrier, Event, local
 from unittest.mock import patch
@@ -46,7 +47,7 @@ class VisitMySQLTest(unittest.TestCase):
                         cursor.execute(statement)
             cursor.execute("INSERT INTO country_list (country_id, country_name) VALUES (1, 'Test country')")
             cursor.execute("INSERT INTO location_list (location_id, country_id, location_name) VALUES (1, 1, 'Test city')")
-            cursor.execute("INSERT INTO trip_list (trip_id, trip_name) VALUES (1, 'First trip'), (2, 'Second trip'), (3, 'Guard row')")
+            cursor.execute("INSERT INTO trip_list (trip_id, trip_name) VALUES (1, 'First trip'), (2, 'Second trip')")
 
     @classmethod
     def drop_schema(cls):
@@ -102,6 +103,24 @@ class VisitMySQLTest(unittest.TestCase):
             cursor.execute(query)
             return cursor.fetchone()[0]
 
+    def seed_visit(self, kind, trip_id, start, end):
+        query = {
+            "country": "INSERT INTO trip_country_list (trip_id, country_id, in_date, out_date) VALUES (%s, 1, %s, %s)",
+            "city": "INSERT INTO trip_location_list (trip_id, country_id, location_id, location_in, location_out) VALUES (%s, 1, 1, %s, %s)",
+        }[kind]
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
+            cursor.execute(query, (trip_id, start, end))
+            return cursor.lastrowid
+
+    def visit_period(self, kind, visit_id):
+        query = {
+            "country": "SELECT in_date, out_date FROM trip_country_list WHERE trip_country_id = %s",
+            "city": "SELECT location_in, location_out FROM trip_location_list WHERE trip_location_id = %s",
+        }[kind]
+        with self.connect(self.schema) as conn, conn.cursor() as cursor:
+            cursor.execute(query, (visit_id,))
+            return cursor.fetchone()
+
     def watch_sql(self, conn, *, before=None, after=None):
         original_cursor = conn.cursor
         executed = []
@@ -128,9 +147,13 @@ class VisitMySQLTest(unittest.TestCase):
 
         conn.cursor = cursor_factory
 
-    def different_trips(self, kind):
+    def different_trips(self, kind, *, edit=False):
         if kind == "city":
             self.seed_country_visits()
+        visit_ids = [
+            self.seed_visit(kind, trip_id, "2026-06-09", "2026-06-14") if edit else None
+            for trip_id in (1, 2)
+        ]
         checked = Barrier(2, timeout=5)
 
         def after(query):
@@ -140,18 +163,50 @@ class VisitMySQLTest(unittest.TestCase):
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             futures = []
-            for trip_id in (1, 2):
+            for trip_id, visit_id in enumerate(visit_ids, start=1):
                 conn = self.connect(self.schema)
                 self.watch_sql(conn, after=after)
-                futures.append(pool.submit(self.post, conn, kind, trip_id))
+                futures.append(pool.submit(self.post, conn, kind, trip_id, edit_id=visit_id))
             self.assertEqual([task.result(timeout=15).status_code for task in futures], [302, 302])
         self.assertEqual(self.visit_count(kind), 2)
+        if edit:
+            for visit_id in visit_ids:
+                self.assertEqual(self.visit_period(kind, visit_id), (date(2026, 6, 10), date(2026, 6, 15)))
 
     def test_different_trips_can_save_countries_concurrently(self):
         self.different_trips("country")
 
     def test_different_trips_can_save_cities_concurrently(self):
         self.different_trips("city")
+
+    def test_different_trips_can_edit_countries_concurrently(self):
+        self.different_trips("country", edit=True)
+
+    def test_different_trips_can_edit_cities_concurrently(self):
+        self.different_trips("city", edit=True)
+
+    def test_edit_excludes_its_own_period(self):
+        self.seed_country_visits()
+        for kind in ("country", "city"):
+            with self.subTest(kind=kind):
+                visit_id = self.seed_visit(kind, 1, "2026-06-10", "2026-06-15")
+                count = self.visit_count(kind)
+                response = self.post(self.connect(self.schema), kind, 1, edit_id=visit_id)
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(self.visit_count(kind), count)
+                self.assertEqual(self.visit_period(kind, visit_id), (date(2026, 6, 10), date(2026, 6, 15)))
+
+    def test_edit_rejects_overlap_with_another_visit(self):
+        self.seed_country_visits()
+        for kind in ("country", "city"):
+            with self.subTest(kind=kind):
+                visit_id = self.seed_visit(kind, 1, "2026-06-01", "2026-06-05")
+                other_id = self.seed_visit(kind, 1, "2026-06-12", "2026-06-18")
+                response = self.post(self.connect(self.schema), kind, 1, edit_id=visit_id)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("중복되거나 겹치는 방문 기간", response.text)
+                self.assertEqual(self.visit_period(kind, visit_id), (date(2026, 6, 1), date(2026, 6, 5)))
+                self.assertEqual(self.visit_period(kind, other_id), (date(2026, 6, 12), date(2026, 6, 18)))
 
     def same_trip(self, kind, second_start, second_end):
         if kind == "city":
@@ -223,40 +278,69 @@ class VisitMySQLTest(unittest.TestCase):
                 self.assert_retry_form(response)
                 self.assertEqual(self.visit_count(kind), count)
 
-    def test_deadlock_rolls_back_and_preserves_edit_input(self):
-        visit_id = self.seed_country_visits()
-        conn = self.connect(self.schema)
-        editing = Event()
-        errors = []
+    def test_edit_lock_timeout_rolls_back_and_preserves_input(self):
+        self.seed_country_visits()
+        for kind in ("country", "city"):
+            with self.subTest(kind=kind):
+                visit_id = self.seed_visit(kind, 1, "2026-06-01", "2026-06-05")
+                lock_child = {
+                    "country": "SELECT trip_country_id FROM trip_country_list WHERE trip_country_id = %s FOR UPDATE",
+                    "city": "SELECT trip_location_id FROM trip_location_list WHERE trip_location_id = %s FOR UPDATE",
+                }[kind]
+                conn = self.connect(self.schema)
+                with conn.cursor() as cursor:
+                    cursor.execute("SET SESSION innodb_lock_wait_timeout = 1")
+                rollback = conn.rollback
+                errors = []
 
-        def observe_statement(query):
-            if query.startswith("UPDATE trip_country_list"):
-                editing.set()
+                def record_rollback():
+                    errors.append(sys.exception().args[0])
+                    rollback()
 
-        self.watch_sql(conn, before=observe_statement)
-        original_rollback = conn.rollback
+                with self.connect(self.schema) as blocker, blocker.cursor() as cursor:
+                    cursor.execute(lock_child, (visit_id,))
+                    with patch.object(conn, "rollback", side_effect=record_rollback):
+                        response = self.post(conn, kind, 1, edit_id=visit_id)
+                self.assertEqual(errors, [1205])
+                self.assert_retry_form(response)
+                self.assertEqual(self.visit_period(kind, visit_id), (date(2026, 6, 1), date(2026, 6, 5)))
 
-        def observe_rollback():
-            errors.append(sys.exception().args[0])
-            original_rollback()
+    def test_edit_deadlock_rolls_back_and_preserves_input(self):
+        locked = Barrier(2, timeout=5)
 
-        conn.rollback = observe_rollback
-        with self.connect(self.schema) as blocker, blocker.cursor() as cursor:
-            # Give the blocker more changed rows so InnoDB chooses the save as victim.
-            cursor.execute("UPDATE trip_list SET trip_memo = 'locked' WHERE trip_id IN (2, 3)")
-            cursor.execute("UPDATE trip_country_list SET stayed_day = 99 WHERE trip_country_id = %s", (visit_id,))
-            with ThreadPoolExecutor(max_workers=1) as pool:
-                request = pool.submit(self.post, conn, "country", 1, edit_id=visit_id)
+        def deadlock(first, second):
+            with self.connect(self.schema) as conn, conn.cursor() as cursor:
+                query = "SELECT trip_id FROM trip_list WHERE trip_id = %s FOR UPDATE"
+                cursor.execute(query, (first,))
+                locked.wait()
                 try:
-                    self.assertTrue(editing.wait(5))
-                    cursor.execute("SELECT trip_id FROM trip_list WHERE trip_id = 1 FOR UPDATE")
+                    cursor.execute(query, (second,))
+                except pymysql.err.OperationalError as exc:
+                    return exc.args
                 finally:
-                    blocker.rollback()
-                self.assert_retry_form(request.result(timeout=10))
-        self.assertEqual(errors, [1213])
-        with self.connect(self.schema) as verify, verify.cursor() as cursor:
-            cursor.execute("SELECT in_date, out_date FROM trip_country_list WHERE trip_country_id = %s", (visit_id,))
-            self.assertEqual(cursor.fetchone(), (None, None))
+                    conn.rollback()
+            return None
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(deadlock, 1, 2)
+            second = pool.submit(deadlock, 2, 1)
+            errors = [result for task in (first, second) if (result := task.result(timeout=15))]
+        self.assertEqual([error[0] for error in errors], [1213])
+
+        # Replay the server error in each real edit transaction after its UPDATE.
+        # Either deadlock participant can be the victim, independent of the route.
+        self.seed_country_visits()
+        for kind in ("country", "city"):
+            with self.subTest(kind=kind):
+                visit_id = self.seed_visit(kind, 1, "2026-06-01", "2026-06-05")
+                conn = self.connect(self.schema)
+                with patch.object(conn, "commit", side_effect=pymysql.err.OperationalError(*errors[0])) as commit:
+                    with patch.object(conn, "rollback", wraps=conn.rollback) as rollback:
+                        response = self.post(conn, kind, 1, edit_id=visit_id)
+                        commit.assert_called_once_with()
+                        rollback.assert_called_once_with()
+                self.assert_retry_form(response)
+                self.assertEqual(self.visit_period(kind, visit_id), (date(2026, 6, 1), date(2026, 6, 5)))
 
     def assert_retry_form(self, response):
         self.assertEqual(response.status_code, 200)
