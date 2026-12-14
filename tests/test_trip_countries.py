@@ -389,7 +389,12 @@ class TripCountryRoutesTest(unittest.TestCase):
     def test_visit_add_and_edit_allow_boundary_and_revisit(self):
         for kind in ("country", "location"):
             for action in ("add", "edit"):
-                for start, end in (("2026-06-21", "2026-06-23"), ("2026-06-23", "2026-06-25")):
+                for start, end in (
+                    ("2026-06-17", "2026-06-17"),  # Day visit on the arrival date.
+                    ("2026-06-21", "2026-06-21"),  # Day visit on the departure date.
+                    ("2026-06-21", "2026-06-23"),
+                    ("2026-06-23", "2026-06-25"),
+                ):
                     with self.subTest(kind=kind, action=action, start=start):
                         response, connection, cursor = self.visit_request(
                             kind, action, start, end, [(date(2026, 6, 17), date(2026, 6, 21))],
@@ -400,7 +405,7 @@ class TripCountryRoutesTest(unittest.TestCase):
                         self.assertIn("trip_id = %s AND " + ("country_id" if kind == "country" else "location_id") + " = %s", query)
                         self.assertEqual(params, (7, 3 if kind == "country" else 21) + ((11,) if action == "edit" else ()))
                         self.assertEqual(" <> %s" in query, action == "edit")
-                        self.assertTrue(query.endswith("FOR UPDATE"))
+                        self.assertNotIn("FOR UPDATE", query)
 
     def test_visit_unknown_dates_allowed_and_invalid_dates_rejected(self):
         for kind in ("country", "location"):

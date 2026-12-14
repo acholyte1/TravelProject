@@ -94,6 +94,14 @@ py -m unittest discover -s tests -v
 
 테스트에서도 애플리케이션을 불러오므로 DB 환경변수 설정이 필요하다. 국가·도시·여행 관리, 검색, 달력 등을 검사하며, DB 연결을 모의 객체로 대체하는 테스트가 포함되어 있다. 실제 MySQL 연동 및 브라우저 화면 동작은 별도로 확인한다.
 
+방문 저장의 MySQL 통합 테스트는 MySQL 테스트 서버의 접속 설정과 스키마 생성·삭제 권한이 필요하다. 테스트가 임의 이름의 `travel_visit_test_*` 스키마를 만들고 마이그레이션과 테스트 데이터를 적용한 뒤 해당 스키마를 삭제한다. PowerShell에서 다음과 같이 실행한다.
+
+```powershell
+$env:TRAVEL_TEST_MYSQL = '1'
+py -m unittest discover -s tests -p test_visit_mysql.py -v
+Remove-Item Env:TRAVEL_TEST_MYSQL
+```
+
 ## 프로젝트 구성
 
 | 파일 및 폴더 | 역할 |

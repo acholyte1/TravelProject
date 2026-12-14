@@ -89,7 +89,7 @@ def visit_period_conflicts(start, end, existing_start, existing_end):
         return False
     if start == existing_start and end == existing_end:
         return True
-    # A shared arrival/departure boundary is allowed; interior day visits conflict.
+    # A day visit at either endpoint is allowed; a day visit inside conflicts.
     return start < existing_end and existing_start < end
 
 
@@ -108,8 +108,9 @@ def has_visit_period_conflict(cursor, kind, trip_id, target_id, start, end, excl
     if exclude_id is not None:
         query += f" AND {pk} <> %s"
         params += (exclude_id,)
-    # Locking read sees committed changes even under REPEATABLE READ.
-    cursor.execute(query + " FOR UPDATE", params)
+    # The caller locks the parent trip before any consistent read, so even under
+    # REPEATABLE READ this snapshot includes the preceding writer's commit.
+    cursor.execute(query, params)
     return any(
         visit_period_conflicts(start, end, row["period_start"], row["period_end"])
         for row in cursor.fetchall()
@@ -1131,22 +1132,29 @@ def trip_modal_context():
     }
 
 
+VISIT_LOCK_RETRY_MESSAGE = "다른 저장 작업과 충돌했습니다. 잠시 후 다시 시도해 주세요."
+
+
 @app.route("/trips/<int:trip_id>", methods=["GET", "POST"])
-def trip_detail(trip_id):
+def trip_detail(trip_id, *, retry_notice=False):
     conn = get_connection()
-    error = None
-    add_form_data = {}
-    edit_form_data = {}
-    editing_trip_country_id = None
+    saving = request.method == "POST" and not retry_notice
+    action = request.form.get("action") if request.method == "POST" else None
+    error = VISIT_LOCK_RETRY_MESSAGE if retry_notice else None
+    add_form_data = request.form if action == "add" else {}
+    edit_form_data = request.form if action == "edit" else {}
+    editing_trip_country_id = edit_form_data.get("trip_country_id", type=int) if edit_form_data else None
+    lock_failed = False
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            # On save the parent lock must precede the first consistent read.
             cursor.execute(
                 """
                 SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
-                """ + (" FOR UPDATE" if request.method == "POST" else ""),
+                """ + (" FOR UPDATE" if saving else ""),
                 (trip_id,),
             )
             trip = cursor.fetchone()
@@ -1157,22 +1165,18 @@ def trip_detail(trip_id):
             if request.method == "GET" and request.args.get("modal") == "detail":
                 return render_template("trips/_detail.html", trip=trip, trip_context=trip_modal_context())
 
-            if request.method == "POST":
-                action = request.form.get("action", "")
+            if saving:
                 country_id = request.form.get("country_id", "").strip()
                 in_date_value = request.form.get("in_date", "").strip()
                 out_date_value = request.form.get("out_date", "").strip()
                 in_date, in_date_valid = parse_optional_date(in_date_value)
                 out_date, out_date_valid = parse_optional_date(out_date_value)
 
-                if action == "add":
-                    add_form_data = request.form
-                elif action == "edit":
+                if action == "edit":
                     trip_country_id = request.form.get("trip_country_id", "").strip()
                     if not trip_country_id.isdigit():
                         abort(404)
                     editing_trip_country_id = int(trip_country_id)
-                    edit_form_data = request.form
                     cursor.execute(
                         """
                         SELECT trip_country_id
@@ -1183,7 +1187,7 @@ def trip_detail(trip_id):
                     )
                     if cursor.fetchone() is None:
                         abort(404)
-                else:
+                elif action != "add":
                     abort(400)
 
                 if not country_id.isdigit():
@@ -1276,8 +1280,16 @@ def trip_detail(trip_id):
                 (trip_id,),
             )
             trip_countries = cursor.fetchall()
+    except pymysql.err.OperationalError as exc:
+        if not saving or exc.args[0] not in (1213, 1205):
+            raise
+        conn.rollback()
+        lock_failed = True
     finally:
         conn.close()
+
+    if lock_failed:
+        return trip_detail(trip_id, retry_notice=True)
 
     return render_template(
         "trips/detail.html",
@@ -1292,17 +1304,20 @@ def trip_detail(trip_id):
 
 
 @app.route("/trips/<int:trip_id>/countries/<int:country_id>/locations", methods=["GET", "POST"])
-def trip_locations(trip_id, country_id):
+def trip_locations(trip_id, country_id, *, retry_notice=False):
     conn = get_connection()
-    error = None
-    add_form_data = {}
-    edit_form_data = {}
-    editing_trip_location_id = None
+    saving = request.method == "POST" and not retry_notice
+    action = request.form.get("action") if request.method == "POST" else None
+    error = VISIT_LOCK_RETRY_MESSAGE if retry_notice else None
+    add_form_data = request.form if action == "add" else {}
+    edit_form_data = request.form if action == "edit" else {}
+    editing_trip_location_id = edit_form_data.get("trip_location_id", type=int) if edit_form_data else None
+    lock_failed = False
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
-            if request.method == "POST":
-                # Serialize both country and city writes on the same parent trip.
+            if saving:
+                # Use the same parent lock as country saves before any consistent read.
                 cursor.execute(
                     "SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
                     (trip_id,),
@@ -1339,22 +1354,18 @@ def trip_locations(trip_id, country_id):
             if trip_country is None:
                 abort(404)
 
-            if request.method == "POST":
-                action = request.form.get("action", "")
+            if saving:
                 location_id = request.form.get("location_id", "").strip()
                 location_in_value = request.form.get("location_in", "").strip()
                 location_out_value = request.form.get("location_out", "").strip()
                 location_in, location_in_valid = parse_optional_date(location_in_value)
                 location_out, location_out_valid = parse_optional_date(location_out_value)
 
-                if action == "add":
-                    add_form_data = request.form
-                elif action == "edit":
+                if action == "edit":
                     trip_location_id = request.form.get("trip_location_id", "").strip()
                     if not trip_location_id.isdigit():
                         abort(404)
                     editing_trip_location_id = int(trip_location_id)
-                    edit_form_data = request.form
                     cursor.execute(
                         """
                         SELECT trip_location_id
@@ -1367,7 +1378,7 @@ def trip_locations(trip_id, country_id):
                     )
                     if cursor.fetchone() is None:
                         abort(404)
-                else:
+                elif action != "add":
                     abort(400)
 
                 if not location_id.isdigit():
@@ -1465,15 +1476,23 @@ def trip_locations(trip_id, country_id):
                 """,
                 (trip_id, country_id),
             )
-            trip_locations = cursor.fetchall()
+            visited_locations = cursor.fetchall()
+    except pymysql.err.OperationalError as exc:
+        if not saving or exc.args[0] not in (1213, 1205):
+            raise
+        conn.rollback()
+        lock_failed = True
     finally:
         conn.close()
+
+    if lock_failed:
+        return trip_locations(trip_id, country_id, retry_notice=True)
 
     return render_template(
         "trips/locations.html",
         trip_country=trip_country,
         locations=locations,
-        trip_locations=trip_locations,
+        trip_locations=visited_locations,
         error=error,
         add_form_data=add_form_data,
         edit_form_data=edit_form_data,

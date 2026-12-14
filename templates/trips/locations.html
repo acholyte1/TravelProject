@@ -15,9 +15,9 @@
         <dt>국가</dt>
         <dd>{{ trip_country.country_name }}</dd>
         <dt>입국일</dt>
-        <dd>{{ trip_country.country_in_date }}</dd>
+        <dd>{{ trip_country.country_in_date or "—" }}</dd>
         <dt>출국일</dt>
-        <dd>{{ trip_country.country_out_date }}</dd>
+        <dd>{{ trip_country.country_out_date or "—" }}</dd>
     </dl>
 
     {% if error %}
@@ -67,8 +67,8 @@
                         {% endfor %}
                     </select>
                 </td>
-                <td><input type="date" name="location_in" aria-label="도시 도착일" form="edit-location-{{ trip_location.trip_location_id }}" value="{{ row_form.get('location_in', '') }}"></td>
-                <td><input type="date" name="location_out" aria-label="도시 출발일" form="edit-location-{{ trip_location.trip_location_id }}" value="{{ row_form.get('location_out', '') }}"></td>
+                <td><input type="date" name="location_in" aria-label="도시 도착일" form="edit-location-{{ trip_location.trip_location_id }}" value="{{ row_form.get('location_in') or '' }}"></td>
+                <td><input type="date" name="location_out" aria-label="도시 출발일" form="edit-location-{{ trip_location.trip_location_id }}" value="{{ row_form.get('location_out') or '' }}"></td>
                 <td>{{ trip_location.stayed_day if trip_location.stayed_day is not none else "" }}</td>
                 <td>
                     <form id="edit-location-{{ trip_location.trip_location_id }}" method="post" action="/trips/{{ trip_country.trip_id }}/countries/{{ trip_country.country_id }}/locations">
