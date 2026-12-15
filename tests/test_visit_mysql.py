@@ -103,7 +103,7 @@ class VisitMySQLTest(unittest.TestCase):
             cursor.execute("UPDATE trip_list SET trip_name='Second trip', calendar_visible_yn='Y' WHERE trip_id=2")
 
     def test_personal_calendar_transfer(self):
-        path = Path(__file__).resolve().parents[1] / "scripts" / "once_hide_life_trip.sql"
+        path = Path(__file__).resolve().parents[1] / "scripts" / "archive" / "once_hide_life_trip.sql"
         sql = "\n".join(line for line in path.read_text(encoding="utf8").splitlines()
                         if not line.startswith("--"))
         begin, transfer = sql.split(";", 1)

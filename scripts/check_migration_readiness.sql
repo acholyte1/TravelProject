@@ -93,11 +93,12 @@ WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_trip_calendar_vi
 
 -- 백업 및 복원 확인 후 공통 012만 실행한다. 신규 설치는 개인 이관을 생략한다.
 
--- C. 개인 DB만 해당. 공통 012 적용 직후, 최초 이관 전에만 별도로 실행한다.
+-- C. 개인 DB 최초 이관 당시의 조회 이력. 2026-12-15 이관 완료.
+-- 아래 조회는 참고용이며 실제 DB 이관을 다시 진행하는 근거로 사용하지 않는다.
 -- 전체가 Y이고 아래 대상이 ID 1, 인생, 삭제 상태 0, 표시 Y 한 건인지 확인한다.
 -- 예상과 다르거나 이관 이력이 불명확하면 중단한다. 이관 SQL 재실행 금지.
 SELECT DATABASE() AS target_schema, calendar_visible_yn, COUNT(*) AS trip_count
 FROM trip_list GROUP BY calendar_visible_yn;
 SELECT trip_id, trip_name, is_deleted, calendar_visible_yn FROM trip_list
 WHERE trip_id = 1 OR TRIM(trip_name) = '인생';
--- 확인 후 scripts/once_hide_life_trip.sql의 단계별 지침을 따른다.
+-- 당시 이관 SQL은 scripts/archive/once_hide_life_trip.sql에 보관했다. 실제 DB 재실행 금지.
