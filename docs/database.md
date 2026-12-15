@@ -66,8 +66,8 @@
 | `in_date` | `DATE` | 가능 | - | `NULL` |
 | `out_date` | `DATE` | 가능 | - | `NULL` |
 | `stayed_day` | `INT` | 가능 | - | `NULL` |
-| `calendar_visible_yn` | `CHAR(1)` | 불가 | `chk_trip_calendar_visible` (대문자 Y/N, 이진 비교) | `Y` |
 | `is_deleted` | `INT` | 불가 | `chk_trip_list_is_deleted` | `0` |
+| `calendar_visible_yn` | `CHAR(1)` | 불가 | `chk_trip_calendar_visible` (대문자 Y/N, 이진 비교) | `Y` |
 
 011 적용 후 삭제 상태는 0(정상) 또는 1(삭제)만 허용한다. 삭제는 행을 제거하지 않고 상태를 변경하는 방식이다.
 
@@ -135,7 +135,7 @@
 | `fk_country_score_trip_country` | trip_country_score.trip_country_id → trip_country_list.trip_country_id |
 | `fk_location_score_trip_location` | trip_location_score.trip_location_id → trip_location_list.trip_location_id |
 
-CHECK 제약은 국가 및 도시의 방문 횟수 2개와 여행 삭제 상태 1개, 총 3개이다.
+CHECK 제약은 국가 및 도시의 방문 횟수 2개, 여행 삭제 상태 1개, 만년달력 표시 여부 1개로 012 적용 후 총 4개이다.
 
 ## `country_region_view`
 
@@ -172,7 +172,7 @@ CHECK 제약은 국가 및 도시의 방문 횟수 2개와 여행 삭제 상태 
 | 009 | 무제한 방문 여부 및 CHECK | 반영 | 2026-12-10 적용 기록 및 DDL 4건 로그 확인, 파일 전체 실행 미확인 |
 | 010 | 영문·한글 국가명 UNIQUE | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 | 011 | 삭제 상태 NOT NULL 및 CHECK | 적용 및 검증 완료 | Codex 적용·검증 보고 |
-| 012 | 여행별 만년달력 표시 | 개인 DB 적용 대기 | 별도 테스트 스키마 대상 |
+| 012 | 여행별 만년달력 표시 | 개인 DB 적용 대기 | 공통 스키마 변경 및 별도 개인 이관, Codex MySQL 9.7.0 임시 스키마 검증 보고 |
 
 별도 실행 이력 테이블은 현재 없다. 이후 변경은 번호, 적용일, 대상 DB 및 검증 결과를 간단히 기록한다. 파일 체크섬은 필요할 때 추가로 보관한다.
 
@@ -183,9 +183,12 @@ CHECK 제약은 국가 및 도시의 방문 횟수 2개와 여행 삭제 상태 
 - 기준 스키마는 구조만 생성한다. 지역 마스터 및 개인 여행 데이터는 포함하지 않는다. 지역 사용 전 승인된 지역 ID·영문명·한글명을 직접 등록하거나 기존 백업에서 복원한다. ID는 직접 지정한다. 기존 데이터 복원 시에는 백업의 스키마 및 마이그레이션 상태를 먼저 확인하여 중복 생성하지 않는다.
 - 기존 DB: 적용 상태와 데이터를 확인하고 백업한 뒤 아직 반영되지 않은 변경만 실행한다. 현재 로컬 mytripdb에는 010·011이 이미 적용되었으므로 재실행하지 않는다. 보관된 [000~009](../migrations/archive/)는 과거 이력이며 신규 설치에 일괄 실행하지 않는다. 기존 000에 004·005 컬럼이 이미 포함되어 순차 재생 시 중복 컬럼 오류가 발생한다. 001 파일 주석의 이동 전 경로는 원본 보존을 위해 수정하지 않았다.
 - 010 적용 전 실제 정렬 규칙 기준으로 두 국가명 컬럼의 중복, 공백 및 빈 문자열을 확인한다. 003 적용 DB 또는 기존 000 기반 DB처럼 이미 국가명 단일 컬럼 UNIQUE가 있거나 010 인덱스 이름이 사용 중인 경우 010을 그대로 실행하지 않는다. 현재 제약을 확인하고 별도 변경안을 검토한다. 011 적용 전 NULL 및 0·1 이외 값을 확인한다. 이상 데이터는 임의 변경하지 않는다.
-- 012 적용 직전 쓰기를 중지하고 [사전 점검](../scripts/check_migration_readiness.sql) B-4에서 대상 DB와 컬럼·제약 미존재를 확인한다. 2026-12-15 개인 DB 조사 당시 전체 7건 중 삭제되지 않은 ‘인생’은 `trip_id=1` 한 건이었다. 결과가 달라지면 적용을 멈추고 대상을 다시 확인한다.
+- 012 적용 전 앱의 쓰기를 중지한다. 백업 및 복원 검증을 마친 뒤 [사전 점검](../scripts/check_migration_readiness.sql) B-4에서 대상 DB와 컬럼·제약 미존재를 확인한다. 2026-12-15 개인 DB 조사 당시 여행은 전체 7건이며, 결과가 달라지면 적용을 멈추고 다시 확인한다.
 - 저장소 밖의 접근 제한 폴더에서 `mysqldump -u USER -p --single-transaction --no-tablespaces --result-file=before_012.sql mytripdb`로 백업한다. 새 빈 검증 DB를 선택한 MySQL 클라이언트에서 `SOURCE before_012.sql`로 복원하고 테이블·뷰 및 행 수를 원본과 대조한다.
-- 012는 기존 여행 전체에 Y를 부여하고 위 ID·이름·삭제 상태가 일치하는 행만 N으로 바꾼다. 빈 DB에서는 변경할 행이 없다. 적용 후 `SELECT trip_id FROM trip_list WHERE calendar_visible_yn='N'`으로 확인한다. 이후에는 여행 이름과 무관하게 설정값만 사용한다.
+- 공통 012는 스키마 변경만 수행하며 기존 여행 전체의 표시 설정은 Y가 된다. 오류 발생 시 중단하는 모드로 한 번만 실행한다. 신규 설치는 012까지만 실행하고 개인 데이터 이관을 생략한다.
+- 기존 개인 DB만 대상으로, 012 적용 직후 사전 점검 C에서 전체 Y(조사 기준 7건), ID 1의 ‘인생’ 한 건(삭제 상태 0, 표시 Y)을 확인한다. 예상과 다르거나 이관 이력이 불명확하면 중단한다.
+- [일회성 개인 데이터 이관 SQL](../scripts/once_hide_life_trip.sql)은 동일 세션에서 단계별로 실행한다. 트랜잭션 시작 및 대상 행 잠금 조회 → 대상 확인 → UPDATE와 바로 다음 ROW_COUNT() 조회 → 영향 행 수 1 및 표시 N 확인 후 수동 COMMIT 순서이다. 결과가 예상과 다르면 ROLLBACK한다. 일괄 실행 및 재실행 금지. 재실행하면 나중에 사용자가 Y로 변경한 설정을 덮어쓸 수 있다.
+- 이관 후 `SELECT calendar_visible_yn, COUNT(*) FROM trip_list GROUP BY calendar_visible_yn` 및 `SELECT trip_id FROM trip_list WHERE calendar_visible_yn='N'`으로 Y 6건, N 1건(ID 1)을 확인한다(기존 조사 기준). 이후 앱을 새 버전으로 실행하고 만년달력과 여행 등록·수정을 확인한다. 이후 표시 여부는 여행 이름과 무관하게 설정값만 사용한다.
 - [012 롤백](../migrations/rollback/012_calendar_visibility.sql)은 표시 설정을 모두 삭제한다. 최신 설정을 백업하고 이전 앱 버전과 함께 되돌린다. 010까지 되돌릴 때는 012부터 역순으로 진행한다.
 - MySQL DDL은 암시적으로 커밋된다. 오류 발생 시 후속 적용을 중단하고 현재 스키마를 확인한다. 역변경 SQL은 010·011 파일 주석에 있다. 둘 다 적용한 상태에서 되돌릴 경우 011 → 010 순서로 진행한다. 전체 복원은 백업을 별도 DB에 복원·검증한 후 수행한다. 백업에는 개인 데이터가 있으므로 Git에 올리지 않는다.
 

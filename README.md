@@ -44,7 +44,8 @@ MySQL 서버를 실행하고 접속 가능한 계정과 데이터베이스를 �
 - 신규 데이터베이스는 비어 있는 대상 DB를 선택하고 다음 SQL을 순서대로 실행한다: [baseline_009.sql](migrations/baseline_009.sql) → [010_add_country_name_unique.sql](migrations/010_add_country_name_unique.sql) → [011_add_trip_is_deleted_constraints.sql](migrations/011_add_trip_is_deleted_constraints.sql) → [012_calendar_visibility.sql](migrations/012_calendar_visibility.sql). 이후 추가되는 변경분은 번호 순으로 적용한다.
 - 기준 스키마는 데이터 없는 구조만 생성한다. 지역 마스터는 승인된 ID와 영문·한글 이름으로 별도 등록하고, 여행 데이터는 필요한 경우 별도 복원한다. 지역 ID는 자동 증가하지 않는다.
 - 기존 000~009 SQL은 `migrations/archive/`에 보관하며 신규 설치 시 재실행하지 않는다.
-- 011까지 적용된 DB는 앱 업데이트 전에 사전 점검 B-4와 [백업·복원 확인](docs/database.md)을 마친 후 012만 실행한다. 012 없이 새 앱을 실행하면 달력과 여행 등록·수정이 실패한다.
+- 011까지 적용된 DB는 앱 업데이트 전에 쓰기를 중지하고 [백업·복원 확인](docs/database.md)과 사전 점검 B-4를 마친 후 공통 012를 한 번 실행한다. 012 없이 새 앱을 실행하면 달력과 여행 등록·수정이 실패한다.
+- 기존 개인 DB의 특수 여행 기록 이관은 012 적용 직후 사전 점검 C를 확인하고 [일회성 SQL](scripts/once_hide_life_trip.sql)을 같은 세션에서 단계별로 실행한다. 영향 행 수 및 변경 결과 확인 후 수동 COMMIT하며, 이상 시 ROLLBACK한다. 신규 설치에서는 실행하지 않으며 일괄 실행·재실행을 금지한다. 자세한 순서는 [DB 문서](docs/database.md)를 참고한다.
 - 기존 데이터베이스에 초기화 SQL이나 마이그레이션을 일괄 재실행하지 않는다. 변경 전에 반드시 백업한다.
 
 자세한 내용은 [데이터베이스 구조](docs/database.md)와 [변경 이력](docs/changelog.md)을 참고한다. 문서의 적용 기록과 실제 데이터베이스 상태가 다를 수 있으므로 실행 전에 확인한다.
