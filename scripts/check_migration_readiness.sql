@@ -91,7 +91,13 @@ SELECT TABLE_NAME, CONSTRAINT_NAME
 FROM information_schema.TABLE_CONSTRAINTS
 WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_trip_calendar_visible';
 
--- 개인 DB 예상 결과는 ID 1, 인생, 삭제 상태 0 한 건. 신규 설치는 0건.
--- 다르면 중단한다. 백업 및 복원 확인 후 012를 실행한다.
-SELECT trip_id, trip_name, is_deleted FROM trip_list
+-- 백업 및 복원 확인 후 공통 012만 실행한다. 신규 설치는 개인 이관을 생략한다.
+
+-- C. 개인 DB만 해당. 공통 012 적용 직후, 최초 이관 전에만 별도로 실행한다.
+-- 전체가 Y이고 아래 대상이 ID 1, 인생, 삭제 상태 0, 표시 Y 한 건인지 확인한다.
+-- 예상과 다르거나 이관 이력이 불명확하면 중단한다. 이관 SQL 재실행 금지.
+SELECT DATABASE() AS target_schema, calendar_visible_yn, COUNT(*) AS trip_count
+FROM trip_list GROUP BY calendar_visible_yn;
+SELECT trip_id, trip_name, is_deleted, calendar_visible_yn FROM trip_list
 WHERE trip_id = 1 OR TRIM(trip_name) = '인생';
+-- 확인 후 scripts/once_hide_life_trip.sql의 단계별 지침을 따른다.

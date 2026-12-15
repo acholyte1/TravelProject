@@ -87,13 +87,43 @@ class VisitMySQLTest(unittest.TestCase):
             self.assertIsNone(cursor.fetchone())
             apply("012_calendar_visibility.sql")
             cursor.execute("SELECT calendar_visible_yn FROM trip_list WHERE trip_id IN (1, 2) ORDER BY trip_id")
-            self.assertEqual(cursor.fetchall(), (("N",), ("Y",)))
+            self.assertEqual(cursor.fetchall(), (("Y",), ("Y",)))
+            cursor.execute("UPDATE trip_list SET calendar_visible_yn='N' WHERE trip_id=2")
+            with self.assertRaises(pymysql.MySQLError) as duplicate:
+                apply("012_calendar_visibility.sql")
+            # MySQL may detect either the duplicate column or the duplicate CHECK first.
+            self.assertIn(duplicate.exception.args[0], (1060, 3822))
+            cursor.execute("SELECT calendar_visible_yn FROM trip_list WHERE trip_id IN (1, 2) ORDER BY trip_id")
+            self.assertEqual(cursor.fetchall(), (("Y",), ("N",)))
             for invalid in ("y", "n", "X", ""):
                 with self.assertRaises(pymysql.MySQLError) as error:
                     cursor.execute("UPDATE trip_list SET calendar_visible_yn=%s WHERE trip_id=1", (invalid,))
                 self.assertEqual(error.exception.args[0], 3819)
             cursor.execute("UPDATE trip_list SET trip_name='First trip', calendar_visible_yn='Y' WHERE trip_id=1")
-            cursor.execute("UPDATE trip_list SET trip_name='Second trip' WHERE trip_id=2")
+            cursor.execute("UPDATE trip_list SET trip_name='Second trip', calendar_visible_yn='Y' WHERE trip_id=2")
+
+    def test_personal_calendar_transfer(self):
+        path = Path(__file__).resolve().parents[1] / "scripts" / "once_hide_life_trip.sql"
+        sql = "\n".join(line for line in path.read_text(encoding="utf8").splitlines()
+                        if not line.startswith("--"))
+        begin, transfer = sql.split(";", 1)
+        for name, deleted, expected in (("인생", 0, "N"), ("인생", 1, "Y"), ("Other", 0, "Y")):
+            with self.subTest(name=name, deleted=deleted), self.connect(self.schema) as conn, conn.cursor() as cursor:
+                cursor.execute(begin)
+                cursor.execute("UPDATE trip_list SET calendar_visible_yn='Y', is_deleted=0 WHERE trip_id IN (1, 2)")
+                cursor.execute("UPDATE trip_list SET trip_name=%s, is_deleted=%s WHERE trip_id=1",
+                               (name, deleted))
+                cursor.execute("UPDATE trip_list SET trip_name='인생' WHERE trip_id=2")
+                affected = None
+                for statement in transfer.split(";"):
+                    if statement.strip():
+                        cursor.execute(statement)
+                        if cursor.description and cursor.description[0][0] == "affected_rows":
+                            affected = cursor.fetchone()[0]
+                cursor.execute("SELECT calendar_visible_yn FROM trip_list WHERE trip_id IN (1, 2) ORDER BY trip_id")
+                self.assertEqual(cursor.fetchall(), ((expected,), ("Y",)))
+                self.assertEqual(affected, int(expected == "N"))
+                conn.rollback()
 
     def test_calendar_visibility_round_trip(self):
         client = app.test_client()
