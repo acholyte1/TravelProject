@@ -152,7 +152,7 @@ def calendar_page():
     try:
         connection = get_connection()
         with connection.cursor(pymysql.cursors.DictCursor) as cursor:
-            cursor.execute("SELECT trip_id, trip_name, trip_memo, in_date, out_date FROM trip_list WHERE is_deleted = 0")
+            cursor.execute("SELECT trip_id, trip_name, trip_memo, calendar_visible_yn, in_date, out_date FROM trip_list WHERE is_deleted = 0")
             trips = cursor.fetchall()
             cursor.execute("""
                 SELECT tc.trip_id, tc.country_id, tc.in_date, tc.out_date,
@@ -1576,6 +1576,13 @@ def trips():
     )
 
 
+def calendar_visibility():
+    values = request.form.getlist("calendar_visible_yn")
+    if not values:
+        return "N"  # Unchecked checkbox
+    return values[0] if len(values) == 1 and values[0] in ("Y", "N") else None
+
+
 @app.route("/trips/add", methods=["GET", "POST"])
 def add_trip():
     modal = "add" if request.args.get("modal") == "add" else None
@@ -1587,7 +1594,10 @@ def add_trip():
         in_date = parse_date(request.form.get("in_date", "").strip())
         out_date = parse_date(request.form.get("out_date", "").strip())
 
-        if not trip_name:
+        visibility = calendar_visibility()
+        if visibility is None:
+            error = "만년달력 표시 값은 Y 또는 N이어야 합니다."
+        elif not trip_name:
             error = "여행 이름을 입력해 주세요."
         elif len(trip_name) > 100:
             error = "여행 이름은 100자 이하로 입력해 주세요."
@@ -1603,10 +1613,10 @@ def add_trip():
                     cursor.execute(
                         """
                         INSERT INTO trip_list
-                            (trip_name, trip_memo, in_date, out_date, stayed_day)
-                        VALUES (%s, %s, %s, %s, %s)
+                            (trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn)
+                        VALUES (%s, %s, %s, %s, %s, %s)
                         """,
-                        (trip_name, trip_memo, in_date, out_date, stayed_day),
+                        (trip_name, trip_memo, in_date, out_date, stayed_day, visibility),
                     )
                     if modal:
                         detail_url = url_for("trip_detail", trip_id=cursor.lastrowid, modal="detail")
@@ -1636,7 +1646,7 @@ def edit_trip(trip_id):
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             cursor.execute(
                 """
-                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day
+                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
                 """,
@@ -1655,7 +1665,10 @@ def edit_trip(trip_id):
                 in_date = parse_date(in_date_value)
                 out_date = parse_date(out_date_value)
 
-                if not trip_name:
+                visibility = calendar_visibility()
+                if visibility is None:
+                    error = "만년달력 표시 값은 Y 또는 N이어야 합니다."
+                elif not trip_name:
                     error = "여행 이름을 입력해 주세요."
                 elif len(trip_name) > 100:
                     error = "여행 이름은 100자 이하로 입력해 주세요."
@@ -1672,7 +1685,8 @@ def edit_trip(trip_id):
                             trip_memo = %s,
                             in_date = %s,
                             out_date = %s,
-                            stayed_day = %s
+                            stayed_day = %s,
+                            calendar_visible_yn = %s
                         WHERE trip_id = %s AND is_deleted = 0
                         """,
                         (
@@ -1681,6 +1695,7 @@ def edit_trip(trip_id):
                             in_date,
                             out_date,
                             stayed_day,
+                            visibility,
                             trip_id,
                         ),
                     )
@@ -1695,6 +1710,7 @@ def edit_trip(trip_id):
                 form_data = {
                     "trip_name": trip_name,
                     "trip_memo": trip_memo or "",
+                    "calendar_visible_yn": visibility,
                     "in_date": in_date_value,
                     "out_date": out_date_value,
                 }

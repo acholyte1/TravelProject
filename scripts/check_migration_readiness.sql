@@ -1,6 +1,6 @@
 -- 마이그레이션 사전 점검 (조회 전용, MySQL)
 -- DBeaver에서 올바른 대상 DB를 선택하고 필요한 구역만 개별 실행한다.
--- A는 신규 설치, B는 기존 DB 또는 기준 스키마 생성 후 010/011 적용 전 점검이다.
+-- A는 신규 설치, B는 기존 DB 또는 기준 스키마 생성 후 010/011/012 적용 전 점검이다.
 -- 이 파일은 자동 승인/마이그레이션 도구가 아니다. 결과를 직접 확인하고 이상 시 중단한다.
 -- 데이터 수정, DDL, 마이그레이션 재실행은 하지 않는다.
 
@@ -78,5 +78,20 @@ SELECT
     COUNT(CASE WHEN is_deleted NOT IN (0, 1) THEN 1 END) AS invalid_count
 FROM trip_list;
 
--- 이미 010/011이 적용된 DB는 재실행하지 않는다.
+-- 이미 010/011/012이 적용된 DB는 재실행하지 않는다.
 -- 결과가 예상과 다르면 백업 및 별도 승인 후 변경안을 마련한다.
+
+-- B-4. 012 적용 전 두 메타데이터 조회는 각각 0행이어야 한다.
+SELECT DATABASE() AS target_schema, COUNT(*) AS trip_count FROM trip_list;
+SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT
+FROM information_schema.COLUMNS
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'trip_list'
+  AND COLUMN_NAME = 'calendar_visible_yn';
+SELECT TABLE_NAME, CONSTRAINT_NAME
+FROM information_schema.TABLE_CONSTRAINTS
+WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_trip_calendar_visible';
+
+-- 개인 DB 예상 결과는 ID 1, 인생, 삭제 상태 0 한 건. 신규 설치는 0건.
+-- 다르면 중단한다. 백업 및 복원 확인 후 012를 실행한다.
+SELECT trip_id, trip_name, is_deleted FROM trip_list
+WHERE trip_id = 1 OR TRIM(trip_name) = '인생';

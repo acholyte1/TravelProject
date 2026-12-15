@@ -155,6 +155,7 @@ html:has(#record-dialog[open]) { overflow: hidden; }
     cursor: not-allowed;
     box-shadow: none;
 }
+.archive-main .calendar-visibility-check,
 .archive-main .unlimited-visit-check {
     display: inline-flex;
     align-items: center;
@@ -163,6 +164,7 @@ html:has(#record-dialog[open]) { overflow: hidden; }
     white-space: nowrap;
     cursor: pointer;
 }
+.archive-main .calendar-visibility-check input[type="checkbox"],
 .archive-main .unlimited-visit-check input[type="checkbox"] {
     appearance: auto;
     width: 16px;

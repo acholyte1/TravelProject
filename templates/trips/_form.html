@@ -10,6 +10,15 @@
         </p>
 
         <p>
+            <label class="calendar-visibility-check">
+                <input type="checkbox" name="calendar_visible_yn" value="Y"
+                       {% if (adding and request.method == 'GET') or form_data.get('calendar_visible_yn') == 'Y' %}checked{% endif %}>
+                만년달력에 표시
+            </label><br>
+            <small>체크를 해제하면 만년달력에서만 제외됩니다. 목록, 상세, 검색에는 계속 표시됩니다.</small>
+        </p>
+
+        <p>
             <label for="trip_form_trip_memo">여행 메모</label><br>
             <textarea id="trip_form_trip_memo" name="trip_memo" rows="5" cols="50">{{ form_data.get('trip_memo', '') or '' }}</textarea>
         </p>

@@ -38,7 +38,7 @@ class VisitMySQLTest(unittest.TestCase):
             print(f"MySQL {version}, transaction isolation: {isolation}")
             for filename in (
                 "baseline_009.sql", "010_add_country_name_unique.sql",
-                "011_add_trip_is_deleted_constraints.sql",
+                "011_add_trip_is_deleted_constraints.sql", "012_calendar_visibility.sql",
             ):
                 sql = (migrations / filename).read_text(encoding="utf-8")
                 sql = "\n".join(line for line in sql.splitlines() if not line.startswith("--"))
@@ -72,6 +72,44 @@ class VisitMySQLTest(unittest.TestCase):
             return self.connect(self.schema)
         self.request_context.observer = None
         return observer
+
+    def test_calendar_migration_and_rollback(self):
+        migrations = Path(__file__).resolve().parents[1] / "migrations"
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
+            def apply(filename):
+                for sql in (migrations / filename).read_text(encoding="utf8").split(";"):
+                    if sql.strip():
+                        cursor.execute(sql)
+
+            cursor.execute("UPDATE trip_list SET trip_name='인생' WHERE trip_id IN (1, 2)")
+            apply("rollback/012_calendar_visibility.sql")
+            cursor.execute("SHOW COLUMNS FROM trip_list LIKE 'calendar_visible_yn'")
+            self.assertIsNone(cursor.fetchone())
+            apply("012_calendar_visibility.sql")
+            cursor.execute("SELECT calendar_visible_yn FROM trip_list WHERE trip_id IN (1, 2) ORDER BY trip_id")
+            self.assertEqual(cursor.fetchall(), (("N",), ("Y",)))
+            for invalid in ("y", "n", "X", ""):
+                with self.assertRaises(pymysql.MySQLError) as error:
+                    cursor.execute("UPDATE trip_list SET calendar_visible_yn=%s WHERE trip_id=1", (invalid,))
+                self.assertEqual(error.exception.args[0], 3819)
+            cursor.execute("UPDATE trip_list SET trip_name='First trip', calendar_visible_yn='Y' WHERE trip_id=1")
+            cursor.execute("UPDATE trip_list SET trip_name='Second trip' WHERE trip_id=2")
+
+    def test_calendar_visibility_round_trip(self):
+        client = app.test_client()
+        data = dict(trip_name="HiddenHoliday", in_date="2026-06-01", out_date="2026-06-02")
+        self.assertEqual(client.post("/trips/add", data=data).status_code, 302)
+        with self.connect(self.schema) as conn, conn.cursor() as cursor:
+            cursor.execute("SELECT trip_id, calendar_visible_yn FROM trip_list WHERE trip_name='HiddenHoliday'")
+            ident, flag = cursor.fetchone()
+            self.assertEqual(flag, "N")
+        url = "/calendar?month=6&day=1"
+        self.assertNotIn("HiddenHoliday", client.get(url).text)
+        self.assertIn("HiddenHoliday", client.get("/trips?trip_name=HiddenHoliday").text)
+        self.assertIn("HiddenHoliday", client.get(f"/trips/{ident}").text)
+        data.update(calendar_visible_yn="Y", trip_name="인생")
+        self.assertEqual(client.post(f"/trips/{ident}/edit", data=data).status_code, 302)
+        self.assertIn("인생", client.get(url).text)
 
     def post(self, conn, kind, trip_id, start="2026-06-10", end="2026-06-15", edit_id=None):
         self.request_context.observer = conn

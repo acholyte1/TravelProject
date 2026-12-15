@@ -41,9 +41,10 @@ MySQL 서버를 실행하고 접속 가능한 계정과 데이터베이스를 �
 
 - 신규 설치 또는 기존 DB 변경 전 [마이그레이션 사전 점검 SQL](scripts/check_migration_readiness.sql)의 해당 구역만 실행하고 결과를 확인한다. 신규 설치는 대상 DB에 테이블·뷰 등 객체가 없어야 한다.
 - 기존 데이터베이스를 사용하는 경우 현재 스키마와 마이그레이션 적용 상태를 확인한다. 003 등으로 국가명 UNIQUE가 이미 존재하면 010을 그대로 실행하지 않는다.
-- 신규 데이터베이스는 비어 있는 대상 DB를 선택하고 다음 SQL을 순서대로 실행한다: [baseline_009.sql](migrations/baseline_009.sql) → [010_add_country_name_unique.sql](migrations/010_add_country_name_unique.sql) → [011_add_trip_is_deleted_constraints.sql](migrations/011_add_trip_is_deleted_constraints.sql). 이후 추가되는 변경분은 번호 순으로 적용한다.
+- 신규 데이터베이스는 비어 있는 대상 DB를 선택하고 다음 SQL을 순서대로 실행한다: [baseline_009.sql](migrations/baseline_009.sql) → [010_add_country_name_unique.sql](migrations/010_add_country_name_unique.sql) → [011_add_trip_is_deleted_constraints.sql](migrations/011_add_trip_is_deleted_constraints.sql) → [012_calendar_visibility.sql](migrations/012_calendar_visibility.sql). 이후 추가되는 변경분은 번호 순으로 적용한다.
 - 기준 스키마는 데이터 없는 구조만 생성한다. 지역 마스터는 승인된 ID와 영문·한글 이름으로 별도 등록하고, 여행 데이터는 필요한 경우 별도 복원한다. 지역 ID는 자동 증가하지 않는다.
 - 기존 000~009 SQL은 `migrations/archive/`에 보관하며 신규 설치 시 재실행하지 않는다.
+- 011까지 적용된 DB는 앱 업데이트 전에 사전 점검 B-4와 [백업·복원 확인](docs/database.md)을 마친 후 012만 실행한다. 012 없이 새 앱을 실행하면 달력과 여행 등록·수정이 실패한다.
 - 기존 데이터베이스에 초기화 SQL이나 마이그레이션을 일괄 재실행하지 않는다. 변경 전에 반드시 백업한다.
 
 자세한 내용은 [데이터베이스 구조](docs/database.md)와 [변경 이력](docs/changelog.md)을 참고한다. 문서의 적용 기록과 실제 데이터베이스 상태가 다를 수 있으므로 실행 전에 확인한다.
@@ -94,7 +95,7 @@ py -m unittest discover -s tests -v
 
 테스트에서도 애플리케이션을 불러오므로 DB 환경변수 설정이 필요하다. 국가·도시·여행 관리, 검색, 달력 등을 검사하며, DB 연결을 모의 객체로 대체하는 테스트가 포함되어 있다. 실제 MySQL 연동 및 브라우저 화면 동작은 별도로 확인한다.
 
-방문 저장의 MySQL 통합 테스트는 Python 3.11 이상(`sys.exception()` 사용)과 별도 MySQL 테스트 서버 또는 테스트 전용 계정이 필요하다. 테스트는 `DB_HOST`, `DB_USER`, `DB_PASSWORD` 설정을 사용하며 해당 계정에는 임시 스키마 생성·삭제(`CREATE DATABASE`, `DROP DATABASE`)와 스키마 내부 마이그레이션 및 데이터 조회·변경에 필요한 권한이 있어야 한다. 운영·개인 데이터베이스에 광범위한 권한을 추가하지 않는다.
+방문 저장과 만년달력의 MySQL 통합 테스트는 Python 3.11 이상(`sys.exception()` 사용)과 별도 MySQL 테스트 서버 또는 테스트 전용 계정이 필요하다. 테스트는 `DB_HOST`, `DB_USER`, `DB_PASSWORD` 설정을 사용하며 해당 계정에는 임시 스키마 생성·삭제(`CREATE DATABASE`, `DROP DATABASE`)와 스키마 내부 마이그레이션 및 데이터 조회·변경에 필요한 권한이 있어야 한다. 운영·개인 데이터베이스에 광범위한 권한을 추가하지 않는다.
 
 테스트는 명시적으로 활성화한 경우에만 임의 이름의 `travel_visit_test_*` 스키마를 생성하고 마이그레이션과 테스트 데이터를 적용한 뒤 해당 스키마를 삭제한다. 기존 `DB_NAME` 스키마에는 테스트 데이터를 입력하지 않는다. 기본 실행에서는 통합 테스트를 건너뛴다. PowerShell에서 다음과 같이 실행한다.
 

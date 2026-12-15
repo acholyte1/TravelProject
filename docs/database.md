@@ -6,7 +6,7 @@
 - DBMS: MySQL
 - 지원 대상: MySQL (CHECK 강제 적용 최소 8.0.16). MariaDB는 지원 대상이 아니다.
 - 검증 환경: MySQL 9.7.0 (Codex 실제 DB 및 별도 DB 검증 보고), MySQL 8.0.46 (Claude 합성 데이터 독립 검증 보고). 최소 버전 자체에서 전체 설치를 검증한 것은 아니다.
-- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql)
+- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql)
 - 테이블: 8개
 - 문자 집합 및 정렬 규칙: `utf8mb4`, `utf8mb4_0900_ai_ci`
 - 뷰: 1개
@@ -66,6 +66,7 @@
 | `in_date` | `DATE` | 가능 | - | `NULL` |
 | `out_date` | `DATE` | 가능 | - | `NULL` |
 | `stayed_day` | `INT` | 가능 | - | `NULL` |
+| `calendar_visible_yn` | `CHAR(1)` | 불가 | `chk_trip_calendar_visible` (대문자 Y/N, 이진 비교) | `Y` |
 | `is_deleted` | `INT` | 불가 | `chk_trip_list_is_deleted` | `0` |
 
 011 적용 후 삭제 상태는 0(정상) 또는 1(삭제)만 허용한다. 삭제는 행을 제거하지 않고 상태를 변경하는 방식이다.
@@ -171,16 +172,21 @@ CHECK 제약은 국가 및 도시의 방문 횟수 2개와 여행 삭제 상태 
 | 009 | 무제한 방문 여부 및 CHECK | 반영 | 2026-12-10 적용 기록 및 DDL 4건 로그 확인, 파일 전체 실행 미확인 |
 | 010 | 영문·한글 국가명 UNIQUE | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 | 011 | 삭제 상태 NOT NULL 및 CHECK | 적용 및 검증 완료 | Codex 적용·검증 보고 |
+| 012 | 여행별 만년달력 표시 | 개인 DB 적용 대기 | 별도 테스트 스키마 대상 |
 
 별도 실행 이력 테이블은 현재 없다. 이후 변경은 번호, 적용일, 대상 DB 및 검증 결과를 간단히 기록한다. 파일 체크섬은 필요할 때 추가로 보관한다.
 
 ## 신규 설치 및 기존 DB 변경 절차
 
 - 사전 점검: [check_migration_readiness.sql](../scripts/check_migration_readiness.sql)의 신규 설치(A) 또는 기존 DB 변경(B) 구역을 개별 실행한다. 조회 전용이며 자동으로 적용을 승인하거나 중단하는 도구는 아니다. 대상 DB와 권한을 확인하고 결과가 예상과 다르면 변경을 중단한다.
-- 신규 설치: 비어 있는 대상 DB(테이블·뷰 등 객체 없음)를 선택한 뒤 `baseline_009.sql → 010_add_country_name_unique.sql → 011_add_trip_is_deleted_constraints.sql` 순서로 실행한다. 기준 스키마에는 010·011 변경분이 포함되지 않는다. 향후 추가되는 마이그레이션은 번호 순서대로 적용한다.
+- 신규 설치: 비어 있는 대상 DB(테이블·뷰 등 객체 없음)를 선택한 뒤 `baseline_009.sql → 010_add_country_name_unique.sql → 011_add_trip_is_deleted_constraints.sql → 012_calendar_visibility.sql` 순서로 실행한다. 기준 스키마에는 010~012 변경분이 포함되지 않는다. 향후 추가되는 마이그레이션은 번호 순서대로 적용한다.
 - 기준 스키마는 구조만 생성한다. 지역 마스터 및 개인 여행 데이터는 포함하지 않는다. 지역 사용 전 승인된 지역 ID·영문명·한글명을 직접 등록하거나 기존 백업에서 복원한다. ID는 직접 지정한다. 기존 데이터 복원 시에는 백업의 스키마 및 마이그레이션 상태를 먼저 확인하여 중복 생성하지 않는다.
 - 기존 DB: 적용 상태와 데이터를 확인하고 백업한 뒤 아직 반영되지 않은 변경만 실행한다. 현재 로컬 mytripdb에는 010·011이 이미 적용되었으므로 재실행하지 않는다. 보관된 [000~009](../migrations/archive/)는 과거 이력이며 신규 설치에 일괄 실행하지 않는다. 기존 000에 004·005 컬럼이 이미 포함되어 순차 재생 시 중복 컬럼 오류가 발생한다. 001 파일 주석의 이동 전 경로는 원본 보존을 위해 수정하지 않았다.
 - 010 적용 전 실제 정렬 규칙 기준으로 두 국가명 컬럼의 중복, 공백 및 빈 문자열을 확인한다. 003 적용 DB 또는 기존 000 기반 DB처럼 이미 국가명 단일 컬럼 UNIQUE가 있거나 010 인덱스 이름이 사용 중인 경우 010을 그대로 실행하지 않는다. 현재 제약을 확인하고 별도 변경안을 검토한다. 011 적용 전 NULL 및 0·1 이외 값을 확인한다. 이상 데이터는 임의 변경하지 않는다.
+- 012 적용 직전 쓰기를 중지하고 [사전 점검](../scripts/check_migration_readiness.sql) B-4에서 대상 DB와 컬럼·제약 미존재를 확인한다. 2026-12-15 개인 DB 조사 당시 전체 7건 중 삭제되지 않은 ‘인생’은 `trip_id=1` 한 건이었다. 결과가 달라지면 적용을 멈추고 대상을 다시 확인한다.
+- 저장소 밖의 접근 제한 폴더에서 `mysqldump -u USER -p --single-transaction --no-tablespaces --result-file=before_012.sql mytripdb`로 백업한다. 새 빈 검증 DB를 선택한 MySQL 클라이언트에서 `SOURCE before_012.sql`로 복원하고 테이블·뷰 및 행 수를 원본과 대조한다.
+- 012는 기존 여행 전체에 Y를 부여하고 위 ID·이름·삭제 상태가 일치하는 행만 N으로 바꾼다. 빈 DB에서는 변경할 행이 없다. 적용 후 `SELECT trip_id FROM trip_list WHERE calendar_visible_yn='N'`으로 확인한다. 이후에는 여행 이름과 무관하게 설정값만 사용한다.
+- [012 롤백](../migrations/rollback/012_calendar_visibility.sql)은 표시 설정을 모두 삭제한다. 최신 설정을 백업하고 이전 앱 버전과 함께 되돌린다. 010까지 되돌릴 때는 012부터 역순으로 진행한다.
 - MySQL DDL은 암시적으로 커밋된다. 오류 발생 시 후속 적용을 중단하고 현재 스키마를 확인한다. 역변경 SQL은 010·011 파일 주석에 있다. 둘 다 적용한 상태에서 되돌릴 경우 011 → 010 순서로 진행한다. 전체 복원은 백업을 별도 DB에 복원·검증한 후 수행한다. 백업에는 개인 데이터가 있으므로 Git에 올리지 않는다.
 
 Codex 보고 기준으로 별도 DB에서 신규 설치와 백업 복원 후 업그레이드의 최종 스키마 일치, 역변경, 기존 8개 테이블의 행과 뷰 결과 보존 및 자동화 테스트 68건 통과가 확인되었다. 문서 작성자가 독립적으로 DB를 재실행한 결과는 아니다. Claude는 별도 MySQL 8.0.46에서 합성 데이터로 신규 설치, 실패 시나리오, 역변경 실행, 앱 연동 및 자동화 테스트 68건 통과를 독립 확인했다고 보고했다. 실제 mytripdb 데이터는 Claude가 확인하지 않았다.

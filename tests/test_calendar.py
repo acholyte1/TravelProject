@@ -13,12 +13,28 @@ class CalendarTests(unittest.TestCase):
     def test_life_record_is_excluded_from_calendar_only(self):
         life = trip(date(1988, 9, 26), date(2026, 10, 6))
         life["trip_name"] = "인생"
+        life["calendar_visible_yn"] = "N"
         holiday = trip(date(2024, 10, 1), date(2024, 10, 2), 2)
         days, missing = build_month([life, holiday], [], [], 10)
         self.assertEqual([entry["trip_id"] for entry in days[1]], [2])
         self.assertFalse(days[3])
         self.assertEqual(missing, 0)
         self.assertEqual(life["trip_name"], "인생")
+
+    def test_visibility_ignores_names_and_visit_limits(self):
+        day = date(2026, 1, 1)
+        visible = trip(day, day, 1)
+        hidden = trip(day, day, 2)
+        visible.update(trip_name="인생", calendar_visible_yn="Y")
+        hidden.update(calendar_visible_yn="N")
+        for limit in ("Y", "N"):
+            countries = [dict(trip_id=i, in_date=day, out_date=day, unlimited_visit_yn=limit)
+                         for i in (1, 2)]
+            cities = [dict(trip_id=i, location_in=day, location_out=day, unlimited_visit_yn=limit)
+                      for i in (1, 2)]
+            days, _ = build_month([visible, hidden], countries, cities, 1)
+            self.assertEqual([entry["trip_id"] for entry in days[1]], [1])
+            visible["trip_name"], hidden["trip_name"] = hidden["trip_name"], visible["trip_name"]
 
     def test_new_year_and_multiple_years(self):
         rows = [trip(date(2023,12,30),date(2024,1,2)),trip(date(2025,1,1),date(2025,1,1),2)]

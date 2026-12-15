@@ -48,6 +48,28 @@ class TripRoutesTest(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    def test_visibility_validation(self):
+        for path in ("/trips/add", "/trips/7/edit"):
+            for value in ("", "y", "n", "X", " Y", ["Y", "N"]):
+                with self.subTest(path=path, value=value):
+                    conn = FakeConnection(FakeCursor({"trip_id": 7}))
+                    with patch("app.get_connection", return_value=conn):
+                        response = self.client.post(path, data={
+                            "trip_name": "Test", "calendar_visible_yn": value,
+                            "in_date": "2026-01-01", "out_date": "2026-01-02",
+                        })
+                    self.assertIn("만년달력 표시 값", response.text)
+                    self.assertFalse(conn.committed)
+
+    def test_visibility_checkbox(self):
+        checked = r'name="calendar_visible_yn" value="Y"\s+checked'
+        self.assertRegex(self.client.get("/trips/add").text, checked)
+        for flag in ("Y", "N"):
+            conn = FakeConnection(FakeCursor({"trip_id": 7, "calendar_visible_yn": flag}))
+            with patch("app.get_connection", return_value=conn):
+                html = self.client.get("/trips/7/edit?modal=edit").text
+            (self.assertRegex if flag == "Y" else self.assertNotRegex)(html, checked)
+
     def test_add_trip_calculates_stayed_day(self):
         cursor = FakeCursor()
         connection = FakeConnection(cursor)
@@ -58,6 +80,7 @@ class TripRoutesTest(unittest.TestCase):
                 data={
                     "trip_name": "Summer Trip",
                     "trip_memo": "First memo",
+                    "calendar_visible_yn": "Y",
                     "in_date": "2026-06-01",
                     "out_date": "2026-06-05",
                 },
@@ -73,6 +96,7 @@ class TripRoutesTest(unittest.TestCase):
                 date(2026, 6, 1),
                 date(2026, 6, 5),
                 4,
+                "Y",
             ),
         )
         self.assertTrue(connection.committed)
@@ -143,6 +167,7 @@ class TripRoutesTest(unittest.TestCase):
                 date(2026, 7, 10),
                 date(2026, 7, 13),
                 3,
+                "N",
                 7,
             ),
         )

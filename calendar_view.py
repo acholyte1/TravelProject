@@ -7,7 +7,7 @@ def build_month(trips, countries, locations, month):
     days = {day: [] for day in range(1, monthrange(2000, month)[1] + 1)}
     incomplete = 0
     for trip in trips:
-        if (trip.get("trip_name") or "").strip() == "인생":
+        if trip.get("calendar_visible_yn", "Y") != "Y":
             continue
         start, end = trip['in_date'], trip['out_date']
         if not start or not end or end < start:
