@@ -96,6 +96,52 @@ class VisitDeletionTest(unittest.TestCase):
         response = self.delete("country", 10)
         self.assertEqual(response.status_code, 409)
         self.assertIn("미확정", response.json["error"])
+        self.assertIn("Seoul", response.json["error"])
+
+    def test_single_visit_owns_missing_and_out_of_range_dates(self):
+        self.db.execute("DELETE FROM trip_country_list WHERE trip_country_id=11")
+        self.db.execute("UPDATE trip_location_list SET location_in=NULL WHERE trip_location_id=20")
+        self.db.commit()
+        html = self.client.get("/trips/1").text
+        self.assertEqual(html.split("</details>")[0].count('data-open="city"'), 2)
+        self.assertNotIn("방문 회차 미확정", html)
+        response = self.delete("country", 10)
+        self.assertEqual(response.status_code, 409)
+        self.assertIn("Seoul", response.json["error"])
+
+    def test_changed_master_country_warns_once_and_preserves_visit_ownership(self):
+        self.db.executescript("""
+            INSERT INTO country_list VALUES (5,'Japan',NULL,0,'WANT');
+            UPDATE location_list SET country_id=5 WHERE location_id=4;
+        """)
+        html = self.client.get("/trips/1").text
+        cards, warning = html.split("방문 도시 국가 정보 불일치")
+        self.assertIn("<strong>1개 도시</strong>", cards)
+        self.assertNotIn('data-open="city"', cards)
+        self.assertEqual(warning.count('data-open="city"'), 2)
+        self.assertEqual(warning.count('data-key="20"'), 1)
+        self.assertIn('data-editable="0"', warning)
+        self.assertIn("현재 등록 · Japan", warning)
+        self.assertEqual(self.delete("country", 11).status_code, 409)
+        self.assertEqual(self.delete("country", 10).status_code, 200)
+        self.assertEqual(self.delete("location", 20).status_code, 200)
+        self.assertEqual(self.delete("location", 21).status_code, 200)
+        self.assertEqual(self.delete("country", 11).status_code, 200)
+        self.assertEqual(self.db.execute("SELECT country_id FROM location_list").fetchone()["country_id"], 5)
+
+    def test_pending_mismatch_is_not_rendered_twice(self):
+        self.db.executescript("""
+            INSERT INTO country_list VALUES (5,'Japan',NULL,0,'WANT');
+            UPDATE location_list SET country_id=5 WHERE location_id=4;
+            UPDATE trip_location_list SET location_in=NULL;
+        """)
+        html = self.client.get("/trips/1").text
+        self.assertEqual(html.count('data-key="20"'), 1)
+        self.assertNotIn("방문 회차 미확정</h3>", html)
+        for key in (10, 11):
+            response = self.delete("country", key)
+            self.assertEqual(response.status_code, 409)
+            self.assertIn("미확정", response.json["error"])
 
     def test_wrong_trip_invalid_and_deleted(self):
         for kind, key in (("country", 10), ("location", 20)):

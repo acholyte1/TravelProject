@@ -152,21 +152,31 @@
         const operation = deleting ? '삭제' : '저장';
         saving = true;
         alert.hidden = true;
-        const buttons = dialog.querySelectorAll('button');
+        const buttons = dialog.querySelectorAll('button:enabled');
         buttons.forEach(button => { button.disabled = true; });
         try {
             const response = await fetch(url, {
                 method: 'POST', body, headers: {'X-Trip-Detail': '1'}
             });
-            const result = await response.json();
-            if (response.ok && (deleting ? result.deleted : result.saved)) {
+            const type = response.headers.get('Content-Type') || '';
+            const result = /^application\/json(?:\s*;|$)/i.test(type)
+                ? await response.json().catch(() => null) : null;
+            if (response.ok && (deleting ? result?.deleted : result?.saved)) {
                 status.textContent = operation + '했습니다.';
                 status.hidden = false;
                 try { sessionStorage.setItem(savedKey, deleting ? 'deleted' : 'saved'); } catch {}
                 location.replace(location.pathname);
                 return;
             }
-            alert.textContent = result.error || operation + '하지 못했습니다.';
+            if (typeof result?.error === 'string' && result.error) {
+                alert.textContent = result.error;
+            } else if (response.status === 404) {
+                alert.textContent = '여행 또는 방문 기록을 찾을 수 없습니다. 새로고침해 주세요.';
+            } else if (response.status >= 500) {
+                alert.textContent = '서버 오류로 ' + operation + ' 결과를 확인하지 못했습니다. 새로고침해 주세요.';
+            } else {
+                alert.textContent = operation + ' 결과를 확인하지 못했습니다. (HTTP ' + response.status + ') 새로고침해 주세요.';
+            }
         } catch {
             alert.textContent = operation + ' 결과를 확인하지 못했습니다. 새로고침 후 기록을 확인해 주세요.';
         }

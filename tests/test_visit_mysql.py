@@ -56,6 +56,8 @@ class VisitMySQLTest(unittest.TestCase):
 
     def setUp(self):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
+            cursor.execute("DELETE FROM trip_location_score")
+            cursor.execute("DELETE FROM trip_country_score")
             cursor.execute("DELETE FROM trip_location_list")
             cursor.execute("DELETE FROM trip_country_list")
         self.request_context = local()
@@ -214,6 +216,95 @@ class VisitMySQLTest(unittest.TestCase):
             return cursor
 
         conn.cursor = cursor_factory
+
+    def delete_visit(self, conn, kind, key):
+        self.request_context.observer = conn
+        with app.test_client() as client:
+            return client.post("/trips/1/visits/delete", headers={"X-Trip-Detail": "1"},
+                               data={"kind": kind, "visit_id": key})
+
+    def test_delete_only_empty_repeat(self):
+        first = self.seed_visit("country", 1, "2026-06-01", "2026-06-05")
+        second = self.seed_visit("country", 1, "2026-06-10", "2026-06-15")
+        self.seed_visit("city", 1, "2026-06-11", "2026-06-12")
+        self.assertEqual(self.delete_visit(self.connect(self.schema), "country", second).status_code, 409)
+        self.assertTrue(self.delete_visit(self.connect(self.schema), "country", first).json["deleted"])
+        self.assertIsNone(self.visit_period("country", first))
+        self.assertIsNotNone(self.visit_period("country", second))
+        self.assertEqual(self.visit_count("city"), 1)
+
+    def test_pending_city_blocks_both_repeats(self):
+        first = self.seed_visit("country", 1, "2026-06-01", "2026-06-05")
+        second = self.seed_visit("country", 1, "2026-06-10", "2026-06-15")
+        self.seed_visit("city", 1, None, None)
+        for key in (first, second):
+            response = self.delete_visit(self.connect(self.schema), "country", key)
+            self.assertEqual(response.status_code, 409)
+            self.assertIn("미확정", response.json["error"])
+            self.assertIn("Test city", response.json["error"])
+        self.assertEqual(self.visit_count("country"), 2)
+
+    def test_score_foreign_keys_rollback(self):
+        for kind, sql in (
+            ("country", "INSERT INTO trip_country_score (trip_country_id) VALUES (%s)"),
+            ("location", "INSERT INTO trip_location_score (trip_location_id) VALUES (%s)"),
+        ):
+            with self.subTest(kind=kind):
+                visit = "city" if kind == "location" else kind
+                key = self.seed_visit(visit, 1, "2026-06-01", "2026-06-05")
+                with self.connect(self.schema, autocommit=True) as seed, seed.cursor() as cursor:
+                    cursor.execute(sql, (key,))
+                conn = self.connect(self.schema)
+                rollback = conn.rollback
+                errors = []
+
+                def record_rollback():
+                    errors.append(sys.exception().args[0])
+                    rollback()
+
+                conn.rollback = record_rollback
+                response = self.delete_visit(conn, kind, key)
+                self.assertEqual(response.status_code, 409)
+                self.assertEqual(errors, [1451])
+                self.assertIsNotNone(self.visit_period(visit, key))
+
+    def race_delete_and_add(self, delete_first):
+        key = self.seed_visit("country", 1, "2026-06-01", "2026-06-30")
+        first, second = self.connect(self.schema), self.connect(self.schema)
+        written, release, attempted, locked = Event(), Event(), Event(), Event()
+        commit = first.commit
+
+        def hold_commit():
+            written.set()
+            self.assertTrue(release.wait(5))
+            commit()
+
+        first.commit = hold_commit
+        self.watch_sql(first)
+        self.watch_sql(second, before=lambda query: attempted.set(), after=lambda query: locked.set())
+        delete = (self.delete_visit, "country", key)
+        add = (self.post, "city", 1)
+        leader, follower = (delete, add) if delete_first else (add, delete)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            a = pool.submit(leader[0], first, *leader[1:])
+            try:
+                self.assertTrue(written.wait(5))
+                b = pool.submit(follower[0], second, *follower[1:])
+                self.assertTrue(attempted.wait(5))
+                self.assertFalse(locked.wait(0.2))
+            finally:
+                release.set()
+            self.assertEqual(a.result(timeout=10).status_code, 200 if delete_first else 302)
+            self.assertEqual(b.result(timeout=10).status_code, 404 if delete_first else 409)
+            self.assertTrue(locked.is_set())
+        self.assertEqual(self.visit_count("country"), 0 if delete_first else 1)
+        self.assertEqual(self.visit_count("city"), 0 if delete_first else 1)
+
+    def test_country_delete_serializes_city_add(self):
+        self.race_delete_and_add(True)
+
+    def test_city_add_serializes_country_delete(self):
+        self.race_delete_and_add(False)
 
     def different_trips(self, kind, *, edit=False):
         if kind == "city":

@@ -1140,7 +1140,9 @@ def detail_submission():
 
 
 def group_trip_cities(visits, cities):
-    # City records reference a country, not a particular entry into it.
+    # Use the recorded country even if the city master later changes.
+    # A sole visit owns all dates. Repeated visits require exactly one
+    # fully containing period. Pending cities block deletion for that country.
     by_country = {}
     pending = {}
     for visit in visits:
@@ -1178,17 +1180,25 @@ def country_delete_block(cursor, trip_id, visit_id):
     country_id = target["country_id"]
     cursor.execute(
         """
-        SELECT country_id, location_in, location_out FROM trip_location_list
+        SELECT country_id, location_id, location_in, location_out FROM trip_location_list
         WHERE trip_id = %s AND country_id = %s FOR UPDATE
         """,
         (trip_id, country_id),
     )
     pending = group_trip_cities(visits, cursor.fetchall())
+    blockers = target["cities"] or pending.get(country_id)
+    if not blockers:
+        return None
+    cursor.execute(
+        "SELECT COALESCE(NULLIF(location_name_ko, ''), location_name) AS name "
+        "FROM location_list WHERE location_id = %s",
+        (blockers[0]["location_id"],),
+    )
+    city = cursor.fetchone()
+    name = city["name"] if city else "이름 미확인"
     if target["cities"]:
-        return "이 회차에 방문 도시가 있습니다. 도시 기록을 먼저 확인해 주세요.", 409
-    if country_id in pending:
-        return "이 국가에 방문 회차가 미확정인 도시가 있습니다. 방문 일정을 먼저 확인해 주세요.", 409
-    return None
+        return f"이 회차에 방문 도시({name})가 있어 삭제할 수 없습니다.", 409
+    return f"방문 회차가 미확정인 도시({name})가 있습니다. 방문 일정을 먼저 확인해 주세요.", 409
 
 
 @app.post("/trips/<int:trip_id>/visits/delete")
@@ -1406,10 +1416,13 @@ def trip_detail(trip_id, *, retry_notice=False):
                 """
                 SELECT tl.trip_location_id, tl.country_id, tl.location_id,
                        tl.location_in, tl.location_out, tl.stayed_day,
+                       (l.country_id <> tl.country_id) AS mismatch,
+                       COALESCE(NULLIF(mc.country_name_ko, ''), mc.country_name) AS master_country_name,
                        COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
                        COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name
                 FROM trip_location_list tl
-                JOIN location_list l ON l.location_id = tl.location_id AND l.country_id = tl.country_id
+                JOIN location_list l ON l.location_id = tl.location_id
+                JOIN country_list mc ON mc.country_id = l.country_id
                 JOIN country_list c ON c.country_id = tl.country_id
                 WHERE tl.trip_id = %s
                 ORDER BY tl.location_in IS NULL, tl.location_in, tl.trip_location_id
@@ -1439,11 +1452,15 @@ def trip_detail(trip_id, *, retry_notice=False):
     if lock_failed:
         return trip_detail(trip_id, retry_notice=True)
 
+    pending = group_trip_cities(trip_countries, cities)
+    # Classify before separating warnings so deletion and card counts agree.
+    mismatches = [city for city in cities if city.get("mismatch")]
     return render_template(
         "trips/detail.html",
         trip=trip,
         trip_countries=trip_countries,
-        pending=group_trip_cities(trip_countries, cities),
+        pending=pending,
+        mismatches=mismatches,
         city_count=len({city["location_id"] for city in cities}),
         options=options,
         countries=countries,
