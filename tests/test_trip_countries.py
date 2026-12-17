@@ -92,6 +92,80 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertIn("INNER JOIN country_list c", query)
         self.assertEqual(params, (7,))
 
+    def test_repeat_visits_group_by_dates_and_keep_unknown_cities_once(self):
+        def day(n):
+            return date(2026, 6, n) if n else None
+
+        visits = [
+            dict(trip_country_id=key, country_id=3, country_name="Korea",
+                 in_date=day(start), out_date=day(end))
+            for key, start, end in [(10, 1, 3), (12, 6, 9)]
+        ]
+        cities = [
+            dict(trip_location_id=key, location_id=loc, country_id=3, country_name="Korea",
+                 location_name=name, location_in=day(start), location_out=day(end))
+            for key, loc, name, start, end in [
+                (40, 2, "Seoul", 2, 3), (41, 3, "Busan", 3, 7),
+                (42, 2, "Seoul", 6, 7), (43, 4, "Incheon", None, None),
+            ]
+        ]
+        cursor = FakeCursor([self.trip], [[], visits, cities, []])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            html = self.client.get("/trips/7").text
+        first, second, pending = html.split("</details>")
+        self.assertIn('data-key="40"', first)
+        self.assertIn('data-key="42"', second)
+        self.assertIn("방문 회차 미확정", pending)
+        self.assertIn("Busan", pending)
+        self.assertIn("Incheon", pending)
+        self.assertEqual(html.count('data-open="city"'), 4)
+        self.assertIn("1개국", html)
+        self.assertIn("3개 도시", html)
+        self.assertEqual(html.count("9박 10일"), 1)
+        self.assertIn("ORDER BY tc.in_date IS NULL, tc.in_date", cursor.executions[2][0])
+        self.assertIn("ORDER BY tl.location_in IS NULL, tl.location_in", cursor.executions[3][0])
+
+    def test_modal_city_rejects_mismatched_country(self):
+        conn = FakeConnection(FakeCursor([self.trip, {"country_id": 3}, None]))
+        with patch("app.get_connection", return_value=conn):
+            result = self.client.post("/trips/7/countries/3/locations",
+                                      headers={"X-Trip-Detail": "1"},
+                                      data={"action": "add", "location_id": "4"})
+        self.assertEqual(result.status_code, 422)
+        self.assertIn("선택한 국가", result.json["error"])
+        self.assertFalse(conn.committed)
+
+    def test_modal_trip_edit_keeps_calendar_opt_out(self):
+        cursor = FakeCursor([self.trip])
+        conn = FakeConnection(cursor)
+        with patch("app.get_connection", return_value=conn):
+            response = self.client.post("/trips/7/edit?modal=edit",
+                                        headers={"X-Trip-Detail": "1"},
+                                        data={"trip_name": "Updated", "trip_memo": "Notes",
+                                              "in_date": "2026-06-01", "out_date": "2026-06-10"})
+        self.assertEqual(response.json, {"saved": True})
+        self.assertEqual(cursor.executions[-1][1][-2:], ("N", 7))
+        self.assertTrue(conn.committed)
+
+    def test_modal_country_commits_before_success(self):
+        conn = FakeConnection(FakeCursor([self.trip, {"country_id": 3}]))
+        with patch("app.get_connection", return_value=conn):
+            result = self.client.post("/trips/7", headers={"X-Trip-Detail": "1"},
+                                      data={"action": "add", "country_id": "3"})
+        self.assertTrue(conn.committed)
+        self.assertEqual(result.json, {"saved": True})
+
+    def test_country_retry_retains_dates_and_selection(self):
+        cursor = FakeCursor([self.trip], [[{"country_id": 3, "country_name": "Korea"}]])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            html = self.client.post("/trips/7", data={
+                "action": "add", "country_id": "3", "in_date": "2026-06-10",
+                "out_date": "2026-06-01",
+            }).text
+        self.assertIn("data-retry", html)
+        self.assertIn('value="3" selected', html)
+        self.assertIn('value="2026-06-10"', html)
+
     def test_detail_adds_country_and_calculates_stayed_day(self):
         cursor = FakeCursor(fetchone_results=[self.trip, {"country_id": 3}])
         connection = FakeConnection(cursor)

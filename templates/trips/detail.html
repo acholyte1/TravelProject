@@ -1,82 +1,106 @@
 {% extends "base.html" %}
 {% block title %}{{ trip.trip_name }} · 여행 기록{% endblock %}
+{% macro period(start, end) -%}
+    {{ (start or '시작일 미입력') ~ ' – ' ~ (end or '종료일 미입력') if start or end else '일정 미입력' }}
+{%- endmacro %}
+{% macro timeline(cities, editable=true) %}
+<div class="td-path">
+    {% for city in cities %}
+    <button class="td-city" data-open="city" data-country="{{ city.country_id }}"
+            data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}"
+            data-start="{{ city.location_in or '' }}" data-end="{{ city.location_out or '' }}"
+            data-editable="{{ 1 if editable else 0 }}" data-country-name="{{ city.country_name }}">
+        <strong>{{ city.location_name }}</strong><span>{{ period(city.location_in, city.location_out) }}</span>
+    </button>
+    {% else %}
+    <p>등록된 방문 도시가 없습니다.</p>
+    {% endfor %}
+</div>
+{% endmacro %}
 {% block content %}
-    <h1>{{ trip.trip_name }}</h1>
-
-    <p>
-        <a class="admin-button admin-button--neutral" href="/trips">여행 목록으로</a>
-        <a class="admin-button admin-button--secondary" href="/trips/{{ trip.trip_id }}/edit">여행 수정</a>
-    </p>
-
-    <h2>여행 정보</h2>
-    {% include "trips/_info.html" %}
-
-    {% if error %}
-    <p role="alert">{{ error }}</p>
-    {% endif %}
-
-    <h2>방문 국가 추가</h2>
-    <form method="post" action="/trips/{{ trip.trip_id }}">
-        <input type="hidden" name="action" value="add">
-
-        <label for="add_country_id">국가</label>
-        <select id="add_country_id" name="country_id" required>
-            <option value="">국가를 선택하세요</option>
-            {% for country in countries %}
-            <option value="{{ country.country_id }}" {% if add_form_data.get('country_id')|string == country.country_id|string %}selected{% endif %}>{{ country.country_name }}</option>
-            {% endfor %}
-        </select>
-
-        <label for="add_in_date">입국일</label>
-        <input type="date" id="add_in_date" name="in_date" value="{{ add_form_data.get('in_date', '') }}">
-
-        <label for="add_out_date">출국일</label>
-        <input type="date" id="add_out_date" name="out_date" value="{{ add_form_data.get('out_date', '') }}">
-
-        <button type="submit">국가 추가</button>
-    </form>
-    <p>체류 일수는 자동으로 계산됩니다.</p>
-
-    <h2>방문 국가 목록</h2>
-    <div class="table-scroll" role="region" aria-label="기록 목록" tabindex="0"><table>
-        <thead>
-            <tr>
-                <th>국가</th>
-                <th>입국일</th>
-                <th>출국일</th>
-                <th>체류 일수</th>
-                <th>작업</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for trip_country in trip_countries %}
-            {% set row_form = edit_form_data if editing_trip_country_id == trip_country.trip_country_id else trip_country %}
-            <tr>
-                <td>
-                    <select name="country_id" aria-label="국가" form="edit-country-{{ trip_country.trip_country_id }}" required>
-                        {% for country in countries %}
-                        <option value="{{ country.country_id }}" {% if row_form.get('country_id')|string == country.country_id|string %}selected{% endif %}>{{ country.country_name }}</option>
-                        {% endfor %}
-                    </select>
-                    <a href="/trips/{{ trip.trip_id }}/countries/{{ trip_country.country_id }}/locations">{{ trip_country.country_name }}</a>
-                </td>
-                <td><input type="date" name="in_date" aria-label="입국일" form="edit-country-{{ trip_country.trip_country_id }}" value="{{ row_form.get('in_date') or '' }}"></td>
-                <td><input type="date" name="out_date" aria-label="출국일" form="edit-country-{{ trip_country.trip_country_id }}" value="{{ row_form.get('out_date') or '' }}"></td>
-                <td>{{ trip_country.stayed_day if trip_country.stayed_day is not none else "" }}</td>
-                <td>
-                    <form id="edit-country-{{ trip_country.trip_country_id }}" method="post" action="/trips/{{ trip.trip_id }}">
-                        <input type="hidden" name="action" value="edit">
-                        <input type="hidden" name="trip_country_id" value="{{ trip_country.trip_country_id }}">
-                        <button class="admin-button admin-button--primary admin-button--compact" type="submit">저장</button>
-                    </form>
-                </td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="5">등록된 방문 국가가 없습니다.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table></div>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/trip-detail.css') }}">
+<div class="td-page">
+    <a href="{{ url_for('trips') }}">← 여행 목록으로</a>
+    <p role="status" hidden></p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <section>
+        <div class="td-row">
+            <div><h1>{{ trip.trip_name }}</h1>{{ period(trip.in_date, trip.out_date) }}</div>
+            <button data-open="trip" class="admin-button admin-button--secondary">여행 수정</button>
+        </div>
+        <div class="td-stats">
+            <div>여행 기간<strong>{% if trip.in_date and trip.out_date %}{% set nights = (trip.out_date - trip.in_date).days %}{{ (nights ~ '박 ' ~ (nights+1) ~ '일') if nights else '당일치기' }}{% else %}일정 미입력{% endif %}</strong></div>
+            <div>방문 국가<strong>{{ trip_countries|unique(attribute='country_id')|list|length }}개국</strong></div>
+            <div>방문 도시<strong>{{ city_count }}개 도시</strong></div>
+        </div>
+        <b>여행 메모</b>
+        <p class="td-memo">{{ trip.trip_memo or '등록된 메모가 없습니다.' }}</p>
+    </section>
+    <section>
+        <div class="td-row">
+            <h2>방문 국가 및 도시</h2>
+            <div class="record-dialog-actions">
+                {% if trip_countries %}<button id="td-toggle" class="admin-button admin-button--neutral">모두 접기</button>{% endif %}
+                <button data-open="country" class="admin-button admin-button--primary">+ 국가 추가</button>
+            </div>
+        </div>
+        {% for visit in trip_countries %}
+        <details open>
+            <summary><b>{{ '%02d'|format(loop.index) }}</b>
+                <span><strong>{{ visit.country_name }}</strong>{{ period(visit.in_date, visit.out_date) }}</span>
+                <small>{{ visit.cities|unique(attribute='location_id')|list|length }}개 도시</small>
+            </summary>
+            {{ timeline(visit.cities) }}
+            <div class="td-row">
+                <button class="admin-button admin-button--neutral" data-open="country"
+                        data-key="{{ visit.trip_country_id }}" data-value="{{ visit.country_id }}" data-country-name="{{ visit.country_name }}"
+                        data-start="{{ visit.in_date or '' }}" data-end="{{ visit.out_date or '' }}">국가 수정</button>
+                <button class="admin-button admin-button--secondary" data-open="location"
+                        data-country="{{ visit.country_id }}" data-country-name="{{ visit.country_name }}"
+                        data-url="{{ url_for('trip_locations', trip_id=trip.trip_id, country_id=visit.country_id) }}">+ 도시 추가</button>
+            </div>
+        </details>
+        {% else %}<p>등록된 방문 국가가 없습니다.</p>{% endfor %}
+        {% for country_id, cities in pending.items() %}
+        {% set active = country_id in trip_countries|map(attribute='country_id') %}
+        <article>
+            <h3>{{ cities[0].country_name }} · 방문 회차 미확정</h3>
+            <p>{{ '도시 일정을 한 방문 기간 안에 입력하면 해당 회차에 표시됩니다.' if active else '방문 국가를 다시 등록하면 도시를 수정할 수 있습니다.' }}</p>
+            {{ timeline(cities, active) }}
+        </article>
+        {% endfor %}
+    </section>
+    <dialog id="record-dialog" aria-labelledby="td-title" data-delete-url="{{ url_for('delete_trip_visit', trip_id=trip.trip_id) }}">
+        <div class="td-row"><h2 id="td-title"></h2><button aria-label="닫기" id="td-close" class="admin-button admin-button--neutral">닫기</button></div>
+        <p role="alert" tabindex="-1" hidden></p>
+        <div id="td-content"></div>
+    </dialog>
+    <template id="td-trip">
+        {% with form_data=dict(trip, in_date=trip.in_date or '', out_date=trip.out_date or ''), modal='edit', trip_context={}, error=none %}
+        {% include 'trips/_form.html' %}
+        {% endwith %}
+    </template>
+    {% set retry = edit_form_data or add_form_data %}
+    <template id="td-country"{% if error %} data-retry data-key="{{ editing_trip_country_id or '' }}"{% endif %}>
+        <form action="{{ url_for('trip_detail', trip_id=trip.trip_id) }}" method="post">
+            <label>국가<select name="country_id" required>
+                <option value="">국가를 선택하세요</option>
+                {% for c in countries %}<option value="{{ c.country_id }}"{% if retry.get('country_id') == c.country_id|string %} selected{% endif %}>{{ c.country_name }}</option>{% endfor %}
+            </select></label>
+            <label>입국일<input type="date" name="in_date" value="{{ retry.get('in_date', '') }}"></label>
+            <label>출국일<input type="date" name="out_date" value="{{ retry.get('out_date', '') }}"></label>
+            <button class="admin-button admin-button--primary">저장</button>
+        </form>
+    </template>
+    <template id="td-location">
+        <form method="post">
+            <label>도시<select name="location_id" required><option value="">도시를 선택하세요</option></select></label>
+            <label>도착일<input type="date" name="location_in"></label>
+            <label>출발일<input type="date" name="location_out"></label>
+            <button class="admin-button admin-button--primary">저장</button>
+        </form>
+    </template>
+    <script type="application/json" id="td-options">{{ options|tojson }}</script>
+</div>
+<script src="{{ url_for('static', filename='js/trip-detail.js') }}" defer></script>
 {% endblock %}

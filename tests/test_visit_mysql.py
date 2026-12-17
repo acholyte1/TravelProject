@@ -417,7 +417,7 @@ class VisitMySQLTest(unittest.TestCase):
         self.assertIn('value="2026-06-15"', response.text)
         self.assertIn('value="1" selected', response.text)
 
-    def test_null_dates_render_as_empty_inputs_and_dashes(self):
+    def test_null_dates_render_as_empty_inputs_and_missing_dates(self):
         self.seed_country_visits()
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
             cursor.execute("INSERT INTO trip_location_list (trip_id, country_id, location_id) VALUES (1, 1, 1)")
@@ -427,5 +427,10 @@ class VisitMySQLTest(unittest.TestCase):
                     response = client.get(path)
                     self.assertEqual(response.status_code, 200)
                     self.assertNotIn('value="None"', response.text)
-                    self.assertRegex(response.text, r'form="edit-(country|location)-\d+" value=""')
+                    if path == "/trips/1":
+                        self.assertIn('data-start="" data-end=""', response.text)
+                        self.assertIn("일정 미입력", response.text)
+                        self.assertIn('name="in_date" value=""', response.text)
+                        continue
+                    self.assertRegex(response.text, r'form="edit-location-\d+" value=""')
                     self.assertEqual(response.text.count("<dd>—</dd>"), 2)

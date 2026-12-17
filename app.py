@@ -1135,6 +1135,123 @@ def trip_modal_context():
 VISIT_LOCK_RETRY_MESSAGE = "다른 저장 작업과 충돌했습니다. 잠시 후 다시 시도해 주세요."
 
 
+def detail_submission():
+    return request.method == "POST" and request.headers.get("X-Trip-Detail") == "1"
+
+
+def group_trip_cities(visits, cities):
+    # City records reference a country, not a particular entry into it.
+    by_country = {}
+    pending = {}
+    for visit in visits:
+        visit["cities"] = []
+        by_country.setdefault(visit["country_id"], []).append(visit)
+    for city in cities:
+        country_id = city["country_id"]
+        candidates = by_country.get(country_id, [])
+        if len(candidates) > 1:
+            start, end = city["location_in"], city["location_out"]
+            candidates = [
+                v for v in candidates
+                if start and end and v["in_date"] and v["out_date"]
+                and v["in_date"] <= start <= end <= v["out_date"]
+            ]
+        if len(candidates) == 1:
+            candidates[0]["cities"].append(city)
+        else:
+            pending.setdefault(country_id, []).append(city)
+    return pending
+
+
+def country_delete_block(cursor, trip_id, visit_id):
+    cursor.execute(
+        """
+        SELECT trip_country_id, country_id, in_date, out_date
+        FROM trip_country_list WHERE trip_id = %s FOR UPDATE
+        """,
+        (trip_id,),
+    )
+    visits = cursor.fetchall()
+    target = next((v for v in visits if v["trip_country_id"] == visit_id), None)
+    if target is None:
+        return "삭제할 국가 방문 기록을 찾을 수 없습니다.", 404
+    country_id = target["country_id"]
+    cursor.execute(
+        """
+        SELECT country_id, location_in, location_out FROM trip_location_list
+        WHERE trip_id = %s AND country_id = %s FOR UPDATE
+        """,
+        (trip_id, country_id),
+    )
+    pending = group_trip_cities(visits, cursor.fetchall())
+    if target["cities"]:
+        return "이 회차에 방문 도시가 있습니다. 도시 기록을 먼저 확인해 주세요.", 409
+    if country_id in pending:
+        return "이 국가에 방문 회차가 미확정인 도시가 있습니다. 방문 일정을 먼저 확인해 주세요.", 409
+    return None
+
+
+@app.post("/trips/<int:trip_id>/visits/delete")
+def delete_trip_visit(trip_id):
+    if not detail_submission():
+        return jsonify(error="여행 상세 화면에서 삭제해 주세요."), 400
+    kind = request.form.get("kind")
+    raw_id = request.form.get("visit_id", "")
+    if (kind not in ("country", "location") or len(request.form.getlist("kind")) != 1
+            or len(request.form.getlist("visit_id")) != 1 or len(raw_id) > 10
+            or not raw_id.isascii() or not raw_id.isdecimal() or not 0 < int(raw_id) <= 2147483647):
+        return jsonify(error="방문 기록 번호가 올바르지 않습니다."), 400
+    visit_id = int(raw_id)
+
+    conn = None
+    try:
+        conn = get_connection()
+        with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            cursor.execute(
+                "SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
+                (trip_id,),
+            )
+            if cursor.fetchone() is None:
+                conn.rollback()
+                return jsonify(error="여행을 찾을 수 없습니다."), 404
+            if kind == "country":
+                block = country_delete_block(cursor, trip_id, visit_id)
+                if block:
+                    conn.rollback()
+                    return jsonify(error=block[0]), block[1]
+                cursor.execute(
+                    "DELETE FROM trip_country_list WHERE trip_country_id = %s AND trip_id = %s",
+                    (visit_id, trip_id),
+                )
+            else:
+                cursor.execute(
+                    "DELETE FROM trip_location_list WHERE trip_location_id = %s AND trip_id = %s",
+                    (visit_id, trip_id),
+                )
+            if cursor.rowcount != 1:
+                conn.rollback()
+                return jsonify(error="방문 기록을 찾을 수 없거나 이미 삭제되었습니다."), 404
+        conn.commit()
+        return jsonify(deleted=True)
+    except pymysql.MySQLError as exc:
+        if conn:
+            try:
+                conn.rollback()
+            except pymysql.MySQLError:
+                app.logger.exception("Visit deletion rollback failed")
+                return jsonify(error="연결 오류로 삭제 결과를 확인하지 못했습니다. 새로고침해 주세요."), 500
+        code = exc.args[0] if exc.args else None
+        if code in (1205, 1213):
+            return jsonify(error=VISIT_LOCK_RETRY_MESSAGE), 409
+        if code == 1451:
+            return jsonify(error="다른 데이터가 이 방문 기록을 참조하고 있어 삭제할 수 없습니다."), 409
+        app.logger.exception("Visit deletion failed")
+        return jsonify(error="삭제 결과를 확인하지 못했습니다. 새로고침 후 확인해 주세요."), 500
+    finally:
+        if conn:
+            conn.close()
+
+
 @app.route("/trips/<int:trip_id>", methods=["GET", "POST"])
 def trip_detail(trip_id, *, retry_notice=False):
     conn = get_connection()
@@ -1151,7 +1268,7 @@ def trip_detail(trip_id, *, retry_notice=False):
             # On save the parent lock must precede the first consistent read.
             cursor.execute(
                 """
-                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day
+                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
                 """ + (" FOR UPDATE" if saving else ""),
@@ -1246,12 +1363,17 @@ def trip_detail(trip_id, *, retry_notice=False):
                                     ),
                                 )
                             conn.commit()
+                            if detail_submission():
+                                return jsonify(saved=True)
                             return redirect(f"/trips/{trip_id}")
                         except pymysql.err.IntegrityError as exc:
                             conn.rollback()
                             if exc.args[0] != 1062:
                                 raise
                             error = "이 여행에 같은 국가와 날짜의 방문 기록이 이미 있습니다."
+
+            if error and detail_submission():
+                return jsonify(error=error), 422
 
             cursor.execute(
                 """
@@ -1275,11 +1397,37 @@ def trip_detail(trip_id, *, retry_notice=False):
                 INNER JOIN country_list c
                     ON tc.country_id = c.country_id
                 WHERE tc.trip_id = %s
-                ORDER BY tc.in_date, tc.trip_country_id
+                ORDER BY tc.in_date IS NULL, tc.in_date, tc.trip_country_id
                 """,
                 (trip_id,),
             )
             trip_countries = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT tl.trip_location_id, tl.country_id, tl.location_id,
+                       tl.location_in, tl.location_out, tl.stayed_day,
+                       COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
+                       COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name
+                FROM trip_location_list tl
+                JOIN location_list l ON l.location_id = tl.location_id AND l.country_id = tl.country_id
+                JOIN country_list c ON c.country_id = tl.country_id
+                WHERE tl.trip_id = %s
+                ORDER BY tl.location_in IS NULL, tl.location_in, tl.trip_location_id
+                """,
+                (trip_id,),
+            )
+            cities = cursor.fetchall()
+            cursor.execute(
+                """
+                SELECT l.country_id, l.location_id,
+                       COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name
+                FROM location_list l
+                WHERE l.country_id IN (SELECT country_id FROM trip_country_list WHERE trip_id = %s)
+                ORDER BY location_name, l.location_id
+                """,
+                (trip_id,),
+            )
+            options = cursor.fetchall()
     except pymysql.err.OperationalError as exc:
         if not saving or exc.args[0] not in (1213, 1205):
             raise
@@ -1295,6 +1443,9 @@ def trip_detail(trip_id, *, retry_notice=False):
         "trips/detail.html",
         trip=trip,
         trip_countries=trip_countries,
+        pending=group_trip_cities(trip_countries, cities),
+        city_count=len({city["location_id"] for city in cities}),
+        options=options,
         countries=countries,
         error=error,
         add_form_data=add_form_data,
@@ -1444,7 +1595,12 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                 ),
                             )
                         conn.commit()
+                        if detail_submission():
+                            return jsonify(saved=True)
                         return redirect(f"/trips/{trip_id}/countries/{country_id}/locations")
+
+            if error and detail_submission():
+                return jsonify(error=error), 422
 
             cursor.execute(
                 """
@@ -1700,12 +1856,17 @@ def edit_trip(trip_id):
                         ),
                     )
                     conn.commit()
+                    if detail_submission():
+                        return jsonify(saved=True)
                     if modal:
                         return redirect(
                             url_for("trip_detail", trip_id=trip_id, modal="detail", **trip_context),
                             code=303,
                         )
                     return redirect("/trips")
+
+                if error and detail_submission():
+                    return jsonify(error=error), 422
 
                 form_data = {
                     "trip_name": trip_name,
