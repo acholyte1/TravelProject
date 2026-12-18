@@ -155,3 +155,13 @@ SELECT trip_location_id, COUNT(*) AS rows_found, COUNT(location_score) AS rated,
 FROM trip_location_score
 GROUP BY trip_location_id
 HAVING COUNT(*) > 1 OR COUNT(location_score) < COUNT(*) OR MIN(location_score) < 1 OR MAX(location_score) > 10;
+
+-- 고아 평가 확인. 두 결과 모두 0행이어야 한다. FK 재생성 전에도 확인한다.
+SELECT s.country_score_id, s.trip_country_id
+FROM trip_country_score s
+LEFT JOIN trip_country_list v ON v.trip_country_id = s.trip_country_id
+WHERE v.trip_country_id IS NULL;
+SELECT s.location_score_id, s.trip_location_id
+FROM trip_location_score s
+LEFT JOIN trip_location_list v ON v.trip_location_id = s.trip_location_id
+WHERE v.trip_location_id IS NULL;

@@ -44,7 +44,7 @@
         remove.textContent = '삭제';
         remove.onclick = () => {
             const period = (data.start || '미입력') + ' – ' + (data.end || '미입력');
-            if (!window.confirm(label + ' (' + period + ') 방문 기록만 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.')) return;
+            if (!window.confirm(label + ' (' + period + ') 방문 기록을 삭제하시겠습니까? 이 방문에 등록한 평가도 함께 삭제되며 복구할 수 없습니다.')) return;
             const body = new FormData();
             body.set('kind', kind);
             body.set('visit_id', data.key);

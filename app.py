@@ -1,5 +1,6 @@
 import pymysql
 from datetime import datetime
+from decimal import Decimal, ROUND_HALF_UP
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from db import get_connection
 
@@ -9,6 +10,14 @@ app.jinja_env.globals["visit_status_labels"] = {
     "STAY": "체류",
     "WANT": "방문 희망",
 }
+
+
+@app.template_filter("average_score")
+def format_average_score(value):
+    if not isinstance(value, (Decimal, int, float)):
+        return "-"
+    return str(Decimal(str(value)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
 
 PAGE_ERRORS = {
     400: ("잘못된 요청", "입력한 값이나 주소를 확인해 주세요."),

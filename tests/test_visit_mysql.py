@@ -27,15 +27,23 @@ class VisitMySQLTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.schema = f"travel_visit_test_{uuid4().hex}"
-        with cls.connect(autocommit=True) as conn, conn.cursor() as cursor:
-            cursor.execute(f"CREATE DATABASE `{cls.schema}`")
-        cls.addClassCleanup(cls.drop_schema)
-        migrations = Path(__file__).resolve().parents[1] / "migrations"
-        with cls.connect(cls.schema, autocommit=True) as conn, conn.cursor() as cursor:
+        with cls.connect() as conn, conn.cursor() as cursor:
             cursor.execute("SELECT VERSION(), @@transaction_isolation")
             version, isolation = cursor.fetchone()
             print(f"MySQL {version}, transaction isolation: {isolation}")
+
+    def drop_schema(self, schema):
+        with self.connect(autocommit=True) as conn, conn.cursor() as cursor:
+            cursor.execute(f"DROP DATABASE `{schema}`")
+
+    def setUp(self):
+        # DDL commits implicitly. Discard the entire test schema even on setup or assertion failure.
+        self.schema = f"travel_visit_test_{uuid4().hex}"
+        with self.connect(autocommit=True) as conn, conn.cursor() as cursor:
+            cursor.execute(f"CREATE DATABASE `{self.schema}`")
+        self.addCleanup(self.drop_schema, self.schema)
+        migrations = Path(__file__).resolve().parents[1] / "migrations"
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
             for filename in (
                 "baseline_009.sql", "010_add_country_name_unique.sql",
                 "011_add_trip_is_deleted_constraints.sql", "012_calendar_visibility.sql",
@@ -50,17 +58,6 @@ class VisitMySQLTest(unittest.TestCase):
             cursor.execute("INSERT INTO location_list (location_id, country_id, location_name) VALUES (1, 1, 'Test city')")
             cursor.execute("INSERT INTO trip_list (trip_id, trip_name) VALUES (1, 'First trip'), (2, 'Second trip')")
 
-    @classmethod
-    def drop_schema(cls):
-        with cls.connect(autocommit=True) as conn, conn.cursor() as cursor:
-            cursor.execute(f"DROP DATABASE `{cls.schema}`")
-
-    def setUp(self):
-        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
-            cursor.execute("DELETE FROM trip_location_score")
-            cursor.execute("DELETE FROM trip_country_score")
-            cursor.execute("DELETE FROM trip_location_list")
-            cursor.execute("DELETE FROM trip_country_list")
         self.request_context = local()
         patcher = patch("app.get_connection", side_effect=self.route_connection)
         patcher.start()
@@ -274,6 +271,7 @@ class VisitMySQLTest(unittest.TestCase):
                 with self.assertRaises(pymysql.IntegrityError):
                     cur.execute(insert, (first, 4))
                 self.assertEqual(self.rate(kind, second, 10).status_code, 303)
+                # Two rated visits count separately, but 013 counts DISTINCT trip_id.
                 verify(5.5, 2, 1)
                 with app.test_client() as client:
                     detail = client.get(f"/{plural}/1/edit?modal=detail&country_tab=trips").text
@@ -293,6 +291,42 @@ class VisitMySQLTest(unittest.TestCase):
                 verify(7, 1, 1)
                 self.rate(kind, second, action="cancel")
                 verify(None, 0, 1)
+
+    def test_score_lock_timeout_and_deadlock(self):
+        for kind, visit in (("country", "country"), ("location", "city")):
+            key = self.seed_visit(visit, 1, None, None)
+            self.assertEqual(self.rate(kind, key, 6).status_code, 303)
+            for code, action in ((1205, "save"), (1213, "cancel")):
+                with self.subTest(kind=kind, code=code):
+                    conn = self.connect(self.schema)
+                    self.request_context.observer = conn
+
+                    def interrupt(sql):
+                        if sql.startswith(("INSERT INTO trip_", "DELETE FROM trip_")):
+                            raise pymysql.OperationalError(code, "injected after write")
+
+                    self.watch_sql(conn, after=interrupt)
+                    with patch.object(conn, "rollback", wraps=conn.rollback) as rollback:
+                        response = self.rate(kind, key, 9, action)
+                        rollback.assert_called_once_with()
+                    self.assertEqual(response.status_code, 409)
+                    self.assertIn(VISIT_LOCK_RETRY_MESSAGE, response.text)
+                    with self.connect(self.schema) as check, check.cursor() as cur:
+                        cur.execute(f"SELECT {kind}_score FROM trip_{kind}_score WHERE trip_{kind}_id=%s", (key,))
+                        self.assertEqual(cur.fetchall(), ((6,),))
+
+    def test_score_half_up_and_distinct_trips(self):
+        for kind, visit, plural in (("country", "country", "countries"), ("location", "city", "locations")):
+            for point in (8, 8, 8, 9):
+                key = self.seed_visit(visit, 1, None, None)
+                self.assertEqual(self.rate(kind, key, point).status_code, 303)
+            with self.connect(self.schema) as conn, conn.cursor() as cur:
+                cur.execute(f"SELECT avg_score, score_count, actual_visit_count FROM {kind}_score_view "
+                            f"JOIN {kind}_visit_count_view USING ({kind}_id) WHERE {kind}_id=1")
+                self.assertEqual(cur.fetchone(), (8.25, 4, 1))
+            with app.test_client() as client:
+                self.assertIn("<td>8.3</td>", client.get(f"/{plural}").text)
+                self.assertIn("<dd>8.3</dd>", client.get(f"/{plural}/1/edit?modal=detail").text)
 
     def test_score_race(self):
         key = self.seed_visit("country", 1, None, None)
@@ -386,13 +420,20 @@ class VisitMySQLTest(unittest.TestCase):
                                         "VALUES (1, 1, 1)")
                             cur.execute("INSERT INTO trip_location_score (trip_location_id, location_score) "
                                         "VALUES (%s, %s)", (cur.lastrowid, value))
+                        cur.execute("SET SESSION FOREIGN_KEY_CHECKS=0")
+                        try:
+                            for kind in ("country", "location"):
+                                cur.execute(f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) "
+                                            "VALUES (99999, 5)")
+                        finally:
+                            cur.execute("SET SESSION FOREIGN_KEY_CHECKS=1")
                         results = []
                         for statement in checks.split(";"):
                             if statement.strip():
                                 cur.execute(statement)
-                                if "HAVING" in statement:
+                                if "HAVING" in statement or "LEFT JOIN trip_" in statement:
                                     results.append(len(cur.fetchall()))
-                        self.assertEqual(results, [1, 3])
+                        self.assertEqual(results, [1, 3, 1, 1])
                     finally:
                         conn.rollback()
                 for kind in ("country", "location"):
@@ -404,6 +445,61 @@ class VisitMySQLTest(unittest.TestCase):
                 self.assertEqual(cur.fetchall(), ((6,),))
                 cur.execute("SELECT actual_visit_count FROM country_visit_count_view WHERE country_id=1")
                 self.assertEqual(cur.fetchone()[0], 1)
+
+    def test_score_partial_ddl_recovery(self):
+        migrations = Path(__file__).resolve().parents[1] / "migrations"
+
+        def statements(folder):
+            sql = (migrations / folder / "014_visit_scores.sql").read_text(encoding="utf8")
+            return [part.strip() for part in sql.split(";") if part.strip()]
+
+        up, down = statements(""), statements("rollback")
+        self.assertEqual((len(up), len(down)), (6, 5))
+        for kind, visit in (("country", "country"), ("location", "city")):
+            self.rate(kind, self.seed_visit(visit, 1, None, None), 7)
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            def run(commands):
+                for command in commands:
+                    cur.execute(command)
+
+            def schema():
+                tables = []
+                for kind in ("country", "location"):
+                    cur.execute(f"SHOW CREATE TABLE trip_{kind}_score")
+                    tables.append(cur.fetchone()[1])
+                    cur.execute(f"SELECT {kind}_score FROM trip_{kind}_score")
+                    self.assertEqual(cur.fetchall(), ((7,),))
+                    cur.execute(f"SELECT actual_visit_count FROM {kind}_visit_count_view")
+                    self.assertEqual(cur.fetchall(), ((1,),))
+                cur.execute("SELECT TABLE_NAME FROM information_schema.VIEWS "
+                            "WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME")
+                return tables, cur.fetchall()
+
+            applied = schema()
+            run(down)
+            baseline = schema()
+            # Resume rollback from the observed state at every forward DDL boundary.
+            for done in range(len(up) + 1):
+                with self.subTest(applied=done):
+                    run(up[:done])
+                    cur.execute(down[0])
+                    for offset, index in ((2, 3), (0, 1)):
+                        if done > offset:
+                            alter = down[index]
+                            if done == offset + 1:
+                                alter = "\n".join(line for line in alter.splitlines()
+                                                  if "DROP FOREIGN KEY" not in line)
+                            run([alter, down[index + 1]])
+                    self.assertEqual(schema(), baseline)
+            for done in range(len(down) + 1):
+                with self.subTest(rolled_back=done):
+                    run(up)
+                    self.assertEqual(schema(), applied)
+                    run(down[:done])
+                    run(down[done:])
+                    self.assertEqual(schema(), baseline)
+            run(up)
+            self.assertEqual(schema(), applied)
 
     def test_score_cascade(self):
         for kind in ("country", "location"):

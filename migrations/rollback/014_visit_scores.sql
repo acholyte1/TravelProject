@@ -1,4 +1,4 @@
-DROP VIEW location_score_view, country_score_view;
+DROP VIEW IF EXISTS location_score_view, country_score_view;
 
 ALTER TABLE trip_country_score
     DROP FOREIGN KEY fk_country_score_trip_country,

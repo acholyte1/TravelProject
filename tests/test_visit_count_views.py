@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -51,6 +52,29 @@ class VisitCountViewsTest(unittest.TestCase):
         for prefix in ("baseline_009", "010_", "011_", "012_"):
             path, = (ROOT / "migrations").glob(prefix + "*.sql")
             self.sql(path.read_text(encoding="utf-8"))
+
+    def check_rollback_views(self, stage):
+        query = "SHOW FULL TABLES WHERE Table_type='VIEW'"
+        result = None
+        try:
+            result = subprocess.run(self.client, input=query, encoding="utf-8",
+                                    capture_output=True, timeout=30)
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stdout.splitlines(), ["country_region_view\tVIEW"])
+        except (AssertionError, subprocess.SubprocessError) as exc:
+            outcome = result or exc
+            print(f"013 {stage}: {query}, exit={getattr(outcome, 'returncode', None)}, "
+                  f"stdout={getattr(outcome, 'stdout', None)!r}, stderr={getattr(outcome, 'stderr', None)!r}",
+                  file=sys.stderr)
+            for probe in ("SELECT DATABASE(), VERSION(), @@server_uuid, CONNECTION_ID()",
+                          query, "SELECT TABLE_NAME FROM information_schema.VIEWS "
+                          "WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME",
+                          "SHOW CREATE VIEW country_region_view"):
+                try:
+                    print(f"013 diagnostic {probe}: {self.sql(probe)!r}", file=sys.stderr)
+                except subprocess.SubprocessError as error:
+                    print(f"013 diagnostic {probe} failed: {type(error).__name__}", file=sys.stderr)
+            raise
 
     def sql(self, query):
         result = subprocess.run(self.client, input=query, encoding='utf-8', stdout=subprocess.PIPE,
@@ -148,9 +172,9 @@ class VisitCountViewsTest(unittest.TestCase):
         self.assertEqual(self.sql((ROOT / "scripts/review_visit_mappings.sql").read_text(encoding="utf-8")),
                          [["1","1","2"], ["1","1","2"], ["3","2","1","3"], ["3","2","1","3","1"]])
         rollback = (ROOT / "migrations/rollback" / migration).read_text(encoding="utf-8")
-        self.sql(rollback)
-        self.sql(rollback)
-        self.assertEqual(self.sql("SHOW FULL TABLES WHERE Table_type='VIEW'"), [["country_region_view","VIEW"]])
+        for attempt in (1, 2):
+            self.sql(rollback)
+            self.check_rollback_views(f"rollback {attempt}")
         self.assertEqual(self.sql(masters), before)
 
 
