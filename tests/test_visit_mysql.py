@@ -318,6 +318,66 @@ class VisitMySQLTest(unittest.TestCase):
                         cur.execute(f"SELECT {kind}_score FROM trip_{kind}_score WHERE trip_{kind}_id=%s", (key,))
                         self.assertEqual(cur.fetchall(), ((6,),))
 
+    def test_live_counts_across_lists_details_and_search(self):
+        client = app.test_client()
+        targets = (("country", "countries", "Test country"), ("location", "locations", "Test city"))
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            for kind, plural, name in targets:
+                cur.execute(f"UPDATE {kind}_list SET visit_count=77")
+                data = {f"{kind}_name": name, "country_id": "1", "visit_status": "TRIP",
+                        "visit_count": "999"}
+                self.assertEqual(client.post(f"/{plural}/1/edit", data=data).status_code, 302)
+                cur.execute(f"SELECT visit_count FROM {kind}_list")
+                self.assertEqual(cur.fetchone(), (77,))
+
+            def check(expected):
+                items = client.get("/api/travel/search?sort=visit_count&direction=desc").json["items"]
+                self.assertEqual({i["kind"]: i["visit_count"] for i in items},
+                                 {"country": expected, "location": expected})
+                for kind, plural, name in targets:
+                    url = f"/{plural}?sort=visit_count&direction=desc&visit_count="
+                    self.assertIn(name, client.get(url + str(expected)).text)
+                    self.assertNotIn(name, client.get(url + "77").text)
+                    detail = client.get(f"/{plural}/1/edit?modal=detail").text
+                    self.assertIn(f"<dd>{expected}</dd>", detail)
+                    if kind == "country":
+                        self.assertIn(f"<td>{expected}</td>", detail)
+
+            check(0)
+            for visit in ("country", "city"):
+                for trip in (1, 1, 2):
+                    self.seed_visit(visit, trip, None, None)
+            check(2)
+            cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
+            check(1)
+            cur.execute("UPDATE trip_list SET is_deleted=0 WHERE trip_id=2")
+            check(2)
+            for kind, plural, name in targets:
+                url = f"/{plural}/1/edit"
+                data = {f"{kind}_name": name, "country_id": "1", "visit_status": "TRIP"}
+                self.assertEqual(client.post(url, data=dict(data, unlimited_visit_yn="Y")).status_code, 302)
+                self.assertIn("<dd>무제한</dd>", client.get(url + "?modal=detail").text)
+                self.assertNotIn(name, client.get(f"/{plural}?visit_count=0").text)
+                self.assertEqual(client.post(url, data=data).status_code, 302)
+                cur.execute(f"SELECT visit_count FROM {kind}_list")
+                self.assertEqual(cur.fetchone(), (0,))
+            check(2)
+
+    def test_count_sort_ignores_reversed_legacy_order(self):
+        client = app.test_client()
+        for kind, visit, plural in (("country", "country", "countries"), ("location", "city", "locations")):
+            self.seed_visit(visit, 1, None, None)
+            data = {f"{kind}_name": "Other target", "country_id": "1", "visit_status": "TRIP"}
+            self.assertEqual(client.post(f"/{plural}/add", data=data).status_code, 302)
+            with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+                cur.execute(f"UPDATE {kind}_list SET visit_count=99 WHERE {kind}_id=2")
+            for direction, ids in (("asc", [2, 1]), ("desc", [1, 2])):
+                query = f"sort=visit_count&direction={direction}"
+                items = client.get(f"/api/travel/search?kind={kind}&{query}").json["items"]
+                self.assertEqual([item["id"] for item in items], ids)
+                html = client.get(f"/{plural}?{query}").text
+                self.assertLess(html.index(f"/{plural}/{ids[0]}/edit"), html.index(f"/{plural}/{ids[1]}/edit"))
+
     def test_score_half_up_and_distinct_trips(self):
         for kind, visit, plural in (("country", "country", "countries"), ("location", "city", "locations")):
             for point in (8, 8, 8, 9):

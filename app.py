@@ -39,20 +39,13 @@ def page_error(error):
     return response
 
 
-def parse_visit_count(form):
-    unlimited = form.get("unlimited_visit_yn", "N")
-    raw = form.get("visit_count", "")
-    if unlimited == "Y":
-        return None, "Y", None
-    if unlimited != "N":
-        return raw, unlimited, "무제한 방문 여부를 확인해 주세요."
-    try:
-        count = int(raw)
-        if not 0 <= count <= 2147483647:
-            raise ValueError
-    except (ValueError, TypeError):
-        return raw, unlimited, "방문 횟수는 0 이상의 정수로 입력해 주세요."
-    return count, unlimited, None
+def parse_unlimited_visit(form):
+    # 009 requires NULL for unlimited and a nonnegative legacy value otherwise.
+    # Never accept a manual count or copy the live aggregate into the legacy column.
+    flag = form.get("unlimited_visit_yn", "N")
+    if flag not in ("Y", "N") or len(form.getlist("unlimited_visit_yn")) > 1:
+        return flag, "무제한 방문 여부를 확인해 주세요."
+    return flag, None
 
 
 def validate_region_id(cursor, raw):
@@ -267,9 +260,10 @@ def travel_search():
                         c.country_name AS country_name_en,
                         r.region_name_ko AS region_name,
                         c.visit_status AS visit_status,
-                        c.visit_count AS visit_count,
-                        c.unlimited_visit_yn AS unlimited_visit_yn
+                        vc.visit_count AS visit_count,
+                        vc.unlimited_visit_yn AS unlimited_visit_yn
                     FROM country_list c
+                    JOIN country_visit_count_view vc USING (country_id)
                     LEFT JOIN region_list r
                         ON c.region_id = r.region_id
 
@@ -284,9 +278,10 @@ def travel_search():
                         c.country_name AS country_name_en,
                         COALESCE(lr.region_name_ko, cr.region_name_ko) AS region_name,
                         l.visit_status AS visit_status,
-                        l.visit_count AS visit_count,
-                        l.unlimited_visit_yn AS unlimited_visit_yn
+                        vc.visit_count AS visit_count,
+                        vc.unlimited_visit_yn AS unlimited_visit_yn
                     FROM location_list l
+                    JOIN location_visit_count_view vc USING (location_id)
                     INNER JOIN country_list c
                         ON l.country_id = c.country_id
                     LEFT JOIN region_list lr
@@ -316,7 +311,7 @@ def countries():
         "country": "COALESCE(NULLIF(country_name_ko, ''), country_name)",
         "status": "visit_status",
         "avg_score": "avg_score",
-        "visit_count": "visit_count",
+        "visit_count": "vc.visit_count",
         "region": "region_name",
     }
     sort = request.args.get("sort", "id")
@@ -349,7 +344,7 @@ def countries():
         where_clauses.append("visit_status = %s")
         query_params.append(filters["visit_status"])
     if filters["visit_count"].isdigit():
-        where_clauses.append("visit_count = %s")
+        where_clauses.append("vc.visit_count = %s")
         query_params.append(int(filters["visit_count"]))
     if filters["region_id"].isdigit():
         where_clauses.append("region_id = %s")
@@ -378,12 +373,12 @@ def countries():
                     country_id,
                     COALESCE(NULLIF(country_name_ko, ''), country_name) AS country_name,
                     visit_status,
-                    visit_count,
-                    (SELECT c.unlimited_visit_yn FROM country_list c
-                     WHERE c.country_id = country_region_view.country_id) AS unlimited_visit_yn,
+                    vc.visit_count,
+                    vc.unlimited_visit_yn,
                     region_id,
                     region_name_ko AS region_name, avg_score
                 FROM country_region_view
+                JOIN country_visit_count_view vc USING (country_id)
                 LEFT JOIN country_score_view USING (country_id)
                 {where_sql}
                 ORDER BY {"avg_score IS NULL," if sort == "avg_score" else ""} {sort_columns[sort]} {direction.upper()}, country_id DESC
@@ -455,7 +450,7 @@ def add_country():
                 visit_status = request.form.get("visit_status", "")
                 if visit_status not in {"TRIP", "STAY", "WANT"}:
                     error = error or "방문 상태를 선택해 주세요."
-                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
                 error = error or count_error
                 region_id = request.form.get("region_id") or None
 
@@ -477,7 +472,7 @@ def add_country():
                             VALUES
                                 (%s, %s, %s, %s, %s, %s)
                             """,
-                            (country_name, country_name_ko, visit_status, visit_count, unlimited_visit_yn, region_id),
+                            (country_name, country_name_ko, visit_status, None if unlimited_visit_yn == "Y" else 0, unlimited_visit_yn, region_id),
                         )
                         if modal:
                             detail_url = url_for(
@@ -538,11 +533,12 @@ def edit_country(country_id):
                     country_name,
                     country_name_ko,
                     visit_status,
-                    visit_count,
-                    unlimited_visit_yn,
+                    vc.visit_count,
+                    vc.unlimited_visit_yn,
                     region_id,
                     avg_score, score_count
                 FROM country_list
+                JOIN country_visit_count_view vc USING (country_id)
                 LEFT JOIN country_score_view USING (country_id)
                 WHERE country_id = %s
                 """,
@@ -558,7 +554,7 @@ def edit_country(country_id):
                 visit_status = request.form.get("visit_status", "")
                 if visit_status not in {"TRIP", "STAY", "WANT"}:
                     error = error or "방문 상태를 선택해 주세요."
-                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
                 error = error or count_error
                 region_id = request.form.get("region_id") or None
 
@@ -577,7 +573,7 @@ def edit_country(country_id):
                                 country_name = %s,
                                 country_name_ko = %s,
                                 visit_status = %s,
-                                visit_count = %s,
+                                visit_count = IF(%s = 'Y', NULL, COALESCE(visit_count, 0)),
                                 unlimited_visit_yn = %s,
                                 region_id = %s
                             WHERE country_id = %s
@@ -586,7 +582,7 @@ def edit_country(country_id):
                                 country_name,
                                 country_name_ko,
                                 visit_status,
-                                visit_count,
+                                unlimited_visit_yn,
                                 unlimited_visit_yn,
                                 region_id,
                                 country_id,
@@ -609,7 +605,6 @@ def edit_country(country_id):
                     "country_name": country_name,
                     "country_name_ko": country_name_ko or "",
                     "visit_status": visit_status,
-                    "visit_count": visit_count,
                     "unlimited_visit_yn": unlimited_visit_yn,
                     "region_id": region_id,
                 }
@@ -655,8 +650,9 @@ def edit_country(country_id):
                     f"""
                     SELECT location_id,
                            COALESCE(NULLIF(location_name_ko, ''), location_name) AS location_name,
-                           visit_status, visit_count, unlimited_visit_yn
+                           visit_status, vc.visit_count, vc.unlimited_visit_yn
                     FROM location_list
+                    JOIN location_visit_count_view vc USING (location_id)
                     WHERE country_id = %s {name_filter}
                     ORDER BY location_name, location_id
                     LIMIT %s OFFSET %s
@@ -706,7 +702,7 @@ def locations():
         "location": "COALESCE(NULLIF(c.location_name_ko, ''), c.location_name)",
         "status": "c.visit_status",
         "avg_score": "avg_score",
-        "visit_count": "c.visit_count",
+        "visit_count": "vc.visit_count",
         "region": "r.region_name_ko",
     }
     sort = request.args.get("sort", "id")
@@ -745,7 +741,7 @@ def locations():
         where_clauses.append("c.visit_status = %s")
         query_params.append(filters["visit_status"])
     if filters["visit_count"].isdigit():
-        where_clauses.append("c.visit_count = %s")
+        where_clauses.append("vc.visit_count = %s")
         query_params.append(int(filters["visit_count"]))
     if filters["region_id"].isdigit():
         where_clauses.append("c.region_id = %s")
@@ -786,11 +782,12 @@ def locations():
                     COALESCE(NULLIF(co.country_name_ko, ''), co.country_name) AS country_name,
                     COALESCE(NULLIF(c.location_name_ko, ''), c.location_name) AS location_name,
                     c.visit_status,
-                    c.visit_count,
-                    c.unlimited_visit_yn,
+                    vc.visit_count,
+                    vc.unlimited_visit_yn,
                     c.region_id,
                     r.region_name_ko AS region_name, avg_score
                 FROM location_list c
+                JOIN location_visit_count_view vc USING (location_id)
                 LEFT JOIN location_score_view scores ON scores.location_id = c.location_id
                 INNER JOIN country_list co
                     ON c.country_id = co.country_id
@@ -867,7 +864,7 @@ def add_location():
                 location_name = request.form.get("location_name", "").strip()
                 location_name_ko = request.form.get("location_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
                 error = error or count_error
                 region_id = request.form.get("region_id") or None
 
@@ -904,7 +901,7 @@ def add_location():
                                     location_name,
                                     location_name_ko,
                                     visit_status,
-                                    visit_count,
+                                    None if unlimited_visit_yn == "Y" else 0,
                                     unlimited_visit_yn,
                                     region_id,
                                 ),
@@ -982,11 +979,12 @@ def edit_location(location_id):
                     location_name,
                     location_name_ko,
                     visit_status,
-                    visit_count,
-                    unlimited_visit_yn,
+                    vc.visit_count,
+                    vc.unlimited_visit_yn,
                     region_id,
                     avg_score, score_count
                 FROM location_list
+                JOIN location_visit_count_view vc USING (location_id)
                 LEFT JOIN location_score_view USING (location_id)
                 WHERE location_id = %s
                 """,
@@ -1002,7 +1000,7 @@ def edit_location(location_id):
                 location_name = request.form.get("location_name", "").strip()
                 location_name_ko = request.form.get("location_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                visit_count, unlimited_visit_yn, count_error = parse_visit_count(request.form)
+                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
                 error = error or count_error
                 region_id = request.form.get("region_id") or None
 
@@ -1037,7 +1035,7 @@ def edit_location(location_id):
                                     location_name = %s,
                                     location_name_ko = %s,
                                     visit_status = %s,
-                                    visit_count = %s,
+                                    visit_count = IF(%s = 'Y', NULL, COALESCE(visit_count, 0)),
                                     unlimited_visit_yn = %s,
                                     region_id = %s
                                 WHERE location_id = %s
@@ -1047,7 +1045,7 @@ def edit_location(location_id):
                                     location_name,
                                     location_name_ko,
                                     visit_status,
-                                    visit_count,
+                                    unlimited_visit_yn,
                                     unlimited_visit_yn,
                                     region_id,
                                     location_id,
@@ -1075,7 +1073,6 @@ def edit_location(location_id):
                     "location_name": location_name,
                     "location_name_ko": location_name_ko or "",
                     "visit_status": visit_status,
-                    "visit_count": visit_count,
                     "unlimited_visit_yn": unlimited_visit_yn,
                     "region_id": region_id,
                 }

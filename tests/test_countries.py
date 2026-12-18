@@ -52,7 +52,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn('name="sort" value="visit_count"', html)
         self.assertNotIn("<th>작업</th>", html)
         query, params = cursor.executions[-1]
-        self.assertIn("ORDER BY visit_count ASC", query)
+        self.assertIn("ORDER BY vc.visit_count ASC", query)
         self.assertEqual(params, ["%Japan%", "%Japan%"])
 
     def test_detail_and_edit_fragments_link_back_to_each_other(self):
@@ -102,7 +102,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertNotIn("등록된 도시가 없습니다.", html)
         query, params = connection.test_cursor.executions[2]
         self.assertIn("COALESCE(NULLIF(location_name_ko, ''), location_name)", query)
-        self.assertIn("FROM location_list WHERE country_id = %s ORDER BY location_name, location_id", query)
+        self.assertIn("FROM location_list JOIN location_visit_count_view vc USING (location_id) WHERE country_id = %s ORDER BY location_name, location_id", query)
         self.assertIn("LIMIT %s OFFSET %s", query)
         self.assertEqual(params, (1, 5, 0))
 
@@ -192,7 +192,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(redirect.location).query), {"modal": ["detail"]})
         self.assertTrue(connection.committed)
         self.assertIn("UPDATE country_list", connection.test_cursor.executions[-1][0])
-        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", 3, "N", 2, 1))
+        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", "N", "N", 2, 1))
         html = response.get_data(as_text=True)
         self.assertIn("<dd>체류</dd>", html)
         self.assertIn("<dd>3</dd>", html)
@@ -202,7 +202,7 @@ class CountryModalTest(unittest.TestCase):
         with patch("app.get_connection", return_value=self.connection([country])):
             html = self.client.get(self.edit_url).get_data(as_text=True)
         self.assertIn('name="unlimited_visit_yn" value="Y" checked', html)
-        self.assertIn('step="1" disabled', html)
+        self.assertNotIn('name="visit_count"', html)
         connection = self.connection([{"acquired": 1}, country, None, {"region_id": 2}])
         data = dict(self.form, unlimited_visit_yn="Y")
         del data["visit_count"]
@@ -210,16 +210,16 @@ class CountryModalTest(unittest.TestCase):
             response = self.client.post(self.edit_url, data=data)
         self.assertEqual(response.status_code, 303)
         self.assertEqual(connection.test_cursor.executions[-1][1],
-                         ("Japan", "일본", "STAY", None, "Y", 2, 1))
+                         ("Japan", "일본", "STAY", "Y", "Y", 2, 1))
         self.assertTrue(connection.committed)
 
-    def test_invalid_visit_count_does_not_write(self):
+    def test_invalid_unlimited_flag_does_not_write(self):
         for value in ("-1", "-2", "abc", "1.5", "", "2147483648"):
             with self.subTest(value=value):
                 connection = self.connection([])
                 with patch("app.get_connection", return_value=connection):
-                    response = self.client.post(self.add_url, data=dict(self.form, visit_count=value))
-                self.assertIn("방문 횟수는 0 이상의 정수", response.get_data(as_text=True))
+                    response = self.client.post(self.add_url, data=dict(self.form, unlimited_visit_yn=value))
+                self.assertIn("무제한 방문 여부를 확인", response.get_data(as_text=True))
                 self.assertFalse(connection.committed)
                 self.assertFalse(any("INSERT" in sql for sql, _ in connection.test_cursor.executions))
 
@@ -268,7 +268,7 @@ class CountryModalTest(unittest.TestCase):
         html = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
         self.assertIn("이미 등록된 국가입니다.", html)
-        self.assertIn('name="visit_count" min="0" value="3"', html)
+        self.assertNotIn('name="visit_count"', html)
         self.assertIn(f'action="{self.edit_url}"', html)
         query, params = connection.test_cursor.executions[2]
         self.assertIn("(country_name = %s OR country_name_ko = %s) AND country_id <> %s", query)

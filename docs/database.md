@@ -173,7 +173,7 @@ CHECK 제약은 국가 및 도시의 방문 횟수 2개, 여행 삭제 상태 1�
 | 010 | 영문·한글 국가명 UNIQUE | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 | 011 | 삭제 상태 NOT NULL 및 CHECK | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 | 012 | 여행별 만년달력 표시 | 적용 및 검증 완료 (2026-12-15 21:47 KST) | Codex 실제 MySQL 9.7.0 DB 적용 보고, 별도 개인 이관 완료 |
-| 013 | 국가·도시 방문 횟수 집계 뷰 | 개인 DB 미적용 | 임시 MySQL에서 검증 |
+| 013 | 국가·도시 방문 횟수 집계 뷰 | 개인 DB 적용 | 2026-12-18 mytripdb 집계 대조 완료 |
 
 별도 실행 이력 테이블은 현재 없다. 이후 변경은 번호, 적용일, 대상 DB 및 검증 결과를 간단히 기록한다. 파일 체크섬은 필요할 때 추가로 보관한다.
 
@@ -209,7 +209,7 @@ MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적�
 
 ## 013 적용과 복구
 
-`country_visit_count_view`는 `trip_country_list`를 국가 ID별로, `location_visit_count_view`는 `trip_location_list`를 도시 ID별로 집계한다. 두 뷰는 각각 마스터의 모든 ID와 `unlimited_visit_yn`, 실제 횟수 `actual_visit_count`, 조회용 `visit_count`를 반환한다. 삭제되지 않은 여행만 `COUNT(DISTINCT trip_id)`로 세며 달력 표시와 방문 날짜는 무관하다. 기록이 없으면 실제 횟수는 0이고 무제한이면 조회용 값만 NULL이다. 기존 수동 값과 화면은 유지한다.
+`country_visit_count_view`는 `trip_country_list`를 국가 ID별로, `location_visit_count_view`는 `trip_location_list`를 도시 ID별로 집계한다. 두 뷰는 각각 마스터의 모든 ID와 `unlimited_visit_yn`, 실제 횟수 `actual_visit_count`, 조회용 `visit_count`를 반환한다. 삭제되지 않은 여행만 `COUNT(DISTINCT trip_id)`로 세며 달력 표시와 방문 날짜는 무관하다. 기록이 없으면 실제 횟수는 0이고 무제한이면 조회용 값만 NULL이다. 앱은 두 뷰의 조회용 값을 표시·검색·정렬에 사용한다. 국가 상세의 도시 목록과 여행 탐색도 같은 기준을 따른다. 기존 수동 횟수는 보정하거나 합산하지 않는다. 009 제약에 따라 신규 일반 항목은 0, 무제한은 NULL을 저장한다. 일반 항목 수정 시 저장 횟수는 유지하며 무제한으로 전환하면 NULL, 해제하면 0을 저장한다. 무제한 해제 직후 화면에는 여행 기록에서 집계한 횟수가 표시된다.
 
 1. 012 완료 후 기존 DB는 쓰기와 다른 스키마 변경을 중지하고 적용 직전에 백업·별도 복원 검증을 마친다. 적용 계정의 객체 조회 및 CREATE VIEW 권한과 원본 테이블 SELECT 권한을 확인한다. 두 뷰는 SQL SECURITY INVOKER이므로 조회 계정에도 뷰와 원본 데이터 조회 권한이 필요하다.
 2. [사전 점검](../scripts/check_migration_readiness.sql) B-5에서 대상 DB와 충돌 조회 0행을 확인한다. 같은 이름의 테이블이나 뷰가 있으면 중단하고 기존 객체의 정의와 적용 이력을 확인한다. 기존 객체를 덮어쓰거나 삭제하지 않는다.
