@@ -6,10 +6,10 @@
 - DBMS: MySQL
 - 지원 대상: MySQL (CHECK 강제 적용 최소 8.0.16). MariaDB는 지원 대상이 아니다.
 - 검증 환경: MySQL 9.7.0 (Codex 실제 DB 및 별도 DB 검증 보고), MySQL 8.0.46 (Claude 합성 데이터 독립 검증 보고). 최소 버전 자체에서 전체 설치를 검증한 것은 아니다.
-- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql)
+- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql)
 - 테이블: 8개
 - 문자 집합 및 정렬 규칙: `utf8mb4`, `utf8mb4_0900_ai_ci`
-- 뷰: 1개
+- 뷰: 012 기준 1개, 013 적용 후 3개
 
 ## `region_list`
 
@@ -173,25 +173,26 @@ CHECK 제약은 국가 및 도시의 방문 횟수 2개, 여행 삭제 상태 1�
 | 010 | 영문·한글 국가명 UNIQUE | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 | 011 | 삭제 상태 NOT NULL 및 CHECK | 적용 및 검증 완료 | Codex 적용·검증 보고 |
 | 012 | 여행별 만년달력 표시 | 적용 및 검증 완료 (2026-12-15 21:47 KST) | Codex 실제 MySQL 9.7.0 DB 적용 보고, 별도 개인 이관 완료 |
+| 013 | 국가·도시 방문 횟수 집계 뷰 | 개인 DB 미적용 | 임시 MySQL에서 검증 |
 
 별도 실행 이력 테이블은 현재 없다. 이후 변경은 번호, 적용일, 대상 DB 및 검증 결과를 간단히 기록한다. 파일 체크섬은 필요할 때 추가로 보관한다.
 
 ## 신규 설치 및 기존 DB 변경 절차
 
 - 사전 점검: [check_migration_readiness.sql](../scripts/check_migration_readiness.sql)의 신규 설치(A) 또는 기존 DB 변경(B) 구역을 개별 실행한다. 조회 전용이며 자동으로 적용을 승인하거나 중단하는 도구는 아니다. 대상 DB와 권한을 확인하고 결과가 예상과 다르면 변경을 중단한다.
-- 신규 설치: 비어 있는 대상 DB(테이블·뷰 등 객체 없음)를 선택한 뒤 `baseline_009.sql → 010_add_country_name_unique.sql → 011_add_trip_is_deleted_constraints.sql → 012_calendar_visibility.sql` 순서로 실행한다. 기준 스키마에는 010~012 변경분이 포함되지 않는다. 향후 추가되는 마이그레이션은 번호 순서대로 적용한다.
+- 신규 설치: 비어 있는 대상 DB(테이블·뷰 등 객체 없음)를 선택한 뒤 `baseline_009.sql → 010_add_country_name_unique.sql → 011_add_trip_is_deleted_constraints.sql → 012_calendar_visibility.sql → 013_visit_count_views.sql` 순서로 실행한다. 기준 스키마에는 010~013 변경분이 포함되지 않는다. 향후 추가되는 마이그레이션은 번호 순서대로 적용한다.
 - 기준 스키마는 구조만 생성한다. 지역 마스터 및 개인 여행 데이터는 포함하지 않는다. 지역 사용 전 승인된 지역 ID·영문명·한글명을 직접 등록하거나 기존 백업에서 복원한다. ID는 직접 지정한다. 기존 데이터 복원 시에는 백업의 스키마 및 마이그레이션 상태를 먼저 확인하여 중복 생성하지 않는다.
 - 기존 DB: 적용 상태와 데이터를 확인하고 백업한 뒤 아직 반영되지 않은 변경만 실행한다. 현재 로컬 mytripdb에는 010·011이 이미 적용되었으므로 재실행하지 않는다. 보관된 [000~009](../migrations/archive/)는 과거 이력이며 신규 설치에 일괄 실행하지 않는다. 기존 000에 004·005 컬럼이 이미 포함되어 순차 재생 시 중복 컬럼 오류가 발생한다. 001 파일 주석의 이동 전 경로는 원본 보존을 위해 수정하지 않았다.
 - 010 적용 전 실제 정렬 규칙 기준으로 두 국가명 컬럼의 중복, 공백 및 빈 문자열을 확인한다. 003 적용 DB 또는 기존 000 기반 DB처럼 이미 국가명 단일 컬럼 UNIQUE가 있거나 010 인덱스 이름이 사용 중인 경우 010을 그대로 실행하지 않는다. 현재 제약을 확인하고 별도 변경안을 검토한다. 011 적용 전 NULL 및 0·1 이외 값을 확인한다. 이상 데이터는 임의 변경하지 않는다.
 - 012 적용 전 앱의 쓰기를 중지한다. 백업 및 복원 검증을 마친 뒤 [사전 점검](../scripts/check_migration_readiness.sql) B-4에서 대상 DB와 컬럼·제약 미존재를 확인한다. 2026-12-15 개인 DB 조사 당시 여행은 전체 7건이며, 결과가 달라지면 적용을 멈추고 다시 확인한다.
 - 저장소 밖의 접근 제한 폴더에서 `mysqldump -u USER -p --single-transaction --no-tablespaces --result-file=before_012.sql mytripdb`로 백업한다. 새 빈 검증 DB를 선택한 MySQL 클라이언트에서 `SOURCE before_012.sql`로 복원하고 테이블·뷰 및 행 수를 원본과 대조한다.
-- 공통 012는 스키마 변경만 수행하며 기존 여행 전체의 표시 설정은 Y가 된다. 오류 발생 시 중단하는 모드로 한 번만 실행한다. 신규 설치는 012까지만 실행하고 개인 데이터 이관을 생략한다.
+- 공통 012는 스키마 변경만 수행하며 기존 여행 전체의 표시 설정은 Y가 된다. 오류 발생 시 중단하는 모드로 한 번만 실행한다. 신규 설치는 개인 데이터 이관을 생략하고 B-5 점검 후 013으로 진행한다.
 - 다음 세 항목은 2026-12-15 완료한 개인 DB 이관의 이력이다. 실제 DB에서 재실행하지 않는다.
 - 기존 개인 DB만 대상으로, 012 적용 직후 사전 점검 C에서 전체 Y(조사 기준 7건), ID 1의 ‘인생’ 한 건(삭제 상태 0, 표시 Y)을 확인한다. 예상과 다르거나 이관 이력이 불명확하면 중단한다.
 - [일회성 개인 데이터 이관 SQL 보관본](../scripts/archive/once_hide_life_trip.sql)은 동일 세션에서 단계별로 실행한다. 트랜잭션 시작 및 대상 행 잠금 조회 → 대상 확인 → UPDATE와 바로 다음 ROW_COUNT() 조회 → 영향 행 수 1 및 표시 N 확인 후 수동 COMMIT 순서이다. 결과가 예상과 다르면 ROLLBACK한다. 일괄 실행 및 재실행 금지. 재실행하면 나중에 사용자가 Y로 변경한 설정을 덮어쓸 수 있다.
 - 이관 후 `SELECT calendar_visible_yn, COUNT(*) FROM trip_list GROUP BY calendar_visible_yn` 및 `SELECT trip_id FROM trip_list WHERE calendar_visible_yn='N'`으로 Y 6건, N 1건(ID 1)을 확인한다(기존 조사 기준). 이후 앱을 새 버전으로 실행하고 만년달력과 여행 등록·수정을 확인한다. 이후 표시 여부는 여행 이름과 무관하게 설정값만 사용한다.
 - 실제 적용 결과(Codex 보고): 2026-12-15 21:47 KST, MySQL 9.7.0, 백업·복원 데이터 일치, 동일 PyMySQL 방식 리허설 통과, 영향 행 1건 및 COMMIT·트랜잭션 종료 확인. 기존 여행 7건(Y 6/N 1), 테이블 8개, 뷰 1개, CHECK 4개 및 기존 데이터 보존 확인. 조회 전용 HTTP 스모크 16건 성공, 사용자 실사용 QA 6항목 완료. 백업 파일은 저장소 외부에 보관한다.
-- [012 롤백](../migrations/rollback/012_calendar_visibility.sql)은 표시 설정을 모두 삭제한다. 최신 설정을 백업하고 이전 앱 버전과 함께 되돌린다. 010까지 되돌릴 때는 012부터 역순으로 진행한다.
+- [012 롤백](../migrations/rollback/012_calendar_visibility.sql)은 표시 설정을 모두 삭제한다. 최신 설정을 백업하고 이전 앱 버전과 함께 되돌린다. 010까지 되돌릴 때는 적용된 최신 번호부터 역순으로 진행한다.
 - MySQL DDL은 암시적으로 커밋된다. 오류 발생 시 후속 적용을 중단하고 현재 스키마를 확인한다. 역변경 SQL은 010·011 파일 주석에 있다. 둘 다 적용한 상태에서 되돌릴 경우 011 → 010 순서로 진행한다. 전체 복원은 백업을 별도 DB에 복원·검증한 후 수행한다. 백업에는 개인 데이터가 있으므로 Git에 올리지 않는다.
 
 Codex 보고 기준으로 별도 DB에서 신규 설치와 백업 복원 후 업그레이드의 최종 스키마 일치, 역변경, 기존 8개 테이블의 행과 뷰 결과 보존 및 자동화 테스트 68건 통과가 확인되었다. 문서 작성자가 독립적으로 DB를 재실행한 결과는 아니다. Claude는 별도 MySQL 8.0.46에서 합성 데이터로 신규 설치, 실패 시나리오, 역변경 실행, 앱 연동 및 자동화 테스트 68건 통과를 독립 확인했다고 보고했다. 실제 mytripdb 데이터는 Claude가 확인하지 않았다.
@@ -205,3 +206,14 @@ MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적�
 009 직후 상태를 역사적으로 되돌리는 경우에는 `migrations/archive/rollback/009_add_unlimited_visit_yn.sql`을 실행한다. 롤백은 `Y` 행을 `-1`로 복원하며, `Korea Republic`(`country_id=1`)의 `Y` 행은 적용 전 확인한 값인 `NULL`로 복원한다. 이후 제약과 신규 컬럼을 제거한다. MySQL의 DDL은 암시적으로 커밋되므로 일부 단계가 실패하면 현재 스키마와 백업을 대조한 뒤 복구한다.
 
 현재 DB에서 009 이전으로 되돌리려면 이후 변경 및 애플리케이션 호환성을 먼저 검토해야 한다. 보관된 롤백은 신규 설치 절차가 아니다.
+
+## 013 적용과 복구
+
+`country_visit_count_view`는 `trip_country_list`를 국가 ID별로, `location_visit_count_view`는 `trip_location_list`를 도시 ID별로 집계한다. 두 뷰는 각각 마스터의 모든 ID와 `unlimited_visit_yn`, 실제 횟수 `actual_visit_count`, 조회용 `visit_count`를 반환한다. 삭제되지 않은 여행만 `COUNT(DISTINCT trip_id)`로 세며 달력 표시와 방문 날짜는 무관하다. 기록이 없으면 실제 횟수는 0이고 무제한이면 조회용 값만 NULL이다. 기존 수동 값과 화면은 유지한다.
+
+1. 012 완료 후 기존 DB는 쓰기와 다른 스키마 변경을 중지하고 적용 직전에 백업·별도 복원 검증을 마친다. 적용 계정의 객체 조회 및 CREATE VIEW 권한과 원본 테이블 SELECT 권한을 확인한다. 두 뷰는 SQL SECURITY INVOKER이므로 조회 계정에도 뷰와 원본 데이터 조회 권한이 필요하다.
+2. [사전 점검](../scripts/check_migration_readiness.sql) B-5에서 대상 DB와 충돌 조회 0행을 확인한다. 같은 이름의 테이블이나 뷰가 있으면 중단하고 기존 객체의 정의와 적용 이력을 확인한다. 기존 객체를 덮어쓰거나 삭제하지 않는다.
+3. 오류 시 즉시 중단하도록 [013](../migrations/013_visit_count_views.sql)을 한 번 실행한다. B-5를 다시 실행해 두 이름 모두 VIEW인지 확인하고 각 뷰의 행 수를 해당 마스터와 대조한다. [비교 SQL](../scripts/compare_visit_counts.sql)의 `actual_minus_manual`은 실제 횟수에서 수동 횟수를 뺀 값이며 무제한은 NULL이다. [매핑 점검](../scripts/review_visit_mappings.sql)에서 다중 행은 재방문일 수 있다.
+4. 두 CREATE VIEW는 개별 커밋되므로 두 번째 실패 시 첫 번째가 남을 수 있다. 실행을 멈추고 B-5 결과와 실행 로그, SHOW CREATE VIEW 정의를 대조한다. 이번 실행에서 국가 뷰만 생성됐다면 `DROP VIEW country_visit_count_view`만 실행한다. 소유 이력이 불명확하면 삭제하지 않는다. 두 뷰 모두 이번에 생성됐고 전체 취소가 필요하면 [013 롤백](../migrations/rollback/013_visit_count_views.sql)을 실행한다. 원인을 해결하고 B-5 충돌 0행을 재확인한 후 013 전체를 다시 적용하고 검증한다.
+
+[Windows MySQL 통합 테스트 실행 방법](../README.md#013-방문-횟수-view-통합-테스트)

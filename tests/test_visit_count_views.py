@@ -45,7 +45,7 @@ class VisitCountViewsTest(unittest.TestCase):
             time.sleep(0.2)
         else:
             self.fail("Temporary MySQL startup timed out")
-        self.client = [str(Path(BIN) / "mysql.exe"), *options, "--batch", "--skip-column-names"]
+        self.client = [str(Path(BIN) / "mysql.exe"), *options, "--default-character-set=utf8mb4", "--batch", "--skip-column-names"]
         self.sql("CREATE DATABASE travel_test")
         self.client.append("travel_test")
         for prefix in ("baseline_009", "010_", "011_", "012_"):
@@ -53,9 +53,68 @@ class VisitCountViewsTest(unittest.TestCase):
             self.sql(path.read_text(encoding="utf-8"))
 
     def sql(self, query):
-        result = subprocess.run(self.client, input=query, text=True, stdout=subprocess.PIPE,
+        result = subprocess.run(self.client, input=query, encoding='utf-8', stdout=subprocess.PIPE,
                                 check=True, timeout=30)
         return [line.split("\t") for line in result.stdout.splitlines()]
+
+    def test_live_counts(self):
+        migration = ROOT / "migrations/013_visit_count_views.sql"
+        readiness = (ROOT / "scripts/check_migration_readiness.sql").read_text(encoding="utf-8")
+        check = readiness.split("-- B-5.")[1].split("\n", 1)[1].split("-- C.")[0]
+        self.assertEqual(self.sql(check), [["travel_test"]])
+        self.sql(migration.read_text(encoding="utf-8"))
+        self.assertEqual(self.sql(check), [["travel_test"], ["country_visit_count_view", "VIEW"],
+                                           ["location_visit_count_view", "VIEW"]])
+
+        def verify(step, counts, unlimited=False):
+            for entity in ("country", "location"):
+                with self.subTest(step=step, entity=entity):
+                    rows = self.sql(f"SELECT {entity}_id, actual_visit_count, visit_count "
+                                    f"FROM {entity}_visit_count_view ORDER BY 1")
+                    self.assertEqual(rows, [
+                        [str(i), str(n), "NULL" if unlimited and i == 1 else str(n)]
+                        for i, n in enumerate(counts, 1)
+                    ])
+
+        self.sql("""
+            INSERT INTO country_list (country_id, country_name) VALUES (1,'A'),(2,'B');
+            INSERT INTO location_list (location_id,country_id,location_name) VALUES (1,1,'a'),(2,2,'b');
+            INSERT INTO trip_list (trip_id,trip_name) VALUES (1,'first'),(2,'second');
+        """)
+        verify("empty trips", (0, 0))
+        self.sql("""
+            INSERT INTO trip_country_list (trip_id,country_id) VALUES (1,1),(1,1),(2,1);
+            INSERT INTO trip_location_list (trip_id,country_id,location_id) VALUES (1,1,1),(1,1,1),(2,1,1);
+        """)
+        verify("repeat stays", (2, 0))
+        self.sql("UPDATE trip_list SET trip_name='changed', calendar_visible_yn='N' WHERE trip_id=2")
+        verify("hidden", (2, 0))
+        self.sql("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
+        verify("soft delete", (1, 0))
+        self.sql("UPDATE trip_list SET is_deleted=0 WHERE trip_id=2")
+        verify("restore", (2, 0))
+        self.sql("""
+            UPDATE trip_country_list SET country_id=2 WHERE trip_id=2;
+            UPDATE trip_location_list SET country_id=2, location_id=2 WHERE trip_id=2;
+        """)
+        verify("move visits", (1, 1))
+        self.sql("""
+            UPDATE country_list SET unlimited_visit_yn='Y', visit_count=NULL WHERE country_id=1;
+            UPDATE location_list SET unlimited_visit_yn='Y', visit_count=NULL WHERE location_id=1;
+        """)
+        verify("unlimited", (1, 1), True)
+        self.sql("DELETE FROM trip_country_list WHERE trip_id=1 LIMIT 1;"
+                 "DELETE FROM trip_location_list WHERE trip_id=1 LIMIT 1")
+        verify("one stay remains", (1, 1), True)
+        self.sql("DELETE FROM trip_country_list WHERE trip_id=1;"
+                 "DELETE FROM trip_location_list WHERE trip_id=1")
+        verify("last stay removed", (0, 1), True)
+        self.sql("""
+            DELETE FROM trip_list WHERE trip_id=1;
+            UPDATE country_list SET unlimited_visit_yn='N', visit_count=9 WHERE country_id=1;
+            UPDATE location_list SET unlimited_visit_yn='N', visit_count=9 WHERE location_id=1;
+        """)
+        verify("physical delete and restore numeric display", (0, 1))
 
     def test_counts_and_review(self):
         self.sql("""
@@ -63,6 +122,8 @@ class VisitCountViewsTest(unittest.TestCase):
             VALUES (1,'A',8,'N'),(2,'B',NULL,'Y'),(3,'C',0,'N'),(4,'D',NULL,'Y');
             INSERT INTO location_list (location_id,country_id,location_name,visit_count,unlimited_visit_yn)
             VALUES (1,1,'a',8,'N'),(2,2,'b',NULL,'Y'),(3,3,'c',0,'N'),(4,4,'d',NULL,'Y');
+            UPDATE country_list SET country_name_ko='가' WHERE country_id=1;
+            UPDATE location_list SET location_name_ko='서울' WHERE location_id=1;
             INSERT INTO trip_list (trip_id,trip_name,is_deleted,calendar_visible_yn)
             VALUES (1,'first',0,'Y'),(2,'hidden',0,'N'),(3,'deleted',1,'Y');
             INSERT INTO trip_country_list (trip_id,country_id,in_date)
@@ -78,10 +139,12 @@ class VisitCountViewsTest(unittest.TestCase):
                     ["3","N","0","0"], ["4","Y","0","NULL"]]
         for entity in ("country", "location"):
             self.assertEqual(self.sql(f"SELECT * FROM {entity}_visit_count_view ORDER BY 1"), expected)
-        comparison = self.sql((ROOT / "scripts/compare_visit_counts.sql").read_text())
-        self.assertEqual([row[3:] for row in comparison],
-                         [["8","2","2","1"], ["NULL","NULL","1","0"],
-                          ["0","0","0","0"], ["NULL","NULL","0","0"]] * 2)
+        comparison = self.sql((ROOT / "scripts/compare_visit_counts.sql").read_text(encoding="utf-8"))
+        self.assertEqual(comparison[0][:3], ["1", "A", "가"])
+        self.assertEqual(comparison[4][:5], ["1", "a", "서울", "A", "가"])
+        self.assertEqual([row[-5:] for row in comparison],
+                         [["8","2","2","-6","1"], ["NULL","NULL","1","NULL","0"],
+                          ["0","0","0","0","0"], ["NULL","NULL","0","NULL","0"]] * 2)
         self.assertEqual(self.sql((ROOT / "scripts/review_visit_mappings.sql").read_text()),
                          [["1","1","2"], ["1","1","2"], ["3","2","1","3"], ["3","2","1","3","1"]])
         rollback = (ROOT / "migrations/rollback" / migration).read_text()
