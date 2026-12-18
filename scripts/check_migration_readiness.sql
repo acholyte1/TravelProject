@@ -102,6 +102,28 @@ WHERE TABLE_SCHEMA = DATABASE()
   AND TABLE_NAME IN ('country_visit_count_view', 'location_visit_count_view')
 ORDER BY TABLE_NAME;
 
+-- 세 번째 조회도 0행이어야 한다. 011 또는 012의 컬럼 속성이나 활성 CHECK가 누락되면
+-- 013 적용을 중단하고 해당 마이그레이션과 SHOW CREATE TABLE trip_list 결과를 대조한다.
+SELECT required.migration_no, required.column_name, required.check_name
+FROM (
+    SELECT '011' AS migration_no, 'is_deleted' AS column_name,
+           'int' AS data_type, '0' AS expected_default, 'chk_trip_list_is_deleted' AS check_name
+    UNION ALL
+    SELECT '012', 'calendar_visible_yn', 'char', 'Y', 'chk_trip_calendar_visible'
+) AS required
+LEFT JOIN information_schema.COLUMNS AS c
+  ON c.TABLE_SCHEMA = DATABASE() AND c.TABLE_NAME = 'trip_list'
+ AND c.COLUMN_NAME = required.column_name AND c.DATA_TYPE = required.data_type
+ AND c.IS_NULLABLE = 'NO'
+ AND CAST(c.COLUMN_DEFAULT AS BINARY) = CAST(required.expected_default AS BINARY)
+ AND (required.migration_no = '011' OR c.CHARACTER_MAXIMUM_LENGTH = 1)
+LEFT JOIN information_schema.TABLE_CONSTRAINTS AS tc
+  ON tc.TABLE_SCHEMA = DATABASE() AND tc.TABLE_NAME = 'trip_list'
+ AND tc.CONSTRAINT_TYPE = 'CHECK' AND tc.CONSTRAINT_NAME = required.check_name
+ AND tc.ENFORCED = 'YES'
+WHERE c.COLUMN_NAME IS NULL OR tc.CONSTRAINT_NAME IS NULL
+ORDER BY required.migration_no;
+
 -- C. 개인 DB 최초 이관 당시의 조회 이력. 2026-12-15 이관 완료.
 -- 아래 조회는 참고용이며 실제 DB 이관을 다시 진행하는 근거로 사용하지 않는다.
 -- 전체가 Y이고 아래 대상이 ID 1, 인생, 삭제 상태 0, 표시 Y 한 건인지 확인한다.

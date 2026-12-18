@@ -134,7 +134,7 @@ class VisitCountViewsTest(unittest.TestCase):
         masters = "SELECT * FROM country_list ORDER BY country_id; SELECT * FROM location_list ORDER BY location_id"
         before = self.sql(masters)
         migration = "013_visit_count_views.sql"
-        self.sql((ROOT / "migrations" / migration).read_text())
+        self.sql((ROOT / "migrations" / migration).read_text(encoding="utf-8"))
         expected = [["1","N","2","2"], ["2","Y","1","NULL"],
                     ["3","N","0","0"], ["4","Y","0","NULL"]]
         for entity in ("country", "location"):
@@ -145,9 +145,9 @@ class VisitCountViewsTest(unittest.TestCase):
         self.assertEqual([row[-5:] for row in comparison],
                          [["8","2","2","-6","1"], ["NULL","NULL","1","NULL","0"],
                           ["0","0","0","0","0"], ["NULL","NULL","0","NULL","0"]] * 2)
-        self.assertEqual(self.sql((ROOT / "scripts/review_visit_mappings.sql").read_text()),
+        self.assertEqual(self.sql((ROOT / "scripts/review_visit_mappings.sql").read_text(encoding="utf-8")),
                          [["1","1","2"], ["1","1","2"], ["3","2","1","3"], ["3","2","1","3","1"]])
-        rollback = (ROOT / "migrations/rollback" / migration).read_text()
+        rollback = (ROOT / "migrations/rollback" / migration).read_text(encoding="utf-8")
         self.sql(rollback)
         self.sql(rollback)
         self.assertEqual(self.sql("SHOW FULL TABLES WHERE Table_type='VIEW'"), [["country_region_view","VIEW"]])
