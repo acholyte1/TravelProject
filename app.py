@@ -1268,6 +1268,19 @@ def score_visit(trip_id, kind, visit_id):
     return redirect(url_for("trip_detail", trip_id=trip_id), code=303)
 
 
+def confirm_score_removal(conn, visit, target_id, label, trip_id):
+    if not visit.get("score") or visit["target_id"] == target_id:
+        return None
+    if request.form.getlist("confirmed_score") == [str(visit["score"])]:
+        return None
+    conn.rollback()
+    message = f"방문 {label}를 변경하면 기존 평가({visit['score']}점)가 삭제되며 복구할 수 없습니다. 변경하시겠습니까?"
+    if detail_submission():
+        return jsonify(confirm_score=visit["score"], message=message), 409
+    return render_template("trips/confirm_score.html", message=message, score=visit["score"],
+                           trip_id=trip_id), 409
+
+
 @app.post("/trips/<int:trip_id>/visits/delete")
 def delete_trip_visit(trip_id):
     if not detail_submission():
@@ -1291,6 +1304,16 @@ def delete_trip_visit(trip_id):
             if cursor.fetchone() is None:
                 conn.rollback()
                 return jsonify(error="여행을 찾을 수 없습니다."), 404
+            cursor.execute(
+                f"SELECT s.{kind}_score AS score FROM trip_{kind}_score s "
+                f"JOIN trip_{kind}_list v USING (trip_{kind}_id) "
+                f"WHERE v.trip_id = %s AND v.trip_{kind}_id = %s",
+                (trip_id, visit_id),
+            )
+            rating = cursor.fetchone()
+            if rating and request.form.getlist("confirmed_score") != [str(rating["score"])]:
+                conn.rollback()
+                return jsonify(error="평가가 변경되었습니다. 새로고침 후 다시 삭제해 주세요."), 409
             if kind == "country":
                 block = country_delete_block(cursor, trip_id, visit_id)
                 if block:
@@ -1373,13 +1396,15 @@ def trip_detail(trip_id, *, retry_notice=False):
                     editing_trip_country_id = int(trip_country_id)
                     cursor.execute(
                         """
-                        SELECT trip_country_id
+                        SELECT trip_country_id, country_id AS target_id, country_score AS score
                         FROM trip_country_list
+                        LEFT JOIN trip_country_score USING (trip_country_id)
                         WHERE trip_country_id = %s AND trip_id = %s
                         """,
                         (editing_trip_country_id, trip_id),
                     )
-                    if cursor.fetchone() is None:
+                    original_visit = cursor.fetchone()
+                    if original_visit is None:
                         abort(404)
                 elif action != "add":
                     abort(400)
@@ -1421,6 +1446,11 @@ def trip_detail(trip_id, *, retry_notice=False):
                                     ),
                                 )
                             else:
+                                confirmation = confirm_score_removal(
+                                    conn, original_visit, int(country_id), "국가", trip_id,
+                                )
+                                if confirmation:
+                                    return confirmation
                                 cursor.execute(
                                     """
                                     DELETE s FROM trip_country_score s
@@ -1615,15 +1645,17 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                     editing_trip_location_id = int(trip_location_id)
                     cursor.execute(
                         """
-                        SELECT trip_location_id
+                        SELECT trip_location_id, location_id AS target_id, location_score AS score
                         FROM trip_location_list
+                        LEFT JOIN trip_location_score USING (trip_location_id)
                         WHERE trip_location_id = %s
                           AND trip_id = %s
                           AND country_id = %s
                         """,
                         (editing_trip_location_id, trip_id, country_id),
                     )
-                    if cursor.fetchone() is None:
+                    original_visit = cursor.fetchone()
+                    if original_visit is None:
                         abort(404)
                 elif action != "add":
                     abort(400)
@@ -1669,6 +1701,11 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                 ),
                             )
                         else:
+                            confirmation = confirm_score_removal(
+                                conn, original_visit, int(location_id), "도시", trip_id,
+                            )
+                            if confirmation:
+                                return confirmation
                             cursor.execute(
                                 """
                                 DELETE s FROM trip_location_score s

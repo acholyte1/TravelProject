@@ -44,8 +44,10 @@
         remove.textContent = '삭제';
         remove.onclick = () => {
             const period = (data.start || '미입력') + ' – ' + (data.end || '미입력');
-            if (!window.confirm(label + ' (' + period + ') 방문 기록을 삭제하시겠습니까? 이 방문에 등록한 평가도 함께 삭제되며 복구할 수 없습니다.')) return;
+            const warning = data.score ? ' 기존 평가(' + data.score + '점)도 함께 삭제됩니다.' : '';
+            if (!window.confirm(label + ' (' + period + ') 방문 기록을 삭제하시겠습니까?' + warning + ' 삭제 후 복구할 수 없습니다.')) return;
             const body = new FormData();
+            if (data.score) body.set('confirmed_score', data.score);
             body.set('kind', kind);
             body.set('visit_id', data.key);
             submitVisit(dialog.dataset.deleteUrl, body, true);
@@ -166,6 +168,15 @@
                 status.hidden = false;
                 try { sessionStorage.setItem(savedKey, deleting ? 'deleted' : 'saved'); } catch {}
                 location.replace(location.pathname);
+                return;
+            }
+            if (!deleting && response.status === 409 && result?.confirm_score) {
+                saving = false;
+                buttons.forEach(button => { button.disabled = false; });
+                if (window.confirm(result.message)) {
+                    body.set('confirmed_score', result.confirm_score);
+                    return submitVisit(url, body, false);
+                }
                 return;
             }
             if (typeof result?.error === 'string' && result.error) {

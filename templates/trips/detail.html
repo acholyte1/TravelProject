@@ -22,7 +22,7 @@
 <div class="td-path">
     {% for city in cities %}
     <button class="td-city" data-open="city" data-country="{{ city.country_id }}"
-            data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}"
+            data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}" data-score="{{ city.score or '' }}"
             data-start="{{ city.location_in or '' }}" data-end="{{ city.location_out or '' }}"
             data-editable="{{ 1 if editable else 0 }}" data-country-name="{{ city.country_name }}">
         <strong>{{ city.location_name }}</strong><span>{{ period(city.location_in, city.location_out) }}</span>
@@ -73,7 +73,7 @@
             {% if regular|length < visit.cities|length %}<p>국가 정보가 다른 도시는 아래 경고 영역에 표시됩니다.</p>{% endif %}
             <div class="td-row">
                 <button class="admin-button admin-button--neutral" data-open="country"
-                        data-key="{{ visit.trip_country_id }}" data-value="{{ visit.country_id }}" data-country-name="{{ visit.country_name }}"
+                        data-key="{{ visit.trip_country_id }}" data-value="{{ visit.country_id }}" data-score="{{ visit.score or '' }}" data-country-name="{{ visit.country_name }}"
                         data-start="{{ visit.in_date or '' }}" data-end="{{ visit.out_date or '' }}">국가 수정</button>
                 <button class="admin-button admin-button--secondary" data-open="location"
                         data-country="{{ visit.country_id }}" data-country-name="{{ visit.country_name }}"

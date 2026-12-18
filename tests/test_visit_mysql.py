@@ -141,7 +141,8 @@ class VisitMySQLTest(unittest.TestCase):
         self.assertEqual(client.post(f"/trips/{ident}/edit", data=data).status_code, 302)
         self.assertIn("인생", client.get(url).text)
 
-    def post(self, conn, kind, trip_id, start="2026-06-10", end="2026-06-15", edit_id=None, target=1):
+    def post(self, conn, kind, trip_id, start="2026-06-10", end="2026-06-15", edit_id=None, target=1,
+             confirmed=None, detail=False):
         self.request_context.observer = conn
         path = f"/trips/{trip_id}"
         if kind == "city":
@@ -155,7 +156,9 @@ class VisitMySQLTest(unittest.TestCase):
         if edit_id is not None:
             data[pk] = str(edit_id)
         with app.test_client() as client:
-            return client.post(path, data=data)
+            if confirmed is not None:
+                data["confirmed_score"] = str(confirmed)
+            return client.post(path, data=data, headers={"X-Trip-Detail": "1"} if detail else {})
 
     def seed_country_visits(self):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
@@ -215,11 +218,11 @@ class VisitMySQLTest(unittest.TestCase):
 
         conn.cursor = cursor_factory
 
-    def delete_visit(self, conn, kind, key):
+    def delete_visit(self, conn, kind, key, confirmed=""):
         self.request_context.observer = conn
         with app.test_client() as client:
             return client.post("/trips/1/visits/delete", headers={"X-Trip-Detail": "1"},
-                               data={"kind": kind, "visit_id": key})
+                               data={"kind": kind, "visit_id": key, "confirmed_score": confirmed})
 
     def test_delete_only_empty_repeat(self):
         first = self.seed_visit("country", 1, "2026-06-01", "2026-06-05")
@@ -379,13 +382,26 @@ class VisitMySQLTest(unittest.TestCase):
                 for direction in ("asc", "desc"):
                     html = app.test_client().get(f"/{plural}?sort=avg_score&direction={direction}").text
                     self.assertLess(html.index("<td>8.0</td>"), html.index("<td>-</td>"))
-                self.post(self.connect(self.schema), visit, 1, edit_id=key)
+                dates = self.post(self.connect(self.schema), visit, 1, edit_id=key, detail=True)
+                self.assertTrue(dates.json["saved"])
 
                 def check(expected):
                     cur.execute(f"SELECT {kind}_score FROM trip_{kind}_score WHERE trip_{kind}_id=%s", (key,))
                     self.assertEqual(cur.fetchone(), expected)
 
                 check((8,))
+                prompt = self.post(self.connect(self.schema), visit, 1, edit_id=key, target=2)
+                self.assertEqual(prompt.status_code, 409)
+                self.assertIn("평가 삭제 후 변경", prompt.text)
+                for confirmed in (None, 7):
+                    prompt = self.post(self.connect(self.schema), visit, 1, edit_id=key, target=2,
+                                       confirmed=confirmed, detail=True)
+                    self.assertEqual(prompt.status_code, 409)
+                    self.assertEqual(prompt.json["confirm_score"], 8)
+                    self.assertIn("기존 평가(8점)", prompt.json["message"])
+                    check((8,))
+                    cur.execute(f"SELECT {kind}_id FROM trip_{kind}_list WHERE trip_{kind}_id=%s", (key,))
+                    self.assertEqual(cur.fetchone(), (1,))
                 failed = self.connect(self.schema)
 
                 def fail_update(sql):
@@ -393,9 +409,11 @@ class VisitMySQLTest(unittest.TestCase):
                         raise pymysql.OperationalError(1213, "test rollback")
 
                 self.watch_sql(failed, before=fail_update)
-                self.post(failed, visit, 1, edit_id=key, target=2)
+                self.post(failed, visit, 1, edit_id=key, target=2, confirmed=8)
                 check((8,))
-                self.post(self.connect(self.schema), visit, 1, edit_id=key, target=2)
+                saved = self.post(self.connect(self.schema), visit, 1, edit_id=key, target=2,
+                                  confirmed=8, detail=True)
+                self.assertTrue(saved.json["saved"])
                 check(None)
                 self.assertEqual(self.rate(kind, key, 10).status_code, 409)
 
@@ -507,7 +525,10 @@ class VisitMySQLTest(unittest.TestCase):
             key = self.seed_visit(visit, 1, "2026-06-01", "2026-06-05")
             with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
                 cursor.execute(f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) VALUES (%s, 8)", (key,))
-                response = self.delete_visit(self.connect(self.schema), kind, key)
+                for confirmed in ("", "7"):
+                    refused = self.delete_visit(self.connect(self.schema), kind, key, confirmed)
+                    self.assertEqual(refused.status_code, 409)
+                response = self.delete_visit(self.connect(self.schema), kind, key, "8")
                 self.assertEqual(response.status_code, 200)
                 cursor.execute(f"SELECT COUNT(*) FROM trip_{kind}_score")
                 self.assertEqual(cursor.fetchone()[0], 0)

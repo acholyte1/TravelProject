@@ -67,6 +67,13 @@ class VisitDeletionTest(unittest.TestCase):
                                 headers={"X-Trip-Detail": "1"},
                                 data={"kind": kind, "visit_id": key})
 
+    def test_rating_warning_data_is_per_visit(self):
+        self.db.execute("INSERT INTO trip_country_score VALUES (10, 8)")
+        self.db.execute("INSERT INTO trip_location_score VALUES (20, 10)")
+        html = self.client.get("/trips/1").text
+        for key, target, score in ((10, 3, "8"), (11, 3, ""), (20, 4, "10"), (21, 4, "")):
+            self.assertIn(f'data-key="{key}" data-value="{target}" data-score="{score}"', html)
+
     def test_city_delete_preserves_repeat_and_blocks_duplicate(self):
         self.assertEqual(self.delete("location", 20).json, {"deleted": True})
         self.assertIn("FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",

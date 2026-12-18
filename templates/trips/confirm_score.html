@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}방문 대상 변경 확인 · 여행 기록{% endblock %}
+{% block content %}
+    <h1>방문 대상 변경 확인</h1>
+    <p role="alert">{{ message }}</p>
+    <form method="post">
+        {% for name, value in request.form.items() if name != 'confirmed_score' %}
+        <input type="hidden" name="{{ name }}" value="{{ value }}">
+        {% endfor %}
+        <input type="hidden" name="confirmed_score" value="{{ score }}">
+        <button class="admin-button admin-button--danger" type="submit">평가 삭제 후 변경</button>
+        <a class="admin-button admin-button--neutral" href="{{ url_for('trip_detail', trip_id=trip_id) }}">취소</a>
+    </form>
+{% endblock %}
