@@ -43,6 +43,8 @@ class VisitDeletionTest(unittest.TestCase):
                 visit_count, visit_status);
             CREATE TABLE location_list(location_id PRIMARY KEY, country_id, location_name,
                 location_name_ko, visit_count, visit_status);
+            CREATE TABLE trip_country_score(trip_country_id PRIMARY KEY, country_score);
+            CREATE TABLE trip_location_score(trip_location_id PRIMARY KEY, location_score);
             CREATE TABLE trip_country_list(trip_country_id PRIMARY KEY, trip_id, country_id,
                 in_date, out_date, stayed_day);
             CREATE TABLE trip_location_list(trip_location_id PRIMARY KEY, trip_id, country_id,

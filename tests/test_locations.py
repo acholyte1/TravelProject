@@ -188,8 +188,8 @@ class LocationModalTest(unittest.TestCase):
     def test_city_detail_lists_trips_linked_to_that_city(self):
         trip = {"trip_id": 7, "trip_name": "봄 여행", "in_date": "2026-04-01", "out_date": "2026-04-05"}
         connection = self.connection([self.location], trips=[
-            dict(trip, location_in="2026-04-01", location_out="2026-04-02"),
-            dict(trip, location_in="2026-04-04", location_out=None),
+            dict(trip, score=8, start_date="2026-04-01", end_date="2026-04-02"),
+            dict(trip, score=8, start_date="2026-04-04", end_date=None),
         ])
         with patch("app.get_connection", return_value=connection):
             response = self.client.get(self.detail_url + "&from_country=2")
@@ -198,12 +198,12 @@ class LocationModalTest(unittest.TestCase):
         self.assertIn('/trips/7?modal=detail&amp;from_location=1&amp;location_origin_country=2">봄 여행</button>', html)
         self.assertLess(html.index("</dl>"), html.index("연결된 여행"))
         self.assertNotIn("연결된 여행이 없습니다.", html)
-        self.assertIn('<th scope="col">도시 체류 기간</th>', html)
+        self.assertIn('<th scope="col">도시 체류 기간 · 평점</th>', html)
         self.assertEqual(html.count(">봄 여행</button>"), 1)
-        self.assertIn("<div>2026-04-01 ~ 2026-04-02</div>", html)
-        self.assertIn("<div>2026-04-04 ~ —</div>", html)
+        self.assertIn("<div>2026-04-01 ~ 2026-04-02 · 8</div>", html)
+        self.assertIn("<div>2026-04-04 ~ — · 8</div>", html)
         query, params = connection.test_cursor.executions[-1]
-        self.assertIn("tl.location_in, tl.location_out", query)
+        self.assertIn("tl.location_in AS start_date, tl.location_out AS end_date", query)
         self.assertIn("JOIN trip_location_list tl ON tl.trip_id = t.trip_id", query)
         self.assertIn("WHERE t.is_deleted = 0 AND tl.location_id = %s", query)
         self.assertEqual(params, (1,))

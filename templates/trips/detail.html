@@ -3,6 +3,21 @@
 {% macro period(start, end) -%}
     {{ (start or '시작일 미입력') ~ ' – ' ~ (end or '종료일 미입력') if start or end else '일정 미입력' }}
 {%- endmacro %}
+{% macro rating(kind, key, target, name, score) %}
+<form class="td-rating" method="post" action="{{ url_for('score_visit', trip_id=trip.trip_id, kind=kind, visit_id=key) }}">
+    <input type="hidden" name="target_id" value="{{ target }}">
+    <label>{{ name }} 평점
+        <select name="score" required>
+            <option value="">-</option>
+            {% for point in range(1, 11) %}
+            <option value="{{ point }}"{% if point == score %} selected{% endif %}>{{ point }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button class="admin-button admin-button--secondary" name="action" value="save">평가 {{ '수정' if score else '등록' }}</button>
+    {% if score %}<button class="admin-button admin-button--neutral" name="action" value="cancel" formnovalidate>평가 취소</button>{% endif %}
+</form>
+{% endmacro %}
 {% macro timeline(cities, editable=true) %}
 <div class="td-path">
     {% for city in cities %}
@@ -13,6 +28,7 @@
         <strong>{{ city.location_name }}</strong><span>{{ period(city.location_in, city.location_out) }}</span>
         {% if city.mismatch %}<small>방문 기록 · {{ city.country_name }} / 현재 등록 · {{ city.master_country_name }}</small>{% endif %}
     </button>
+    {{ rating('location', city.trip_location_id, city.location_id, city.location_name, city.score) }}
     {% else %}
     <p>등록된 방문 도시가 없습니다.</p>
     {% endfor %}
@@ -51,6 +67,7 @@
                 <span><strong>{{ visit.country_name }}</strong>{{ period(visit.in_date, visit.out_date) }}</span>
                 <small>{{ visit.cities|unique(attribute='location_id')|list|length }}개 도시</small>
             </summary>
+            {{ rating('country', visit.trip_country_id, visit.country_id, visit.country_name, visit.score) }}
             {% set regular = visit.cities|rejectattr('mismatch')|list %}
             {% if regular or not visit.cities %}{{ timeline(regular) }}{% endif %}
             {% if regular|length < visit.cities|length %}<p>국가 정보가 다른 도시는 아래 경고 영역에 표시됩니다.</p>{% endif %}

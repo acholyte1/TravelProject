@@ -306,6 +306,7 @@ def countries():
         "id": "country_id",
         "country": "COALESCE(NULLIF(country_name_ko, ''), country_name)",
         "status": "visit_status",
+        "avg_score": "avg_score",
         "visit_count": "visit_count",
         "region": "region_name",
     }
@@ -372,10 +373,11 @@ def countries():
                     (SELECT c.unlimited_visit_yn FROM country_list c
                      WHERE c.country_id = country_region_view.country_id) AS unlimited_visit_yn,
                     region_id,
-                    region_name_ko AS region_name
+                    region_name_ko AS region_name, avg_score
                 FROM country_region_view
+                LEFT JOIN country_score_view USING (country_id)
                 {where_sql}
-                ORDER BY {sort_columns[sort]} {direction.upper()}, country_id DESC
+                ORDER BY {"avg_score IS NULL," if sort == "avg_score" else ""} {sort_columns[sort]} {direction.upper()}, country_id DESC
                 """,
                 query_params,
             )
@@ -529,8 +531,10 @@ def edit_country(country_id):
                     visit_status,
                     visit_count,
                     unlimited_visit_yn,
-                    region_id
+                    region_id,
+                    avg_score, score_count
                 FROM country_list
+                LEFT JOIN country_score_view USING (country_id)
                 WHERE country_id = %s
                 """,
                 (country_id,),
@@ -614,18 +618,17 @@ def edit_country(country_id):
             if modal == "detail" and not return_location and country_tab == "trips":
                 cursor.execute(
                     """
-                    SELECT t.trip_id, t.trip_name, t.in_date, t.out_date
+                    SELECT t.trip_id, t.trip_name, t.in_date, t.out_date,
+                           tc.in_date AS start_date, tc.out_date AS end_date, s.country_score AS score
                     FROM trip_list t
-                    WHERE t.is_deleted = 0
-                      AND EXISTS (
-                          SELECT 1 FROM trip_country_list tc
-                          WHERE tc.trip_id = t.trip_id AND tc.country_id = %s
-                      )
-                    ORDER BY t.in_date DESC, t.trip_id DESC
+                    JOIN trip_country_list tc ON tc.trip_id = t.trip_id
+                    LEFT JOIN trip_country_score s USING (trip_country_id)
+                    WHERE t.is_deleted = 0 AND tc.country_id = %s
+                    ORDER BY t.in_date DESC, t.trip_id DESC, tc.in_date, tc.trip_country_id
                     """,
                     (country_id,),
                 )
-                country_trips = cursor.fetchall()
+                country_trips = group_scored_visits(cursor.fetchall())
             elif modal == "detail" and not return_location:
                 params = (country_id,)
                 name_filter = ""
@@ -693,6 +696,7 @@ def locations():
         "country": "COALESCE(NULLIF(co.country_name_ko, ''), co.country_name)",
         "location": "COALESCE(NULLIF(c.location_name_ko, ''), c.location_name)",
         "status": "c.visit_status",
+        "avg_score": "avg_score",
         "visit_count": "c.visit_count",
         "region": "r.region_name_ko",
     }
@@ -776,14 +780,15 @@ def locations():
                     c.visit_count,
                     c.unlimited_visit_yn,
                     c.region_id,
-                    r.region_name_ko AS region_name
+                    r.region_name_ko AS region_name, avg_score
                 FROM location_list c
+                LEFT JOIN location_score_view scores ON scores.location_id = c.location_id
                 INNER JOIN country_list co
                     ON c.country_id = co.country_id
                 LEFT JOIN region_list r
                     ON c.region_id = r.region_id
                 {where_sql}
-                ORDER BY {sort_columns[sort]} {direction.upper()}, c.location_id DESC
+                ORDER BY {"avg_score IS NULL," if sort == "avg_score" else ""} {sort_columns[sort]} {direction.upper()}, c.location_id DESC
                 """,
                 query_params,
             )
@@ -970,8 +975,10 @@ def edit_location(location_id):
                     visit_status,
                     visit_count,
                     unlimited_visit_yn,
-                    region_id
+                    region_id,
+                    avg_score, score_count
                 FROM location_list
+                LEFT JOIN location_score_view USING (location_id)
                 WHERE location_id = %s
                 """,
                 (location_id,),
@@ -1088,19 +1095,16 @@ def edit_location(location_id):
                 cursor.execute(
                     """
                     SELECT t.trip_id, t.trip_name, t.in_date, t.out_date,
-                           tl.location_in, tl.location_out
+                           tl.location_in AS start_date, tl.location_out AS end_date, s.location_score AS score
                     FROM trip_list t
                     JOIN trip_location_list tl ON tl.trip_id = t.trip_id
+                    LEFT JOIN trip_location_score s USING (trip_location_id)
                     WHERE t.is_deleted = 0 AND tl.location_id = %s
                     ORDER BY t.in_date DESC, t.trip_id DESC, tl.location_in, tl.trip_location_id
                     """,
                     (location_id,),
                 )
-                trips_by_id = {}
-                for row in cursor.fetchall():
-                    trip = trips_by_id.setdefault(row["trip_id"], {**row, "city_stays": []})
-                    trip["city_stays"].append((row["location_in"], row["location_out"]))
-                location_trips = list(trips_by_id.values())
+                location_trips = group_scored_visits(cursor.fetchall())
     finally:
         conn.close()
 
@@ -1116,6 +1120,14 @@ def edit_location(location_id):
         form_data=form_data,
         modal=modal,
     )
+
+
+def group_scored_visits(rows):
+    trips = {}
+    for row in rows:
+        trip = trips.setdefault(row["trip_id"], {**row, "visits": []})
+        trip["visits"].append(row)
+    return list(trips.values())
 
 
 def trip_modal_context():
@@ -1199,6 +1211,52 @@ def country_delete_block(cursor, trip_id, visit_id):
     if target["cities"]:
         return f"이 회차에 방문 도시({name})가 있어 삭제할 수 없습니다.", 409
     return f"방문 회차가 미확정인 도시({name})가 있습니다. 방문 일정을 먼저 확인해 주세요.", 409
+
+
+@app.post("/trips/<int:trip_id>/visits/<kind>/<int:visit_id>/score")
+def score_visit(trip_id, kind, visit_id):
+    if kind not in ("country", "location"):
+        abort(404)
+    action = request.form.get("action")
+    value = request.form.get("score")
+    target = request.form.get("target_id", "")
+    if (len(request.form.getlist("action")) != 1 or action not in ("save", "cancel")
+            or len(request.form.getlist("target_id")) != 1
+            or not target.isascii() or not target.isdecimal() or len(target) > 10):
+        abort(400)
+    if action == "save" and (len(request.form.getlist("score")) != 1
+                             or value not in {str(i) for i in range(1, 11)}):
+        abort(400, "평점은 1~10 사이의 정수로 입력해 주세요.")
+
+    with get_connection() as conn, conn.cursor() as cursor:
+        try:
+            cursor.execute("SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
+                           (trip_id,))
+            if not cursor.fetchone():
+                abort(404)
+            cursor.execute(
+                f"SELECT {kind}_id FROM trip_{kind}_list "
+                f"WHERE trip_{kind}_id = %s AND trip_id = %s FOR UPDATE", (visit_id, trip_id),
+            )
+            row = cursor.fetchone()
+            if not row:
+                abort(404)
+            if row[0] != int(target):
+                abort(409, "방문 대상이 변경되었습니다. 새로고침해 주세요.")
+            if action == "cancel":
+                cursor.execute(f"DELETE FROM trip_{kind}_score WHERE trip_{kind}_id = %s", (visit_id,))
+            else:
+                cursor.execute(
+                    f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) VALUES (%s, %s) "
+                    f"ON DUPLICATE KEY UPDATE {kind}_score = %s", (visit_id, int(value), int(value)),
+                )
+            conn.commit()
+        except pymysql.OperationalError as exc:
+            conn.rollback()
+            if exc.args[0] in (1205, 1213):
+                abort(409, VISIT_LOCK_RETRY_MESSAGE)
+            raise
+    return redirect(url_for("trip_detail", trip_id=trip_id), code=303)
 
 
 @app.post("/trips/<int:trip_id>/visits/delete")
@@ -1356,6 +1414,14 @@ def trip_detail(trip_id, *, retry_notice=False):
                             else:
                                 cursor.execute(
                                     """
+                                    DELETE s FROM trip_country_score s
+                                    JOIN trip_country_list v USING (trip_country_id)
+                                    WHERE v.trip_country_id = %s AND v.trip_id = %s AND v.country_id <> %s
+                                    """,
+                                    (editing_trip_country_id, trip_id, int(country_id)),
+                                )
+                                cursor.execute(
+                                    """
                                     UPDATE trip_country_list
                                     SET country_id = %s,
                                         in_date = %s,
@@ -1402,8 +1468,10 @@ def trip_detail(trip_id, *, retry_notice=False):
                     COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
                     tc.in_date,
                     tc.out_date,
-                    tc.stayed_day
+                    tc.stayed_day,
+                    s.country_score AS score
                 FROM trip_country_list tc
+                LEFT JOIN trip_country_score s ON s.trip_country_id = tc.trip_country_id
                 INNER JOIN country_list c
                     ON tc.country_id = c.country_id
                 WHERE tc.trip_id = %s
@@ -1419,8 +1487,10 @@ def trip_detail(trip_id, *, retry_notice=False):
                        (l.country_id <> tl.country_id) AS mismatch,
                        COALESCE(NULLIF(mc.country_name_ko, ''), mc.country_name) AS master_country_name,
                        COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
-                       COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name
+                       COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
+                       s.location_score AS score
                 FROM trip_location_list tl
+                LEFT JOIN trip_location_score s ON s.trip_location_id = tl.trip_location_id
                 JOIN location_list l ON l.location_id = tl.location_id
                 JOIN country_list mc ON mc.country_id = l.country_id
                 JOIN country_list c ON c.country_id = tl.country_id
@@ -1590,6 +1660,14 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                 ),
                             )
                         else:
+                            cursor.execute(
+                                """
+                                DELETE s FROM trip_location_score s
+                                JOIN trip_location_list v USING (trip_location_id)
+                                WHERE v.trip_location_id = %s AND v.trip_id = %s AND v.location_id <> %s
+                                """,
+                                (editing_trip_location_id, trip_id, int(location_id)),
+                            )
                             cursor.execute(
                                 """
                                 UPDATE trip_location_list

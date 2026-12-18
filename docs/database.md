@@ -6,10 +6,10 @@
 - DBMS: MySQL
 - 지원 대상: MySQL (CHECK 강제 적용 최소 8.0.16). MariaDB는 지원 대상이 아니다.
 - 검증 환경: MySQL 9.7.0 (Codex 실제 DB 및 별도 DB 검증 보고), MySQL 8.0.46 (Claude 합성 데이터 독립 검증 보고). 최소 버전 자체에서 전체 설치를 검증한 것은 아니다.
-- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql)
+- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql) + [014](../migrations/014_visit_scores.sql)
 - 테이블: 8개
 - 문자 집합 및 정렬 규칙: `utf8mb4`, `utf8mb4_0900_ai_ci`
-- 뷰: 012 기준 1개, 013 적용 후 3개
+- 뷰: 012 기준 1개, 013 적용 후 3개, 014 적용 후 5개
 
 ## `region_list`
 
@@ -105,8 +105,8 @@
 | 컬럼 | 타입 | NULL | 키/제약 | 기본값 |
 | --- | --- | --- | --- | --- |
 | `country_score_id` | `INT` | 불가 | PK, AUTO_INCREMENT | - |
-| `trip_country_id` | `INT` | 불가 | FK -> `trip_country_list.trip_country_id` | - |
-| `country_score` | `INT` | 가능 | - | `NULL` |
+| `trip_country_id` | `INT` | 불가 | UNIQUE, FK -> `trip_country_list.trip_country_id` ON DELETE CASCADE | - |
+| `country_score` | `INT` | 불가 | CHECK 1~10 | - |
 
 ## `trip_location_score`
 
@@ -115,12 +115,12 @@
 | 컬럼 | 타입 | NULL | 키/제약 | 기본값 |
 | --- | --- | --- | --- | --- |
 | `location_score_id` | `INT` | 불가 | PK, AUTO_INCREMENT | - |
-| `trip_location_id` | `INT` | 불가 | FK -> `trip_location_list.trip_location_id` | - |
-| `location_score` | `INT` | 가능 | - | `NULL` |
+| `trip_location_id` | `INT` | 불가 | UNIQUE, FK -> `trip_location_list.trip_location_id` ON DELETE CASCADE | - |
+| `location_score` | `INT` | 불가 | CHECK 1~10 | - |
 
 ## 키 및 인덱스
 
-기본 키는 8개이며 지역 ID를 제외한 7개는 자동 증가한다. 010 적용 후 별도 UNIQUE 인덱스는 국가명 2개이다. 외래 키 10개에는 각각 동일 이름의 비고유 단일 컬럼 보조 인덱스가 있으며 삭제 및 갱신 참조 동작은 모두 `NO ACTION`이다.
+기본 키는 8개이며 지역 ID를 제외한 7개는 자동 증가한다. 010 적용 후 별도 UNIQUE 인덱스는 국가명 2개이다. 013까지 외래 키 10개에는 각각 동일 이름의 비고유 단일 컬럼 보조 인덱스가 있으며 삭제 및 갱신 참조 동작은 모두 `NO ACTION`이다.
 
 | 외래 키 및 인덱스 | 참조 관계 |
 | --- | --- |
@@ -135,7 +135,7 @@
 | `fk_country_score_trip_country` | trip_country_score.trip_country_id → trip_country_list.trip_country_id |
 | `fk_location_score_trip_location` | trip_location_score.trip_location_id → trip_location_list.trip_location_id |
 
-CHECK 제약은 국가 및 도시의 방문 횟수 2개, 여행 삭제 상태 1개, 만년달력 표시 여부 1개로 012 적용 후 총 4개이다.
+CHECK 제약은 국가 및 도시의 방문 횟수 2개, 여행 삭제 상태 1개, 만년달력 표시 여부 1개로 012 적용 후 총 4개이다. 014에서 점수 CHECK 2개가 추가된다. 평가 FK 2개는 기존 일반 인덱스를 방문 ID UNIQUE 인덱스로 교체하고 삭제 시 CASCADE를 사용한다.
 
 ## `country_region_view`
 
@@ -217,3 +217,13 @@ MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적�
 4. 두 CREATE VIEW는 개별 커밋되므로 두 번째 실패 시 첫 번째가 남을 수 있다. 실행을 멈추고 B-5 결과와 실행 로그, SHOW CREATE VIEW 정의를 대조한다. 이번 실행에서 국가 뷰만 생성됐다면 `DROP VIEW country_visit_count_view`만 실행한다. 소유 이력이 불명확하면 삭제하지 않는다. 두 뷰 모두 이번에 생성됐고 전체 취소가 필요하면 [013 롤백](../migrations/rollback/013_visit_count_views.sql)을 실행한다. 원인을 해결하고 B-5 충돌 0행을 재확인한 후 013 전체를 다시 적용하고 검증한다.
 
 [Windows MySQL 통합 테스트 실행 방법](../README.md#013-방문-횟수-view-통합-테스트)
+
+## 014 방문 평가 적용과 복구
+
+여행 상세에서 방문 기록별로 1~10 정수 한 건을 저장한다. 미평가와 취소는 행이 없는 상태다. 앱은 여행 행을 먼저 잠근다. 방문 대상 ID가 바뀌면 같은 트랜잭션에서 평가를 삭제하고 날짜 변경만으로는 삭제하지 않는다. 방문을 물리 삭제하면 FK가 평가를 삭제한다.
+
+`country_score_view`와 `location_score_view`는 대상 ID별로 활성 여행의 평가를 AVG와 COUNT로 집계한다. 한 여행의 여러 방문을 각각 세며 013의 여행별 방문 횟수와 독립적이다. 삭제된 여행의 평가 행은 보존되며 복구 즉시 집계된다. 평가가 없으면 avg_score는 NULL, score_count는 0이다. 목록은 평균 원값으로 정렬하고 NULL을 마지막에 둔다. 화면에서만 소수 첫째 자리로 표시한다.
+
+1. 쓰기를 중지하고 백업 및 복원 가능 여부를 확인한다. 013까지 적용된 DB에서 [사전 점검 D](../scripts/check_migration_readiness.sql)를 실행한다. 013 뷰 두 개만 조회되고 014 이름 충돌이 없어야 한다. 평가 테이블은 baseline_009와 동일한 PK, FK 및 FK명과 같은 일반 인덱스가 있어야 한다. 방문 중복, NULL, 범위 위반이 한 건이라도 있으면 중단하고 데이터 처리 방침을 확인한다.
+2. [014](../migrations/014_visit_scores.sql)를 오류 시 중단 모드로 실행한다. MySQL DDL은 문장별로 커밋되며 FK 재생성 전까지 쓰기를 재개하면 안 된다. 두 테이블의 SHOW CREATE TABLE과 SHOW INDEX에서 PK 유지, UNIQUE 한 개, CHECK, NOT NULL 및 CASCADE를 확인한다. 두 뷰 행 수와 각 마스터 행 수를 비교한 후 앱을 배포한다.
+3. 전체 적용 후 되돌릴 때는 쓰기를 멈추고 [롤백](../migrations/rollback/014_visit_scores.sql)과 이전 앱을 함께 적용한다. 013은 유지한다. 부분 실패 시 일괄 재실행하지 않는다. SHOW CREATE TABLE과 뷰 목록을 확인해 완료된 변경만 역순으로 되돌린다. FK가 이미 없으면 해당 DROP FOREIGN KEY를 생략한다. 불확실하면 백업에서 복원한다. 롤백 SQL은 이미 삭제된 평가를 복원하지 않는다.

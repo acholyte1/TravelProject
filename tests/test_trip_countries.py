@@ -214,7 +214,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7")
         self.assertEqual(
-            cursor.executions[4][1],
+            cursor.executions[5][1],
             (4, date(2026, 7, 10), date(2026, 7, 13), 3, 11, 7),
         )
         self.assertTrue(connection.committed)
@@ -359,7 +359,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7/countries/3/locations")
         self.assertEqual(
-            cursor.executions[5][1],
+            cursor.executions[6][1],
             (22, date(2026, 6, 2), date(2026, 6, 4), 2, 31, 7, 3),
         )
         self.assertTrue(connection.committed)

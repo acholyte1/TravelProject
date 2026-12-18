@@ -9,7 +9,7 @@
                     <th scope="col">여행명</th>
                     <th scope="col">시작일</th>
                     <th scope="col">종료일</th>
-                    {% if show_city_stay %}<th scope="col">도시 체류 기간</th>{% endif %}
+                    <th scope="col">{{ "도시 체류 기간" if show_city_stay else "국가 방문 기간" }} · 평점</th>
                 </tr>
             </thead>
             <tbody>
@@ -19,13 +19,11 @@
                                 data-record-view="{{ url_for('trip_detail', trip_id=trip.trip_id, modal='detail', **trip_link_context) }}">{{ trip.trip_name }}</button></td>
                     <td>{{ trip.in_date }}</td>
                     <td>{{ trip.out_date }}</td>
-                    {% if show_city_stay %}
                     <td>
-                        {% for start, end in trip.city_stays %}
-                        <div>{% if start or end %}{{ start or '—' }} ~ {{ end or '—' }}{% else %}—{% endif %}</div>
+                        {% for visit in trip.visits %}
+                        <div>{{ visit.start_date or '—' }} ~ {{ visit.end_date or '—' }} · {{ visit.score or '-' }}</div>
                         {% endfor %}
                     </td>
-                    {% endif %}
                 </tr>
                 {% endfor %}
             </tbody>

@@ -153,8 +153,8 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn("country_tab=cities&amp;city_name=Tokyo&amp;city_page=2", html)
         self.assertIn('id="country-panel-cities" aria-labelledby="country-tab-cities" hidden', html)
         query, params = cursor.executions[1]
-        self.assertIn("WHERE t.is_deleted = 0 AND EXISTS", query)
-        self.assertIn("FROM trip_country_list tc WHERE tc.trip_id = t.trip_id AND tc.country_id = %s", query)
+        self.assertIn("WHERE t.is_deleted = 0 AND tc.country_id = %s", query)
+        self.assertIn("JOIN trip_country_list tc ON tc.trip_id = t.trip_id", query)
         self.assertEqual(params, (1,))
         self.assertFalse(any("location_list" in sql for sql, _ in cursor.executions))
 

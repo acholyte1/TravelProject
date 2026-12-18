@@ -39,6 +39,7 @@ class VisitMySQLTest(unittest.TestCase):
             for filename in (
                 "baseline_009.sql", "010_add_country_name_unique.sql",
                 "011_add_trip_is_deleted_constraints.sql", "012_calendar_visibility.sql",
+                "013_visit_count_views.sql", "014_visit_scores.sql",
             ):
                 sql = (migrations / filename).read_text(encoding="utf-8")
                 sql = "\n".join(line for line in sql.splitlines() if not line.startswith("--"))
@@ -143,15 +144,15 @@ class VisitMySQLTest(unittest.TestCase):
         self.assertEqual(client.post(f"/trips/{ident}/edit", data=data).status_code, 302)
         self.assertIn("인생", client.get(url).text)
 
-    def post(self, conn, kind, trip_id, start="2026-06-10", end="2026-06-15", edit_id=None):
+    def post(self, conn, kind, trip_id, start="2026-06-10", end="2026-06-15", edit_id=None, target=1):
         self.request_context.observer = conn
         path = f"/trips/{trip_id}"
         if kind == "city":
             path += "/countries/1/locations"
-            data = {"location_id": "1", "location_in": start, "location_out": end}
+            data = {"location_id": str(target), "location_in": start, "location_out": end}
             pk = "trip_location_id"
         else:
-            data = {"country_id": "1", "in_date": start, "out_date": end}
+            data = {"country_id": str(target), "in_date": start, "out_date": end}
             pk = "trip_country_id"
         data["action"] = "add" if edit_id is None else "edit"
         if edit_id is not None:
@@ -244,29 +245,176 @@ class VisitMySQLTest(unittest.TestCase):
             self.assertIn("Test city", response.json["error"])
         self.assertEqual(self.visit_count("country"), 2)
 
-    def test_score_foreign_keys_rollback(self):
-        for kind, sql in (
-            ("country", "INSERT INTO trip_country_score (trip_country_id) VALUES (%s)"),
-            ("location", "INSERT INTO trip_location_score (trip_location_id) VALUES (%s)"),
-        ):
-            with self.subTest(kind=kind):
-                visit = "city" if kind == "location" else kind
-                key = self.seed_visit(visit, 1, "2026-06-01", "2026-06-05")
-                with self.connect(self.schema, autocommit=True) as seed, seed.cursor() as cursor:
-                    cursor.execute(sql, (key,))
-                conn = self.connect(self.schema)
-                rollback = conn.rollback
-                errors = []
+    def rate(self, kind, key, score=None, action="save"):
+        data = {"action": action, "target_id": "1"}
+        if score is not None:
+            data["score"] = str(score)
+        with app.test_client() as client:
+            return client.post(f"/trips/1/visits/{kind}/{key}/score", data=data)
 
-                def record_rollback():
-                    errors.append(sys.exception().args[0])
-                    rollback()
+    def test_rating_lifecycle(self):
+        for kind, visit, plural in (("country", "country", "countries"), ("location", "city", "locations")):
+            first = self.seed_visit(visit, 1, "2026-06-01", "2026-06-02")
+            second = self.seed_visit(visit, 1, "2026-06-03", "2026-06-04")
+            for value in (0, -1, 11, "3.5", None, "1e0", "NULL"):
+                self.assertEqual(self.rate(kind, first, value).status_code, 400)
+            with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+                def verify(avg, count, visits):
+                    cur.execute(f"SELECT avg_score, score_count FROM {kind}_score_view WHERE {kind}_id=1")
+                    self.assertEqual(cur.fetchone(), (avg, count))
+                    cur.execute(f"SELECT actual_visit_count FROM {kind}_visit_count_view WHERE {kind}_id=1")
+                    self.assertEqual(cur.fetchone()[0], visits)
 
-                conn.rollback = record_rollback
-                response = self.delete_visit(conn, kind, key)
-                self.assertEqual(response.status_code, 409)
-                self.assertEqual(errors, [1451])
-                self.assertIsNotNone(self.visit_period(visit, key))
+                verify(None, 0, 1)
+                insert = f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) VALUES (%s, %s)"
+                for value in (None, 0, -1, 11):
+                    with self.assertRaises(pymysql.MySQLError):
+                        cur.execute(insert, (first, value))
+                self.assertEqual(self.rate(kind, first, 1).status_code, 303)
+                with self.assertRaises(pymysql.IntegrityError):
+                    cur.execute(insert, (first, 4))
+                self.assertEqual(self.rate(kind, second, 10).status_code, 303)
+                verify(5.5, 2, 1)
+                with app.test_client() as client:
+                    detail = client.get(f"/{plural}/1/edit?modal=detail&country_tab=trips").text
+                    for label in ("5.5", "2건", " · 1</div>", " · 10</div>"):
+                        self.assertIn(label, detail)
+                    self.assertIn("평가 취소", client.get("/trips/1").text)
+                self.rate(kind, second, 7)
+                verify(4, 2, 1)
+                cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=1")
+                try:
+                    verify(None, 0, 0)
+                    self.assertEqual(self.rate(kind, first, 9).status_code, 404)
+                finally:
+                    cur.execute("UPDATE trip_list SET is_deleted=0 WHERE trip_id=1")
+                verify(4, 2, 1)
+                self.rate(kind, first, action="cancel")
+                verify(7, 1, 1)
+                self.rate(kind, second, action="cancel")
+                verify(None, 0, 1)
+
+    def test_score_race(self):
+        key = self.seed_visit("country", 1, None, None)
+        barrier = Barrier(2)
+
+        def save(value):
+            barrier.wait(timeout=5)
+            return self.rate("country", key, value).status_code
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(list(pool.map(save, (2, 9))), [303, 303])
+        with self.connect(self.schema) as conn, conn.cursor() as cur:
+            cur.execute("SELECT country_score FROM trip_country_score")
+            self.assertIn(cur.fetchall(), (((2,),), ((9,),)))
+
+    def test_score_sort_before_rounding(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO country_list (country_id, country_name) VALUES (3, 'Higher'), (4, 'Unrated')")
+            cur.execute("INSERT INTO location_list (location_id, country_id, location_name) "
+                        "VALUES (3, 1, 'Higher'), (4, 1, 'Unrated')")
+            for kind, plural in (("country", "countries"), ("location", "locations")):
+                extra = ", country_id" if kind == "location" else ""
+                one = ", 1" if extra else ""
+                # Both 8 and 8 + 1/21 display as 8.0.
+                for target, score in [(1, 8)] + [(3, 8)] * 20 + [(3, 9)]:
+                    cur.execute(f"INSERT INTO trip_{kind}_list (trip_id, {kind}_id{extra}) VALUES (1, %s{one})",
+                                (target,))
+                    cur.execute(f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) VALUES (%s, %s)",
+                                (cur.lastrowid, score))
+                for direction in ("asc", "desc"):
+                    html = app.test_client().get(f"/{plural}?sort=avg_score&direction={direction}").text
+                    self.assertEqual(html.count("<td>8.0</td>"), 2)
+                    html = html.split("<tbody>", 1)[1]
+                    lower = html.index(">Test country</button>" if kind == "country" else ">Test city</button>")
+                    higher = html.index(">Higher<")
+                    self.assertEqual(lower < higher, direction == "asc")
+                    self.assertLess(max(lower, higher), html.index(">Unrated<"))
+
+    def test_score_target_change_and_sort(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO country_list (country_id, country_name) VALUES (2, 'Other country')")
+            cur.execute("INSERT INTO location_list (location_id, country_id, location_name) VALUES (2, 1, 'Other city')")
+            for kind, visit, plural in (("location", "city", "locations"), ("country", "country", "countries")):
+                if visit == "city":
+                    self.seed_country_visits()
+                else:
+                    cur.execute("DELETE FROM trip_country_list")
+                key = self.seed_visit(visit, 1, "2026-06-01", "2026-06-02")
+                self.rate(kind, key, 8)
+                for direction in ("asc", "desc"):
+                    html = app.test_client().get(f"/{plural}?sort=avg_score&direction={direction}").text
+                    self.assertLess(html.index("<td>8.0</td>"), html.index("<td>-</td>"))
+                self.post(self.connect(self.schema), visit, 1, edit_id=key)
+
+                def check(expected):
+                    cur.execute(f"SELECT {kind}_score FROM trip_{kind}_score WHERE trip_{kind}_id=%s", (key,))
+                    self.assertEqual(cur.fetchone(), expected)
+
+                check((8,))
+                failed = self.connect(self.schema)
+
+                def fail_update(sql):
+                    if sql.startswith(f"UPDATE trip_{kind}_list"):
+                        raise pymysql.OperationalError(1213, "test rollback")
+
+                self.watch_sql(failed, before=fail_update)
+                self.post(failed, visit, 1, edit_id=key, target=2)
+                check((8,))
+                self.post(self.connect(self.schema), visit, 1, edit_id=key, target=2)
+                check(None)
+                self.assertEqual(self.rate(kind, key, 10).status_code, 409)
+
+    def test_score_migration_rollback(self):
+        migrations = Path(__file__).resolve().parents[1] / "migrations"
+        key = self.seed_visit("country", 1, None, None)
+        self.rate("country", key, 6)
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            for prefix in ("rollback/", ""):
+                for sql in (migrations / prefix / "014_visit_scores.sql").read_text(encoding="utf8").split(";"):
+                    if sql.strip():
+                        cur.execute(sql)
+                if prefix:
+                    script = (migrations.parent / "scripts/check_migration_readiness.sql").read_text(encoding="utf8")
+                    checks = script.split("-- D. 014", 1)[1].split("\n", 1)[1]
+                    conn.begin()
+                    try:
+                        cur.execute("INSERT INTO trip_country_score (trip_country_id, country_score) VALUES (%s, 8)",
+                                    (key,))
+                        for value in (None, 0, 11):
+                            cur.execute("INSERT INTO trip_location_list (trip_id, country_id, location_id) "
+                                        "VALUES (1, 1, 1)")
+                            cur.execute("INSERT INTO trip_location_score (trip_location_id, location_score) "
+                                        "VALUES (%s, %s)", (cur.lastrowid, value))
+                        results = []
+                        for statement in checks.split(";"):
+                            if statement.strip():
+                                cur.execute(statement)
+                                if "HAVING" in statement:
+                                    results.append(len(cur.fetchall()))
+                        self.assertEqual(results, [1, 3])
+                    finally:
+                        conn.rollback()
+                for kind in ("country", "location"):
+                    cur.execute(f"SHOW INDEX FROM trip_{kind}_score WHERE Key_name <> 'PRIMARY'")
+                    self.assertEqual([row[1] for row in cur.fetchall()], [int(bool(prefix))])
+                    cur.execute(f"SHOW COLUMNS FROM trip_{kind}_score LIKE '{kind}_score'")
+                    self.assertEqual(cur.fetchone()[2], "YES" if prefix else "NO")
+                cur.execute("SELECT country_score FROM trip_country_score")
+                self.assertEqual(cur.fetchall(), ((6,),))
+                cur.execute("SELECT actual_visit_count FROM country_visit_count_view WHERE country_id=1")
+                self.assertEqual(cur.fetchone()[0], 1)
+
+    def test_score_cascade(self):
+        for kind in ("country", "location"):
+            visit = "city" if kind == "location" else kind
+            key = self.seed_visit(visit, 1, "2026-06-01", "2026-06-05")
+            with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
+                cursor.execute(f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) VALUES (%s, 8)", (key,))
+                response = self.delete_visit(self.connect(self.schema), kind, key)
+                self.assertEqual(response.status_code, 200)
+                cursor.execute(f"SELECT COUNT(*) FROM trip_{kind}_score")
+                self.assertEqual(cursor.fetchone()[0], 0)
 
     def race_delete_and_add(self, delete_first):
         key = self.seed_visit("country", 1, "2026-06-01", "2026-06-30")

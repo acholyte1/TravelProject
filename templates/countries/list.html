@@ -64,6 +64,7 @@
                     ("country", "국가"),
                     ("status", "방문 상태"),
                     ("visit_count", "방문 횟수"),
+                    ("avg_score", "평균 평점"),
                     ("region", "대륙")
                 ] %}
                 {% for field, label in sort_fields %}
@@ -84,11 +85,12 @@
                             data-record-view="{{ url_for('edit_country', country_id=country.country_id, modal='detail') }}">{{ country.country_name }}</button></td>
                 <td>{{ visit_status_labels.get(country.visit_status, country.visit_status or '') }}</td>
                 <td>{{ '무제한' if country.unlimited_visit_yn == 'Y' else country.visit_count }}</td>
+                <td>{{ "%.1f"|format(country.avg_score) if country.avg_score is number else "-" }}</td>
                 <td>{{ country.region_name or "" }}</td>
             </tr>
             {% else %}
             <tr>
-                <td colspan="5">등록된 국가가 없습니다.</td>
+                <td colspan="6">등록된 국가가 없습니다.</td>
             </tr>
             {% endfor %}
         </tbody>

@@ -9,6 +9,8 @@
     <dd>{{ visit_status_labels.get(country.visit_status, country.visit_status or '—') }}</dd>
     <dt>방문 횟수</dt>
     <dd>{{ '무제한' if country.unlimited_visit_yn == 'Y' else country.visit_count }}</dd>
+    <dt>평균 평점</dt><dd>{{ "%.1f"|format(country.avg_score) if country.avg_score is number else "-" }}</dd>
+    <dt>평가 건수</dt><dd>{{ country.score_count|default(0) }}건</dd>
     <dt>대륙</dt>
     <dd>{% for region in regions if region.region_id == country.region_id %}{{ region.region_name_ko }}{% else %}—{% endfor %}</dd>
 </dl>

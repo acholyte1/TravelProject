@@ -1,6 +1,6 @@
 -- 마이그레이션 사전 점검 (조회 전용, MySQL)
 -- DBeaver에서 올바른 대상 DB를 선택하고 필요한 구역만 개별 실행한다.
--- A는 신규 설치, B는 기존 DB 또는 기준 스키마 생성 후 010/011/012/013 적용 전 점검이다.
+-- A는 신규 설치, B는 기존 DB 또는 기준 스키마 생성 후 010/011/012/013 적용 전, D는 014 적용 전 점검이다.
 -- 이 파일은 자동 승인/마이그레이션 도구가 아니다. 결과를 직접 확인하고 이상 시 중단한다.
 -- 데이터 수정, DDL, 마이그레이션 재실행은 하지 않는다.
 
@@ -133,3 +133,25 @@ FROM trip_list GROUP BY calendar_visible_yn;
 SELECT trip_id, trip_name, is_deleted, calendar_visible_yn FROM trip_list
 WHERE trip_id = 1 OR TRIM(trip_name) = '인생';
 -- 당시 이관 SQL은 scripts/archive/once_hide_life_trip.sql에 보관했다. 실제 DB 재실행 금지.
+
+-- D. 014 전용. 013 뷰 2개, 평가 뷰 0개인지 확인한다.
+SELECT TABLE_NAME, TABLE_TYPE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()
+AND TABLE_NAME IN ('country_visit_count_view','location_visit_count_view',
+                   'country_score_view','location_score_view');
+-- 기존 PK와 FK용 단일 일반 인덱스 외 추가 인덱스가 있으면 중단하고 검토한다.
+SHOW CREATE TABLE trip_country_score;
+SHOW INDEX FROM trip_country_score;
+-- 아래 위반 결과는 0행이어야 한다.
+SELECT trip_country_id, COUNT(*) AS rows_found, COUNT(country_score) AS rated,
+       MIN(country_score) AS lowest, MAX(country_score) AS highest
+FROM trip_country_score
+GROUP BY trip_country_id
+HAVING COUNT(*) > 1 OR COUNT(country_score) < COUNT(*) OR MIN(country_score) < 1 OR MAX(country_score) > 10;
+SHOW CREATE TABLE trip_location_score;
+SHOW INDEX FROM trip_location_score;
+-- 아래 위반 결과는 0행이어야 한다.
+SELECT trip_location_id, COUNT(*) AS rows_found, COUNT(location_score) AS rated,
+       MIN(location_score) AS lowest, MAX(location_score) AS highest
+FROM trip_location_score
+GROUP BY trip_location_id
+HAVING COUNT(*) > 1 OR COUNT(location_score) < COUNT(*) OR MIN(location_score) < 1 OR MAX(location_score) > 10;
