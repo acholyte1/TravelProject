@@ -191,6 +191,7 @@ def travel_search():
         "region": "region_name",
         "status": "visit_status",
         "visit_count": "visit_count",
+        "avg_score": "avg_score",
     }
     kind_values = {
         "country": "country",
@@ -261,6 +262,11 @@ def travel_search():
     if where_clauses:
         where_sql = "WHERE " + " AND ".join(where_clauses)
 
+    # Unrated destinations always follow rated ones, regardless of direction.
+    order_sql = f"{sort_columns[sort]} {direction.upper()}, kind ASC, id DESC"
+    if sort == "avg_score":
+        order_sql = "avg_score IS NULL ASC, " + order_sql
+
     conn = None
 
     try:
@@ -325,7 +331,7 @@ def travel_search():
                         ON c.region_id = cr.region_id
                 ) travel_records
                 {where_sql}
-                ORDER BY {sort_columns[sort]} {direction.upper()}, kind ASC, id DESC
+                ORDER BY {order_sql}
                 """,
                 query_params,
             )

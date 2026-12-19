@@ -55,3 +55,27 @@ class RatingBrowserTest(unittest.TestCase):
                         f"http://127.0.0.1:{server.server_port}/trips/1"], check=True, timeout=120)
         for kind, history in scores.items():
             self.assertEqual(history, [4, 8, None, 6, None, 5, 9, 9, None], kind)
+
+    def test_travel_sort_in_edge(self):
+        fixture = mysql.VisitMySQLTest()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        with fixture.connect(fixture.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO country_list(country_id,country_name) VALUES (2,'Unrated'),(3,'Higher')")
+            cur.execute("INSERT INTO location_list(location_id,country_id,location_name) VALUES (2,1,'Lower city')")
+            for target, score in ((1, 7), (3, 9)):
+                cur.execute("INSERT INTO trip_country_list(trip_id,country_id) VALUES (1,%s)", (target,))
+                cur.execute("INSERT INTO trip_country_score(trip_country_id,country_score) VALUES (%s,%s)",
+                            (cur.lastrowid, score))
+            for target, score in ((1, 8), (2, 6)):
+                cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id) VALUES (1,1,%s)", (target,))
+                cur.execute("INSERT INTO trip_location_score(trip_location_id,location_score) VALUES (%s,%s)",
+                            (cur.lastrowid, score))
+        server = make_server("127.0.0.1", 0, mysql.app)
+        self.addCleanup(server.server_close)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        subprocess.run(["node", str(Path(__file__).with_name("travel-sort-edge.cjs")),
+                        f"http://127.0.0.1:{server.server_port}/travel"], check=True, timeout=120)

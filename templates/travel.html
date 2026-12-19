@@ -83,11 +83,18 @@
                     <label>
                         <span class="sr-only">정렬</span>
                         <select id="sort-filter" name="sort">
-                            <option value="name">이름순</option>
-                            <option value="visit_count">방문 많은 순</option>
-                            <option value="status">상태순</option>
-                            <option value="region">대륙순</option>
-                            <option value="kind">종류순</option>
+                            <option value="name:asc">이름 오름차순</option>
+                            <option value="name:desc">이름 내림차순</option>
+                            <option value="visit_count:desc">방문 많은 순</option>
+                            <option value="visit_count:asc">방문 적은 순</option>
+                            <option value="status:asc">상태 오름차순</option>
+                            <option value="status:desc">상태 내림차순</option>
+                            <option value="region:asc">대륙 오름차순</option>
+                            <option value="region:desc">대륙 내림차순</option>
+                            <option value="kind:asc">종류 오름차순</option>
+                            <option value="kind:desc">종류 내림차순</option>
+                            <option value="avg_score:desc">평점 높은 순</option>
+                            <option value="avg_score:asc">평점 낮은 순</option>
                         </select>
                     </label>
                 </div>
@@ -112,7 +119,16 @@
             <div class="error-message" id="travel-error" role="alert" hidden></div>
 
             <div class="result-layout">
-                <div class="record-list" id="record-list" role="list" aria-live="polite"></div>
+                <div class="record-table">
+                    <div class="record-header" role="group" aria-label="목록 정렬">
+                        <button type="button" data-sort-column="kind" data-sort-label="종류">종류 <span aria-hidden="true">↕</span></button>
+                        <button type="button" data-sort-column="name" data-sort-label="여행지" aria-pressed="true">여행지 <span aria-hidden="true">▲</span></button>
+                        <button type="button" data-sort-column="region" data-sort-label="대륙">대륙 <span aria-hidden="true">↕</span></button>
+                        <button type="button" data-sort-column="status" data-sort-label="방문 상태">방문 상태 <span aria-hidden="true">↕</span></button>
+                        <button type="button" data-sort-column="avg_score" data-sort-label="평점">평점 <span aria-hidden="true">↕</span></button>
+                    </div>
+                    <div class="record-list" id="record-list" role="list" aria-live="polite"></div>
+                </div>
 
                 <aside class="detail-card" id="detail-card" aria-live="polite">
                     <p>왼쪽에서 기록을 선택하세요.</p>

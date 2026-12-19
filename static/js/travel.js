@@ -9,6 +9,7 @@
     const regionFilter = document.getElementById("region-filter");
     const statusFilter = document.getElementById("status-filter");
     const sortFilter = document.getElementById("sort-filter");
+    const sortButtons = Array.from(document.querySelectorAll("[data-sort-column]"));
     const minScore = document.getElementById("min-score");
     const maxScore = document.getElementById("max-score");
     const resetButton = document.getElementById("reset-filters");
@@ -45,7 +46,7 @@
     }
 
     function scoreLabel(item) {
-        return item.avg_score == null ? "미평가" : `평점 ${item.avg_score_display}`;
+        return item.avg_score == null ? "미평가" : item.avg_score_display;
     }
 
     function makeRecordKey(item) {
@@ -72,6 +73,30 @@
         return element;
     }
 
+    function getSort() {
+        const [column, direction] = sortFilter.value.split(":");
+        return {column, direction};
+    }
+
+    function updateSortHeaders() {
+        const {column, direction} = getSort();
+        for (const button of sortButtons) {
+            const active = button.dataset.sortColumn === column;
+            button.setAttribute("aria-pressed", String(active));
+            button.querySelector("span").textContent = active ? (direction === "asc" ? "▲" : "▼") : "↕";
+            const next = active && direction === "asc" ? "내림차순" : "오름차순";
+            const current = active ? ` (현재 ${direction === "asc" ? "오름차순" : "내림차순"})` : "";
+            button.setAttribute("aria-label", `${button.dataset.sortLabel} ${next} 정렬${current}`);
+        }
+    }
+
+    function sortByColumn(column) {
+        const sort = getSort();
+        const direction = sort.column === column && sort.direction === "asc" ? "desc" : "asc";
+        sortFilter.value = `${column}:${direction}`;
+        loadResults();
+    }
+
     function buildParams(includeFilters) {
         const params = new URLSearchParams();
         const query = searchInput.value.trim();
@@ -96,12 +121,9 @@
             if (maxScore.value) {
                 params.set("max_score", maxScore.value);
             }
-            if (sortFilter.value) {
-                params.set("sort", sortFilter.value);
-            }
-            if (sortFilter.value === "visit_count") {
-                params.set("direction", "desc");
-            }
+            const {column, direction} = getSort();
+            params.set("sort", column);
+            params.set("direction", direction);
         }
 
         return params;
@@ -245,20 +267,20 @@
             row.className = `record-row${key === state.selectedKey ? " selected" : ""}`;
             row.setAttribute("role", "listitem");
 
-            appendText(row, "span", item.kind === "country" ? "◎" : "⌖", "flag");
+            appendText(row, "span", kindLabel[item.kind] || valueOrDash(item.kind), "flag");
 
             const name = document.createElement("span");
             name.className = "record-name";
             appendText(name, "strong", valueOrDash(item.name));
-            appendText(name, "small", `${valueOrDash(item.country_name)} · ${kindLabel[item.kind] || valueOrDash(item.kind)}`);
+            if (item.kind === "location") {
+                appendText(name, "small", valueOrDash(item.country_name));
+            }
+            name.title = valueOrDash(item.name);
             row.appendChild(name);
 
             appendText(row, "span", valueOrDash(item.region_name), "record-region");
-            const statusAndScore = document.createElement("span");
-            statusAndScore.className = "record-status-score";
-            appendText(statusAndScore, "span", statusLabel[item.visit_status] || valueOrDash(item.visit_status), `status ${statusClass(item.visit_status)}`);
-            appendText(statusAndScore, "span", scoreLabel(item), "record-score");
-            row.appendChild(statusAndScore);
+            appendText(row, "span", statusLabel[item.visit_status] || valueOrDash(item.visit_status), `status ${statusClass(item.visit_status)}`);
+            appendText(row, "span", scoreLabel(item), `record-score${item.avg_score == null ? " unrated" : ""}`);
             appendText(row, "span", "↗", "arrow");
 
             row.addEventListener("click", () => {
@@ -285,7 +307,7 @@
         clearSearch.hidden = true;
         regionFilter.value = "";
         statusFilter.value = "";
-        sortFilter.value = "name";
+        sortFilter.value = "name:asc";
         minScore.value = "";
         maxScore.value = "";
         state.kind = "all";
@@ -300,6 +322,7 @@
 
     async function loadResults() {
         const requestId = ++state.requestId;
+        updateSortHeaders();
         errorBox.hidden = true;
         minScore.setCustomValidity("");
         maxScore.setCustomValidity("");
@@ -348,6 +371,10 @@
 
     kindButtons.forEach((button) => {
         button.addEventListener("click", () => setKind(button.dataset.kind));
+    });
+
+    sortButtons.forEach((button) => {
+        button.addEventListener("click", () => sortByColumn(button.dataset.sortColumn));
     });
 
     filterForm.addEventListener("change", loadResults);

@@ -49,6 +49,10 @@ class TravelSearchRoutesTest(unittest.TestCase):
         self.assertIn(b"/api/travel/search", response.data)
         self.assertIn(b'name="min_score"', response.data)
         self.assertIn(b'name="max_score"', response.data)
+        for column in ("kind", "name", "region", "status", "avg_score"):
+            self.assertIn(f'data-sort-column="{column}"'.encode(), response.data)
+            for direction in ("asc", "desc"):
+                self.assertIn(f'value="{column}:{direction}"'.encode(), response.data)
 
     def test_travel_search_returns_unified_items(self):
         cursor = FakeCursor(
@@ -109,6 +113,32 @@ class TravelSearchRoutesTest(unittest.TestCase):
                 for clause in ("avg_score >= %s", "avg_score <= %s"):
                     self.assertEqual(clause in query, clause in clauses)
                 self.assertEqual(params, ["location", "TRIP", *bounds])
+
+    def test_travel_sort_whitelist_and_directions(self):
+        for sort, column in (
+            ("name", "name"), ("kind", "kind"), ("region", "region_name"),
+            ("status", "visit_status"), ("visit_count", "visit_count"),
+            ("avg_score", "avg_score"),
+        ):
+            for direction in ("asc", "desc"):
+                with self.subTest(sort=sort, direction=direction):
+                    cursor = FakeCursor()
+                    with patch("app.get_connection", return_value=FakeConnection(cursor)):
+                        response = self.client.get(
+                            f"/api/travel/search?sort={sort}&direction={direction}&min_score=6"
+                        )
+                    self.assertEqual(response.status_code, 200)
+                    query, params = cursor.executions[0]
+                    prefix = "avg_score IS NULL ASC, " if sort == "avg_score" else ""
+                    self.assertIn(f"ORDER BY {prefix}{column} {direction.upper()}, kind ASC, id DESC", query)
+                    self.assertIn("WHERE avg_score >= %s", query)
+                    self.assertEqual(params, [Decimal("6")])
+
+        cursor = FakeCursor()
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get("/api/travel/search?sort=invalid&direction=invalid")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("ORDER BY name ASC, kind ASC, id DESC", cursor.executions[0][0])
 
     def test_invalid_score_bounds_return_json_400_without_db(self):
         for search in ("min_score=0", "max_score=11", "min_score=foo",

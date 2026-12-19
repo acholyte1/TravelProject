@@ -421,6 +421,10 @@ class VisitMySQLTest(unittest.TestCase):
                 self.assertEqual(set(results(kind, "min_score=6&max_score=8")), {1})
                 self.assertEqual(set(results(kind, "min_score=8&max_score=8")), {1})
                 self.assertEqual(set(results(kind, "min_score=6&max_score=8&q=Test")), {1})
+                # Dict insertion order follows API order. Unrated id=2 must be last both ways.
+                self.assertEqual(list(results(kind, "sort=avg_score&direction=asc")), [3, 1, 4, 2])
+                self.assertEqual(list(results(kind, "sort=avg_score&direction=desc")), [4, 1, 3, 2])
+                self.assertEqual(list(results(kind, "sort=avg_score&direction=desc&min_score=6")), [4, 1])
             cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
             for kind in ("country", "location"):
                 self.assertEqual(set(results(kind, "min_score=8")), {4})
@@ -466,6 +470,11 @@ class VisitMySQLTest(unittest.TestCase):
                     higher = html.index(">Higher<")
                     self.assertEqual(lower < higher, direction == "asc")
                     self.assertLess(max(lower, higher), html.index(">Unrated<"))
+                    items = app.test_client().get(
+                        f"/api/travel/search?kind={kind}&sort=avg_score&direction={direction}"
+                    ).json["items"]
+                    self.assertEqual([item["id"] for item in items],
+                                     [1, 3, 4] if direction == "asc" else [3, 1, 4])
 
     def test_score_target_change_and_sort(self):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
