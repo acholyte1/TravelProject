@@ -4,7 +4,7 @@
     {{ (start or '시작일 미입력') ~ ' – ' ~ (end or '종료일 미입력') if start or end else '일정 미입력' }}
 {%- endmacro %}
 {% macro rating(kind, key, target, name, score) %}
-<form class="td-rating" method="post" action="{{ url_for('score_visit', trip_id=trip.trip_id, kind=kind, visit_id=key) }}">
+<form class="td-rating" method="post" data-rating-kind="{{ kind }}" data-rating-key="{{ key }}" data-saved-score="{{ score or '' }}" action="{{ url_for('score_visit', trip_id=trip.trip_id, kind=kind, visit_id=key) }}">
     <input type="hidden" name="target_id" value="{{ target }}">
     <label>{{ name }} 평점
         <select name="score" required>
@@ -15,7 +15,7 @@
         </select>
     </label>
     <button class="admin-button admin-button--secondary" name="action" value="save">평가 {{ '수정' if score else '등록' }}</button>
-    {% if score %}<button class="admin-button admin-button--neutral" name="action" value="cancel" formnovalidate>평가 취소</button>{% endif %}
+    <button class="admin-button admin-button--neutral" name="action" value="cancel" formnovalidate{% if not score %} hidden{% endif %}>평가 취소</button>
 </form>
 {% endmacro %}
 {% macro timeline(cities, editable=true) %}
@@ -39,6 +39,7 @@
 <div class="td-page">
     <a href="{{ url_for('trips') }}">← 여행 목록으로</a>
     <p role="status" hidden></p>
+    <p id="td-rating-status" role="status" hidden></p>
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
     <section>
         <div class="td-row">
