@@ -73,3 +73,15 @@
 
 .td-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .td-rating select { padding: 6px; border: 1px solid var(--line); border-radius: 8px; }
+
+.td-rating button[hidden], #td-rating-status[hidden] { display: none; }
+#td-rating-status {
+    position: fixed;
+    z-index: 1000;
+    bottom: 24px;
+    right: 24px;
+    max-width: min(360px, calc(100vw - 48px));
+    margin: 0;
+    box-shadow: 0 4px 16px #0002;
+}
+#td-rating-status.td-rating-error { background: #fce8e6; color: #9b2525; }
