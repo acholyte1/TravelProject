@@ -1833,6 +1833,8 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                 """,
                                 (editing_trip_location_id, trip_id, int(location_id)),
                             )
+                            # MySQL evaluates single-table SET assignments left to right.
+                            # Compare the old location_in before assigning its new value.
                             cursor.execute(
                                 """
                                 UPDATE trip_location_list

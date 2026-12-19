@@ -85,6 +85,9 @@ class RatingBrowserTest(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
         fixture.seed_order()
+        with fixture.connect(fixture.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,location_in) "
+                        "VALUES (1,1,6,'2026-01-03')")
         server = make_server("127.0.0.1", 0, mysql.app)
         self.addCleanup(server.server_close)
         thread = Thread(target=server.serve_forever, daemon=True)

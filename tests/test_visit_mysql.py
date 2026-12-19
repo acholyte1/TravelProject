@@ -1,6 +1,7 @@
 """Opt-in HTTP integration tests against a disposable MySQL schema."""
 
 import os
+import re
 import sys
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -918,16 +919,87 @@ class VisitMySQLTest(unittest.TestCase):
             cur.execute((migrations / "015_city_order.sql").read_text(encoding="utf8"))
             return before
 
-    def test_city_order(self):
-        import re
+    def order_snapshot(self):
+        response = app.test_client().get("/trips/1")
+        self.assertEqual(response.status_code, 200)
+        html = response.text
+        return (re.search(r'data-version="(\w+)"', html)[1],
+                [int(key) for key in re.findall(r'data-open="city"[^>]+data-key="(\d+)"', html)])
 
+    def post_order(self, groups, status=200):
+        version, _ = self.order_snapshot()
+        response = app.test_client().post("/trips/1/city-order", json=dict(version=version, groups=groups))
+        self.assertEqual(response.status_code, status)
+
+    def ranks(self):
+        with self.connect(self.schema) as conn, conn.cursor() as cur:
+            cur.execute("SELECT trip_location_id, sort_order FROM trip_location_list WHERE trip_id=1")
+            return dict(cur.fetchall())
+
+    def test_order_after_country_period_merge(self):
+        self.seed_order()
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("UPDATE trip_country_list SET in_date='2026-01-01', out_date='2026-01-01'")
+            cur.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
+                        "VALUES (1,1,'2026-01-04','2026-01-05')")
+            # Visits 2 and 4 end outside the first period, so they start in the pending group.
+            cur.execute("UPDATE trip_location_list SET location_in='2026-01-01' WHERE location_id IN (2,4)")
+        self.post_order([[3, 1], [4, 2]])
+        self.assertEqual(self.order_snapshot()[1], [3, 1, 4, 2, 5])
+        response = app.test_client().post("/trips/1", data=dict(
+            action="edit", trip_country_id=1, country_id=1, in_date="2026-01-01", out_date="2026-01-02"))
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.ranks(), {1: 2, 2: 2, 3: 1, 4: 1, 5: None})
+        self.assertEqual(self.order_snapshot()[1], [3, 4, 1, 2, 5])
+        self.post_order([[4, 3, 1, 2]])
+        self.assertEqual(self.ranks(), {4: 1, 3: 2, 1: 3, 2: 4, 5: None})
+
+    def test_order_rollback_after_save(self):
+        before = self.seed_order()
+        self.post_order([[3, 1], [4, 2]])
+        self.assertEqual(self.ranks()[3], 1)
+        migrations = Path(__file__).resolve().parents[1] / "migrations"
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute((migrations / "rollback/015_city_order.sql").read_text(encoding="utf8"))
+            cur.execute("SHOW COLUMNS FROM trip_location_list LIKE 'sort_order'")
+            self.assertIsNone(cur.fetchone())
+            cur.execute("SELECT trip_location_id FROM trip_location_list "
+                        "ORDER BY location_in IS NULL, location_in, trip_location_id")
+            self.assertEqual([row[0] for row in cur.fetchall()], before)
+            cur.execute("SELECT trip_location_id, location_score FROM trip_location_score")
+            self.assertEqual(cur.fetchall(), ((1, 8),))
+            cur.execute((migrations / "015_city_order.sql").read_text(encoding="utf8"))
+        self.assertEqual(self.order_snapshot()[1], before)
+        self.assertEqual(self.ranks(), dict.fromkeys(before))
+
+    def test_order_on_country_locations_page(self):
+        self.seed_order()
+        self.post_order([[3, 1], [4, 2]])
+        response = app.test_client().get("/trips/1/countries/1/locations")
+        self.assertEqual(response.status_code, 200)
+        # This page historically sorts NULL dates first.
+        self.assertEqual(re.findall(r'id="edit-location-(\d+)"', response.text), ["5", "3", "1", "4", "2"])
+
+    def test_order_excludes_same_day_country_mismatch(self):
+        self.seed_order()
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO country_list(country_id,country_name) VALUES (2,'Other')")
+            cur.execute("UPDATE location_list SET country_id=2 WHERE location_id=6")
+            cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,location_in) "
+                        "VALUES (1,1,6,'2026-01-01')")
+        html = app.test_client().get("/trips/1").text
+        warning = html.split('<article role="alert">')[1].split('</article>')[0]
+        self.assertIn('data-key="6"', warning)
+        self.assertNotIn('class="td-moves"', warning)
+        self.post_order([[6, 3, 1], [4, 2]], 400)
+        self.assertEqual(self.ranks(), dict.fromkeys(range(1, 7)))
+        self.post_order([[3, 1], [4, 2]])
+        self.assertEqual(self.order_snapshot()[1], [3, 1, 4, 2, 5, 6])
+        self.assertIsNone(self.ranks()[6])
+
+    def test_city_order(self):
         before = self.seed_order()
         client = app.test_client()
-
-        def snapshot():
-            html = client.get("/trips/1").text
-            return (re.search(r'data-version="(\w+)"', html)[1],
-                    [int(key) for key in re.findall(r'data-open="city"[^>]+data-key="(\d+)"', html)])
 
         def records():
             with self.connect(self.schema) as conn, conn.cursor() as cur:
@@ -938,13 +1010,13 @@ class VisitMySQLTest(unittest.TestCase):
                 return cur.fetchall()
 
         original = records()
-        version, ids = snapshot()
+        version, ids = self.order_snapshot()
         self.assertEqual(ids, before)
         url = "/trips/1/city-order"
         for groups in ([], [[1, 3]], [[3, 1], [2, 2]], [[2, 3], [1, 4]], [[True, 3], [2, 4]],
                        [[3, 1], [2, 5]], [[3, 1], [2, 999]]):
             self.assertEqual(client.post(url, json=dict(version=version, groups=groups)).status_code, 400)
-        self.assertEqual(snapshot(), (version, before))
+        self.assertEqual(self.order_snapshot(), (version, before))
         body = dict(version=version, groups=[[3, 1], [4, 2]])
         # Fail after the first real UPDATE and verify rollback from a fresh connection.
         def interrupted(cursor, query, params):
@@ -954,7 +1026,7 @@ class VisitMySQLTest(unittest.TestCase):
 
         with patch.object(pymysql.cursors.DictCursor, "executemany", interrupted):
             self.assertEqual(client.post(url, json=body).status_code, 409)
-        self.assertEqual(snapshot(), (version, before))
+        self.assertEqual(self.order_snapshot(), (version, before))
 
         barrier = Barrier(2)
 
@@ -965,18 +1037,19 @@ class VisitMySQLTest(unittest.TestCase):
         with ThreadPoolExecutor(2) as pool:
             self.assertEqual(sorted(pool.map(save, range(2))), [200, 409])
         self.assertEqual(records(), original)
-        version, ids = snapshot()
+        version, ids = self.order_snapshot()
         self.assertEqual(ids, [3, 1, 4, 2, 5])
         path = "/trips/1/countries/1/locations"
         form = dict(action="add", location_id=6, location_in="2026-01-01", location_out="2026-01-01")
         self.assertEqual(client.post(path, data=form).status_code, 302)
-        self.assertEqual(snapshot()[1], [3, 1, 6, 4, 2, 5])
+        self.assertEqual(self.order_snapshot()[1], [3, 1, 6, 4, 2, 5])
         self.assertEqual(client.post(url, json=dict(body, version=version)).status_code, 409)
         form.update(action="edit", trip_location_id=3, location_id=3,
                     location_in="2026-01-02", location_out="2026-01-02")
         self.assertEqual(client.post(path, data=form).status_code, 302)
-        self.assertEqual(snapshot()[1], [1, 6, 4, 2, 3, 5])
+        self.assertIsNone(self.ranks()[3])
+        self.assertEqual(self.order_snapshot()[1], [1, 6, 4, 2, 3, 5])
         response = client.post("/trips/1/visits/delete", headers={"X-Trip-Detail": "1"},
                                data=dict(kind="location", visit_id=4))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(snapshot()[1], [1, 6, 2, 3, 5])
+        self.assertEqual(self.order_snapshot()[1], [1, 6, 2, 3, 5])

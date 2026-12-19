@@ -29,10 +29,12 @@
             <strong>{{ city.location_name }}</strong><span>{{ period(city.location_in, city.location_out) }}</span>
             {% if city.mismatch %}<small>방문 기록 · {{ city.country_name }} / 현재 등록 · {{ city.master_country_name }}</small>{% endif %}
         </button>
+        {% if city.order_group is defined %}
         <div class="td-moves">
             <button class="admin-button admin-button--secondary" aria-label="{{ city.location_name }} 위로" disabled>↑ 위로</button>
             <button class="admin-button admin-button--secondary" aria-label="{{ city.location_name }} 아래로" disabled>↓ 아래로</button>
         </div>
+        {% endif %}
         {{ rating('location', city.trip_location_id, city.location_id, city.location_name, city.score) }}
     </div>
     {% else %}
