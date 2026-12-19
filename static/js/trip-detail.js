@@ -64,7 +64,7 @@
             pending = true;
             select.disabled = saveButton.disabled = cancelButton.disabled = true;
             try {
-                const response = await fetch(form.action, {
+                const response = await fetch(form.getAttribute('action'), {
                     method: 'POST', body, headers: {'X-Trip-Detail': '1'}, redirect: 'error'
                 });
                 const type = response.headers.get('Content-Type') || '';
