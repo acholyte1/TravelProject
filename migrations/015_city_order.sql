@@ -1,0 +1,1 @@
+ALTER TABLE trip_location_list ADD COLUMN sort_order INT UNSIGNED DEFAULT NULL;

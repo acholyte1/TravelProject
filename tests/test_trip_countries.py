@@ -2,7 +2,7 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from app import app, visit_period_conflicts
+from app import app, group_trip_cities, timeline_order, visit_period_conflicts
 
 
 class FakeCursor:
@@ -360,7 +360,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.location, "/trips/7/countries/3/locations")
         self.assertEqual(
             cursor.executions[6][1],
-            (22, date(2026, 6, 2), date(2026, 6, 4), 2, 31, 7, 3),
+            (date(2026, 6, 2), 22, date(2026, 6, 2), date(2026, 6, 4), 2, 31, 7, 3),
         )
         self.assertTrue(connection.committed)
 
@@ -491,7 +491,10 @@ class TripCountryRoutesTest(unittest.TestCase):
                         self.assertTrue(connection.committed)
                         self.assertFalse(any("AS period_start" in q for q, _ in cursor.executions))
                         params = cursor.executions[-1][1]
-                        self.assertIsNone(params[(4 if kind == "country" else 5) if action == "add" else 3])
+                        stayed_index = 4 if action == "add" else 3
+                        if kind == "location":
+                            stayed_index += 1
+                        self.assertIsNone(params[stayed_index])
                 for start, end in (("invalid", ""), ("2026-06-22", "2026-06-21")):
                     with self.subTest(kind=kind, action=action, start=start, end=end):
                         response, connection, cursor = self.visit_request(kind, action, start, end)
@@ -510,6 +513,21 @@ class TripCountryRoutesTest(unittest.TestCase):
                     query, params = next((q, p) for q, p in cursor.executions if "AS period_start" in q)
                     self.assertIn("WHERE trip_id = %s AND ", query)
                     self.assertEqual(params[:2], (7, 3 if kind == "country" else 21))
+
+
+class TimelineOrderTest(unittest.TestCase):
+    def test_same_day_separates_visits_pending_and_warnings(self):
+        day = date(2026, 1, 1)
+        visits = [dict(trip_country_id=i, country_id=i, in_date=day, out_date=day)
+                  for i in (1, 2)]
+        visits.append(dict(trip_country_id=3, country_id=1, in_date=date(2026, 1, 2),
+                           out_date=date(2026, 1, 3)))
+        cities = [dict(trip_location_id=i, location_id=i, country_id=country, location_in=day,
+                       location_out=None if i in (5, 6) else day, mismatch=i == 7)
+                  for i, country in enumerate((1, 2, 1, 2, 1, 1, 1, 4, 4), 1)]
+        pending = group_trip_cities(visits, cities)
+        _, groups = timeline_order(visits, cities, pending)
+        self.assertEqual(groups, [[1, 3], [2, 4], [5, 6]])
 
 
 if __name__ == "__main__":

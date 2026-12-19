@@ -41,13 +41,14 @@ MySQL 서버를 실행하고 접속 가능한 계정과 데이터베이스를 �
 
 - 신규 설치 또는 기존 DB 변경 전 [마이그레이션 사전 점검 SQL](scripts/check_migration_readiness.sql)의 해당 구역만 실행하고 결과를 확인한다. 신규 설치는 대상 DB에 테이블·뷰 등 객체가 없어야 한다.
 - 기존 데이터베이스를 사용하는 경우 현재 스키마와 마이그레이션 적용 상태를 확인한다. 003 등으로 국가명 UNIQUE가 이미 존재하면 010을 그대로 실행하지 않는다.
-- 신규 데이터베이스는 비어 있는 대상 DB를 선택하고 다음 SQL을 순서대로 실행한다: [baseline_009.sql](migrations/baseline_009.sql) → [010_add_country_name_unique.sql](migrations/010_add_country_name_unique.sql) → [011_add_trip_is_deleted_constraints.sql](migrations/011_add_trip_is_deleted_constraints.sql) → [012_calendar_visibility.sql](migrations/012_calendar_visibility.sql) → [013_visit_count_views.sql](migrations/013_visit_count_views.sql) → [014_visit_scores.sql](migrations/014_visit_scores.sql). 이후 추가되는 변경분은 번호 순으로 적용한다.
+- 신규 데이터베이스는 비어 있는 대상 DB를 선택하고 다음 SQL을 순서대로 실행한다: [baseline_009.sql](migrations/baseline_009.sql) → [010_add_country_name_unique.sql](migrations/010_add_country_name_unique.sql) → [011_add_trip_is_deleted_constraints.sql](migrations/011_add_trip_is_deleted_constraints.sql) → [012_calendar_visibility.sql](migrations/012_calendar_visibility.sql) → [013_visit_count_views.sql](migrations/013_visit_count_views.sql) → [014_visit_scores.sql](migrations/014_visit_scores.sql) → [015_city_order.sql](migrations/015_city_order.sql). 이후 추가되는 변경분은 번호 순으로 적용한다.
 - 기준 스키마는 데이터 없는 구조만 생성한다. 지역 마스터는 승인된 ID와 영문·한글 이름으로 별도 등록하고, 여행 데이터는 필요한 경우 별도 복원한다. 지역 ID는 자동 증가하지 않는다.
 - 기존 000~009 SQL은 `migrations/archive/`에 보관하며 신규 설치 시 재실행하지 않는다.
 - 011까지 적용된 DB는 앱 업데이트 전에 쓰기를 중지하고 [백업·복원 확인](docs/database.md)과 사전 점검 B-4를 마친 후 공통 012를 한 번 실행한다. 012 없이 새 앱을 실행하면 달력과 여행 등록·수정이 실패한다.
 - 012 적용 후 [사전 점검 B-5](scripts/check_migration_readiness.sql)에서 두 VIEW 이름과 충돌하는 객체가 없는지 확인하고 013을 적용한다. 일부만 생성되면 [013 복구 절차](docs/database.md#013-적용과-복구)를 따른다. 국가·도시 목록, 상세, 검색 및 정렬은 013 뷰의 방문 횟수를 사용한다. 수동 횟수는 이관하거나 합산하지 않는다.
 - 평가 기능을 사용하는 앱은 014가 필요하다. 013 적용 후 [사전 점검 D](scripts/check_migration_readiness.sql)와 [014 적용 및 복구 절차](docs/database.md#014-방문-평가-적용과-복구)를 확인한다.
-- 기존 개인 DB의 일회성 여행 기록 이관은 2026-12-15 완료했다. [이관 SQL 보관본](scripts/archive/once_hide_life_trip.sql)은 이력 및 임시 스키마 테스트 전용이며 실제 DB에서 재실행하지 않는다. 신규 설치에서는 공통 014까지 적용한다. 자세한 내용은 [DB 문서](docs/database.md)를 참고한다.
+- 기존 개인 DB의 일회성 여행 기록 이관은 2026-12-15 완료했다. [이관 SQL 보관본](scripts/archive/once_hide_life_trip.sql)은 이력 및 임시 스키마 테스트 전용이며 실제 DB에서 재실행하지 않는다. 신규 설치에서는 공통 015까지 적용한다. 자세한 내용은 [DB 문서](docs/database.md)를 참고한다.
+- 방문 도시 순서 편집에는 015가 필요하다. 014 적용 후 [사전 점검 E](scripts/check_migration_readiness.sql)와 [015 적용 및 복구 절차](docs/database.md#015-방문-도시-순서)를 확인한다.
 - 기존 데이터베이스에 초기화 SQL이나 마이그레이션을 일괄 재실행하지 않는다. 변경 전에 반드시 백업한다.
 
 자세한 내용은 [데이터베이스 구조](docs/database.md)와 [변경 이력](docs/changelog.md)을 참고한다. 문서의 적용 기록과 실제 데이터베이스 상태가 다를 수 있으므로 실행 전에 확인한다.

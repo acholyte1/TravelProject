@@ -165,3 +165,10 @@ SELECT s.location_score_id, s.trip_location_id
 FROM trip_location_score s
 LEFT JOIN trip_location_list v ON v.trip_location_id = s.trip_location_id
 WHERE v.trip_location_id IS NULL;
+
+-- E. 015 방문 도시 순서 (014 적용 후)
+SELECT DATABASE();
+SELECT TABLE_NAME FROM information_schema.VIEWS
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('country_score_view', 'location_score_view');
+SHOW CREATE TABLE trip_location_list;
+SHOW COLUMNS FROM trip_location_list LIKE 'sort_order';

@@ -6,7 +6,7 @@
 - DBMS: MySQL
 - 지원 대상: MySQL (CHECK 강제 적용 최소 8.0.16). MariaDB는 지원 대상이 아니다.
 - 검증 환경: MySQL 9.7.0 (Codex 실제 DB 및 별도 DB 검증 보고), MySQL 8.0.46 (Claude 합성 데이터 독립 검증 보고). 최소 버전 자체에서 전체 설치를 검증한 것은 아니다.
-- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql) + [014](../migrations/014_visit_scores.sql)
+- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql) + [014](../migrations/014_visit_scores.sql) + [015](../migrations/015_city_order.sql)
 - 테이블: 8개
 - 문자 집합 및 정렬 규칙: `utf8mb4`, `utf8mb4_0900_ai_ci`
 - 뷰: 012 기준 1개, 013 적용 후 3개, 014 적용 후 5개
@@ -97,6 +97,7 @@
 | `location_in` | `DATE` | 가능 | - | `NULL` |
 | `location_out` | `DATE` | 가능 | - | `NULL` |
 | `stayed_day` | `INT` | 가능 | - | `NULL` |
+| `sort_order` | `INT UNSIGNED` | 가능 | 같은 시작일 내 표시 순위 | `NULL` |
 
 ## `trip_country_score`
 
@@ -243,3 +244,10 @@ MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적�
 | NULL 허용, 일반 인덱스, FK 없음 | 롤백 첫 ALTER까지 완료됐다. 두 번째 ALTER만 실행한다. |
 
 3. 두 테이블 모두 기존 PK, 동일 이름의 일반 인덱스와 원래 FK, NULL 허용, 점수 CHECK 없음 상태인지 확인한다. 013 뷰 두 개가 남고 평가 뷰가 없으며 평가 데이터가 백업과 일치하는지 확인한다. 예상 외 상태에서는 추가 실행을 멈추고 검증된 백업으로 복구한다. 이전 앱으로 서비스를 재개하거나 사전 점검 D를 다시 통과한 후 014를 적용한다.
+
+## 015 방문 도시 순서
+
+1. 쓰기를 중지하고 백업 및 복원 가능 여부를 확인한다. [사전 점검 E](../scripts/check_migration_readiness.sql)에서 대상 DB, 014 평가 뷰 두 개, InnoDB 테이블과 기존 컬럼을 확인한다. 이미 `sort_order`가 있으면 재실행하지 않는다.
+2. [015](../migrations/015_city_order.sql)를 한 번 실행한다. 기존 행은 모두 NULL이므로 같은 시작일에는 기존 방문 ID순이 유지된다. 상세 화면은 시작일 미입력 도시를 마지막에 둔다. 변경 전후 방문 ID 순서를 비교하고 앱을 배포한다.
+3. 같은 국가 방문 회차 또는 같은 국가의 미확정 목록 안에서 시작일이 같은 도시만 이동한다. 국가 불일치, 방문 국가 미등록, 시작일 미입력 기록은 제외한다. 저장한 순위가 먼저 오고 NULL은 ID순으로 뒤따른다. 시작일을 바꾸면 순위를 초기화한다. 삭제 후 빈 순위는 허용하고 다음 순서 변경 시 해당 그룹을 1부터 다시 매긴다.
+4. 복구 시 쓰기를 중지하고 순서 정보를 백업한다. 이전 앱으로 되돌린 뒤 [015 복구 SQL](../migrations/rollback/015_city_order.sql)을 실행한다. 수동 순서는 사라지며 DDL은 트랜잭션 롤백으로 취소되지 않는다.

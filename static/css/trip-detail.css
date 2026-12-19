@@ -85,3 +85,11 @@
     box-shadow: 0 4px 16px #0002;
 }
 #td-rating-status.td-rating-error { background: #fce8e6; color: #9b2525; }
+
+.td-moves, .td-ordering .td-rating, .td-ordering #td-order-edit,
+.td-ordering [data-open]:not(.td-city) { display: none; }
+.td-ordering .td-stop { display: flex; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+.td-ordering .td-city { flex: 1 1 300px; cursor: default; opacity: 1; }
+.td-ordering .td-moves { display: flex; gap: 6px; padding: 8px 0; }
+.td-page .admin-button:disabled { opacity: .45; cursor: not-allowed; }
+#td-order [role=alert] { color: #9b2525; }

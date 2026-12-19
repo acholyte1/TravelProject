@@ -1,3 +1,5 @@
+import hashlib
+import json
 import pymysql
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -1200,6 +1202,118 @@ def detail_submission():
     return request.method == "POST" and request.headers.get("X-Trip-Detail") == "1"
 
 
+def load_timeline(cursor, trip_id):
+    cursor.execute(
+        """
+        SELECT
+            tc.trip_country_id,
+            tc.country_id,
+            COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
+            tc.in_date,
+            tc.out_date,
+            tc.stayed_day,
+            s.country_score AS score
+        FROM trip_country_list tc
+        LEFT JOIN trip_country_score s ON s.trip_country_id = tc.trip_country_id
+        INNER JOIN country_list c
+            ON tc.country_id = c.country_id
+        WHERE tc.trip_id = %s
+        ORDER BY tc.in_date IS NULL, tc.in_date, tc.trip_country_id
+        """,
+        (trip_id,),
+    )
+    trip_countries = cursor.fetchall()
+    cursor.execute(
+        """
+        SELECT tl.trip_location_id, tl.country_id, tl.location_id,
+               tl.location_in, tl.location_out, tl.stayed_day, tl.sort_order,
+               (l.country_id <> tl.country_id) AS mismatch,
+               COALESCE(NULLIF(mc.country_name_ko, ''), mc.country_name) AS master_country_name,
+               COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
+               COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
+               s.location_score AS score
+        FROM trip_location_list tl
+        LEFT JOIN trip_location_score s ON s.trip_location_id = tl.trip_location_id
+        JOIN location_list l ON l.location_id = tl.location_id
+        JOIN country_list mc ON mc.country_id = l.country_id
+        JOIN country_list c ON c.country_id = tl.country_id
+        WHERE tl.trip_id = %s
+        ORDER BY tl.location_in IS NULL, tl.location_in, tl.sort_order IS NULL, tl.sort_order, tl.trip_location_id
+        """,
+        (trip_id,),
+    )
+    cities = cursor.fetchall()
+    return trip_countries, cities
+
+
+def timeline_order(visits, cities, pending):
+    # Scores can change independently without invalidating a reorder.
+    snapshot = [
+        [(v["trip_country_id"], v["country_id"], v["in_date"], v["out_date"]) for v in visits],
+        [(c["trip_location_id"], c["country_id"], c["location_id"], c["location_in"],
+          c["location_out"], c.get("sort_order"), c.get("mismatch")) for c in cities],
+    ]
+    version = hashlib.sha256(json.dumps(snapshot, default=str).encode()).hexdigest()
+    active = {v["country_id"] for v in visits}
+    paths = [v["cities"] for v in visits]
+    paths.extend(rows for country, rows in pending.items() if country in active)
+    groups = []
+    for path in paths:
+        days = {}
+        for city in path:
+            if city["location_in"] and not city.get("mismatch"):
+                days.setdefault(city["location_in"], []).append(city)
+        for rows in days.values():
+            if len(rows) > 1:
+                for city in rows:
+                    city["order_group"] = len(groups)
+                groups.append([city["trip_location_id"] for city in rows])
+    return version, groups
+
+
+@app.post("/trips/<int:trip_id>/city-order")
+def save_city_order(trip_id):
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {"version", "groups"}:
+        abort(400)
+    groups = body["groups"]
+    if (not isinstance(body["version"], str) or not isinstance(groups, list) or not groups
+            or any(not isinstance(row, list) or any(type(key) is not int for key in row)
+                   for row in groups)):
+        abort(400)
+
+    with get_connection() as conn, conn.cursor(pymysql.cursors.DictCursor) as cursor:
+        try:
+            # All visit writers lock the parent before their first snapshot read.
+            cursor.execute("SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
+                           (trip_id,))
+            if cursor.fetchone() is None:
+                abort(404)
+            visits, cities = load_timeline(cursor, trip_id)
+            pending = group_trip_cities(visits, cities)
+            version, current = timeline_order(visits, cities, pending)
+            if version != body["version"]:
+                return jsonify(error="방문 기록이 변경되었습니다. 새로고침 후 다시 편집해 주세요."), 409
+            if len(groups) != len(current) or any(
+                sorted(new) != sorted(old) for new, old in zip(groups, current)
+            ):
+                abort(400)
+            changes = [(rank, trip_id, key) for new, old in zip(groups, current) if new != old
+                       for rank, key in enumerate(new, 1)]
+            if changes:
+                cursor.executemany(
+                    "UPDATE trip_location_list SET sort_order=%s WHERE trip_id=%s AND trip_location_id=%s",
+                    changes,
+                )
+            conn.commit()
+        except pymysql.err.OperationalError as exc:
+            conn.rollback()
+            if exc.args[0] not in (1205, 1213):
+                raise
+            return jsonify(error=VISIT_LOCK_RETRY_MESSAGE), 409
+    return jsonify(saved=True)
+
+
 def group_trip_cities(visits, cities):
     # Use the recorded country even if the city master later changes.
     # A sole visit owns all dates. Repeated visits require exactly one
@@ -1541,46 +1655,7 @@ def trip_detail(trip_id, *, retry_notice=False):
                 """
             )
             countries = cursor.fetchall()
-            cursor.execute(
-                """
-                SELECT
-                    tc.trip_country_id,
-                    tc.country_id,
-                    COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
-                    tc.in_date,
-                    tc.out_date,
-                    tc.stayed_day,
-                    s.country_score AS score
-                FROM trip_country_list tc
-                LEFT JOIN trip_country_score s ON s.trip_country_id = tc.trip_country_id
-                INNER JOIN country_list c
-                    ON tc.country_id = c.country_id
-                WHERE tc.trip_id = %s
-                ORDER BY tc.in_date IS NULL, tc.in_date, tc.trip_country_id
-                """,
-                (trip_id,),
-            )
-            trip_countries = cursor.fetchall()
-            cursor.execute(
-                """
-                SELECT tl.trip_location_id, tl.country_id, tl.location_id,
-                       tl.location_in, tl.location_out, tl.stayed_day,
-                       (l.country_id <> tl.country_id) AS mismatch,
-                       COALESCE(NULLIF(mc.country_name_ko, ''), mc.country_name) AS master_country_name,
-                       COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
-                       COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
-                       s.location_score AS score
-                FROM trip_location_list tl
-                LEFT JOIN trip_location_score s ON s.trip_location_id = tl.trip_location_id
-                JOIN location_list l ON l.location_id = tl.location_id
-                JOIN country_list mc ON mc.country_id = l.country_id
-                JOIN country_list c ON c.country_id = tl.country_id
-                WHERE tl.trip_id = %s
-                ORDER BY tl.location_in IS NULL, tl.location_in, tl.trip_location_id
-                """,
-                (trip_id,),
-            )
-            cities = cursor.fetchall()
+            trip_countries, cities = load_timeline(cursor, trip_id)
             cursor.execute(
                 """
                 SELECT l.country_id, l.location_id,
@@ -1604,6 +1679,7 @@ def trip_detail(trip_id, *, retry_notice=False):
         return trip_detail(trip_id, retry_notice=True)
 
     pending = group_trip_cities(trip_countries, cities)
+    order_version, order_groups = timeline_order(trip_countries, cities, pending)
     # Classify before separating warnings so deletion and card counts agree.
     mismatches = [city for city in cities if city.get("mismatch")]
     return render_template(
@@ -1611,6 +1687,7 @@ def trip_detail(trip_id, *, retry_notice=False):
         trip=trip,
         trip_countries=trip_countries,
         pending=pending,
+        order_version=order_version, order_groups=order_groups,
         mismatches=mismatches,
         city_count=len({city["location_id"] for city in cities}),
         options=options,
@@ -1759,7 +1836,8 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                             cursor.execute(
                                 """
                                 UPDATE trip_location_list
-                                SET location_id = %s,
+                                SET sort_order = IF(location_in <=> %s, sort_order, NULL),
+                                    location_id = %s,
                                     location_in = %s,
                                     location_out = %s,
                                     stayed_day = %s
@@ -1768,6 +1846,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                   AND country_id = %s
                                 """,
                                 (
+                                    location_in,
                                     int(location_id),
                                     location_in,
                                     location_out,
@@ -1811,7 +1890,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                     ON tl.location_id = l.location_id
                 WHERE tl.trip_id = %s
                   AND tl.country_id = %s
-                ORDER BY tl.location_in, tl.trip_location_id
+                ORDER BY tl.location_in, tl.sort_order IS NULL, tl.sort_order, tl.trip_location_id
                 """,
                 (trip_id, country_id),
             )

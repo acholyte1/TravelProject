@@ -47,7 +47,7 @@ class VisitMySQLTest(unittest.TestCase):
             for filename in (
                 "baseline_009.sql", "010_add_country_name_unique.sql",
                 "011_add_trip_is_deleted_constraints.sql", "012_calendar_visibility.sql",
-                "013_visit_count_views.sql", "014_visit_scores.sql",
+                "013_visit_count_views.sql", "014_visit_scores.sql", "015_city_order.sql",
             ):
                 sql = (migrations / filename).read_text(encoding="utf-8")
                 sql = "\n".join(line for line in sql.splitlines() if not line.startswith("--"))
@@ -536,7 +536,7 @@ class VisitMySQLTest(unittest.TestCase):
                         cur.execute(sql)
                 if prefix:
                     script = (migrations.parent / "scripts/check_migration_readiness.sql").read_text(encoding="utf8")
-                    checks = script.split("-- D. 014", 1)[1].split("\n", 1)[1]
+                    checks = script.split("-- D. 014", 1)[1].split("-- E. 015", 1)[0].split("\n", 1)[1]
                     conn.begin()
                     try:
                         cur.execute("INSERT INTO trip_country_score (trip_country_id, country_score) VALUES (%s, 8)",
@@ -898,3 +898,85 @@ class VisitMySQLTest(unittest.TestCase):
                         continue
                     self.assertRegex(response.text, r'form="edit-location-\d+" value=""')
                     self.assertEqual(response.text.count("<dd>—</dd>"), 2)
+
+    def seed_order(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            migrations = Path(__file__).resolve().parents[1] / "migrations"
+            cur.execute((migrations / "rollback/015_city_order.sql").read_text(encoding="utf8"))
+            cur.execute("INSERT INTO trip_country_list(trip_id,country_id) VALUES (1,1)")
+            for key in range(2, 7):
+                cur.execute("INSERT INTO location_list(location_id,country_id,location_name) VALUES (%s,1,%s)",
+                            (key, f"City {key}"))
+            for key, day in enumerate((1, 2, 1, 2, None), 1):
+                start = date(2026, 1, day) if day else None
+                cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,location_in,location_out) "
+                            "VALUES (1,1,%s,%s,%s)", (key, start, start))
+            cur.execute("INSERT INTO trip_location_score(trip_location_id,location_score) VALUES (1,8)")
+            cur.execute("SELECT trip_location_id FROM trip_location_list "
+                        "ORDER BY location_in IS NULL, location_in, trip_location_id")
+            before = [row[0] for row in cur.fetchall()]
+            cur.execute((migrations / "015_city_order.sql").read_text(encoding="utf8"))
+            return before
+
+    def test_city_order(self):
+        import re
+
+        before = self.seed_order()
+        client = app.test_client()
+
+        def snapshot():
+            html = client.get("/trips/1").text
+            return (re.search(r'data-version="(\w+)"', html)[1],
+                    [int(key) for key in re.findall(r'data-open="city"[^>]+data-key="(\d+)"', html)])
+
+        def records():
+            with self.connect(self.schema) as conn, conn.cursor() as cur:
+                cur.execute("SELECT trip_location_id, location_id, location_in, location_out, stayed_day, "
+                            "location_score, actual_visit_count FROM trip_location_list "
+                            "LEFT JOIN trip_location_score USING(trip_location_id) "
+                            "JOIN location_visit_count_view USING(location_id) ORDER BY trip_location_id")
+                return cur.fetchall()
+
+        original = records()
+        version, ids = snapshot()
+        self.assertEqual(ids, before)
+        url = "/trips/1/city-order"
+        for groups in ([], [[1, 3]], [[3, 1], [2, 2]], [[2, 3], [1, 4]], [[True, 3], [2, 4]],
+                       [[3, 1], [2, 5]], [[3, 1], [2, 999]]):
+            self.assertEqual(client.post(url, json=dict(version=version, groups=groups)).status_code, 400)
+        self.assertEqual(snapshot(), (version, before))
+        body = dict(version=version, groups=[[3, 1], [4, 2]])
+        # Fail after the first real UPDATE and verify rollback from a fresh connection.
+        def interrupted(cursor, query, params):
+            cursor.execute(query, params[0])
+            self.assertEqual(cursor.rowcount, 1)
+            raise pymysql.OperationalError(1205, "simulated lock timeout")
+
+        with patch.object(pymysql.cursors.DictCursor, "executemany", interrupted):
+            self.assertEqual(client.post(url, json=body).status_code, 409)
+        self.assertEqual(snapshot(), (version, before))
+
+        barrier = Barrier(2)
+
+        def save(_):
+            barrier.wait(timeout=5)
+            return app.test_client().post(url, json=body).status_code
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sorted(pool.map(save, range(2))), [200, 409])
+        self.assertEqual(records(), original)
+        version, ids = snapshot()
+        self.assertEqual(ids, [3, 1, 4, 2, 5])
+        path = "/trips/1/countries/1/locations"
+        form = dict(action="add", location_id=6, location_in="2026-01-01", location_out="2026-01-01")
+        self.assertEqual(client.post(path, data=form).status_code, 302)
+        self.assertEqual(snapshot()[1], [3, 1, 6, 4, 2, 5])
+        self.assertEqual(client.post(url, json=dict(body, version=version)).status_code, 409)
+        form.update(action="edit", trip_location_id=3, location_id=3,
+                    location_in="2026-01-02", location_out="2026-01-02")
+        self.assertEqual(client.post(path, data=form).status_code, 302)
+        self.assertEqual(snapshot()[1], [1, 6, 4, 2, 3, 5])
+        response = client.post("/trips/1/visits/delete", headers={"X-Trip-Detail": "1"},
+                               data=dict(kind="location", visit_id=4))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(snapshot()[1], [1, 6, 2, 3, 5])

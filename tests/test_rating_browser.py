@@ -79,3 +79,17 @@ class RatingBrowserTest(unittest.TestCase):
         self.addCleanup(server.shutdown)
         subprocess.run(["node", str(Path(__file__).with_name("travel-sort-edge.cjs")),
                         f"http://127.0.0.1:{server.server_port}/travel"], check=True, timeout=120)
+
+    def test_city_order_in_edge(self):
+        fixture = mysql.VisitMySQLTest()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        fixture.seed_order()
+        server = make_server("127.0.0.1", 0, mysql.app)
+        self.addCleanup(server.server_close)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        subprocess.run(["node", str(Path(__file__).with_name("city-order-edge.cjs")),
+                        f"http://127.0.0.1:{server.server_port}/trips/1"], check=True, timeout=120)

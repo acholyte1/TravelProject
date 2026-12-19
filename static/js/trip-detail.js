@@ -27,6 +27,81 @@
         cards.forEach(card => { card.open = expand; });
     });
 
+    const order = page.querySelector('#td-order');
+    const editOrder = page.querySelector('#td-order-edit');
+    const saveOrder = order.querySelector('#td-order-save');
+    const cancelOrder = order.querySelector('#td-order-cancel');
+    const orderError = order.querySelector('[role=alert]');
+    const paths = [...page.querySelectorAll('.td-path')].map(path => ({
+        path, original: [...path.children]
+    }));
+    function readGroups() {
+        const groups = [];
+        page.querySelectorAll('.td-stop[data-group]').forEach(stop => {
+            (groups[stop.dataset.group] ??= []).push(Number(stop.querySelector('.td-city').dataset.key));
+        });
+        return groups;
+    }
+    const initialOrder = JSON.stringify(readGroups());
+    function refreshMoves() {
+        page.querySelectorAll('.td-stop[data-group]').forEach(stop => {
+            const [up, down] = stop.querySelectorAll('.td-moves button');
+            up.disabled = saving || stop.previousElementSibling?.dataset.group !== stop.dataset.group;
+            down.disabled = saving || stop.nextElementSibling?.dataset.group !== stop.dataset.group;
+        });
+        saveOrder.disabled = saving || JSON.stringify(readGroups()) === initialOrder;
+        cancelOrder.disabled = saving;
+    }
+    function setEditing(active) {
+        page.classList.toggle('td-ordering', active);
+        order.hidden = !active;
+        orderError.hidden = true;
+        page.querySelectorAll('.td-city').forEach(button => { button.disabled = active; });
+        refreshMoves();
+    }
+    editOrder.onclick = () => setEditing(true);
+    cancelOrder.onclick = () => {
+        paths.forEach(({path, original}) => path.replaceChildren(...original));
+        setEditing(false);
+        editOrder.focus();
+    };
+    page.querySelectorAll('.td-stop[data-group]').forEach(stop => {
+        const [up, down] = stop.querySelectorAll('.td-moves button');
+        up.onclick = () => {
+            stop.previousElementSibling.before(stop);
+            refreshMoves();
+            (up.disabled ? down : up).focus();
+        };
+        down.onclick = () => {
+            stop.nextElementSibling.after(stop);
+            refreshMoves();
+            (down.disabled ? up : down).focus();
+        };
+    });
+    saveOrder.onclick = async () => {
+        saving = true;
+        refreshMoves();
+        orderError.hidden = true;
+        let message;
+        try {
+            const response = await fetch(order.dataset.url, {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({version: order.dataset.version, groups: readGroups()})
+            });
+            const result = await response.json();
+            message = result.error;
+            if (!response.ok || result.saved !== true) throw new Error();
+            try { sessionStorage.setItem(savedKey, 'saved'); } catch {}
+            location.reload();
+        } catch {
+            orderError.textContent = message ||
+                '저장 결과를 확인할 수 없습니다. 새로고침 후 확인해 주세요.';
+            orderError.hidden = false;
+            saving = false;
+            refreshMoves();
+        }
+    };
+
     const ratingStatus = page.querySelector('#td-rating-status');
     let ratingStatusTimer;
     function notifyRating(message, failed = false) {

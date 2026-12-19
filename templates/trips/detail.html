@@ -21,14 +21,20 @@
 {% macro timeline(cities, editable=true) %}
 <div class="td-path">
     {% for city in cities %}
-    <button class="td-city" data-open="city" data-country="{{ city.country_id }}"
-            data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}" data-score="{{ city.score or '' }}"
-            data-start="{{ city.location_in or '' }}" data-end="{{ city.location_out or '' }}"
-            data-editable="{{ 1 if editable else 0 }}" data-country-name="{{ city.country_name }}">
-        <strong>{{ city.location_name }}</strong><span>{{ period(city.location_in, city.location_out) }}</span>
-        {% if city.mismatch %}<small>방문 기록 · {{ city.country_name }} / 현재 등록 · {{ city.master_country_name }}</small>{% endif %}
-    </button>
-    {{ rating('location', city.trip_location_id, city.location_id, city.location_name, city.score) }}
+    <div class="td-stop"{% if city.order_group is defined %} data-group="{{ city.order_group }}"{% endif %}>
+        <button class="td-city" data-open="city" data-country="{{ city.country_id }}"
+                data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}" data-score="{{ city.score or '' }}"
+                data-start="{{ city.location_in or '' }}" data-end="{{ city.location_out or '' }}"
+                data-editable="{{ 1 if editable else 0 }}" data-country-name="{{ city.country_name }}">
+            <strong>{{ city.location_name }}</strong><span>{{ period(city.location_in, city.location_out) }}</span>
+            {% if city.mismatch %}<small>방문 기록 · {{ city.country_name }} / 현재 등록 · {{ city.master_country_name }}</small>{% endif %}
+        </button>
+        <div class="td-moves">
+            <button class="admin-button admin-button--secondary" aria-label="{{ city.location_name }} 위로" disabled>↑ 위로</button>
+            <button class="admin-button admin-button--secondary" aria-label="{{ city.location_name }} 아래로" disabled>↓ 아래로</button>
+        </div>
+        {{ rating('location', city.trip_location_id, city.location_id, city.location_name, city.score) }}
+    </div>
     {% else %}
     <p>등록된 방문 도시가 없습니다.</p>
     {% endfor %}
@@ -58,9 +64,16 @@
         <div class="td-row">
             <h2>방문 국가 및 도시</h2>
             <div class="record-dialog-actions">
+                <button id="td-order-edit" class="admin-button admin-button--secondary"{% if not order_groups %} disabled title="같은 회차에 시작일이 같은 도시가 없습니다"{% endif %}>순서 편집</button>
                 {% if trip_countries %}<button id="td-toggle" class="admin-button admin-button--neutral">모두 접기</button>{% endif %}
                 <button data-open="country" class="admin-button admin-button--primary">+ 국가 추가</button>
             </div>
+        </div>
+        <div id="td-order" hidden data-url="{{ url_for('save_city_order', trip_id=trip.trip_id) }}" data-version="{{ order_version }}">
+            <p>같은 방문 회차에서 시작일이 같은 도시끼리 이동할 수 있습니다. 시작일이 없는 도시는 이동할 수 없습니다.</p>
+            <button class="admin-button admin-button--primary" id="td-order-save">저장</button>
+            <button class="admin-button admin-button--neutral" id="td-order-cancel">취소</button>
+            <p role="alert" hidden></p>
         </div>
         {% for visit in trip_countries %}
         <details open>
