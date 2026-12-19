@@ -79,6 +79,14 @@ footer a {
     font-weight: 800;
 }
 
+.brand-logo {
+    display: block;
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+}
+
 .brand-mark,
 .footer-mark {
     display: grid;
