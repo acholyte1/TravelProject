@@ -27,6 +27,70 @@
         cards.forEach(card => { card.open = expand; });
     });
 
+    const ratingStatus = page.querySelector('#td-rating-status');
+    let ratingStatusTimer;
+    function notifyRating(message, failed = false) {
+        clearTimeout(ratingStatusTimer);
+        ratingStatus.textContent = message;
+        ratingStatus.classList.toggle('td-rating-error', failed);
+        ratingStatus.hidden = false;
+        ratingStatusTimer = setTimeout(() => { ratingStatus.hidden = true; }, failed ? 9000 : 4500);
+    }
+
+    page.querySelectorAll('.td-rating').forEach(form => {
+        const select = form.elements.score;
+        const saveButton = form.querySelector('[value="save"]');
+        const cancelButton = form.querySelector('[value="cancel"]');
+        let pending = false;
+        const applyScore = score => {
+            form.dataset.savedScore = score;
+            select.value = score;
+            saveButton.textContent = score ? '평가 수정' : '평가 등록';
+            cancelButton.hidden = !score;
+            const open = form.dataset.ratingKind === 'country' ? 'country' : 'city';
+            page.querySelectorAll('[data-open="' + open + '"][data-key]').forEach(button => {
+                if (button.dataset.key === form.dataset.ratingKey) button.dataset.score = score;
+            });
+        };
+
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            if (pending) return;
+            const action = event.submitter?.value || 'save';
+            if (action === 'save' && !form.reportValidity()) return;
+            const body = new FormData(form);
+            body.set('action', action);
+            const expected = action === 'cancel' ? null : Number(body.get('score'));
+            pending = true;
+            select.disabled = saveButton.disabled = cancelButton.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST', body, headers: {'X-Trip-Detail': '1'}, redirect: 'error'
+                });
+                const type = response.headers.get('Content-Type') || '';
+                const result = /^application\/json(?:\s*;|$)/i.test(type)
+                    ? await response.json().catch(() => null) : null;
+                if (response.ok && result?.saved === true && result.score === expected) {
+                    applyScore(result.score === null ? '' : String(result.score));
+                    notifyRating(action === 'cancel' ? '평가를 취소했습니다.' : '평가를 저장했습니다.');
+                } else {
+                    applyScore(form.dataset.savedScore);
+                    const message = response.status === 400 ? '평가 입력값을 확인해 주세요.'
+                        : response.status === 404 ? '방문 기록을 찾을 수 없습니다. 새로고침해 주세요.'
+                        : response.status === 409 ? '방문 정보가 변경되었거나 저장 충돌이 발생했습니다. 새로고침해 주세요.'
+                        : '평가 저장 결과를 확인하지 못했습니다. 새로고침해 주세요.';
+                    notifyRating(message, true);
+                }
+            } catch {
+                applyScore(form.dataset.savedScore);
+                notifyRating('평가 저장 결과를 확인하지 못했습니다. 새로고침 후 확인해 주세요.', true);
+            } finally {
+                pending = false;
+                select.disabled = saveButton.disabled = cancelButton.disabled = false;
+            }
+        });
+    });
+
     function show(title, cityDetail = false) {
         dialog.querySelector('#td-close').hidden = cityDetail;
         dialog.querySelector('h2').textContent = title;
