@@ -1,6 +1,6 @@
 import pymysql
 from datetime import datetime
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from db import get_connection
 
@@ -211,6 +211,26 @@ def travel_search():
     if direction not in {"asc", "desc"}:
         direction = "asc"
 
+    def score_bound(name):
+        raw = request.args.get(name, "").strip()
+        if not raw:
+            return None
+        try:
+            value = Decimal(raw)
+        except InvalidOperation:
+            raise ValueError from None
+        if not value.is_finite() or not 1 <= value <= 10:
+            raise ValueError
+        return value
+
+    try:
+        min_score = score_bound("min_score")
+        max_score = score_bound("max_score")
+    except ValueError:
+        return jsonify({"error": "평점은 1~10 사이의 숫자로 입력해 주세요."}), 400
+    if min_score is not None and max_score is not None and min_score > max_score:
+        return jsonify({"error": "최소 평점은 최대 평점보다 높을 수 없습니다."}), 400
+
     where_clauses = []
     query_params = []
 
@@ -229,6 +249,13 @@ def travel_search():
     if status in {"TRIP", "STAY", "WANT"}:
         where_clauses.append("visit_status = %s")
         query_params.append(status)
+
+    if min_score is not None:
+        where_clauses.append("avg_score >= %s")
+        query_params.append(min_score)
+    if max_score is not None:
+        where_clauses.append("avg_score <= %s")
+        query_params.append(max_score)
 
     where_sql = ""
     if where_clauses:
@@ -249,7 +276,9 @@ def travel_search():
                     region_name,
                     visit_status,
                     visit_count,
-                    unlimited_visit_yn
+                    unlimited_visit_yn,
+                    avg_score,
+                    score_count
                 FROM (
                     SELECT
                         c.country_id AS id,
@@ -261,9 +290,12 @@ def travel_search():
                         r.region_name_ko AS region_name,
                         c.visit_status AS visit_status,
                         vc.visit_count AS visit_count,
-                        vc.unlimited_visit_yn AS unlimited_visit_yn
+                        vc.unlimited_visit_yn AS unlimited_visit_yn,
+                        scores.avg_score AS avg_score,
+                        COALESCE(scores.score_count, 0) AS score_count
                     FROM country_list c
                     JOIN country_visit_count_view vc USING (country_id)
+                    LEFT JOIN country_score_view scores ON scores.country_id = c.country_id
                     LEFT JOIN region_list r
                         ON c.region_id = r.region_id
 
@@ -279,9 +311,12 @@ def travel_search():
                         COALESCE(lr.region_name_ko, cr.region_name_ko) AS region_name,
                         l.visit_status AS visit_status,
                         vc.visit_count AS visit_count,
-                        vc.unlimited_visit_yn AS unlimited_visit_yn
+                        vc.unlimited_visit_yn AS unlimited_visit_yn,
+                        scores.avg_score AS avg_score,
+                        COALESCE(scores.score_count, 0) AS score_count
                     FROM location_list l
                     JOIN location_visit_count_view vc USING (location_id)
+                    LEFT JOIN location_score_view scores ON scores.location_id = l.location_id
                     INNER JOIN country_list c
                         ON l.country_id = c.country_id
                     LEFT JOIN region_list lr
@@ -302,6 +337,8 @@ def travel_search():
         if conn is not None:
             conn.close()
 
+    for item in items:
+        item["avg_score_display"] = format_average_score(item.get("avg_score"))
     return jsonify({"items": items, "total": len(items)})
 
 @app.route("/countries")

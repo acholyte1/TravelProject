@@ -1,3 +1,4 @@
+from decimal import Decimal
 import unittest
 from unittest.mock import patch
 
@@ -46,6 +47,8 @@ class TravelSearchRoutesTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn(b"/api/travel/search", response.data)
+        self.assertIn(b'name="min_score"', response.data)
+        self.assertIn(b'name="max_score"', response.data)
 
     def test_travel_search_returns_unified_items(self):
         cursor = FakeCursor(
@@ -84,6 +87,50 @@ class TravelSearchRoutesTest(unittest.TestCase):
             params, ["%Ger%", "%Ger%", "%Ger%", "%Ger%", "country", "TRIP"]
         )
         self.assertTrue(connection.closed)
+
+    def test_score_filters_bind_inclusive_bounds_and_combine(self):
+        for search, clauses, bounds in (
+            ("min_score=6", ["avg_score >= %s"], [Decimal("6")]),
+            ("max_score=8", ["avg_score <= %s"], [Decimal("8")]),
+            ("min_score=6&max_score=8", ["avg_score >= %s", "avg_score <= %s"], [Decimal("6"), Decimal("8")]),
+            ("min_score=7&max_score=7", ["avg_score >= %s", "avg_score <= %s"], [Decimal("7"), Decimal("7")]),
+            ("min_score=6.5&max_score=8.5", ["avg_score >= %s", "avg_score <= %s"], [Decimal("6.5"), Decimal("8.5")]),
+            ("min_score=&max_score=", [], []),
+        ):
+            with self.subTest(search=search):
+                cursor = FakeCursor()
+                with patch("app.get_connection", return_value=FakeConnection(cursor)):
+                    response = self.client.get("/api/travel/search?kind=location&status=TRIP&" + search)
+                self.assertEqual(response.status_code, 200)
+                query, params = cursor.executions[0]
+                self.assertIn("LEFT JOIN country_score_view", query)
+                self.assertIn("LEFT JOIN location_score_view", query)
+                self.assertIn("kind = %s AND visit_status = %s", query)
+                for clause in ("avg_score >= %s", "avg_score <= %s"):
+                    self.assertEqual(clause in query, clause in clauses)
+                self.assertEqual(params, ["location", "TRIP", *bounds])
+
+    def test_invalid_score_bounds_return_json_400_without_db(self):
+        for search in ("min_score=0", "max_score=11", "min_score=foo",
+                       "max_score=NaN", "min_score=Infinity",
+                       "min_score=9&max_score=8", "max_score=8%20OR%201=1"):
+            with self.subTest(search=search), patch("app.get_connection") as connect:
+                response = self.client.get("/api/travel/search?" + search)
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("error", response.json)
+                connect.assert_not_called()
+
+    def test_average_display_matches_existing_half_up_policy(self):
+        cursor = FakeCursor([{"id": 1, "avg_score": Decimal("8.25"), "score_count": 4},
+                             {"id": 2, "avg_score": None, "score_count": 0}])
+        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            response = self.client.get("/api/travel/search")
+        self.assertEqual(response.status_code, 200)
+        rated, unrated = response.json["items"]
+        self.assertEqual((rated["avg_score"], rated["avg_score_display"], rated["score_count"]),
+                         ("8.25", "8.3", 4))
+        self.assertIsNone(unrated["avg_score"])
+        self.assertEqual(unrated["avg_score_display"], "-")
 
     def test_search_connection_failure_returns_json_503(self):
         with patch("app.get_connection", side_effect=pymysql.err.OperationalError(2003, "test DB details")):

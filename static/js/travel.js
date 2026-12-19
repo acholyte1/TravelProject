@@ -9,6 +9,8 @@
     const regionFilter = document.getElementById("region-filter");
     const statusFilter = document.getElementById("status-filter");
     const sortFilter = document.getElementById("sort-filter");
+    const minScore = document.getElementById("min-score");
+    const maxScore = document.getElementById("max-score");
     const resetButton = document.getElementById("reset-filters");
     const recordList = document.getElementById("record-list");
     const detailCard = document.getElementById("detail-card");
@@ -24,6 +26,7 @@
         allItems: [],
         items: [],
         debounceId: null,
+        requestId: 0,
     };
 
     const statusLabel = {
@@ -39,6 +42,10 @@
 
     function valueOrDash(value) {
         return value === null || value === undefined || value === "" ? "-" : String(value);
+    }
+
+    function scoreLabel(item) {
+        return item.avg_score == null ? "미평가" : `평점 ${item.avg_score_display}`;
     }
 
     function makeRecordKey(item) {
@@ -82,6 +89,12 @@
             }
             if (statusFilter.value) {
                 params.set("status", statusFilter.value);
+            }
+            if (minScore.value) {
+                params.set("min_score", minScore.value);
+            }
+            if (maxScore.value) {
+                params.set("max_score", maxScore.value);
             }
             if (sortFilter.value) {
                 params.set("sort", sortFilter.value);
@@ -196,6 +209,7 @@
         const details = [
             ["대륙", valueOrDash(item.region_name)],
             ["소속 국가", valueOrDash(item.country_name)],
+            ["평균 평점", item.avg_score == null ? "미평가" : `${item.avg_score_display}점 (${item.score_count}건)`],
             ["방문 횟수", item.unlimited_visit_yn === "Y" ? "무제한" : (Number(item.visit_count || 0) ? `${item.visit_count}회` : "아직 없음")],
         ];
 
@@ -240,7 +254,11 @@
             row.appendChild(name);
 
             appendText(row, "span", valueOrDash(item.region_name), "record-region");
-            appendText(row, "span", statusLabel[item.visit_status] || valueOrDash(item.visit_status), `status ${statusClass(item.visit_status)}`);
+            const statusAndScore = document.createElement("span");
+            statusAndScore.className = "record-status-score";
+            appendText(statusAndScore, "span", statusLabel[item.visit_status] || valueOrDash(item.visit_status), `status ${statusClass(item.visit_status)}`);
+            appendText(statusAndScore, "span", scoreLabel(item), "record-score");
+            row.appendChild(statusAndScore);
             appendText(row, "span", "↗", "arrow");
 
             row.addEventListener("click", () => {
@@ -268,6 +286,8 @@
         regionFilter.value = "";
         statusFilter.value = "";
         sortFilter.value = "name";
+        minScore.value = "";
+        maxScore.value = "";
         state.kind = "all";
         state.selectedKey = null;
 
@@ -279,14 +299,26 @@
     }
 
     async function loadResults() {
+        const requestId = ++state.requestId;
         errorBox.hidden = true;
+        minScore.setCustomValidity("");
+        maxScore.setCustomValidity("");
+        if (minScore.value && maxScore.value && Number(minScore.value) > Number(maxScore.value)) {
+            maxScore.setCustomValidity("최대 평점은 최소 평점 이상이어야 합니다.");
+        }
+        if (!filterForm.reportValidity()) {
+            recordList.removeAttribute("aria-busy");
+            return;
+        }
         recordList.setAttribute("aria-busy", "true");
 
         try {
             const data = await fetchTravelRecords(true);
+            if (requestId !== state.requestId) return;
             state.items = data.items || [];
             renderRecords(state.items);
         } catch (error) {
+            if (requestId !== state.requestId) return;
             clearNode(recordList);
             resultCount.textContent = "0";
             appendText(recordList, "div", "결과를 표시할 수 없습니다.", "empty-state");
@@ -294,7 +326,7 @@
             errorBox.textContent = "검색 요청에 실패했습니다.";
             errorBox.hidden = false;
         } finally {
-            recordList.removeAttribute("aria-busy");
+            if (requestId === state.requestId) recordList.removeAttribute("aria-busy");
         }
     }
 
@@ -319,6 +351,17 @@
     });
 
     filterForm.addEventListener("change", loadResults);
+    filterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        loadResults();
+    });
+
+    for (const input of [minScore, maxScore]) {
+        input.addEventListener("input", () => {
+            minScore.setCustomValidity("");
+            maxScore.setCustomValidity("");
+        });
+    }
 
     searchInput.addEventListener("input", () => {
         clearSearch.hidden = !searchInput.value;

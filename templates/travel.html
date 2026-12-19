@@ -91,6 +91,15 @@
                         </select>
                     </label>
                 </div>
+                <div class="score-filters" role="group" aria-label="평균 평점 범위">
+                    <label for="min-score">최소 평점
+                        <input id="min-score" name="min_score" type="number" min="1" max="10" step="any" placeholder="이상">
+                    </label>
+                    <span aria-hidden="true">~</span>
+                    <label for="max-score">최대 평점
+                        <input id="max-score" name="max_score" type="number" min="1" max="10" step="any" placeholder="이하">
+                    </label>
+                </div>
             </form>
 
             <div class="result-head">

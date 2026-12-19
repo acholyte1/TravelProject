@@ -391,6 +391,45 @@ class VisitMySQLTest(unittest.TestCase):
                 self.assertIn("<td>8.3</td>", client.get(f"/{plural}").text)
                 self.assertIn("<dd>8.3</dd>", client.get(f"/{plural}/1/edit?modal=detail").text)
 
+    def test_travel_search_score_bounds_and_soft_delete(self):
+        client = app.test_client()
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            for kind in ("country", "location"):
+                extra = ", country_id" if kind == "location" else ""
+                one = ", 1" if extra else ""
+                cur.execute(f"INSERT INTO {kind}_list ({kind}_id, {kind}_name{extra}) "
+                            f"VALUES (2, 'Unrated'{one}), (3, 'Low'{one}), (4, 'High'{one})")
+                for target, trip, score in ((1, 1, 6), (1, 2, 10), (3, 1, 5), (4, 1, 9)):
+                    cur.execute(f"INSERT INTO trip_{kind}_list (trip_id, {kind}_id{extra}) "
+                                f"VALUES (%s, %s{one})", (trip, target))
+                    cur.execute(f"INSERT INTO trip_{kind}_score (trip_{kind}_id, {kind}_score) "
+                                "VALUES (%s, %s)", (cur.lastrowid, score))
+
+            def results(kind, query=""):
+                response = client.get(f"/api/travel/search?kind={kind}&{query}")
+                self.assertEqual(response.status_code, 200)
+                return {item["id"]: item for item in response.json["items"]}
+
+            for kind in ("country", "location"):
+                all_items = results(kind)
+                self.assertEqual(set(all_items), {1, 2, 3, 4})
+                self.assertIsNone(all_items[2]["avg_score"])
+                self.assertEqual(all_items[1]["avg_score_display"], "8.0")
+                self.assertEqual(all_items[1]["score_count"], 2)
+                self.assertEqual(set(results(kind, "min_score=6")), {1, 4})
+                self.assertEqual(set(results(kind, "max_score=8")), {1, 3})
+                self.assertEqual(set(results(kind, "min_score=6&max_score=8")), {1})
+                self.assertEqual(set(results(kind, "min_score=8&max_score=8")), {1})
+                self.assertEqual(set(results(kind, "min_score=6&max_score=8&q=Test")), {1})
+            cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
+            for kind in ("country", "location"):
+                self.assertEqual(set(results(kind, "min_score=8")), {4})
+                self.assertEqual(results(kind, "min_score=6&max_score=6")[1]["avg_score_display"], "6.0")
+                self.assertEqual(results(kind)[1]["score_count"], 1)
+            cur.execute("UPDATE trip_list SET is_deleted=0 WHERE trip_id=2")
+            for kind in ("country", "location"):
+                self.assertEqual(set(results(kind, "min_score=8&max_score=8")), {1})
+
     def test_score_race(self):
         key = self.seed_visit("country", 1, None, None)
         barrier = Barrier(2)
