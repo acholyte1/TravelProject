@@ -1262,6 +1262,8 @@ def score_visit(trip_id, kind, visit_id):
             if exc.args[0] in (1205, 1213):
                 abort(409, VISIT_LOCK_RETRY_MESSAGE)
             raise
+    if detail_submission():
+        return jsonify(saved=True, score=int(value) if action == "save" else None)
     return redirect(url_for("trip_detail", trip_id=trip_id), code=303)
 
 
