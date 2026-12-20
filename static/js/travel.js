@@ -21,6 +21,8 @@
     const locationCount = document.getElementById("location-count");
     const regionCount = document.getElementById("region-count");
 
+    const detailed = createTravelFilters(loadResults);
+
     const state = {
         kind: "all",
         selectedKey: null,
@@ -126,6 +128,7 @@
             params.set("direction", direction);
         }
 
+        if (includeFilters) detailed.appendTo(params);
         return params;
     }
 
@@ -202,9 +205,6 @@
         empty.className = "empty-state";
         appendText(empty, "strong", "일치하는 기록이 없습니다.");
         appendText(empty, "p", "검색어를 줄이거나 필터를 초기화해 보세요.");
-        const button = appendText(empty, "button", "전체 기록 보기");
-        button.type = "button";
-        button.addEventListener("click", resetFilters);
         recordList.appendChild(empty);
     }
 
@@ -303,6 +303,8 @@
     }
 
     function resetFilters() {
+        window.clearTimeout(state.debounceId);
+        detailed.reset();
         searchInput.value = "";
         clearSearch.hidden = true;
         regionFilter.value = "";

@@ -81,6 +81,18 @@ class VisitCountViewsTest(unittest.TestCase):
                                 check=True, timeout=30)
         return [line.split("\t") for line in result.stdout.splitlines()]
 
+    def read_counts(self, entity):
+        # The Windows CLI occasionally exits 0 with no stdout. Only repeat the
+        # read when the independent completion marker is also missing.
+        query = (f"SELECT {entity}_id, actual_visit_count, visit_count "
+                 f"FROM {entity}_visit_count_view ORDER BY 1; SELECT 'counts_complete';")
+        rows = self.sql(query)
+        if not rows:
+            print(f"Missing mysql output for {entity} counts, repeating SELECT", file=sys.stderr)
+            rows = self.sql(query)
+        self.assertEqual(rows[-1:], [["counts_complete"]], "Incomplete mysql client output")
+        return rows[:-1]
+
     def test_live_counts(self):
         migration = ROOT / "migrations/013_visit_count_views.sql"
         readiness = (ROOT / "scripts/check_migration_readiness.sql").read_text(encoding="utf-8")
@@ -93,8 +105,7 @@ class VisitCountViewsTest(unittest.TestCase):
         def verify(step, counts, unlimited=False):
             for entity in ("country", "location"):
                 with self.subTest(step=step, entity=entity):
-                    rows = self.sql(f"SELECT {entity}_id, actual_visit_count, visit_count "
-                                    f"FROM {entity}_visit_count_view ORDER BY 1")
+                    rows = self.read_counts(entity)
                     self.assertEqual(rows, [
                         [str(i), str(n), "NULL" if unlimited and i == 1 else str(n)]
                         for i, n in enumerate(counts, 1)

@@ -1,0 +1,31 @@
+<div class="detail-bar">
+    <div class="summary hint" id="summary" aria-live="polite">상세 필터 없음</div>
+    <div class="filter-actions">
+        <button class="reset-button" id="reset-filters" type="button">필터 초기화</button>
+        <button class="filter-toggle" id="toggle" aria-controls="panel" aria-expanded="{{ 'true' if filters_open else 'false' }}">☷ 상세 필터 <span id="arrow">{{ '▴' if filters_open else '▾' }}</span></button>
+    </div>
+</div>
+<div class="panel" id="panel"{% if not filters_open %} hidden{% endif %}>
+    <div class="pickers" id="pickers">
+        {% for key, label in [('trip', '여행'), ('country', '국가'), ('location', '도시')] %}
+        <div class="picker" data-key="{{ key }}">
+            <span class="picker-label" id="{{ key }}-label">{{ label }}</span>
+            <button class="picker-trigger" aria-expanded="false" aria-controls="{{ key }}-menu"
+                    aria-labelledby="{{ key }}-label {{ key }}-selection" disabled>
+                <span class="selection-label" id="{{ key }}-selection">전체 {{ label }}</span>
+                <span class="selection-count"></span><span class="picker-arrow">▾</span>
+            </button>
+            <div class="picker-menu" id="{{ key }}-menu" hidden>
+                <input type="search" placeholder="{{ label }}명 검색" aria-label="{{ label }}명 검색" autocomplete="off">
+                <div class="choices"></div>
+                <div class="mini-actions"><button>선택 해제</button><button>완료</button></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="notice" id="change-message" role="status"></div>
+    <div class="panel-foot">
+        <span class="hint">복수 선택 가능 · 다른 필터와 함께 적용됩니다.</span>
+        <button class="primary" id="collapse">접기</button>
+    </div>
+</div>

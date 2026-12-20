@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>여행 기록 탐색기</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/travel.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/travel-filters.css') }}">
 </head>
 <body>
     <main data-api-url="/api/travel/search">
@@ -108,12 +109,13 @@
                     </label>
                 </div>
             </form>
+            {% include "_travel_filters.html" %}
+            <div class="notice" id="aggregate" hidden>선택한 여행의 방문지를 표시합니다. 방문 횟수와 평점은 전체 누적 기록 기준입니다.</div>
 
             <div class="result-head">
                 <div>
                     <h2 id="result-heading">기록 <span id="result-count">0</span>개</h2>
                 </div>
-                <button class="reset-button" id="reset-filters" type="button">필터 초기화</button>
             </div>
 
             <div class="error-message" id="travel-error" role="alert" hidden></div>
@@ -167,6 +169,7 @@
         </footer>
     </main>
 
+    <script src="{{ url_for('static', filename='js/travel-filters.js') }}"></script>
     <script src="{{ url_for('static', filename='js/travel.js') }}"></script>
 </body>
 </html>

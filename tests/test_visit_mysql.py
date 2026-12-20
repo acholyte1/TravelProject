@@ -74,6 +74,99 @@ class VisitMySQLTest(unittest.TestCase):
         self.request_context.observer = None
         return observer
 
+    def test_travel_detail_filters(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("UPDATE country_list SET visit_status='WANT'")
+            cur.execute("INSERT INTO country_list(country_id,country_name) VALUES (2,'Other')")
+            cur.execute("INSERT INTO trip_country_list(trip_id,country_id) VALUES (1,1),(2,1),(2,2)")
+            cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id) VALUES (2,1,1)")
+            cur.execute("UPDATE trip_list SET calendar_visible_yn='N' WHERE trip_id=1")
+
+        client = app.test_client()
+
+        def search(params):
+            result = client.get("/api/travel/search?" + params)
+            self.assertEqual(result.status_code, 200)
+            return {(row["kind"], row["id"]): row for row in result.json["items"]}
+
+        country = ("country", 1)
+        city = ("location", 1)
+        self.assertEqual(set(search("location_id=1")), {country, city})
+        self.assertEqual(set(search("location_id=1&kind=location")), {city})
+        self.assertFalse(search("location_id=1&country_id=2"))
+        self.assertEqual(set(search("trip_id=1&status=WANT")), {country})
+        self.assertEqual(search("trip_id=1")[country], search("")[country])
+        self.assertEqual(set(search("trip_id=1,2&country_id=1&country_id=2")), {country, city, ("country", 2)})
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
+        self.assertFalse(search("trip_id=2"))
+        options = client.get("/api/travel/options").json
+        self.assertEqual([row["id"] for row in options["trip"]], [1])
+        self.assertEqual(options["location_visits"], [])
+        self.assertEqual(options["country_visits"], [{"trip_id": 1, "id": 1}])
+
+    def test_calendar_detail_filters(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO trip_list(trip_id,trip_name,is_deleted,calendar_visible_yn) "
+                        "VALUES (3,'Deleted',1,'Y'),(4,'Hidden',0,'N')")
+            cur.execute("UPDATE trip_list SET in_date='2024-06-01', out_date='2024-06-04'")
+            cur.execute("UPDATE trip_list SET calendar_visible_yn='Y' WHERE trip_id IN (1,2)")
+            cur.execute("INSERT INTO country_list(country_id,country_name) VALUES (2,'Other'),(3,'Private')")
+            cur.execute("INSERT INTO location_list(location_id,country_id,location_name) "
+                        "VALUES (2,2,'Other city'),(3,3,'Private city')")
+            for trip, country, day in [(1,1,1),(1,2,2),(2,1,1),(3,3,1),(4,3,1)]:
+                start = date(2024, 6, day)
+                cur.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
+                            "VALUES (%s,%s,%s,%s)", (trip, country, start, date(2024, 6, 3)))
+                cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,location_in,location_out) "
+                            "VALUES (%s,%s,%s,%s,%s)", (trip, country, country, start, start))
+
+        client = app.test_client()
+        options = client.get("/api/travel/options?scope=calendar").json
+        for key in ("trip", "country", "location"):
+            self.assertEqual({r["id"] for r in options[key]}, {1, 2})
+        for key in ("country_visits", "location_visits"):
+            self.assertEqual({r["trip_id"] for r in options[key]}, {1, 2})
+
+        def verify(day, query, count):
+            response = client.get(f"/calendar?month=6&day={day}&{query}")
+            self.assertEqual(response.status_code, 200)
+            self.assertIn(f"6월 {day}일, 여행 기록 {count}개", response.text)
+            self.assertEqual(response.text.count("<article>"), count)
+            self.assertNotIn("Deleted", response.text)
+            self.assertNotIn("Hidden", response.text)
+            return response.text
+
+        verify(4, "", 2)
+        verify(4, "trip_id=1", 1)
+        verify(4, "country_id=1", 0)
+        verify(3, "country_id=1", 2)
+        verify(3, "location_id=1", 0)
+        verify(1, "trip_id=3,4", 0)
+        verify(1, "trip_id=1&trip_id=2&country_id=1,2&location_id=1,2", 2)
+        verify(2, "trip_id=2&country_id=2&location_id=2", 0)
+        verify(2, "country_id=1&location_id=2", 0)
+        html = verify(2, "trip_id=1&country_id=2&location_id=2", 1)
+        self.assertIn("Other city", html)
+        self.assertNotIn("Test country", html)
+        self.assertIn("month=7&amp;trip_id=1&amp;country_id=2&amp;location_id=2", html)
+        self.assertIn("day=3&amp;trip_id=1&amp;country_id=2&amp;location_id=2", html)
+
+    def test_calendar_uses_country_recorded_on_city_visit(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO country_list(country_id,country_name) VALUES (2,'Historic')")
+            cur.execute("UPDATE trip_list SET in_date='2024-01-01',out_date='2024-01-02',"
+                        "calendar_visible_yn='Y' WHERE trip_id=1")
+            cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,location_in,location_out) "
+                        "VALUES (1,2,1,'2024-01-01','2024-01-02')")
+        client = app.test_client()
+        options = client.get("/api/travel/options?scope=calendar").json
+        self.assertEqual([row["id"] for row in options["country"]], [2])
+        self.assertEqual(options["location_visits"], [{"id": 1, "trip_id": 1, "country_id": 2}])
+        url = "/calendar?month=1&day=1&location_id=1&country_id="
+        self.assertIn("Test city", client.get(url + "2").text)
+        self.assertNotIn("Test city", client.get(url + "1").text)
+
     def test_calendar_migration_and_rollback(self):
         migrations = Path(__file__).resolve().parents[1] / "migrations"
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:

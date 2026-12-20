@@ -150,26 +150,31 @@ def calendar_page():
     selected_day = request.args.get("day", type=int) if "day" in request.args else (today.day if month == today.month else 1)
     if selected_day is None or not 1 <= selected_day <= monthrange(2000, month)[1]:
         abort(400)
+    try:
+        filters = detail_filter_ids()
+    except ValueError:
+        abort(400)
+    params = {key: ",".join(map(str, ids)) for key, ids in filters.items() if ids}
     connection = None
     error = None
     trips, countries, locations = [], [], []
     try:
         connection = get_connection()
         with connection.cursor(pymysql.cursors.DictCursor) as cursor:
-            cursor.execute("SELECT trip_id, trip_name, trip_memo, calendar_visible_yn, in_date, out_date FROM trip_list WHERE is_deleted = 0")
+            cursor.execute("SELECT trip_id, trip_name, trip_memo, calendar_visible_yn, in_date, out_date FROM trip_list WHERE is_deleted = 0 AND calendar_visible_yn = 'Y'")
             trips = cursor.fetchall()
             cursor.execute("""
                 SELECT tc.trip_id, tc.country_id, tc.in_date, tc.out_date,
                        COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS name
                 FROM trip_country_list tc JOIN country_list c ON c.country_id = tc.country_id
-                JOIN trip_list t ON t.trip_id = tc.trip_id WHERE t.is_deleted = 0
+                JOIN trip_list t ON t.trip_id = tc.trip_id WHERE t.is_deleted = 0 AND t.calendar_visible_yn = 'Y'
             """)
             countries = cursor.fetchall()
             cursor.execute("""
-                SELECT tl.trip_id, tl.country_id, tl.location_in, tl.location_out,
+                SELECT tl.trip_id, tl.country_id, tl.location_id, tl.location_in, tl.location_out,
                        COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS name
                 FROM trip_location_list tl JOIN location_list l ON l.location_id = tl.location_id
-                JOIN trip_list t ON t.trip_id = tl.trip_id WHERE t.is_deleted = 0
+                JOIN trip_list t ON t.trip_id = tl.trip_id WHERE t.is_deleted = 0 AND t.calendar_visible_yn = 'Y'
             """)
             locations = cursor.fetchall()
     except pymysql.MySQLError:
@@ -179,10 +184,73 @@ def calendar_page():
     finally:
         if connection is not None:
             connection.close()
-    days, incomplete = build_month(trips, countries, locations, month)
-    return render_template("calendar.html", month=month, selected_day=selected_day,
+    days, incomplete = build_month(trips, countries, locations, month, filters)
+    template = "_calendar_results.html" if request.headers.get("X-Calendar-Results") == "1" else "calendar.html"
+    return render_template(template, month=month, selected_day=selected_day, params=params, filters=filters,
                            days=days, entries=days[selected_day], incomplete=incomplete,
                            today=today, error=error), (503 if error else 200)
+
+
+@app.get("/api/travel/options")
+def travel_options():
+    calendar_only = request.args.get("scope") == "calendar"
+    visibility = "AND t.calendar_visible_yn = 'Y'" if calendar_only else ""
+    conn = None
+    try:
+        conn = get_connection()
+        with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            cursor.execute(f"""
+                SELECT trip_id AS id, trip_name AS name, CAST(in_date AS CHAR) AS start_date
+                FROM trip_list t WHERE t.is_deleted = 0 {visibility} ORDER BY in_date DESC, trip_id DESC
+            """)
+            options = {"trip": cursor.fetchall()}
+            for kind in ("country", "location"):
+                parent = ", country_id" if kind == "location" else ""
+                cursor.execute(f"""
+                    SELECT {kind}_id AS id, {kind}_name AS en,
+                           COALESCE(NULLIF({kind}_name_ko, ''), {kind}_name) AS name
+                           {parent}
+                    FROM {kind}_list ORDER BY name, id
+                """)
+                options[kind] = cursor.fetchall()
+                visit_parent = ", v.country_id" if calendar_only and kind == "location" else ""
+                cursor.execute(f"""
+                    SELECT DISTINCT v.trip_id, v.{kind}_id AS id{visit_parent}
+                    FROM trip_{kind}_list v JOIN trip_list t ON t.trip_id = v.trip_id
+                    WHERE t.is_deleted = 0 {visibility}
+                """)
+                options[kind + "_visits"] = cursor.fetchall()
+        if calendar_only:
+            # A city visit can have a recorded country different from its current master.
+            pairs = {(v["trip_id"], v["id"]) for v in options["country_visits"]}
+            pairs.update((v["trip_id"], v["country_id"]) for v in options["location_visits"])
+            options["country_visits"] = [{"trip_id": t, "id": c} for t, c in sorted(pairs)]
+            for kind in ("country", "location"):
+                visited = {v["id"] for v in options[kind + "_visits"]}
+                options[kind] = [item for item in options[kind] if item["id"] in visited]
+        return jsonify(options)
+    except pymysql.MySQLError:
+        app.logger.exception("Travel options read failed")
+        return jsonify(error="상세 필터 목록을 불러오지 못했습니다."), 503
+    finally:
+        if conn is not None:
+            conn.close()
+
+
+def detail_filter_ids():
+    return {key: travel_filter_ids(key) for key in ("trip_id", "country_id", "location_id")}
+
+
+def travel_filter_ids(key):
+    ids = []
+    values = ",".join(request.args.getlist(key))
+    for value in values.split(","):
+        if not value:
+            continue
+        if not value.isascii() or not value.isdecimal() or len(value) > 19 or not int(value):
+            raise ValueError
+        ids.append(int(value))
+    return list(dict.fromkeys(ids))
 
 
 @app.route("/api/travel/search")
@@ -260,6 +328,43 @@ def travel_search():
         where_clauses.append("avg_score <= %s")
         query_params.append(max_score)
 
+    try:
+        filters = detail_filter_ids()
+        trips = filters["trip_id"]
+        countries = filters["country_id"]
+        cities = filters["location_id"]
+    except ValueError:
+        return jsonify(error="상세 필터 ID가 올바르지 않습니다."), 400
+
+    def placeholders(ids):
+        return ", ".join(["%s"] * len(ids))
+
+    if countries:
+        where_clauses.append(f"country_id IN ({placeholders(countries)})")
+        query_params.extend(countries)
+    if cities:
+        marks = placeholders(cities)
+        where_clauses.append(f"""
+            ((kind = 'location' AND id IN ({marks})) OR
+             (kind = 'country' AND id IN (
+                SELECT country_id FROM location_list WHERE location_id IN ({marks})
+             )))
+        """)
+        query_params.extend(cities * 2)
+    if trips:
+        visits = []
+        for destination in ("country", "location"):
+            visits.append(f"""
+                (kind = '{destination}' AND EXISTS (
+                    SELECT 1 FROM trip_{destination}_list v
+                    JOIN trip_list t ON t.trip_id = v.trip_id
+                    WHERE v.{destination}_id = travel_records.id
+                      AND t.is_deleted = 0 AND v.trip_id IN ({placeholders(trips)})
+                ))
+            """)
+            query_params.extend(trips)
+        where_clauses.append("(" + " OR ".join(visits) + ")")
+
     where_sql = ""
     if where_clauses:
         where_sql = "WHERE " + " AND ".join(where_clauses)
@@ -289,7 +394,7 @@ def travel_search():
                     score_count
                 FROM (
                     SELECT
-                        c.country_id AS id,
+                        c.country_id AS id, c.country_id,
                         'country' AS kind,
                         COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS name,
                         c.country_name AS location_name_en,
@@ -310,7 +415,7 @@ def travel_search():
                     UNION ALL
 
                     SELECT
-                        l.location_id AS id,
+                        l.location_id AS id, l.country_id,
                         'location' AS kind,
                         COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS name,
                         l.location_name AS location_name_en,

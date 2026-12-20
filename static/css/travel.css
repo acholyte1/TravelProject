@@ -700,14 +700,6 @@ footer a:hover {
     font-size: 13px;
 }
 
-.empty-state button {
-    border: 0;
-    border-radius: 999px;
-    padding: 10px 16px;
-    background: var(--ink);
-    color: white;
-    font-size: 12px;
-}
 
 .flask-structure {
     display: grid;

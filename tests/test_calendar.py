@@ -60,6 +60,35 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(days[2][0]['countries'][0]['name'],'한국')
         self.assertFalse(days[2][0]['locations'])
 
+    def test_calendar_filters_on_real_dates(self):
+        first, last = date(2024, 2, 28), date(2024, 3, 1)
+        trips = [trip(first, last), trip(first, last, 2)]
+        countries = [dict(trip_id=1, country_id=i, in_date=first, out_date=last) for i in (1, 2)]
+        cities = [dict(trip_id=1, country_id=i, location_id=i, location_in=first,
+                       location_out=first) for i in (1, 2)]
+        filters = {"location_id": [2]}
+        days, _ = build_month(trips, countries, cities, 2, filters)
+        self.assertEqual(len(days[28]), 1)
+        self.assertEqual(days[28][0]["countries"], countries[1:])
+        self.assertEqual(days[28][0]["locations"], cities[1:])
+        self.assertFalse(days[29])
+        filters["country_id"] = [1]
+        self.assertFalse(build_month(trips, countries, cities, 2, filters)[0][28])
+
+    def test_panel_state_is_independent_of_calendar_filters(self):
+        from unittest.mock import MagicMock
+        client = app.test_client()
+        with patch("app.get_connection", return_value=MagicMock()):
+            for query, expanded in [("", False), ("&trip_id=1", False),
+                                    ("&filters_open=1", True), ("&filters_open=0", False)]:
+                with self.subTest(query=query):
+                    html = client.get("/calendar?month=1&day=2" + query).text
+                    self.assertEqual('id="panel" hidden' in html, not expanded)
+                    self.assertIn(f'aria-controls="panel" aria-expanded="{str(expanded).lower()}"', html)
+                    self.assertIn('<span id="arrow">' + ("▴" if expanded else "▾") + '</span>', html)
+                    if expanded:
+                        self.assertIn("이날은 아직 등록된 여행이 없습니다.", html)
+
     def test_route_and_validation(self):
         from unittest.mock import MagicMock
         connection=MagicMock()
@@ -70,7 +99,7 @@ class CalendarTests(unittest.TestCase):
         self.assertEqual(response.status_code,200)
         self.assertIn('여행 &lt;test&gt;',response.text)
         connection.close.assert_called_once()
-        for query in ['month=0','month=13','month=x','month=2&day=30','month=1&day=x']:
+        for query in ['month=0','month=13','month=x','month=2&day=30','month=1&day=x','trip_id=0','location_id=x','country_id=1,-2']:
             self.assertEqual(app.test_client().get('/calendar?'+query).status_code,400)
 
     def test_database_error_is_not_empty_calendar(self):

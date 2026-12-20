@@ -42,6 +42,12 @@ class TravelSearchRoutesTest(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    def test_reject_invalid_detail_filters(self):
+        for query in ("trip_id=1,x", "country_id=-1", "location_id=0"):
+            with self.subTest(query=query), patch("app.get_connection") as connect:
+                self.assertEqual(self.client.get("/api/travel/search?" + query).status_code, 400)
+                connect.assert_not_called()
+
     def test_travel_page_loads(self):
         response = self.client.get("/travel")
 
