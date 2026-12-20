@@ -6,6 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,19 +82,32 @@ class VisitCountViewsTest(unittest.TestCase):
                                 check=True, timeout=30)
         return [line.split("\t") for line in result.stdout.splitlines()]
 
-    def read_counts(self, entity):
+    def read_counts(self, entity, step):
         # The Windows CLI occasionally exits 0 with no stdout. Only repeat the
         # read when the independent completion marker is also missing.
         query = (f"SELECT {entity}_id, actual_visit_count, visit_count "
                  f"FROM {entity}_visit_count_view ORDER BY 1; SELECT 'counts_complete';")
         rows = self.sql(query)
         if not rows:
-            print(f"Missing mysql output for {entity} counts, repeating SELECT", file=sys.stderr)
+            self.count_retries += 1
+            print(f"mysql counts: step={step}, entity={entity}, empty stdout, retry=1/1", file=sys.stderr)
             rows = self.sql(query)
         self.assertEqual(rows[-1:], [["counts_complete"]], "Incomplete mysql client output")
         return rows[:-1]
 
+    def assert_counts(self, entity, step, counts, unlimited):
+        rows = self.read_counts(entity, step)
+        self.assertEqual(rows, [
+            [str(i), str(n), "NULL" if unlimited and i == 1 else str(n)]
+            for i, n in enumerate(counts, 1)
+        ])
+
+    def report_count_retries(self):
+        print(f"mysql counts: total retries={self.count_retries}", file=sys.stderr)
+
     def test_live_counts(self):
+        self.count_retries = 0
+        self.addCleanup(self.report_count_retries)
         migration = ROOT / "migrations/013_visit_count_views.sql"
         readiness = (ROOT / "scripts/check_migration_readiness.sql").read_text(encoding="utf-8")
         check = readiness.split("-- B-5.")[1].split("\n", 1)[1].split("-- C.")[0]
@@ -105,11 +119,7 @@ class VisitCountViewsTest(unittest.TestCase):
         def verify(step, counts, unlimited=False):
             for entity in ("country", "location"):
                 with self.subTest(step=step, entity=entity):
-                    rows = self.read_counts(entity)
-                    self.assertEqual(rows, [
-                        [str(i), str(n), "NULL" if unlimited and i == 1 else str(n)]
-                        for i, n in enumerate(counts, 1)
-                    ])
+                    self.assert_counts(entity, step, counts, unlimited)
 
         self.sql("""
             INSERT INTO country_list (country_id, country_name) VALUES (1,'A'),(2,'B');
@@ -187,6 +197,36 @@ class VisitCountViewsTest(unittest.TestCase):
             self.sql(rollback)
             self.check_rollback_views(f"rollback {attempt}")
         self.assertEqual(self.sql(masters), before)
+
+
+class CountOutputTest(unittest.TestCase):
+    def test_retry_only_completely_missing_stdout(self):
+        rows = [["1", "1", "NULL"], ["2", "1", "1"]]
+        complete = rows + [["counts_complete"]]
+        for first, second, calls, valid in [
+            (complete, None, 1, True),
+            ([], complete, 2, True),
+            ([], [], 2, False),
+            ([], rows, 2, False),
+            (rows, complete, 1, False),
+            (complete[1:], complete, 1, False),
+            (complete[-1:], complete, 1, False),
+            ([["1", "2", "NULL"], *complete[1:]], complete, 1, False),
+        ]:
+            with self.subTest(first=first, second=second):
+                case = VisitCountViewsTest("test_live_counts")
+                case.count_retries = 0
+                case.sql = Mock(side_effect=[first, second])
+                with patch("sys.stderr") as diagnostics:
+                    if valid:
+                        case.assert_counts("country", "unlimited", (1, 1), True)
+                    else:
+                        with self.assertRaises(AssertionError):
+                            case.assert_counts("country", "unlimited", (1, 1), True)
+                    case.report_count_retries()
+                self.assertEqual(case.sql.call_count, calls)
+                self.assertEqual(case.count_retries, calls - 1)
+                diagnostics.write.assert_any_call(f"mysql counts: total retries={calls - 1}")
 
 
 if __name__ == "__main__":

@@ -137,6 +137,13 @@ def travel():
     return render_template("travel.html")
 
 
+@app.after_request
+def vary_calendar_results(response):
+    if request.endpoint == "calendar_page":
+        response.vary.add("X-Calendar-Results")
+    return response
+
+
 @app.route("/calendar")
 def calendar_page():
     from calendar import monthrange

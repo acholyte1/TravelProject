@@ -89,6 +89,23 @@ class CalendarTests(unittest.TestCase):
                     if expanded:
                         self.assertIn("이날은 아직 등록된 여행이 없습니다.", html)
 
+    def test_calendar_vary_full_and_partial(self):
+        from unittest.mock import MagicMock
+        with patch("app.get_connection", return_value=MagicMock()):
+            for partial in (False, True):
+                headers = {"X-Calendar-Results": "1"} if partial else {}
+                response = app.test_client().get("/calendar", headers=headers)
+                self.assertEqual(response.status_code, 200)
+                self.assertIn("X-Calendar-Results", response.vary)
+                self.assertEqual('id="calendar-results"' in response.text, not partial)
+
+    def test_calendar_vary_merges_existing_values(self):
+        with app.test_request_context("/calendar"):
+            response = app.response_class(headers={"Vary": "Accept-Encoding, Origin"})
+            app.process_response(response)
+            self.assertEqual(set(response.vary), {"Accept-Encoding", "Origin", "X-Calendar-Results"})
+        self.assertNotIn("X-Calendar-Results", app.test_client().get("/travel").vary)
+
     def test_route_and_validation(self):
         from unittest.mock import MagicMock
         connection=MagicMock()
@@ -107,6 +124,7 @@ class CalendarTests(unittest.TestCase):
         with patch('app.get_connection',side_effect=pymysql.OperationalError('unavailable')):
             response=app.test_client().get('/calendar')
         self.assertEqual(response.status_code,503)
+        self.assertIn("X-Calendar-Results", response.vary)
         self.assertIn('불러오지 못했습니다',response.text)
 
 if __name__=='__main__':

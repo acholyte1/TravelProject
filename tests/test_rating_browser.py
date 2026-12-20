@@ -16,6 +16,23 @@ import test_visit_mysql as mysql
 @unittest.skipUnless(os.getenv("TRAVEL_TEST_EDGE") == os.getenv("TRAVEL_TEST_MYSQL") == "1",
                      "opt-in Edge and MySQL test")
 class RatingBrowserTest(unittest.TestCase):
+    def test_admin_button_styles_in_edge(self):
+        fixture = mysql.VisitMySQLTest()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        with fixture.connect(fixture.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("UPDATE trip_list SET in_date='2026-01-01',out_date='2026-01-03' WHERE trip_id=1")
+            cur.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
+                        "VALUES (1,1,'2026-01-01','2026-01-03')")
+        server = make_server("127.0.0.1", 0, mysql.app)
+        self.addCleanup(server.server_close)
+        thread = Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        subprocess.run(["node", str(Path(__file__).with_name("admin-buttons-edge.cjs")),
+                        f"http://127.0.0.1:{server.server_port}"], check=True, timeout=180)
+
     def test_rating_in_edge(self):
         fixture = mysql.VisitMySQLTest()
         self.addCleanup(fixture.doCleanups)
