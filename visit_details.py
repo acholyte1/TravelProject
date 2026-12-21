@@ -79,6 +79,8 @@ def parse_details(form, existing, start, end):
             title = ""
         if not isinstance(title, str) or len(title.strip()) > 150 or re.search(r"[\ud800-\udfff]", title):
             raise ValueError("링크 제목은 150자 이내로 입력해 주세요.")
+        if "\x00" in title:
+            raise ValueError("링크 제목에 NULL 문자(U+0000)를 사용할 수 없습니다.")
         row["title"] = title.strip() or None
         if not isinstance(row.get("url"), str) or not valid_url(row["url"].strip()):
             raise ValueError("유효한 HTTP 또는 HTTPS 주소를 2,048자 이내로 입력해 주세요.")

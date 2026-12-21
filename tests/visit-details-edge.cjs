@@ -154,6 +154,76 @@ const { chromium } = require('playwright');
         await click('닫기');
         await open();
         assert.match(await dialog.innerText(), /등록된 메모가 없습니다/);
+        await click('닫기');
+
+        async function dismiss(name) {
+            const prompt = page.waitForEvent('dialog').then(async d => {
+                const message = d.message();
+                await d.dismiss();
+                return message;
+            });
+            const [message] = await Promise.all([prompt, click(name)]);
+            return message;
+        }
+
+        await page.locator('.td-city[data-key="5"]').click();
+        assert.doesNotMatch(await dismiss('삭제'), /평가|메모|링크/);
+        await click('도시 수정');
+        const note = dialog.locator('textarea');
+        await note.fill('임시 메모');
+        await city.selectOption('4');
+        const draft = await dismiss('저장');
+        assert.match(draft, /저장하지 않은 입력/);
+        assert.doesNotMatch(draft, /기존 평가|메모|외부 링크/);
+        await city.selectOption('5');
+        assert.equal(await note.inputValue(), '임시 메모');
+        await note.fill('');
+        await click('링크 추가');
+        await address.fill('https://example.org/draft');
+        await city.selectOption('4');
+        assert.match(await dismiss('저장'), /저장하지 않은 입력/);
+        await city.selectOption('5');
+        assert.equal(await address.inputValue(), 'https://example.org/draft');
+
+        await start.fill('2022-01-01');
+        await end.fill('2025-12-31');
+        const year = dialog.locator('[data-year]');
+        const day = days.first();
+        await year.selectOption('2024');
+        await day.selectOption('2024-02-29');
+        await save();
+        async function editFifth(expected) {
+            await page.locator('.td-city[data-key="5"]').click();
+            assert.equal(await dialog.locator('h4').innerText(), expected);
+            const deletion = await dismiss('삭제');
+            assert.match(deletion, /외부 링크/);
+            assert.doesNotMatch(deletion, /평가|메모/);
+            await click('도시 수정');
+            await first.locator('.td-fold').click();
+        }
+        await editFifth('2024-02-29');
+        await year.selectOption('2023');
+        assert.equal(await day.inputValue(), '2024-02-29');
+        assert.equal(await dialog.locator('[data-reset]').innerText(), '');
+        await year.selectOption('2024');
+        assert.equal(await day.inputValue(), '2024-02-29');
+        await year.selectOption('2025');
+        await save();
+        await editFifth('2024-02-29');
+        await year.selectOption('2025');
+        await day.selectOption('2025-03-01');
+        await city.selectOption('4');
+        const combined = await dismiss('저장');
+        assert.match(combined, /외부 링크/);
+        assert.match(combined, /저장하지 않은 입력/);
+        await city.selectOption('5');
+        assert.equal(await day.inputValue(), '2025-03-01');
+        await save();
+        await editFifth('2025-03-01');
+        await year.selectOption('2022');
+        await day.selectOption('');
+        await save();
+        await editFifth('날짜 미지정');
     } finally {
         await browser.close();
     }

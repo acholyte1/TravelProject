@@ -150,6 +150,50 @@ class VisitMySQLTest(unittest.TestCase):
             cur.execute("SELECT trip_location_id FROM trip_location_url")
             self.assertEqual(cur.fetchall(), ((2,),))
 
+    def test_city_change_warnings_and_title_validation(self):
+        self.seed_order()
+        client = app.test_client()
+        path = "/trips/1/countries/1/locations"
+
+        def version():
+            return re.search(r'data-key="1" data-value="1" data-score="\d*"\s+data-version="(\w+)"',
+                             client.get("/trips/1").text)[1]
+
+        def save(target=1, **fields):
+            data = dict(action="edit", trip_location_id=1, location_id=target, visit_version=version(),
+                        location_in="2026-01-01", location_out="2026-01-01")
+            return client.post(path, headers={"X-Trip-Detail": "1"}, data=data | fields)
+
+        def warning(expected, draft=False):
+            result = save(2, discard_draft="1" if draft else "0")
+            self.assertEqual(result.status_code, 409)
+            for label in ("기존 평가(8점)", "메모", "외부 링크", "저장하지 않은 입력"):
+                self.assertEqual(label in result.json["message"], label in expected, label)
+            return result.json["confirm_change"]
+
+        warning(["기존 평가(8점)"])
+        with self.connect(self.schema, autocommit=True) as db, db.cursor() as cur:
+            cur.execute("DELETE FROM trip_location_score WHERE trip_location_id=1")
+        warning(["저장하지 않은 입력"], draft=True)
+        self.assertEqual(save(memo="original").status_code, 200)
+        warning(["메모"])
+        item = dict(title="original", url="https://example.org", visit_date="2026-01-01")
+        self.assertEqual(save(memo="", urls=json.dumps([item])).status_code, 200)
+        token = warning(["외부 링크"])
+        warning(["외부 링크", "저장하지 않은 입력"], draft=True)
+        self.assertEqual(save(2, discard_draft="1", confirmed_change=token).status_code, 409)
+        with self.connect(self.schema) as db, db.cursor() as cur:
+            cur.execute("SELECT trip_location_url_id FROM trip_location_url WHERE trip_location_id=1")
+            item["id"] = cur.fetchone()[0]
+        before = version()
+        for title in ("\x00", "a\x00b", "end\x00"):
+            result = save(memo="lost", urls=json.dumps([dict(item, title=title)]))
+            self.assertEqual(result.status_code, 422)
+            self.assertIn("U+0000", result.json["error"])
+            self.assertEqual(version(), before)
+        self.assertEqual(save(2, discard_draft="1", confirmed_change=warning(
+            ["외부 링크", "저장하지 않은 입력"], draft=True)).status_code, 200)
+
     def test_link_dates(self):
         self.seed_country_visits()
         self.seed_visit("city", 1, "2026-04-06", "2026-04-09")

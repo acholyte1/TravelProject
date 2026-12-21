@@ -1544,19 +1544,31 @@ def visit_conflict(conn):
 
 
 def confirm_city_change(conn, visit, target, trip_id):
-    token = digest([visit["version"], visit["score"], target])
+    discard = request.form.get("discard_draft") == "1"
+    token = digest([visit["version"], visit["score"], target, discard])
     if "confirmed_change" in request.form:
         if request.form.getlist("confirmed_change") == [token]:
             return None
         return visit_conflict(conn)
-    if not visit["memo"] and not visit["urls"]:
+    if not discard and not visit["memo"] and not visit["urls"]:
         if "visit_version" not in request.form:
             return confirm_score_removal(conn, visit, target, "도시", trip_id)
         if not visit["score"]:
             return None
     conn.rollback()
-    score = f"기존 평가({visit['score']}점), " if visit["score"] else ""
-    message = f"방문 도시를 변경하면 {score}메모와 외부 링크가 삭제되며 복구할 수 없습니다. 변경하시겠습니까?"
+    deleted = []
+    if visit["score"]:
+        deleted.append(f"기존 평가({visit['score']}점)")
+    if visit["memo"]:
+        deleted.append("메모")
+    if visit["urls"]:
+        deleted.append("외부 링크")
+    warnings = []
+    if deleted:
+        warnings.append(f"{', '.join(deleted)} 항목을 삭제하면 복구할 수 없습니다.")
+    if discard:
+        warnings.append("저장하지 않은 입력 내용도 폐기됩니다." if deleted else "저장하지 않은 입력 내용이 폐기됩니다.")
+    message = "\n".join([*warnings, "방문 도시를 변경하시겠습니까?"])
     if detail_submission():
         return jsonify(confirm_change=token, message=message), 409
     return render_template("trips/confirm_score.html", message=message, change=token,

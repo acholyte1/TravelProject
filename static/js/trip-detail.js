@@ -183,8 +183,11 @@
         remove.textContent = '삭제';
         remove.onclick = () => {
             const period = (data.start || '미입력') + ' – ' + (data.end || '미입력');
-            let warning = data.score ? ' 기존 평가(' + data.score + '점)도 함께 삭제됩니다.' : '';
-            if (data.memo || JSON.parse(data.urls || '[]').length) warning += ' 메모와 외부 링크도 삭제됩니다.';
+            const deleted = [];
+            if (data.score) deleted.push('기존 평가(' + data.score + '점)');
+            if (data.memo) deleted.push('메모');
+            if (JSON.parse(data.urls || '[]').length) deleted.push('외부 링크');
+            const warning = deleted.length ? ' ' + deleted.join(', ') + ' 항목도 함께 삭제됩니다.' : '';
             if (!window.confirm(label + ' (' + period + ') 방문 기록을 삭제하시겠습니까?' + warning + ' 삭제 후 복구할 수 없습니다.')) return;
             const body = new FormData();
             if (data.score) body.set('confirmed_score', data.score);
@@ -273,19 +276,22 @@
                     years.setAttribute('aria-label', '방문 연도');
                     for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) years.add(new Option(y, y));
                     const selected = wanted >= from && wanted <= to ? wanted.slice(0, 4) : from.slice(0, 4);
-                    years.value = row.dataset.year || selected;
+                    years.value = row.dataset.browseYear || selected;
                     if (!years.value) years.value = selected;
                     const y = years.value;
                     if (y !== from.slice(0, 4)) first = y + '-01-01';
                     if (y !== to.slice(0, 4)) last = y + '-12-31';
                     years.onchange = () => {
-                        row.dataset.year = years.value;
-                        row.dataset.wanted = '';
+                        row.dataset.browseYear = years.value;
                         updateDates(row);
-                        refresh();
+                        row.querySelector('[data-year]').focus();
                     };
                     picker.parentElement.before(years);
-                } else delete row.dataset.year;
+                    // Browsing another year must leave the selected day available for submission.
+                    if (wanted >= from && wanted <= to && wanted.slice(0, 4) !== y) {
+                        picker.add(new Option(wanted + ' (현재 선택)', wanted));
+                    }
+                } else delete row.dataset.browseYear;
                 for (let t = Date.parse(first); t <= Date.parse(last); t += 86400000) {
                     const day = new Date(t).toISOString().slice(0, 10);
                     picker.add(new Option(day, day));
@@ -340,6 +346,7 @@
             updateDates(row);
             row.querySelector('[data-date]').onchange = event => {
                 row.dataset.wanted = event.target.value;
+                if (row.dataset.browseYear) updateDates(row);
                 refresh();
                 event.target.focus();
             };
@@ -358,7 +365,7 @@
             return row;
         }
         start.oninput = end.oninput = () => {
-            rows().forEach(row => { delete row.dataset.year; updateDates(row); });
+            rows().forEach(row => { delete row.dataset.browseYear; updateDates(row); });
             refresh();
         };
         JSON.parse(data.urls || '[]').forEach(add);
@@ -368,14 +375,25 @@
             refresh();
             row.querySelector('[data-title]').focus();
         };
-        form.onformdata = event => {
-            if (!notes.disabled) event.formData.set('urls', JSON.stringify(rows().map(row => ({
+        function serializeLinks() {
+            return JSON.stringify(rows().map(row => ({
                 id: row.dataset.id ? Number(row.dataset.id) : null,
                 visit_date: date(row) || null,
                 title: row.querySelector('[data-title]').value,
                 url: row.querySelector('[data-url-input]').value,
                 platform: row.querySelector('[data-platform]').value
-            }))));
+            })));
+        }
+        const initialMemo = form.elements.memo.value;
+        const initialLinks = serializeLinks();
+        form.onformdata = event => {
+            const links = serializeLinks();
+            if (!notes.disabled) {
+                event.formData.set('urls', links);
+            } else if (form.elements.memo.value !== initialMemo || links !== initialLinks) {
+                // Send only a flag so the server can combine both warnings in one confirmation.
+                event.formData.set('discard_draft', '1');
+            }
         };
     }
 
