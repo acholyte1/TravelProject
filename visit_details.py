@@ -32,6 +32,8 @@ def parse_details(form, existing):
     if any(len(form.getlist(field)) > 1 for field in ("memo", "urls")):
         raise ValueError("메모와 링크 목록은 한 번만 전달해 주세요.")
     memo = form.get("memo", "").replace("\r\n", "\n").replace("\r", "\n").strip() or None
+    if memo and "\x00" in memo:
+        raise ValueError("메모에 NULL 문자(U+0000)를 사용할 수 없습니다.")
     if memo and len(memo.encode()) > 65535:
         raise ValueError("메모는 UTF-8 기준 65,535바이트 이내로 입력해 주세요.")
     if "urls" not in form:

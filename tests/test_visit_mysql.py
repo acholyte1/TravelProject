@@ -94,6 +94,12 @@ class VisitMySQLTest(unittest.TestCase):
                 kind="location", visit_id=1, confirmed_score=8, visit_version=token))
 
         first = version()
+        for value in ("\x00", "앞\x00뒤", "끝\x00"):
+            with self.subTest(memo=value):
+                rejected = save(visit_version=first, memo=value)
+                self.assertEqual(rejected.status_code, 422)
+                self.assertIn("U+0000", rejected.json["error"])
+                self.assertEqual(version(), first)
         links = [{"url": "https://example.org", "title": "  후기  "},
                  {"url": "http://example.com/path", "platform": "blog"}]
         self.assertEqual(save(visit_version=first, memo="  a\\nb  ", urls=json.dumps(links)).status_code, 200)

@@ -363,8 +363,13 @@
         const operation = deleting ? '삭제' : '저장';
         saving = true;
         alert.hidden = true;
-        const buttons = dialog.querySelectorAll('button:enabled');
-        buttons.forEach(button => { button.disabled = true; });
+        // Snapshot only enabled controls, preserving fieldset and link ordering restrictions.
+        const controls = dialog.querySelectorAll('button:enabled, select:enabled, input:enabled, textarea:enabled');
+        controls.forEach(control => { control.disabled = true; });
+        function unlock() {
+            controls.forEach(control => { control.disabled = false; });
+            saving = false;
+        }
         try {
             const response = await fetch(url, {
                 method: 'POST', body, headers: {'X-Trip-Detail': '1'}
@@ -380,8 +385,7 @@
                 return;
             }
             if (!deleting && response.status === 409 && (result?.confirm_score || result?.confirm_change)) {
-                saving = false;
-                buttons.forEach(button => { button.disabled = false; });
+                unlock();
                 if (window.confirm(result.message)) {
                     if (result.confirm_change) body.set('confirmed_change', result.confirm_change);
                     else body.set('confirmed_score', result.confirm_score);
@@ -401,8 +405,7 @@
         } catch {
             alert.textContent = operation + ' 결과를 확인하지 못했습니다. 새로고침 후 기록을 확인해 주세요.';
         }
-        saving = false;
-        buttons.forEach(button => { button.disabled = false; });
+        unlock();
         alert.hidden = false;
         alert.focus();
     }

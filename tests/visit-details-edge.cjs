@@ -24,6 +24,33 @@ const { chromium } = require('playwright');
         await dialog.locator('[data-url-input]').last().fill('https://example.com');
         await dialog.locator('[data-title]').last().fill('<b>후기</b>');
         await dialog.locator('[data-up]').last().click();
+        const controls = dialog.locator('button, select, input, textarea');
+        const states = () => controls.evaluateAll(items => items.map(item => item.matches(':disabled')));
+        const initial = await states();
+        // Hold a real validation response until all controls have been checked.
+        const address = dialog.locator('[data-url-input]').first();
+        await address.fill('ftp://example.com');
+        let release;
+        const hold = new Promise(resolve => { release = resolve; });
+        let received;
+        const ready = new Promise(resolve => { received = resolve; });
+        await page.route('**/countries/1/locations', async route => {
+            const response = await route.fetch();
+            received(response.status());
+            await hold;
+            await route.fulfill({response});
+        }, {times: 1});
+        await click('저장');
+        try {
+            assert.equal(await ready, 422);
+            assert.deepEqual(await states(), initial.map(() => true));
+        } finally {
+            release();
+        }
+        await dialog.locator('[role=alert]').waitFor({state: 'visible'});
+        assert.deepEqual(await states(), initial);
+        assert.equal(await address.inputValue(), 'ftp://example.com');
+        await address.fill('https://example.com');
         await save();
         await open();
         assert.equal(await dialog.locator('.td-notes p').textContent(), memo);
@@ -44,8 +71,14 @@ const { chromium } = require('playwright');
             });
             await Promise.all([prompt, accept ? save() : click('저장')]);
         }
+        const changed = await states();
         await confirm(false);
+        assert.deepEqual(await states(), changed);
+        assert(await dialog.locator('textarea').isDisabled());
+        assert(await address.isDisabled());
         await city.selectOption('1');
+        assert(await dialog.locator('textarea').isEnabled());
+        assert(await address.isEnabled());
         assert.equal(await dialog.locator('textarea').inputValue(), memo);
         assert.equal(await dialog.locator('[data-platform]').last().inputValue(), 'map');
         await save();
