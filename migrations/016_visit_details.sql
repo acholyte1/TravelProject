@@ -3,6 +3,7 @@ ALTER TABLE trip_location_list ADD COLUMN memo TEXT NULL;
 CREATE TABLE trip_location_url (
     trip_location_url_id INT NOT NULL AUTO_INCREMENT,
     trip_location_id INT NOT NULL,
+    visit_date DATE NULL,
     title VARCHAR(150) NULL,
     url VARCHAR(2048) NOT NULL,
     platform VARCHAR(32) NOT NULL DEFAULT 'other',

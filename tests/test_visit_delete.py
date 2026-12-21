@@ -60,7 +60,7 @@ class VisitDeletionTest(unittest.TestCase):
             ALTER TABLE trip_location_list ADD COLUMN sort_order INTEGER;
             ALTER TABLE trip_location_list ADD COLUMN memo TEXT;
             CREATE TABLE trip_location_url(trip_location_url_id PRIMARY KEY, trip_location_id,
-                title, url, platform, sort_order, created_at, updated_at);
+                title, url, platform, visit_date, sort_order, created_at, updated_at);
         """)
         connection = patch("app.get_connection", return_value=db)
         connection.start()

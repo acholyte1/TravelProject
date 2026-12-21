@@ -162,11 +162,3 @@ html:has(#record-dialog[open]) { overflow: hidden; }
     accent-color: var(--green);
     cursor: pointer;
 }
-
-.td-notes { min-width: 0; margin: 16px 0; padding: 0; border: 0; overflow-wrap: anywhere; }
-.td-notes h3 { margin: 16px 0 6px; font-size: 1rem; }
-.td-notes p { white-space: pre-wrap; margin: 0; }
-.td-notes ul { padding-left: 20px; margin: 0; }
-.td-notes textarea { resize: vertical; }
-.td-link { min-width: 0; margin: 8px 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
-.td-link .record-dialog-actions { flex-wrap: wrap; }

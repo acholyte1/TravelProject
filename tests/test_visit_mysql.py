@@ -150,6 +150,66 @@ class VisitMySQLTest(unittest.TestCase):
             cur.execute("SELECT trip_location_id FROM trip_location_url")
             self.assertEqual(cur.fetchall(), ((2,),))
 
+    def test_link_dates(self):
+        self.seed_country_visits()
+        self.seed_visit("city", 1, "2026-04-06", "2026-04-09")
+        client = app.test_client()
+        path = "/trips/1/countries/1/locations"
+        start, end = "2026-04-06", "2026-04-09"
+
+        def version():
+            return re.search(r'data-version="(\w+)" data-memo', client.get("/trips/1").text)[1]
+
+        def save(a=start, b=end, **changes):
+            data = dict(action="edit", location_id=1, trip_location_id=1, location_in=a, location_out=b)
+            return client.post(path, data=data | changes, headers={"X-Trip-Detail": "1"})
+
+        def records():
+            with self.connect(self.schema) as db, db.cursor() as cur:
+                cur.execute("SELECT trip_location_url_id, title, url, platform, created_at, visit_date "
+                            "FROM trip_location_url ORDER BY trip_location_url_id")
+                return cur.fetchall()
+
+        items = [dict(title=str(i), url=f"https://example.org/{i}", platform="map", visit_date=day)
+                 for i, day in enumerate((end, start, None, start, "2026-04-07"))]
+        token = version()
+        for day in ("2026-04-05", "2026-04-10", "2026-02-30", "20260406", 1, []):
+            with self.subTest(day=day):
+                self.assertEqual(save(visit_version=token, urls=json.dumps([dict(items[0], visit_date=day)])).status_code, 422)
+        for a, b in (("", end), (start, "")):
+            self.assertEqual(save(a, b, visit_version=token, urls=json.dumps(items)).status_code, 422)
+        self.assertEqual(save(visit_version=token, urls=json.dumps(items)).status_code, 200)
+        before = records()
+        token = version()
+        for item, record in zip(items, before):
+            item["id"] = record[0]
+            del item["visit_date"]
+        self.assertEqual(save(visit_version=token, urls=json.dumps(items)).status_code, 200)
+        self.assertEqual(records(), before)
+        with self.connect(self.schema, autocommit=True) as db, db.cursor() as cur:
+            cur.execute("UPDATE trip_location_url SET visit_date='2026-04-08', updated_at=updated_at WHERE title='4'")
+        self.assertEqual(save(visit_version=token, memo="stale").status_code, 409)
+        old = records()
+        failed = self.connect(self.schema)
+        def fail(sql):
+            if sql.startswith("UPDATE trip_location_url"):
+                raise pymysql.OperationalError(1213, "rollback")
+        self.watch_sql(failed, after=fail)
+        self.request_context.observer = failed
+        self.assertEqual(save(start, start).status_code, 422)
+        self.assertEqual(records(), old)
+        self.assertEqual(self.visit_period("city", 1), (date.fromisoformat(start), date.fromisoformat(end)))
+        self.assertEqual(save(start, start).status_code, 200)
+        self.assertEqual([r[-1] for r in records()], [None, date.fromisoformat(start), None, date.fromisoformat(start), None])
+        self.assertEqual(save("", start).status_code, 200)
+        self.assertTrue(all(r[-1] is None for r in records()))
+        items[0]["visit_date"] = start
+        self.assertEqual(save(start, start, visit_version=version(), urls=json.dumps(items)).status_code, 200)
+        self.assertEqual(records()[0][-1], date.fromisoformat(start))
+        self.assertEqual(save(start, "").status_code, 200)
+        self.assertTrue(all(r[-1] is None for r in records()))
+        self.assertEqual([r[:-1] for r in records()], [r[:-1] for r in before])
+
     def test_visit_details_race_and_rollback(self):
         self.seed_country_visits()
         self.seed_visit("city", 1, None, None)
@@ -199,6 +259,8 @@ class VisitMySQLTest(unittest.TestCase):
                 self.assertEqual(bool(cur.fetchone()), folder == ".")
                 cur.execute("SHOW COLUMNS FROM trip_location_list LIKE 'memo'")
                 self.assertEqual(bool(cur.fetchone()), folder == ".")
+            cur.execute("SHOW COLUMNS FROM trip_location_url LIKE 'visit_date'")
+            self.assertEqual(cur.fetchone()[1:3], ("date", "YES"))
             cur.execute("SELECT trip_location_id,memo FROM trip_location_list")
             self.assertEqual(cur.fetchall(), ((10, None),))
 

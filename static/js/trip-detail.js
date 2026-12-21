@@ -197,65 +197,181 @@
         return row;
     }
 
+    const platformNames = {blog: '블로그', instagram: '인스타그램', youtube: '유튜브', map: '지도', other: '기타'};
+    const undated = '날짜 미지정';
+
+    function platformLabel(element, platform) {
+        element.dataset.kind = platform;
+        element.textContent = platformNames[platform] || '기타';
+    }
+
     function visitNotes(data) {
-        const section = document.createElement('section');
-        section.className = 'td-notes';
-        const memo = document.createElement('p');
-        memo.textContent = data.memo || '등록된 메모가 없습니다.';
-        const list = document.createElement('ul');
+        const notes = document.createElement('div');
+        notes.className = 'td-notes td-scroll';
+        function add(parent, tag, text, className = '') {
+            const el = document.createElement(tag);
+            el.className = className;
+            if (text) el.textContent = text;
+            parent.append(el);
+            return el;
+        }
+        add(notes, 'h3', '메모');
+        add(notes, 'p', data.memo || '등록된 메모가 없습니다.', data.memo ? '' : 'td-muted');
+        const heading = add(notes, 'h3', '외부 링크', 'td-divider');
+        let group, count = 0;
         for (const item of JSON.parse(data.urls)) {
             let url;
             try { url = new URL(item.url); } catch { continue; }
             if (!['http:', 'https:'].includes(url.protocol)) continue;
-            const link = document.createElement('a');
-            Object.assign(link, {href: url.href, target: '_blank', rel: 'noopener noreferrer',
-                textContent: item.title || url.hostname, title: item.url});
-            const li = document.createElement('li');
-            li.append(link);
-            list.append(li);
+            const day = item.visit_date || undated;
+            if (group !== day) {
+                add(notes, 'h4', day);
+                group = day;
+            }
+            const link = add(notes, 'a', '', 'td-external');
+            Object.assign(link, {href: url.href, target: '_blank', rel: 'noopener noreferrer', title: item.url});
+            platformLabel(add(link, 'span', '', 'td-platform'), item.platform);
+            const name = add(link, 'span');
+            add(name, 'strong', item.title || url.hostname);
+            if (item.title) add(name, 'small', url.hostname, 'td-muted');
+            add(link, 'span', '↗').setAttribute('aria-label', '새 탭에서 열기');
+            count++;
         }
-        const heading = text => Object.assign(document.createElement('h3'), {textContent: text});
-        section.append(heading('메모'), memo, heading('외부 링크'),
-            list.children.length ? list : '등록된 외부 링크가 없습니다.');
-        return section;
+        add(heading, 'span', ' ' + count + '건');
+        if (!count) add(notes, 'p', '등록된 외부 링크가 없습니다.', 'td-muted');
+        return notes;
     }
 
     function setupNotes(form, select, data) {
         const notes = form.querySelector('.td-notes');
         const list = notes.querySelector('[data-links]');
+        const start = form.elements.location_in;
+        const end = form.elements.location_out;
+        const rows = () => [...list.children];
+        const date = row => row.querySelector('[data-date]').value;
+        let serial = 0;
         form.elements.memo.value = data.memo || '';
         select.onchange = () => {
             notes.disabled = Boolean(data.key && select.value !== data.value);
             form.querySelector('[data-change-hint]').hidden = !notes.disabled;
+            refresh();
         };
-        function refresh() {
-            [...list.children].forEach((row, i) => {
-                row.querySelector('legend').textContent = '링크 ' + (i + 1);
-                row.querySelector('[data-up]').disabled = !row.previousElementSibling;
-                row.querySelector('[data-down]').disabled = !row.nextElementSibling;
-            });
+
+        function updateDates(row) {
+            const picker = row.querySelector('[data-date]');
+            const wanted = row.dataset.wanted;
+            const from = start.value, to = end.value;
+            picker.replaceChildren(new Option(undated, ''));
+            const year = row.querySelector('[data-year]');
+            year?.remove();
+            if (from && to && from <= to && to.length === 10 && from.length === 10) {
+                // Split unusually long visits by year to bound the number of daily options.
+                let first = from, last = to;
+                if (+to.slice(0, 4) - +from.slice(0, 4) > 2) {
+                    const years = document.createElement('select');
+                    years.dataset.year = '';
+                    years.setAttribute('aria-label', '방문 연도');
+                    for (let y = +from.slice(0, 4); y <= +to.slice(0, 4); y++) years.add(new Option(y, y));
+                    const selected = wanted >= from && wanted <= to ? wanted.slice(0, 4) : from.slice(0, 4);
+                    years.value = row.dataset.year || selected;
+                    if (!years.value) years.value = selected;
+                    const y = years.value;
+                    if (y !== from.slice(0, 4)) first = y + '-01-01';
+                    if (y !== to.slice(0, 4)) last = y + '-12-31';
+                    years.onchange = () => {
+                        row.dataset.year = years.value;
+                        row.dataset.wanted = '';
+                        updateDates(row);
+                        refresh();
+                    };
+                    picker.parentElement.before(years);
+                } else delete row.dataset.year;
+                for (let t = Date.parse(first); t <= Date.parse(last); t += 86400000) {
+                    const day = new Date(t).toISOString().slice(0, 10);
+                    picker.add(new Option(day, day));
+                }
+            }
+            picker.value = wanted;
+            if (!picker.value) picker.value = '';
         }
+
+        function summarize(row) {
+            const platform = row.querySelector('[data-platform]').value;
+            platformLabel(row.querySelector('.td-platform'), platform);
+            row.querySelector('[data-day]').textContent = date(row) || undated;
+            let host = '';
+            try { host = new URL(row.querySelector('[data-url-input]').value).hostname; } catch {}
+            row.querySelector('strong').textContent = row.querySelector('[data-title]').value.trim() || host || '새 링크';
+        }
+
+        function refresh() {
+            // Stable sort keeps manual moves within a day and places undated links last.
+            const items = rows().sort((a, b) => {
+                const left = date(a), right = date(b);
+                return left && right ? left.localeCompare(right) : right.length - left.length;
+            });
+            items.forEach((row, i) => {
+                if (list.children[i] !== row) list.insertBefore(row, list.children[i]);
+                summarize(row);
+                row.querySelector('[data-up]').disabled = !i || date(items[i - 1]) !== date(row);
+                row.querySelector('[data-down]').disabled = !items[i + 1] || date(items[i + 1]) !== date(row);
+            });
+            notes.querySelector('[data-count]').textContent = items.length + '건';
+            const reset = items.filter(row => row.dataset.wanted && !date(row)).length;
+            form.querySelector('[data-reset]').textContent = !notes.disabled && reset
+                ? '저장 시 방문 기간을 벗어난 링크 ' + reset + '건이 날짜 미지정으로 변경됩니다.' : '';
+        }
+
         function add(item = {}) {
             const row = page.querySelector('#td-link').content.firstElementChild.cloneNode(true);
+            const fold = row.querySelector('.td-fold');
+            const fields = row.querySelector('[data-fields]');
+            fields.id = 'td-fields-' + (++serial);
+            fold.setAttribute('aria-controls', fields.id);
+            function expand(open) {
+                fields.hidden = !open;
+                fold.setAttribute('aria-expanded', String(open));
+            }
+            fold.onclick = () => expand(fields.hidden);
+            row.addEventListener('invalid', () => expand(true), true);
+            expand(!item.id);
             if (item.id) row.dataset.id = item.id;
+            row.dataset.wanted = item.visit_date || '';
+            updateDates(row);
+            row.querySelector('[data-date]').onchange = event => {
+                row.dataset.wanted = event.target.value;
+                refresh();
+                event.target.focus();
+            };
             row.querySelector('[data-title]').value = item.title || '';
             row.querySelector('[data-url-input]').value = item.url || '';
             row.querySelector('[data-platform]').value = item.platform || 'other';
-            row.querySelector('[data-up]').onclick = () => { row.previousElementSibling.before(row); refresh(); };
-            row.querySelector('[data-down]').onclick = () => { row.nextElementSibling.after(row); refresh(); };
-            row.querySelector('[data-remove]').onclick = () => { row.remove(); refresh(); };
+            row.oninput = () => summarize(row);
+            row.querySelector('[data-up]').onclick = () => { row.previousElementSibling.before(row); refresh(); fold.focus(); };
+            row.querySelector('[data-down]').onclick = () => { row.nextElementSibling.after(row); refresh(); fold.focus(); };
+            row.querySelector('[data-remove]').onclick = () => {
+                row.remove();
+                refresh();
+                notes.querySelector('[data-add-link]').focus();
+            };
             list.append(row);
             return row;
         }
+        start.oninput = end.oninput = () => {
+            rows().forEach(row => { delete row.dataset.year; updateDates(row); });
+            refresh();
+        };
         JSON.parse(data.urls || '[]').forEach(add);
         refresh();
         notes.querySelector('[data-add-link]').onclick = () => {
-            add().querySelector('input').focus();
+            const row = add();
             refresh();
+            row.querySelector('[data-title]').focus();
         };
         form.onformdata = event => {
-            if (!notes.disabled) event.formData.set('urls', JSON.stringify([...list.children].map(row => ({
+            if (!notes.disabled) event.formData.set('urls', JSON.stringify(rows().map(row => ({
                 id: row.dataset.id ? Number(row.dataset.id) : null,
+                visit_date: date(row) || null,
                 title: row.querySelector('[data-title]').value,
                 url: row.querySelector('[data-url-input]').value,
                 platform: row.querySelector('[data-platform]').value
@@ -279,7 +395,7 @@
             if (visits.length > 1) {
                 const hint = document.createElement('p');
                 hint.textContent = '같은 국가를 여러 번 방문했습니다. 도착일과 출발일이 모두 한 방문 기간에 속하면 해당 회차에 표시됩니다. 그 외에는 회차 미확정으로 표시됩니다.';
-                form.prepend(hint);
+                form.querySelector('.td-scroll').prepend(hint);
             }
             for (const item of options) {
                 if (String(item.country_id) === data.country) {
@@ -291,7 +407,6 @@
                 form.querySelector('button.admin-button--primary').disabled = true;
             }
         }
-        if (city) setupNotes(form, select, data);
         const fields = {action: data.key ? 'edit' : 'add'};
         if (data.key) {
             if (city) fields.visit_version = data.version;
@@ -310,6 +425,7 @@
             form.elements[city ? 'location_in' : 'in_date'].value = data.start;
             form.elements[city ? 'location_out' : 'out_date'].value = data.end;
         }
+        if (city) setupNotes(form, select, data);
         for (const [name, value] of Object.entries(fields)) {
             const input = document.createElement('input');
             Object.assign(input, {type: 'hidden', name, value});

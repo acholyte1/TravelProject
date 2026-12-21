@@ -76,6 +76,7 @@
                         <input type="hidden" name="visit_version" value="{{ row_form.get('visit_version', trip_location.version) }}">
                         <input type="hidden" name="trip_location_id" value="{{ trip_location.trip_location_id }}">
                         <button class="admin-button admin-button--primary admin-button--compact" type="submit">저장</button>
+                        <small data-days="{{ trip_location.urls|selectattr('visit_date')|map(attribute='visit_date')|join(',') }}" role="status"></small>
                     </form>
                 </td>
             </tr>
@@ -87,4 +88,17 @@
         </tbody>
     </table></div>
 
+<script>
+    document.querySelectorAll('[data-days]').forEach(note => {
+        if (!note.dataset.days) return;
+        const {location_in: start, location_out: end} = note.closest('form').elements;
+        function warn() {
+            const count = note.dataset.days.split(',').filter(day =>
+                !start.value || !end.value || day < start.value || day > end.value).length;
+            note.textContent = count ? '저장 시 링크 ' + count + '건이 날짜 미지정으로 변경됩니다.' : '';
+        }
+        start.oninput = end.oninput = warn;
+        warn();
+    });
+</script>
 {% endblock %}

@@ -141,36 +141,54 @@
         </form>
     </template>
     <template id="td-location">
-        <form method="post">
+        <form method="post" class="td-city-form">
+          <div class="td-scroll">
             <label>도시<select name="location_id" required><option value="">도시를 선택하세요</option></select></label>
-            <label>도착일<input type="date" name="location_in"></label>
-            <label>출발일<input type="date" name="location_out"></label>
+            <div class="td-pair">
+                <label>도착일<input type="date" name="location_in"></label>
+                <label>출발일<input type="date" name="location_out"></label>
+            </div>
             <p data-change-hint hidden>도시를 변경하면 기존 평가·메모·링크가 삭제됩니다. 새 도시의 메모와 링크는 변경 후 등록해 주세요.</p>
             <fieldset class="td-notes">
                 <label>메모<textarea name="memo" rows="4"></textarea></label>
-                <h3>외부 링크</h3>
+                <div class="td-row">
+                    <h3>외부 링크 <span data-count></span></h3>
+                    <button type="button" class="admin-button admin-button--secondary admin-button--compact" data-add-link>링크 추가</button>
+                </div>
                 <div data-links></div>
-                <button type="button" class="admin-button admin-button--secondary" data-add-link>링크 추가</button>
             </fieldset>
-            <button class="admin-button admin-button--primary">저장</button>
+          </div>
+          <div class="td-save">
+              <span role="status" data-reset></span>
+              <button class="admin-button admin-button--primary">저장</button>
+          </div>
         </form>
     </template>
     <template id="td-link">
-        <fieldset class="td-link">
-            <legend></legend>
+        <div class="td-link">
+          <button type="button" class="td-fold" aria-expanded="false">
+              <span data-day></span><span class="td-platform"></span><strong></strong>
+          </button>
+          <div data-fields hidden>
+            <div class="td-pair">
+                <div>
+                    <label>방문 날짜<select data-date></select></label>
+                </div>
+                <label>플랫폼<select data-platform>
+                    <option value="other">기타</option><option value="blog">블로그</option>
+                    <option value="instagram">인스타그램</option><option value="youtube">유튜브</option>
+                    <option value="map">지도</option>
+                </select></label>
+            </div>
             <label>제목 (선택)<input maxlength="150" data-title></label>
             <label>URL<input type="url" maxlength="2048" placeholder="https://" required data-url-input></label>
-            <label>플랫폼<select data-platform>
-                <option value="other">기타</option><option value="blog">블로그</option>
-                <option value="instagram">인스타그램</option><option value="youtube">유튜브</option>
-                <option value="map">지도</option>
-            </select></label>
             <div class="record-dialog-actions">
                 <button class="admin-button admin-button--secondary admin-button--compact" type="button" data-up>↑ 위로</button>
                 <button class="admin-button admin-button--secondary admin-button--compact" type="button" data-down>↓ 아래로</button>
                 <button class="admin-button admin-button--danger admin-button--compact" type="button" data-remove>링크 삭제</button>
             </div>
-        </fieldset>
+          </div>
+        </div>
     </template>
     <script type="application/json" id="td-options">{{ options|tojson }}</script>
 </div>

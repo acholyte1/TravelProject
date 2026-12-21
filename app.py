@@ -1940,7 +1940,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                 existing = original_visit["urls"] if action == "edit" else []
                 write_memo = "memo" in request.form
                 try:
-                    memo, urls = parse_details(request.form, existing)
+                    memo, urls = parse_details(request.form, existing, location_in, location_out)
                 except ValueError as exc:
                     conn.rollback()
                     return (jsonify(error=str(exc)) if detail_submission() else str(exc)), 422

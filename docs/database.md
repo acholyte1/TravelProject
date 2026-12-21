@@ -108,6 +108,7 @@
 | `trip_location_id` | `INT` | 불가 | FK, ON DELETE/UPDATE CASCADE | - |
 | `title` | `VARCHAR(150)` | 가능 | - | `NULL` |
 | `url` | `VARCHAR(2048)` | 불가 | HTTP/HTTPS | - |
+| `visit_date` | `DATE` | 가능 | 실제 여행 날짜 | `NULL` |
 | `platform` | `VARCHAR(32)` | 불가 | blog, instagram, youtube, map, other | other |
 | `sort_order` | `INT` | 불가 | 방문 내 표시 순서 | 0 |
 | `created_at` | `DATETIME` | 불가 | - | CURRENT_TIMESTAMP |
@@ -271,8 +272,12 @@ MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적�
 ## 016 방문 도시 메모와 외부 링크
 
 1. 쓰기를 중지하고 백업과 복원 가능 여부를 확인한다. 015까지 적용한 뒤 [사전 점검 F](../scripts/check_migration_readiness.sql)에서 대상 DB, InnoDB, utf8mb4_0900_ai_ci, signed INT 방문 PK, sort_order 컬럼을 확인한다. memo 컬럼이나 새 테이블·FK 이름이 이미 있으면 중단한다.
-2. [016](../migrations/016_visit_details.sql)을 오류 시 중단 모드로 한 번 실행한다. 기존 방문 수와 ID가 유지되고 메모는 모두 NULL이며 링크 테이블은 비어 있어야 한다. SHOW CREATE TABLE에서 FK의 삭제·갱신 CASCADE와 복합 인덱스 (trip_location_id, sort_order, trip_location_url_id)를 확인하고 앱을 배포한다.
+2. [016](../migrations/016_visit_details.sql)을 오류 시 중단 모드로 한 번 실행한다. 기존 방문 수와 ID가 유지되고 메모는 모두 NULL이며 링크 테이블은 비어 있어야 한다. SHOW CREATE TABLE에서 visit_date DATE NULL, FK의 삭제·갱신 CASCADE와 복합 인덱스 (trip_location_id, sort_order, trip_location_url_id)를 확인하고 앱을 배포한다.
 3. MySQL DDL은 문장별로 커밋된다. 첫 ALTER만 성공했다면 원인을 해결하고 CREATE TABLE만 다시 실행하거나, 쓰기 중지 상태에서 새 memo 컬럼만 제거해 원복한다.
 4. 전체 복구 시 쓰기를 중지하고 메모와 링크를 별도 백업한다. 이전 앱과 [016 복구 SQL](../migrations/rollback/016_visit_details.sql)을 함께 적용한다. 링크 테이블과 메모 컬럼의 데이터가 모두 삭제된다. 첫 DROP만 성공했다면 테이블 부재를 확인한 뒤 나머지 ALTER만 실행한다.
 
 여행 상세의 도시 수정 요청은 visit_version으로 방문 정보와 링크의 변경을 검사한다. memo나 urls를 생략하면 기존 값을 유지한다. 메모는 양끝 공백을 제거하고 공백뿐이면 NULL로 저장한다. urls는 표시 순서대로 보낸 JSON 배열이며 빈 배열은 전체 삭제를 뜻한다. 도시는 변경 확인 시 기존 평가와 메모, 링크를 지운다. 여행 논리 삭제는 이 데이터를 보존한다.
+
+링크의 `visit_date`는 실제 여행 날짜다. 방문 도시의 도착일과 출발일이 모두 있으면 두 날짜를 포함한 범위에서 선택한다. 날짜를 지정하지 않으면 NULL로 저장한다. 날짜 오름차순으로 묶고 미지정 그룹을 마지막에 둔다. 그룹 안에서는 sort_order, trip_location_url_id 순으로 정렬한다.
+
+수정 요청에 urls 또는 개별 visit_date가 없으면 기존 날짜를 유지하되, 방문 기간 밖으로 밀려난 날짜와 양 끝 중 하나가 없는 기간의 날짜는 NULL로 바꾼다. 명시적으로 제출된 범위 밖 날짜는 422로 거절한다. 날짜 변경도 방문 버전 검사와 같은 트랜잭션에 포함한다. 이 변경은 최초 배포 전 016에 포함했다. 이전 개발용 016을 적용했던 임시 DB는 새로 구성한다.
