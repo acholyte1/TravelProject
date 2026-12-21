@@ -6,7 +6,7 @@ import sys
 import tempfile
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -47,7 +47,7 @@ class VisitCountViewsTest(unittest.TestCase):
             time.sleep(0.2)
         else:
             self.fail("Temporary MySQL startup timed out")
-        self.client = [str(Path(BIN) / "mysql.exe"), *options, "--default-character-set=utf8mb4", "--batch", "--skip-column-names"]
+        self.client = [str(Path(BIN) / "mysql.exe"), *options, "--default-character-set=utf8mb4", "--batch", "--skip-column-names", "--unbuffered"]
         self.sql("CREATE DATABASE travel_test")
         self.client.append("travel_test")
         for prefix in ("baseline_009", "010_", "011_", "012_"):
@@ -56,43 +56,43 @@ class VisitCountViewsTest(unittest.TestCase):
 
     def check_rollback_views(self, stage):
         query = "SHOW FULL TABLES WHERE Table_type='VIEW'"
-        result = None
         try:
-            result = subprocess.run(self.client, input=query, encoding="utf-8",
-                                    capture_output=True, timeout=30)
-            self.assertEqual(result.returncode, 0)
-            self.assertEqual(result.stdout.splitlines(), ["country_region_view\tVIEW"])
-        except (AssertionError, subprocess.SubprocessError) as exc:
-            outcome = result or exc
-            print(f"013 {stage}: {query}, exit={getattr(outcome, 'returncode', None)}, "
-                  f"stdout={getattr(outcome, 'stdout', None)!r}, stderr={getattr(outcome, 'stderr', None)!r}",
-                  file=sys.stderr)
+            self.assertEqual(self.sql(query), [["country_region_view", "VIEW"]], stage)
+        except (AssertionError, subprocess.SubprocessError):
             for probe in ("SELECT DATABASE(), VERSION(), @@server_uuid, CONNECTION_ID()",
                           query, "SELECT TABLE_NAME FROM information_schema.VIEWS "
                           "WHERE TABLE_SCHEMA=DATABASE() ORDER BY TABLE_NAME",
                           "SHOW CREATE VIEW country_region_view"):
                 try:
                     print(f"013 diagnostic {probe}: {self.sql(probe)!r}", file=sys.stderr)
-                except subprocess.SubprocessError as error:
+                except (AssertionError, subprocess.SubprocessError) as error:
                     print(f"013 diagnostic {probe} failed: {type(error).__name__}", file=sys.stderr)
             raise
 
     def sql(self, query):
-        result = subprocess.run(self.client, input=query, encoding='utf-8', stdout=subprocess.PIPE,
-                                check=True, timeout=30)
-        return [line.split("\t") for line in result.stdout.splitlines()]
+        # Keep mysqld on its private named pipe. Avoid the subprocess stdout
+        # pipe: mysql.exe on Windows can exit 0 with no captured rows.
+        marker = "sql_complete_" + uuid4().hex
+        statement = query.rstrip()
+        if not statement.endswith(";"):
+            statement += "\n;"
+        statement += f"\nSELECT '{marker}';\n"
+        with tempfile.TemporaryFile() as output:
+            result = subprocess.run(self.client, input=statement, encoding="utf-8",
+                                    stdout=output, stderr=subprocess.PIPE, timeout=30)
+            output.seek(0)
+            stdout = output.read().decode("utf-8")
+        lines = stdout.splitlines()
+        if result.returncode or not lines or lines[-1] != marker:
+            self.fail(f"013 SQL failed or incomplete: exit={result.returncode}, "
+                      f"stdout={stdout!r}, stderr={result.stderr!r}, query={query!r}")
+        return [line.split("\t") for line in lines[:-1]]
 
     def read_counts(self, entity, step):
-        # The Windows CLI occasionally exits 0 with no stdout. Only repeat the
-        # read when the independent completion marker is also missing.
         query = (f"SELECT {entity}_id, actual_visit_count, visit_count "
                  f"FROM {entity}_visit_count_view ORDER BY 1; SELECT 'counts_complete';")
         rows = self.sql(query)
-        if not rows:
-            self.count_retries += 1
-            print(f"mysql counts: step={step}, entity={entity}, empty stdout, retry=1/1", file=sys.stderr)
-            rows = self.sql(query)
-        self.assertEqual(rows[-1:], [["counts_complete"]], "Incomplete mysql client output")
+        self.assertEqual(rows[-1:], [["counts_complete"]], f"Incomplete {entity} counts at {step}")
         return rows[:-1]
 
     def assert_counts(self, entity, step, counts, unlimited):
@@ -102,12 +102,7 @@ class VisitCountViewsTest(unittest.TestCase):
             for i, n in enumerate(counts, 1)
         ])
 
-    def report_count_retries(self):
-        print(f"mysql counts: total retries={self.count_retries}", file=sys.stderr)
-
     def test_live_counts(self):
-        self.count_retries = 0
-        self.addCleanup(self.report_count_retries)
         migration = ROOT / "migrations/013_visit_count_views.sql"
         readiness = (ROOT / "scripts/check_migration_readiness.sql").read_text(encoding="utf-8")
         check = readiness.split("-- B-5.")[1].split("\n", 1)[1].split("-- C.")[0]
@@ -178,6 +173,10 @@ class VisitCountViewsTest(unittest.TestCase):
         """)
         masters = "SELECT * FROM country_list ORDER BY country_id; SELECT * FROM location_list ORDER BY location_id"
         before = self.sql(masters)
+        self.assertEqual([row[:2] for row in before], [
+            ["1", "A"], ["2", "B"], ["3", "C"], ["4", "D"],
+            ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"],
+        ], "Missing or incomplete pre-migration master rows")
         migration = "013_visit_count_views.sql"
         self.sql((ROOT / "migrations" / migration).read_text(encoding="utf-8"))
         expected = [["1","N","2","2"], ["2","Y","1","NULL"],
@@ -200,33 +199,40 @@ class VisitCountViewsTest(unittest.TestCase):
 
 
 class CountOutputTest(unittest.TestCase):
-    def test_retry_only_completely_missing_stdout(self):
+    def test_incomplete_or_wrong_counts_fail_without_retry(self):
         rows = [["1", "1", "NULL"], ["2", "1", "1"]]
         complete = rows + [["counts_complete"]]
-        for first, second, calls, valid in [
-            (complete, None, 1, True),
-            ([], complete, 2, True),
-            ([], [], 2, False),
-            ([], rows, 2, False),
-            (rows, complete, 1, False),
-            (complete[1:], complete, 1, False),
-            (complete[-1:], complete, 1, False),
-            ([["1", "2", "NULL"], *complete[1:]], complete, 1, False),
-        ]:
-            with self.subTest(first=first, second=second):
+        for output in (complete, [], rows, complete[1:], complete[-1:],
+                       [["1", "2", "NULL"], *complete[1:]]):
+            with self.subTest(output=output):
                 case = VisitCountViewsTest("test_live_counts")
-                case.count_retries = 0
-                case.sql = Mock(side_effect=[first, second])
-                with patch("sys.stderr") as diagnostics:
-                    if valid:
+                with patch.object(case, "sql", return_value=output) as sql:
+                    if output == complete:
                         case.assert_counts("country", "unlimited", (1, 1), True)
                     else:
                         with self.assertRaises(AssertionError):
                             case.assert_counts("country", "unlimited", (1, 1), True)
-                    case.report_count_retries()
-                self.assertEqual(case.sql.call_count, calls)
-                self.assertEqual(case.count_retries, calls - 1)
-                diagnostics.write.assert_any_call(f"mysql counts: total retries={calls - 1}")
+                    sql.assert_called_once()
+
+    def test_cli_requires_success_and_final_marker(self):
+        case = VisitCountViewsTest("test_counts_and_review")
+        case.client = ["mysql.exe"]
+        for code, data, expected in (
+            (0, "", None), (0, "1\n", None), (1, "{marker}\n", None),
+            (0, "{marker}\n", []), (0, "1\t서울\r\n{marker}\r\n", [["1", "서울"]]),
+        ):
+            def run(args, *, input, stdout, **kwargs):
+                marker = input.split("'")[-2]
+                stdout.write(data.format(marker=marker).encode("utf-8"))
+                return subprocess.CompletedProcess(args, code, stderr="diagnostic")
+
+            with self.subTest(code=code, data=data), patch.object(subprocess, "run", side_effect=run) as call:
+                if expected is None:
+                    with self.assertRaisesRegex(AssertionError, f"exit={code}, stdout=.*stderr='diagnostic'"):
+                        case.sql("SELECT 1")
+                else:
+                    self.assertEqual(case.sql("SELECT 1"), expected)
+                call.assert_called_once()
 
 
 if __name__ == "__main__":
