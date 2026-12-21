@@ -172,3 +172,12 @@ SELECT TABLE_NAME FROM information_schema.VIEWS
 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN ('country_score_view', 'location_score_view');
 SHOW CREATE TABLE trip_location_list;
 SHOW COLUMNS FROM trip_location_list LIKE 'sort_order';
+
+-- F. 016 방문 도시 메모와 외부 링크 (015 적용 후)
+SELECT DATABASE();
+SHOW CREATE TABLE trip_location_list;
+SHOW COLUMNS FROM trip_location_list WHERE Field IN ('trip_location_id', 'sort_order', 'memo');
+SELECT TABLE_NAME FROM information_schema.TABLES
+WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'trip_location_url';
+SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS
+WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'fk_url_trip_location';

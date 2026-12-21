@@ -183,16 +183,84 @@
         remove.textContent = '삭제';
         remove.onclick = () => {
             const period = (data.start || '미입력') + ' – ' + (data.end || '미입력');
-            const warning = data.score ? ' 기존 평가(' + data.score + '점)도 함께 삭제됩니다.' : '';
+            let warning = data.score ? ' 기존 평가(' + data.score + '점)도 함께 삭제됩니다.' : '';
+            if (data.memo || JSON.parse(data.urls || '[]').length) warning += ' 메모와 외부 링크도 삭제됩니다.';
             if (!window.confirm(label + ' (' + period + ') 방문 기록을 삭제하시겠습니까?' + warning + ' 삭제 후 복구할 수 없습니다.')) return;
             const body = new FormData();
             if (data.score) body.set('confirmed_score', data.score);
+            if (data.version) body.set('visit_version', data.version);
             body.set('kind', kind);
             body.set('visit_id', data.key);
             submitVisit(dialog.dataset.deleteUrl, body, true);
         };
         row.append(remove);
         return row;
+    }
+
+    function visitNotes(data) {
+        const section = document.createElement('section');
+        section.className = 'td-notes';
+        const memo = document.createElement('p');
+        memo.textContent = data.memo || '등록된 메모가 없습니다.';
+        const list = document.createElement('ul');
+        for (const item of JSON.parse(data.urls)) {
+            let url;
+            try { url = new URL(item.url); } catch { continue; }
+            if (!['http:', 'https:'].includes(url.protocol)) continue;
+            const link = document.createElement('a');
+            Object.assign(link, {href: url.href, target: '_blank', rel: 'noopener noreferrer',
+                textContent: item.title || url.hostname, title: item.url});
+            const li = document.createElement('li');
+            li.append(link);
+            list.append(li);
+        }
+        const heading = text => Object.assign(document.createElement('h3'), {textContent: text});
+        section.append(heading('메모'), memo, heading('외부 링크'),
+            list.children.length ? list : '등록된 외부 링크가 없습니다.');
+        return section;
+    }
+
+    function setupNotes(form, select, data) {
+        const notes = form.querySelector('.td-notes');
+        const list = notes.querySelector('[data-links]');
+        form.elements.memo.value = data.memo || '';
+        select.onchange = () => {
+            notes.disabled = Boolean(data.key && select.value !== data.value);
+            form.querySelector('[data-change-hint]').hidden = !notes.disabled;
+        };
+        function refresh() {
+            [...list.children].forEach((row, i) => {
+                row.querySelector('legend').textContent = '링크 ' + (i + 1);
+                row.querySelector('[data-up]').disabled = !row.previousElementSibling;
+                row.querySelector('[data-down]').disabled = !row.nextElementSibling;
+            });
+        }
+        function add(item = {}) {
+            const row = page.querySelector('#td-link').content.firstElementChild.cloneNode(true);
+            if (item.id) row.dataset.id = item.id;
+            row.querySelector('[data-title]').value = item.title || '';
+            row.querySelector('[data-url-input]').value = item.url || '';
+            row.querySelector('[data-platform]').value = item.platform || 'other';
+            row.querySelector('[data-up]').onclick = () => { row.previousElementSibling.before(row); refresh(); };
+            row.querySelector('[data-down]').onclick = () => { row.nextElementSibling.after(row); refresh(); };
+            row.querySelector('[data-remove]').onclick = () => { row.remove(); refresh(); };
+            list.append(row);
+            return row;
+        }
+        JSON.parse(data.urls || '[]').forEach(add);
+        refresh();
+        notes.querySelector('[data-add-link]').onclick = () => {
+            add().querySelector('input').focus();
+            refresh();
+        };
+        form.onformdata = event => {
+            if (!notes.disabled) event.formData.set('urls', JSON.stringify([...list.children].map(row => ({
+                id: row.dataset.id ? Number(row.dataset.id) : null,
+                title: row.querySelector('[data-title]').value,
+                url: row.querySelector('[data-url-input]').value,
+                platform: row.querySelector('[data-platform]').value
+            }))));
+        };
     }
 
     function edit(kind, data) {
@@ -220,11 +288,13 @@
             }
             if (select.length === 1) {
                 select.options[0].text = '이 국가에 등록된 도시가 없습니다.';
-                form.querySelector('button').disabled = true;
+                form.querySelector('button.admin-button--primary').disabled = true;
             }
         }
+        if (city) setupNotes(form, select, data);
         const fields = {action: data.key ? 'edit' : 'add'};
         if (data.key) {
+            if (city) fields.visit_version = data.version;
             fields['trip_' + kind + '_id'] = data.key;
             if (!city) {
                 const original = page.querySelector('[data-open="country"][data-key="' + data.key + '"]');
@@ -261,7 +331,7 @@
             close.textContent = '닫기';
             close.onclick = () => dialog.close();
             actions.append(close);
-            content.replaceChildren(dates, actions);
+            content.replaceChildren(dates, visitNotes(data), actions);
             if (data.editable === '1') {
                 const change = document.createElement('button');
                 change.className = 'admin-button admin-button--primary';
@@ -309,11 +379,12 @@
                 location.replace(location.pathname);
                 return;
             }
-            if (!deleting && response.status === 409 && result?.confirm_score) {
+            if (!deleting && response.status === 409 && (result?.confirm_score || result?.confirm_change)) {
                 saving = false;
                 buttons.forEach(button => { button.disabled = false; });
                 if (window.confirm(result.message)) {
-                    body.set('confirmed_score', result.confirm_score);
+                    if (result.confirm_change) body.set('confirmed_change', result.confirm_change);
+                    else body.set('confirmed_score', result.confirm_score);
                     return submitVisit(url, body, false);
                 }
                 return;

@@ -338,7 +338,7 @@ class TripCountryRoutesTest(unittest.TestCase):
             fetchone_results=[
                 {"trip_id": 7},
                 trip_country,
-                {"trip_location_id": 31},
+                {"trip_location_id": 31, "location_id": 21, "score": None, "memo": None},
                 {"location_id": 22},
             ]
         )
@@ -359,7 +359,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response.location, "/trips/7/countries/3/locations")
         self.assertEqual(
-            cursor.executions[6][1],
+            cursor.executions[7][1],
             (date(2026, 6, 2), 22, date(2026, 6, 2), date(2026, 6, 4), 2, 31, 7, 3),
         )
         self.assertTrue(connection.committed)
@@ -410,10 +410,10 @@ class TripCountryRoutesTest(unittest.TestCase):
         ]
         if action == "edit":
             data[pk] = "11"
-            records.append({pk: 11})
+            records.append({pk: 11, target: int(data[target]), "memo": None})
         records.append({target: int(data[target])})
         rows = [{"period_start": a, "period_end": b} for a, b in existing]
-        cursor = FakeCursor(records, [rows, [], []])
+        cursor = FakeCursor(records, ([[]] if not country and action == "edit" else []) + [rows, [], []])
         connection = FakeConnection(cursor)
         with patch("app.get_connection", return_value=connection):
             response = self.client.post(url, data=data)

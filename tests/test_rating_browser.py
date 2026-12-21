@@ -97,7 +97,13 @@ class RatingBrowserTest(unittest.TestCase):
         subprocess.run(["node", str(Path(__file__).with_name("travel-sort-edge.cjs")),
                         f"http://127.0.0.1:{server.server_port}/travel"], check=True, timeout=120)
 
+    def test_visit_details_in_edge(self):
+        self.run_city_browser("visit-details-edge.cjs")
+
     def test_city_order_in_edge(self):
+        self.run_city_browser("city-order-edge.cjs")
+
+    def run_city_browser(self, script):
         fixture = mysql.VisitMySQLTest()
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
@@ -111,5 +117,5 @@ class RatingBrowserTest(unittest.TestCase):
         thread.start()
         self.addCleanup(thread.join)
         self.addCleanup(server.shutdown)
-        subprocess.run(["node", str(Path(__file__).with_name("city-order-edge.cjs")),
+        subprocess.run(["node", str(Path(__file__).with_name(script)),
                         f"http://127.0.0.1:{server.server_port}/trips/1"], check=True, timeout=120)

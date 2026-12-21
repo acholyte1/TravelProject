@@ -6,8 +6,8 @@
 - DBMS: MySQL
 - 지원 대상: MySQL (CHECK 강제 적용 최소 8.0.16). MariaDB는 지원 대상이 아니다.
 - 검증 환경: MySQL 9.7.0 (Codex 실제 DB 및 별도 DB 검증 보고), MySQL 8.0.46 (Claude 합성 데이터 독립 검증 보고). 최소 버전 자체에서 전체 설치를 검증한 것은 아니다.
-- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql) + [014](../migrations/014_visit_scores.sql) + [015](../migrations/015_city_order.sql)
-- 테이블: 8개
+- 기준 파일: [baseline_009.sql](../migrations/baseline_009.sql) + [010](../migrations/010_add_country_name_unique.sql) + [011](../migrations/011_add_trip_is_deleted_constraints.sql) + [012](../migrations/012_calendar_visibility.sql) + [013](../migrations/013_visit_count_views.sql) + [014](../migrations/014_visit_scores.sql) + [015](../migrations/015_city_order.sql) + [016](../migrations/016_visit_details.sql)
+- 테이블: 9개
 - 문자 집합 및 정렬 규칙: `utf8mb4`, `utf8mb4_0900_ai_ci`
 - 뷰: 012 기준 1개, 013 적용 후 3개, 014 적용 후 5개
 
@@ -98,6 +98,20 @@
 | `location_out` | `DATE` | 가능 | - | `NULL` |
 | `stayed_day` | `INT` | 가능 | - | `NULL` |
 | `sort_order` | `INT UNSIGNED` | 가능 | 같은 시작일 내 표시 순위 | `NULL` |
+| `memo` | `TEXT` | 가능 | 방문별 메모 | `NULL` |
+
+## `trip_location_url`
+
+| 컬럼 | 타입 | NULL | 키/제약 | 기본값 |
+| --- | --- | --- | --- | --- |
+| `trip_location_url_id` | `INT` | 불가 | PK, AUTO_INCREMENT | - |
+| `trip_location_id` | `INT` | 불가 | FK, ON DELETE/UPDATE CASCADE | - |
+| `title` | `VARCHAR(150)` | 가능 | - | `NULL` |
+| `url` | `VARCHAR(2048)` | 불가 | HTTP/HTTPS | - |
+| `platform` | `VARCHAR(32)` | 불가 | blog, instagram, youtube, map, other | other |
+| `sort_order` | `INT` | 불가 | 방문 내 표시 순서 | 0 |
+| `created_at` | `DATETIME` | 불가 | - | CURRENT_TIMESTAMP |
+| `updated_at` | `DATETIME` | 불가 | ON UPDATE CURRENT_TIMESTAMP | CURRENT_TIMESTAMP |
 
 ## `trip_country_score`
 
@@ -121,7 +135,7 @@
 
 ## 키 및 인덱스
 
-기본 키는 8개이며 지역 ID를 제외한 7개는 자동 증가한다. 010 적용 후 별도 UNIQUE 인덱스는 국가명 2개이다. 013까지 외래 키 10개에는 각각 동일 이름의 비고유 단일 컬럼 보조 인덱스가 있으며 삭제 및 갱신 참조 동작은 모두 `NO ACTION`이다.
+기본 키는 9개이며 지역 ID를 제외한 8개는 자동 증가한다. 010 적용 후 별도 UNIQUE 인덱스는 국가명 2개이다. 013까지 외래 키 10개에는 각각 동일 이름의 비고유 단일 컬럼 보조 인덱스가 있으며 삭제 및 갱신 참조 동작은 모두 `NO ACTION`이다.
 
 | 외래 키 및 인덱스 | 참조 관계 |
 | --- | --- |
@@ -134,6 +148,7 @@
 | `fk_trip_location_location` | trip_location_list.location_id → location_list.location_id |
 | `fk_trip_location_trip` | trip_location_list.trip_id → trip_list.trip_id |
 | `fk_country_score_trip_country` | trip_country_score.trip_country_id → trip_country_list.trip_country_id |
+| `fk_url_trip_location` | trip_location_url.trip_location_id → trip_location_list.trip_location_id |
 | `fk_location_score_trip_location` | trip_location_score.trip_location_id → trip_location_list.trip_location_id |
 
 CHECK 제약은 국가 및 도시의 방문 횟수 2개, 여행 삭제 상태 1개, 만년달력 표시 여부 1개로 012 적용 후 총 4개이다. 014에서 점수 CHECK 2개가 추가된다. 평가 FK 2개는 기존 일반 인덱스를 방문 ID UNIQUE 인덱스로 교체하고 삭제 시 CASCADE를 사용한다.
@@ -252,3 +267,12 @@ MySQL에서 CHECK 제약을 강제하려면 8.0.16 이상이 필요하다. 적�
 3. 같은 국가 방문 회차 또는 같은 국가의 미확정 목록 안에서 시작일이 같은 도시만 이동한다. 국가 불일치, 방문 국가 미등록, 시작일 미입력 기록은 제외한다. 저장한 순위가 먼저 오고 NULL은 ID순으로 뒤따른다. 시작일을 바꾸면 순위를 초기화한다. 삭제 후 빈 순위는 허용하고 다음 순서 변경 시 해당 그룹을 1부터 다시 매긴다.
 4. 국가 방문 기간 수정으로 같은 시작일의 미확정 도시와 회차 내 도시가 한 그룹으로 합쳐져도 기존 순위를 유지한다. 중복 순위를 허용하며 동률이면 `trip_location_id` 오름차순으로 표시한다. 합쳐진 그룹의 순서를 바꿔 저장하면 표시 순서대로 1부터 연속된 순위를 부여한다. 다른 그룹만 바꿔 저장하면 동률은 그대로 유지된다.
 5. 복구 시 쓰기를 중지하고 순서 정보를 백업한다. 이전 앱으로 되돌린 뒤 [015 복구 SQL](../migrations/rollback/015_city_order.sql)을 실행한다. 수동 순서는 사라지며 DDL은 트랜잭션 롤백으로 취소되지 않는다.
+
+## 016 방문 도시 메모와 외부 링크
+
+1. 쓰기를 중지하고 백업과 복원 가능 여부를 확인한다. 015까지 적용한 뒤 [사전 점검 F](../scripts/check_migration_readiness.sql)에서 대상 DB, InnoDB, utf8mb4_0900_ai_ci, signed INT 방문 PK, sort_order 컬럼을 확인한다. memo 컬럼이나 새 테이블·FK 이름이 이미 있으면 중단한다.
+2. [016](../migrations/016_visit_details.sql)을 오류 시 중단 모드로 한 번 실행한다. 기존 방문 수와 ID가 유지되고 메모는 모두 NULL이며 링크 테이블은 비어 있어야 한다. SHOW CREATE TABLE에서 FK의 삭제·갱신 CASCADE와 복합 인덱스 (trip_location_id, sort_order, trip_location_url_id)를 확인하고 앱을 배포한다.
+3. MySQL DDL은 문장별로 커밋된다. 첫 ALTER만 성공했다면 원인을 해결하고 CREATE TABLE만 다시 실행하거나, 쓰기 중지 상태에서 새 memo 컬럼만 제거해 원복한다.
+4. 전체 복구 시 쓰기를 중지하고 메모와 링크를 별도 백업한다. 이전 앱과 [016 복구 SQL](../migrations/rollback/016_visit_details.sql)을 함께 적용한다. 링크 테이블과 메모 컬럼의 데이터가 모두 삭제된다. 첫 DROP만 성공했다면 테이블 부재를 확인한 뒤 나머지 ALTER만 실행한다.
+
+여행 상세의 도시 수정 요청은 visit_version으로 방문 정보와 링크의 변경을 검사한다. memo나 urls를 생략하면 기존 값을 유지한다. 메모는 양끝 공백을 제거하고 공백뿐이면 NULL로 저장한다. urls는 표시 순서대로 보낸 JSON 배열이며 빈 배열은 전체 삭제를 뜻한다. 도시는 변경 확인 시 기존 평가와 메모, 링크를 지운다. 여행 논리 삭제는 이 데이터를 보존한다.

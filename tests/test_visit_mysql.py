@@ -1,5 +1,6 @@
 """Opt-in HTTP integration tests against a disposable MySQL schema."""
 
+import json
 import os
 import re
 import sys
@@ -48,7 +49,7 @@ class VisitMySQLTest(unittest.TestCase):
             for filename in (
                 "baseline_009.sql", "010_add_country_name_unique.sql",
                 "011_add_trip_is_deleted_constraints.sql", "012_calendar_visibility.sql",
-                "013_visit_count_views.sql", "014_visit_scores.sql", "015_city_order.sql",
+                "013_visit_count_views.sql", "014_visit_scores.sql", "015_city_order.sql", "016_visit_details.sql",
             ):
                 sql = (migrations / filename).read_text(encoding="utf-8")
                 sql = "\n".join(line for line in sql.splitlines() if not line.startswith("--"))
@@ -73,6 +74,127 @@ class VisitMySQLTest(unittest.TestCase):
             return self.connect(self.schema)
         self.request_context.observer = None
         return observer
+
+    def test_visit_details(self):
+        self.seed_order()
+        client = app.test_client()
+        path = "/trips/1/countries/1/locations"
+        headers = {"X-Trip-Detail": "1"}
+
+        def version():
+            return re.search(r'data-key="1" data-value="1" data-score="8"\s+data-version="(\w+)"',
+                             client.get("/trips/1").text)[1]
+
+        def save(**fields):
+            data = dict(action="edit", trip_location_id=1, location_id=1, location_in="2026-01-01")
+            return client.post(path, data=data | fields, headers=headers)
+
+        def delete(token):
+            return client.post("/trips/1/visits/delete", headers=headers, data=dict(
+                kind="location", visit_id=1, confirmed_score=8, visit_version=token))
+
+        first = version()
+        links = [{"url": "https://example.org", "title": "  후기  "},
+                 {"url": "http://example.com/path", "platform": "blog"}]
+        self.assertEqual(save(visit_version=first, memo="  a\\nb  ", urls=json.dumps(links)).status_code, 200)
+        self.assertEqual(save(visit_version=first, memo="stale").status_code, 409)
+        self.assertEqual(delete(first).status_code, 409)
+        self.post_order([[3, 1], [4, 2]])
+        self.assertEqual(save(location_in="2026-02-03", location_out="2026-02-05").status_code, 200)
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            def rows():
+                cur.execute("SELECT trip_location_url_id, title, created_at FROM trip_location_url "
+                            "WHERE trip_location_id=1 ORDER BY sort_order, trip_location_url_id")
+                return cur.fetchall()
+
+            cur.execute("SELECT memo FROM trip_location_list WHERE trip_location_id=1")
+            self.assertEqual(cur.fetchone(), ("a\\nb",))
+            a, b = rows()
+            self.assertEqual(a[1], "후기")
+            self.assertIsNone(b[1])
+            for item, old in zip(links, (a, b)):
+                item["id"] = old[0]
+            links[0]["title"] = "updated"
+            token = version()
+            self.assertEqual(save(visit_version=token, urls=json.dumps(links[::-1])).status_code, 200)
+            self.assertEqual(rows(), (b, (a[0], "updated", a[2])))
+            cur.execute("INSERT INTO trip_location_url(trip_location_id,url) VALUES (2,'https://example.net')")
+            token = version()
+            for bad in ([dict(links[0], id=cur.lastrowid)], links * 2, [{"url": "javascript:alert(1)"}],
+                        [{"url": "https://-bad.org"}], [{"url": "https://example.org/" + "x"*2048}],
+                        [dict(links[0], title="x"*151)], [dict(links[0], platform="bad")]):
+                self.assertEqual(save(visit_version=token, urls=json.dumps(bad)).status_code, 422)
+            prompt = save(visit_version=token, location_id=2)
+            self.assertEqual(prompt.status_code, 409)
+            self.assertIn("메모", prompt.json["message"])
+            self.assertEqual(save(visit_version=token, memo="  ").status_code, 200)
+            self.assertEqual(save(location_id=2, confirmed_change=prompt.json["confirm_change"]).status_code, 409)
+            cur.execute("SELECT memo FROM trip_location_list WHERE trip_location_id=1")
+            self.assertIsNone(cur.fetchone()[0])
+            self.assertEqual(save(visit_version=version(), urls=json.dumps(links[1:])).status_code, 200)
+            self.assertEqual(rows(), (b,))
+            token = version()
+            cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=1")
+            for response in (client.get("/trips/1"), client.get(path), save(), delete(token)):
+                self.assertEqual(response.status_code, 404)
+            self.assertEqual(rows(), (b,))
+            cur.execute("UPDATE trip_list SET is_deleted=0 WHERE trip_id=1")
+            self.assertEqual(delete(token).status_code, 200)
+            self.assertFalse(rows())
+            cur.execute("SELECT trip_location_id FROM trip_location_url")
+            self.assertEqual(cur.fetchall(), ((2,),))
+
+    def test_visit_details_race_and_rollback(self):
+        self.seed_country_visits()
+        self.seed_visit("city", 1, None, None)
+        path = "/trips/1/countries/1/locations"
+        headers = {"X-Trip-Detail": "1"}
+
+        def snapshot():
+            return re.search(r'data-memo="([^"]*)"', app.test_client().get("/trips/1").text)[1]
+
+        token = re.search(r'data-version="(\w+)" data-memo', app.test_client().get("/trips/1").text)[1]
+        def edit(value):
+            return app.test_client().post(path, headers=headers, data=dict(
+                action="edit", location_id=1, trip_location_id=1, visit_version=token, memo=value,
+                location_in="2026-01-02", urls='[{"url":"https://example.org"}]')).status_code
+
+        failed = self.connect(self.schema)
+        def interrupt(sql):
+            if sql.startswith("INSERT INTO trip_location_url"):
+                raise pymysql.OperationalError(1213, "rollback")
+        self.watch_sql(failed, before=interrupt)
+        self.request_context.observer = failed
+        self.assertEqual(edit("lost"), 422)
+        self.assertEqual(snapshot(), "")
+        barrier = Barrier(2)
+        def race(value):
+            barrier.wait(timeout=5)
+            return edit(value)
+        with ThreadPoolExecutor(2) as pool:
+            results = list(pool.map(race, ["first", "second"]))
+        self.assertEqual(sorted(results), [200, 409])
+        self.assertEqual(snapshot(), ["first", "second"][results.index(200)])
+
+    def test_visit_details_migration(self):
+        self.seed_country_visits()
+        self.seed_visit("city", 1, None, None)
+        migrations = Path(__file__).resolve().parents[1] / "migrations"
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+            cur.execute("INSERT INTO trip_location_url(trip_location_id,url) VALUES (1,'https://example.org')")
+            cur.execute("UPDATE trip_location_list SET trip_location_id=10")
+            cur.execute("SELECT trip_location_id,platform,sort_order FROM trip_location_url")
+            self.assertEqual(cur.fetchone(), (10, "other", 0))
+            for folder in ("rollback", "."):
+                for sql in (migrations / folder / "016_visit_details.sql").read_text(encoding="utf8").split(";"):
+                    if sql.strip():
+                        cur.execute(sql)
+                cur.execute("SHOW TABLES LIKE 'trip_location_url'")
+                self.assertEqual(bool(cur.fetchone()), folder == ".")
+                cur.execute("SHOW COLUMNS FROM trip_location_list LIKE 'memo'")
+                self.assertEqual(bool(cur.fetchone()), folder == ".")
+            cur.execute("SELECT trip_location_id,memo FROM trip_location_list")
+            self.assertEqual(cur.fetchall(), ((10, None),))
 
     def test_travel_detail_filters(self):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:

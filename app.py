@@ -5,6 +5,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from db import get_connection
+from visit_details import digest, load_details, parse_details, save_urls
 
 app = Flask(__name__)
 app.jinja_env.globals["visit_status_labels"] = {
@@ -1338,7 +1339,7 @@ def load_timeline(cursor, trip_id):
     cursor.execute(
         """
         SELECT tl.trip_location_id, tl.country_id, tl.location_id,
-               tl.location_in, tl.location_out, tl.stayed_day, tl.sort_order,
+               tl.location_in, tl.location_out, tl.stayed_day, tl.sort_order, tl.memo,
                (l.country_id <> tl.country_id) AS mismatch,
                COALESCE(NULLIF(mc.country_name_ko, ''), mc.country_name) AS master_country_name,
                COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
@@ -1536,6 +1537,32 @@ def score_visit(trip_id, kind, visit_id):
     return redirect(url_for("trip_detail", trip_id=trip_id), code=303)
 
 
+def visit_conflict(conn):
+    conn.rollback()
+    message = "방문 정보가 변경되었습니다. 새로고침 후 다시 시도해 주세요."
+    return (jsonify(error=message) if detail_submission() else message), 409
+
+
+def confirm_city_change(conn, visit, target, trip_id):
+    token = digest([visit["version"], visit["score"], target])
+    if "confirmed_change" in request.form:
+        if request.form.getlist("confirmed_change") == [token]:
+            return None
+        return visit_conflict(conn)
+    if not visit["memo"] and not visit["urls"]:
+        if "visit_version" not in request.form:
+            return confirm_score_removal(conn, visit, target, "도시", trip_id)
+        if not visit["score"]:
+            return None
+    conn.rollback()
+    score = f"기존 평가({visit['score']}점), " if visit["score"] else ""
+    message = f"방문 도시를 변경하면 {score}메모와 외부 링크가 삭제되며 복구할 수 없습니다. 변경하시겠습니까?"
+    if detail_submission():
+        return jsonify(confirm_change=token, message=message), 409
+    return render_template("trips/confirm_score.html", message=message, change=token,
+                           trip_id=trip_id), 409
+
+
 def confirm_score_removal(conn, visit, target_id, label, trip_id):
     if not visit.get("score") or visit["target_id"] == target_id:
         return None
@@ -1582,6 +1609,19 @@ def delete_trip_visit(trip_id):
             if rating and request.form.getlist("confirmed_score") != [str(rating["score"])]:
                 conn.rollback()
                 return jsonify(error="평가가 변경되었습니다. 새로고침 후 다시 삭제해 주세요."), 409
+            if kind == "location":
+                cursor.execute(
+                    """SELECT trip_location_id, location_id, location_in, location_out, sort_order, memo
+                       FROM trip_location_list WHERE trip_id=%s AND trip_location_id=%s""",
+                    (trip_id, visit_id))
+                visit = cursor.fetchone()
+                if visit:
+                    load_details(cursor, trip_id, [visit], visit_id)
+                    if (visit["memo"] or visit["urls"] or "visit_version" in request.form) and (
+                            request.form.getlist("visit_version") != [visit["version"]]):
+                        return visit_conflict(conn)
+                    if "visit_version" in request.form and not rating and "confirmed_score" in request.form:
+                        return visit_conflict(conn)
             if kind == "country":
                 block = country_delete_block(cursor, trip_id, visit_id)
                 if block:
@@ -1779,6 +1819,7 @@ def trip_detail(trip_id, *, retry_notice=False):
                 (trip_id,),
             )
             options = cursor.fetchall()
+            load_details(cursor, trip_id, cities)
     except pymysql.err.OperationalError as exc:
         if not saving or exc.args[0] not in (1213, 1205):
             raise
@@ -1876,7 +1917,8 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                     editing_trip_location_id = int(trip_location_id)
                     cursor.execute(
                         """
-                        SELECT trip_location_id, location_id AS target_id, location_score AS score
+                        SELECT trip_location_id, location_id, location_id AS target_id, location_score AS score,
+                               location_in, location_out, sort_order, memo
                         FROM trip_location_list
                         LEFT JOIN trip_location_score USING (trip_location_id)
                         WHERE trip_location_id = %s
@@ -1888,8 +1930,20 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                     original_visit = cursor.fetchone()
                     if original_visit is None:
                         abort(404)
+                    load_details(cursor, trip_id, [original_visit], editing_trip_location_id)
+                    if any(k in request.form for k in ("visit_version", "memo", "urls")) and (
+                            request.form.getlist("visit_version") != [original_visit["version"]]):
+                        return visit_conflict(conn)
                 elif action != "add":
                     abort(400)
+
+                existing = original_visit["urls"] if action == "edit" else []
+                write_memo = "memo" in request.form
+                try:
+                    memo, urls = parse_details(request.form, existing)
+                except ValueError as exc:
+                    conn.rollback()
+                    return (jsonify(error=str(exc)) if detail_submission() else str(exc)), 422
 
                 if not location_id.isdigit():
                     error = "도시를 선택해 주세요."
@@ -1931,12 +1985,17 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                     stayed_day,
                                 ),
                             )
+                            if "memo" in request.form or urls is not None:
+                                editing_trip_location_id = cursor.lastrowid
                         else:
-                            confirmation = confirm_score_removal(
-                                conn, original_visit, int(location_id), "도시", trip_id,
-                            )
-                            if confirmation:
-                                return confirmation
+                            if original_visit["location_id"] != int(location_id):
+                                write_memo = True
+                                confirmation = confirm_city_change(conn, original_visit, int(location_id), trip_id)
+                                if confirmation:
+                                    return confirmation
+                                memo, urls = None, []
+                            elif "confirmed_change" in request.form:
+                                return visit_conflict(conn)
                             cursor.execute(
                                 """
                                 DELETE s FROM trip_location_score s
@@ -1970,6 +2029,10 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                     country_id,
                                 ),
                             )
+                        if write_memo:
+                            cursor.execute("UPDATE trip_location_list SET memo=%s WHERE trip_location_id=%s",
+                                           (memo, editing_trip_location_id))
+                        save_urls(cursor, editing_trip_location_id, existing, urls)
                         conn.commit()
                         if detail_submission():
                             return jsonify(saved=True)
@@ -1994,7 +2057,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                 """
                 SELECT
                     tl.trip_location_id,
-                    tl.location_id,
+                    tl.location_id, tl.memo, tl.sort_order,
                     COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
                     tl.location_in,
                     tl.location_out,
@@ -2009,10 +2072,12 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                 (trip_id, country_id),
             )
             visited_locations = cursor.fetchall()
-    except pymysql.err.OperationalError as exc:
+            if visited_locations:
+                load_details(cursor, trip_id, visited_locations, country_id=country_id)
+    except pymysql.MySQLError as exc:
+        conn.rollback()
         if not saving or exc.args[0] not in (1213, 1205):
             raise
-        conn.rollback()
         lock_failed = True
     finally:
         conn.close()

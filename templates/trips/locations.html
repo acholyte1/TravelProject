@@ -73,6 +73,7 @@
                 <td>
                     <form id="edit-location-{{ trip_location.trip_location_id }}" method="post" action="/trips/{{ trip_country.trip_id }}/countries/{{ trip_country.country_id }}/locations">
                         <input type="hidden" name="action" value="edit">
+                        <input type="hidden" name="visit_version" value="{{ row_form.get('visit_version', trip_location.version) }}">
                         <input type="hidden" name="trip_location_id" value="{{ trip_location.trip_location_id }}">
                         <button class="admin-button admin-button--primary admin-button--compact" type="submit">저장</button>
                     </form>

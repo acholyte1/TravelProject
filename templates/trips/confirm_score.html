@@ -4,11 +4,16 @@
     <h1>방문 대상 변경 확인</h1>
     <p role="alert">{{ message }}</p>
     <form method="post">
-        {% for name, value in request.form.items() if name != 'confirmed_score' %}
+        {% for name, value in request.form.items() if name not in ('confirmed_score', 'confirmed_change') %}
         <input type="hidden" name="{{ name }}" value="{{ value }}">
         {% endfor %}
+        {% if change %}
+        <input type="hidden" name="confirmed_change" value="{{ change }}">
+        <button class="admin-button admin-button--danger" type="submit">기존 정보 삭제 후 변경</button>
+        {% else %}
         <input type="hidden" name="confirmed_score" value="{{ score }}">
         <button class="admin-button admin-button--danger" type="submit">평가 삭제 후 변경</button>
+        {% endif %}
         <a class="admin-button admin-button--neutral" href="{{ url_for('trip_detail', trip_id=trip_id) }}">취소</a>
     </form>
 {% endblock %}

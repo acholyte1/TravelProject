@@ -58,6 +58,9 @@ class VisitDeletionTest(unittest.TestCase):
             INSERT INTO trip_location_list VALUES (20,1,3,4,'2026-02-02','2026-02-03',1),
                 (21,1,3,4,'2026-02-04','2026-02-05',1);
             ALTER TABLE trip_location_list ADD COLUMN sort_order INTEGER;
+            ALTER TABLE trip_location_list ADD COLUMN memo TEXT;
+            CREATE TABLE trip_location_url(trip_location_url_id PRIMARY KEY, trip_location_id,
+                title, url, platform, sort_order, created_at, updated_at);
         """)
         connection = patch("app.get_connection", return_value=db)
         connection.start()
