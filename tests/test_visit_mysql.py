@@ -75,6 +75,37 @@ class VisitMySQLTest(unittest.TestCase):
         self.request_context.observer = None
         return observer
 
+    def test_dashboard_read_only_016_schema(self):
+        from dashboard import load_dashboard
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
+            cursor.execute("UPDATE country_list SET visit_status='TRIP' WHERE country_id=1")
+            cursor.execute("UPDATE location_list SET visit_status='TRIP' WHERE location_id=1")
+            cursor.execute("UPDATE trip_list SET in_date='2023-12-30', out_date='2024-01-03' WHERE trip_id=1")
+            cursor.execute("UPDATE trip_list SET in_date='2024-05-01', out_date='2024-05-02', is_deleted=1 WHERE trip_id=2")
+            cursor.execute("INSERT INTO trip_country_list(trip_country_id,trip_id,country_id,in_date,out_date) VALUES "
+                           "(1,1,1,'2023-12-30','2024-01-03'),(2,1,1,'2024-01-01','2024-01-02'),"
+                           "(3,2,1,'2024-05-01','2024-05-02')")
+            cursor.execute("INSERT INTO trip_country_score(trip_country_id,country_score) VALUES (1,8),(2,9),(3,1)")
+            cursor.execute("INSERT INTO trip_location_list(trip_location_id,trip_id,country_id,location_id,"
+                           "location_in,location_out,memo) VALUES (1,1,1,1,'2023-12-30','2024-01-03','기록')")
+            cursor.execute("INSERT INTO trip_location_score(trip_location_id,location_score) VALUES (1,10)")
+            cursor.execute("INSERT INTO trip_location_url(trip_location_id,url) VALUES "
+                           "(1,'https://example.org/1'),(1,'https://example.org/2')")
+        with self.connect(self.schema) as conn, conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            before = load_dashboard(cursor)
+        from dashboard import build_dashboard
+        stats = build_dashboard(before, {"year": 2024})
+        self.assertEqual(stats["trip_count"],1)
+        self.assertEqual(stats["total_days"],2)
+        self.assertEqual(stats["rankings"]["country"]["finite"][0]["count"],1)
+        self.assertEqual(str(stats["ratings"]["country"]["average"]),"8.5")
+        self.assertEqual(stats["completeness"][1]["count"],1)
+        response = app.test_client().get("/dashboard?year=2024")
+        self.assertEqual(response.status_code,200)
+        self.assertIn("8.5",response.text)
+        with self.connect(self.schema) as conn, conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            self.assertEqual(before, load_dashboard(cursor))
+
     def test_visit_details(self):
         self.seed_order()
         client = app.test_client()

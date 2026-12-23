@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}여행 통계 대시보드 · 나의 여행 기록{% endblock %}
+{% block page_class %}dashboard-content{% endblock %}
+{% block extra_styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/travel-filters.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+{% block content %}
+<header class="dashboard-heading">
+    <div><h1>여행 통계 대시보드</h1><p>국가와 도시, 여행 기록에 남은 발자취를 한눈에 살펴보세요.</p></div>
+</header>
+<form id="dashboard-form" class="dashboard-filters" method="get">
+    <label>연도<select name="year"><option value="">전체 기간</option>
+        {% for year in years %}<option value="{{ year }}" {% if filters.year == year %}selected{% endif %}>{{ year }}년</option>{% endfor %}
+    </select></label>
+    <label>대륙<select name="region_id"><option value="">전체 대륙</option>
+        {% for region in regions %}<option value="{{ region.id }}" {% if filters.region_id == region.id %}selected{% endif %}>{{ region.name }}</option>{% endfor %}
+    </select></label>
+    <label>방문 상태<select name="status"><option value="">전체 상태</option>
+        {% for code, label in statuses.items() %}<option value="{{ code }}" {% if filters.status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <label>랭킹 정렬<select name="sort">
+        {% for value, label in [('count','방문 횟수'),('score','평균 평점'),('latest','최근 방문일')] %}<option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></label>
+    <label class="dashboard-check"><input type="checkbox" name="exclude_domestic" value="1" {% if filters.exclude_domestic %}checked{% endif %}>국내 여행 제외</label>
+    <label class="dashboard-check"><input type="checkbox" name="calendar_only" value="0" {% if not filters.calendar_only %}checked{% endif %}>만년달력 숨김 기록 포함</label>
+    <noscript><p>상세 필터 및 그래프 전환을 사용하려면 JavaScript가 필요합니다.</p><button type="submit">조회</button></noscript>
+</form>
+{% set filters_open = request.args.get('filters_open') == '1' %}
+{% include "_travel_filters.html" %}
+<p id="dashboard-message" role="status" hidden></p>
+<div id="record-list" data-refresh-page="true" tabindex="-1">
+    <div id="dashboard-results" data-filters='{{ filters|tojson }}'>
+        {% include "_dashboard_results.html" %}
+    </div>
+</div>
+{% set record_label = "여행지" %}
+{% include "_record_dialog.html" %}
+<script defer src="{{ url_for('static', filename='js/name-check.js') }}"></script>
+<script src="{{ url_for('static', filename='js/travel-filters.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

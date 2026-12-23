@@ -14,6 +14,10 @@ function showStatus(message) {
 }
 
 async function refreshRecordList() {
+    if (recordList.dataset.refreshPage === "true") {
+        window.location.reload();
+        return;
+    }
     const response = await fetch(window.location.href, { cache: "no-store" });
     if (!response.ok) throw new Error("Record list request failed");
 
@@ -87,7 +91,7 @@ function openRecordDialog(opener, title) {
     showRecordView(opener.dataset.recordView);
 }
 
-addRecordButton.addEventListener("click", (event) => {
+addRecordButton?.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     openRecordDialog(addRecordButton, recordDialog.dataset.addTitle);

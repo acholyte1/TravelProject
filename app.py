@@ -138,6 +138,72 @@ def travel():
     return render_template("travel.html")
 
 
+@app.get("/dashboard")
+def dashboard_page():
+    from dashboard import build_dashboard, load_dashboard, STATUS_LABELS, YEAR_METRICS
+
+    def optional_number(name, minimum, maximum):
+        raw = request.args.get(name, "")
+        if not raw:
+            return None
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
+            raise ValueError
+        value = int(raw)
+        if not minimum <= value <= maximum:
+            raise ValueError
+        return value
+
+    def flag(name, default):
+        value = request.args.get(name, default)
+        if value not in ("0", "1"):
+            raise ValueError
+        return value == "1"
+
+    try:
+        filters = detail_filter_ids()
+        filters.update(year=optional_number("year", 1, 9999),
+                       region_id=("unclassified" if request.args.get("region_id") == "unclassified"
+                                  else optional_number("region_id", 0, 2147483647)),
+                       status=request.args.get("status", ""),
+                       sort=request.args.get("sort", "count"),
+                       exclude_domestic=flag("exclude_domestic", "0"),
+                       calendar_only=flag("calendar_only", "1"))
+        if filters["status"] not in ("", *STATUS_LABELS) or filters["sort"] not in ("count", "score", "latest"):
+            raise ValueError
+    except ValueError:
+        abort(400)
+    data = {key: [] for key in ("regions", "countries", "cities", "trips", "country_visits", "city_visits")}
+    error = None
+    conn = None
+    try:
+        conn = get_connection()
+        with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            # A consistent snapshot across all dashboard queries, without any writes.
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+            cursor.execute("START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY")
+            data = load_dashboard(cursor)
+    except pymysql.MySQLError:
+        app.logger.exception("Dashboard database read failed")
+        error = "통계를 불러오지 못했습니다. 데이터베이스 연결을 확인한 뒤 다시 시도해 주세요."
+    finally:
+        if conn is not None:
+            conn.close()
+    stats = build_dashboard(data, filters)
+    years = sorted(set(stats["year_options"]) | ({filters["year"]} if filters["year"] else set()), reverse=True)
+    regions = list(data["regions"])
+    if any(c["region_id"] is None for c in data["countries"]):
+        regions.append({"id": "unclassified", "name": "미분류"})
+    if filters["region_id"] is not None and not any(r["id"] == filters["region_id"] for r in regions):
+        regions.append({"id": filters["region_id"], "name": "존재하지 않는 대륙"})
+    template = "_dashboard_results.html" if request.headers.get("X-Dashboard-Results") == "1" else "dashboard.html"
+    response = app.make_response((render_template(template, stats=stats, filters=filters,
+                                                  years=years, regions=regions, statuses=STATUS_LABELS,
+                                                  year_metrics=YEAR_METRICS, error=error), 503 if error else 200))
+    response.vary.add("X-Dashboard-Results")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.after_request
 def vary_calendar_results(response):
     if request.endpoint == "calendar_page":
@@ -202,6 +268,7 @@ def calendar_page():
 @app.get("/api/travel/options")
 def travel_options():
     calendar_only = request.args.get("scope") == "calendar"
+    dashboard_scope = request.args.get("scope") == "dashboard"
     visibility = "AND t.calendar_visible_yn = 'Y'" if calendar_only else ""
     conn = None
     try:
@@ -221,18 +288,19 @@ def travel_options():
                     FROM {kind}_list ORDER BY name, id
                 """)
                 options[kind] = cursor.fetchall()
-                visit_parent = ", v.country_id" if calendar_only and kind == "location" else ""
+                visit_parent = ", v.country_id" if (calendar_only or dashboard_scope) and kind == "location" else ""
                 cursor.execute(f"""
                     SELECT DISTINCT v.trip_id, v.{kind}_id AS id{visit_parent}
                     FROM trip_{kind}_list v JOIN trip_list t ON t.trip_id = v.trip_id
                     WHERE t.is_deleted = 0 {visibility}
                 """)
                 options[kind + "_visits"] = cursor.fetchall()
-        if calendar_only:
+        if calendar_only or dashboard_scope:
             # A city visit can have a recorded country different from its current master.
             pairs = {(v["trip_id"], v["id"]) for v in options["country_visits"]}
             pairs.update((v["trip_id"], v["country_id"]) for v in options["location_visits"])
             options["country_visits"] = [{"trip_id": t, "id": c} for t, c in sorted(pairs)]
+        if calendar_only:
             for kind in ("country", "location"):
                 visited = {v["id"] for v in options[kind + "_visits"]}
                 options[kind] = [item for item in options[kind] if item["id"] in visited]
