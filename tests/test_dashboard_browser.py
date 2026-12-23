@@ -5,7 +5,7 @@ import threading
 import unittest
 from unittest.mock import MagicMock, patch
 
-from flask import jsonify
+from flask import jsonify, redirect, request, url_for
 from werkzeug.serving import make_server
 from app import app
 from test_dashboard import fixture
@@ -18,16 +18,31 @@ class DashboardBrowserTests(unittest.TestCase):
         from playwright.sync_api import sync_playwright, expect
         data = fixture()
         options = {
-            "trip": [{"id": t["id"],"name": t["name"],"start_date": str(t["start"])} for t in data["trips"]],
+            "trip": [{"id": t["id"],"name": t["name"] + (" (만년달력 숨김)" if t["visible"] == "N" else ""),"start_date": str(t["start"])} for t in data["trips"]],
             "country": [{"id": c["id"],"name": c["name"],"en": c["en"]} for c in data["countries"]],
             "location": [{"id": c["id"],"name": c["name"],"en": c["name"],"country_id": c["country_id"]} for c in data["cities"]],
             "country_visits": [{"trip_id": v["trip_id"],"id": v["id"]} for v in data["country_visits"]],
             "location_visits": [{"trip_id": v["trip_id"],"id": v["id"],"country_id": v["country_id"]} for v in data["city_visits"]],
         }
 
+        def edit_country_fixture(country_id):
+            detail_url = url_for("edit_country", country_id=country_id, modal="detail")
+            edit_url = url_for("edit_country", country_id=country_id, modal="edit")
+            if request.method == "POST":
+                name = request.form["name"]
+                next(c for c in data["countries"] if c["id"] == country_id)["name"] = name
+                next(c for c in options["country"] if c["id"] == country_id)["name"] = name
+                return redirect(detail_url, code=303)
+            if request.args.get("modal") == "edit":
+                return (f'<form data-record-title="국가 수정" method="post" action="{edit_url}">'
+                        '<label>국가명<input name="name" type="text"></label>'
+                        '<button type="submit">저장</button></form><div class="record-dialog-actions"></div>')
+            return (f'<p>기존 국가 상세</p><div class="record-dialog-actions">'
+                    f'<button data-record-view="{edit_url}">수정</button></div>')
+
         with patch("app.get_connection", return_value=MagicMock()), patch("dashboard.load_dashboard", return_value=data), \
              patch.dict(app.view_functions, {"travel_options": lambda: jsonify(options),
-                 "edit_country": lambda country_id: '<p>기존 국가 상세</p><div class="record-dialog-actions"></div>'}):
+                 "edit_country": edit_country_fixture}):
             server = make_server("127.0.0.1", 0, app, threaded=True)
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
@@ -67,11 +82,36 @@ class DashboardBrowserTests(unittest.TestCase):
                             expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("5")
                             expect(page.locator('select[name="year"]')).to_have_value("")
                             expect(page.get_by_label("국내 여행 제외")).not_to_be_checked()
+                            page.locator('[data-key="trip"] .picker-trigger').click()
+                            expect(page.locator('[data-key="trip"] .choices')).to_contain_text("인생 (만년달력 숨김)")
+                            page.locator('[data-key="trip"] .choices input[value="5"]').check()
+                            expect(page.get_by_text("선택한 숨김 여행 1건", exact=False)).to_be_visible()
+                            expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("0")
+                            page.locator('[data-key="trip"] .mini-actions button').last.click()
+                            page.get_by_label("만년달력 숨김 기록 포함").check()
+                            expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("1")
+                            page.locator("#reset-filters").click()
+                            expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("5")
                             page.locator("#rank-kind").select_option("country")
                             page.locator('[data-rank-kind="country"] button.record-name-button').first.click()
                             expect(page.get_by_text("기존 국가 상세")).to_be_visible()
+                            page.evaluate("window.dashboardTestSentinel = 42")
+                            page.get_by_role("button", name="수정", exact=True).click()
+                            new_name = f"수정 일본 {viewport['width']}"
+                            page.get_by_label("국가명").fill(new_name)
+                            page.get_by_role("button", name="저장", exact=True).click()
+                            expect(page.get_by_text("기존 국가 상세")).to_be_visible()
+                            expect(page.locator("#record-dialog")).to_be_visible()
+                            expect(page.locator("#record-dialog")).not_to_have_attribute("aria-busy", "true")
+                            expect(page.locator('[data-rank-kind="country"] button.record-name-button').first).to_have_text(new_name)
+                            self.assertEqual(page.evaluate("window.dashboardTestSentinel"), 42)
+                            expect(page.locator("#year-metric")).to_have_value("days")
+                            expect(page.locator("#rank-kind")).to_have_value("country")
+                            expect(page.locator("#rating-kind")).to_have_value("city")
                             page.locator("#record-dialog-close").click()
                             expect(page.locator("#record-dialog")).not_to_be_visible()
+                            page.locator('[data-key="country"] .picker-trigger').click()
+                            expect(page.locator('[data-key="country"] .choices')).to_contain_text(new_name)
                             self.assertFalse(errors, errors)
                             self.assertTrue(page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
                             if os.getenv("DASHBOARD_SCREENSHOT_DIR"):

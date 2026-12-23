@@ -29,7 +29,7 @@
 {% set filters_open = request.args.get('filters_open') == '1' %}
 {% include "_travel_filters.html" %}
 <p id="dashboard-message" role="status" hidden></p>
-<div id="record-list" data-refresh-page="true" tabindex="-1">
+<div id="record-list" tabindex="-1">
     <div id="dashboard-results" data-filters='{{ filters|tojson }}'>
         {% include "_dashboard_results.html" %}
     </div>

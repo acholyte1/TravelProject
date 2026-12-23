@@ -19,6 +19,7 @@ function createTravelFilters(reload, {initial = {}, optionsUrl = "/api/travel/op
     }));
     let data;
     let open = null;
+    let optionsGeneration = 0;
 
     function closeMenu(focus = false) {
         if (!open) return;
@@ -155,10 +156,13 @@ function createTravelFilters(reload, {initial = {}, optionsUrl = "/api/travel/op
     });
 
     async function initialize() {
+        const generation = ++optionsGeneration;
         try {
             const response = await fetch(optionsUrl);
             if (!response.ok) throw new Error();
-            data = await response.json();
+            const incoming = await response.json();
+            if (generation !== optionsGeneration) return;
+            data = incoming;
             const parents = new Map(data.country.map(c => [c.id, c]));
             const recorded = new Map();
             for (const visit of data.location_visits) {
@@ -178,13 +182,16 @@ function createTravelFilters(reload, {initial = {}, optionsUrl = "/api/travel/op
                 trigger.disabled = false;
             }
             update();
+            if (open) drawChoices(open);
+            message.textContent = "";
         } catch {
-            message.textContent = "상세 필터 목록을 불러오지 못했습니다. 새로고침해 주세요.";
+            if (generation === optionsGeneration) message.textContent = "상세 필터 목록을 불러오지 못했습니다. 새로고침해 주세요.";
         }
     }
     initialize();
 
     return {
+        reloadOptions: initialize,
         appendTo(params) {
             for (const [key, ids] of Object.entries(selected)) {
                 if (ids.size) params.set(key + "_id", [...ids].join(","));

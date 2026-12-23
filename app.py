@@ -270,12 +270,14 @@ def travel_options():
     calendar_only = request.args.get("scope") == "calendar"
     dashboard_scope = request.args.get("scope") == "dashboard"
     visibility = "AND t.calendar_visible_yn = 'Y'" if calendar_only else ""
+    trip_name = ("CASE WHEN t.calendar_visible_yn = 'N' THEN CONCAT(trip_name, ' (만년달력 숨김)') "
+                 "ELSE trip_name END" if dashboard_scope else "trip_name")
     conn = None
     try:
         conn = get_connection()
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             cursor.execute(f"""
-                SELECT trip_id AS id, trip_name AS name, CAST(in_date AS CHAR) AS start_date
+                SELECT trip_id AS id, {trip_name} AS name, CAST(in_date AS CHAR) AS start_date
                 FROM trip_list t WHERE t.is_deleted = 0 {visibility} ORDER BY in_date DESC, trip_id DESC
             """)
             options = {"trip": cursor.fetchall()}

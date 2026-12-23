@@ -27,9 +27,9 @@
 <section aria-labelledby="status-heading">
     <div class="section-heading"><h2 id="status-heading">방문 상태별 등록 현황</h2><span>국가·도시 마스터 기준</span></div>
     <div class="dashboard-status-grid">
-        {% for item in stats.status_counts %}<article class="dashboard-card status-card status-{{ item.code|lower }}">
-            <span class="status-label">{{ item.label }}</span>
-            <div class="status-numbers"><div><strong>{{ item.countries }}</strong><span>국가</span></div><div><strong>{{ item.cities }}</strong><span>도시</span></div></div>
+        {% for item in stats.status_counts %}<article class="dashboard-card dashboard-status-card dashboard-status-{{ item.code|lower }}">
+            <span class="dashboard-status-label">{{ item.label }}</span>
+            <div class="dashboard-status-numbers"><div><strong>{{ item.countries }}</strong><span>국가</span></div><div><strong>{{ item.cities }}</strong><span>도시</span></div></div>
         </article>{% endfor %}
     </div>
     {% if stats.historical_scope %}<p class="dashboard-note">연도·여행을 선택하면 해당 방문 기록이 연결된 여행지만 표시합니다. 방문 희망은 날짜가 없어 일반적으로 제외됩니다.</p>{% endif %}
@@ -44,12 +44,13 @@
           ('누적 여행 일수', stats.total_days, '종료일 제외')] %}
         <article class="dashboard-card kpi"><span>{{ label }}</span><strong>{{ value }}</strong><small>{{ sub }}</small></article>{% endfor %}
     </div>
-    <p class="dashboard-note">{% if filters.calendar_only %}만년달력 숨김 기록 {{ stats.hidden_count }}건 제외. {% endif %}선택한 국가·도시 등에 해당하는 여행의 전체 기간을 집계하며, 연도 선택 시 해당 연도 일수만 계산합니다. {% if stats.incomplete %}기간 정보가 불완전한 여행 {{ stats.incomplete }}건은 일수 계산에서 제외합니다.{% endif %}</p>
+    <p class="dashboard-note">{% if filters.calendar_only %}만년달력 숨김 기록 {{ stats.hidden_count }}건 제외. {% endif %}{% if filters.exclude_domestic and stats.unknown_destination_count %}방문지 미등록 여행 {{ stats.unknown_destination_count }}건 포함. {% endif %}선택한 국가·도시 등에 해당하는 여행의 전체 기간을 집계하며, 연도 선택 시 해당 연도 일수만 계산합니다. {% if stats.incomplete %}기간 정보가 불완전한 여행 {{ stats.incomplete }}건은 일수 계산에서 제외합니다.{% endif %}</p>
+{% if stats.selected_hidden_count %}<p class="dashboard-note">선택한 숨김 여행 {{ stats.selected_hidden_count }}건은 현재 범위에서 제외됩니다. 상단의 ‘만년달력 숨김 기록 포함’을 선택하면 확인할 수 있습니다.</p>{% endif %}
 </section>
 <div class="dashboard-twocol">
 <section class="dashboard-card dashboard-section" aria-labelledby="continent-heading">
     <div class="section-heading"><h2 id="continent-heading">대륙별 방문 현황</h2></div>
-    <p class="dashboard-note">등록 국가 대비 {% if stats.historical_scope %}기록 기반{% else %}방문 상태 기반{% endif %} 방문율</p>
+    <p class="dashboard-note">등록 국가 대비 {% if stats.historical_scope %}기록 기반{% else %}방문 상태 또는 실제 기록 기반{% endif %} 방문율</p>
     {% for row in stats.region_rows %}
     <div class="continent-row">
         <div><strong>{{ row.name }}</strong><span>{{ row.visited }} / {{ row.total }}개국 ({{ row.percent }}%)</span></div>
@@ -67,7 +68,10 @@
             {{ bars(ns.rows, unit) }}
         </div>
     {% endfor %}
-    <p class="dashboard-note">여행 횟수는 시작 연도, 일수는 연도별 기간으로 나눕니다. 최초 방문은 선택된 달력 범위 전체의 최초로 기록된 방문일 기준입니다.</p>
+    <p class="dashboard-note">여행 횟수는 시작 연도, 일수는 연도별 기간으로 나눕니다. 최초 방문은 달력 표시 범위 전체의 가장 이른 방문 기록 기준입니다.</p>
+    {% if stats.inferred_years.country or stats.inferred_years.city %}<p class="dashboard-note">여행 기간으로 방문 연도만 확정: 국가 {{ stats.inferred_years.country }}건 · 도시 {{ stats.inferred_years.city }}건.</p>{% endif %}
+    {% if stats.unresolved_years.country or stats.unresolved_years.city %}<p class="dashboard-note">연도 미확정으로 연도별 방문 집계에서 제외: 국가 {{ stats.unresolved_years.country }}건 · 도시 {{ stats.unresolved_years.city }}건.</p>{% endif %}
+    {% if stats.unresolved_first.country or stats.unresolved_first.city %}<p class="dashboard-note">최초 방문 시점 또는 귀속 불확실로 최초 방문 집계에서 제외: 국가 {{ stats.unresolved_first.country }}개 · 도시 {{ stats.unresolved_first.city }}개.</p>{% endif %}
     <div class="dashboard-streak">최장 연속 여행 기록 <strong>{{ stats.streak }}년</strong></div>
 </section>
 </div>

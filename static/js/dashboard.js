@@ -37,7 +37,7 @@
         message.textContent = text;
         message.hidden = !text;
     }
-    async function refresh() {
+    async function refresh({propagate = false} = {}) {
         const url = currentUrl();
         pending?.abort();
         const controller = new AbortController();
@@ -59,9 +59,10 @@
             if (panel.hidden) url.searchParams.delete("filters_open");
             else url.searchParams.set("filters_open", "1");
             history.replaceState(history.state, "", url);
-        } catch {
+        } catch (error) {
             if (pending === controller) {
                 showMessage("통계를 갱신하지 못했습니다. 현재 표시된 이전 결과와 필터가 다를 수 있습니다. 필터를 다시 변경하거나 새로고침해 주세요.");
+                if (propagate) throw error;
             }
         } finally {
             if (pending === controller) {
@@ -70,6 +71,12 @@
             }
         }
     }
+    // The shared record dialog can refresh this dashboard after a successful
+    // save without closing the dialog, reloading the page or losing choices.
+    document.getElementById("record-list").refreshDashboard = async () => {
+        await detail.reloadOptions();
+        await refresh({propagate: true});
+    };
     form.addEventListener("change", refresh);
     form.addEventListener("submit", event => { event.preventDefault(); refresh(); });
     results.addEventListener("change", event => {

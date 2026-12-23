@@ -1,7 +1,7 @@
 """Read-only dashboard aggregation. No schema changes or inferred trip purposes."""
 from collections import Counter, defaultdict
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
 
 STATUS_LABELS = {"TRIP": "여행", "STAY": "출장", "WANT": "방문 희망"}
 DURATION_LABELS = ("당일", "1~3일", "4~7일", "8~14일", "15일 이상")
@@ -92,19 +92,60 @@ def duration(row):
 
 
 def percent(n, d):
-    return round(100 * n / d, 1) if d else None
+    return float((Decimal(100) * n / d).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)) if d else None
 
 
 def mean(values):
     return sum(map(Decimal, values), Decimal(0)) / len(values) if values else None
 
 
-def first_dates(rows):
-    result = {}
+def with_visit_timing(row, trip):
+    """Keep actual dates unchanged. Infer only a provable visit year from bounds.
+
+    The first-visit interval is exact with a recorded start, otherwise the
+    possible start is bounded by the parent trip and the visit's recorded end.
+    """
+    if row["start"] is not None:
+        lower = upper = row["start"]
+        years = date_years(row)
+        inferred = False
+    else:
+        lower = trip.get("start")
+        trip_end = trip.get("end") if valid_range(trip) else None
+        visit_end = row.get("end")
+        upper = visit_end or trip_end
+        if ((lower and upper and lower > upper) or
+                (trip_end and visit_end and visit_end > trip_end)):
+            # Contradictory dates cannot establish a reliable interval.
+            lower = upper = None
+        inferred = bool(lower and upper and lower.year == upper.year)
+        years = (lower.year,) if inferred else ()
+    return dict(row, years=years, first_bounds=(lower, upper), inferred_year=inferred)
+
+
+def first_visit_groups(rows):
+    """Find possible earliest visits globally, before applying detailed filters.
+
+    A missing start can overlap another possible first visit. Count an inferred
+    first year only if every possible earliest start falls in that same year.
+    A filtered subset cannot claim an ambiguous earliest visit unless it
+    includes all candidates. Exact ties share the earliest recorded date.
+    """
+    groups = defaultdict(list)
     for row in rows:
-        start = row.get("start")
-        if start is not None and (row["id"] not in result or start < result[row["id"]]):
-            result[row["id"]] = start
+        groups[row["id"]].append(row)
+    result = {}
+    for ident, visits in groups.items():
+        earliest_upper = min((r["first_bounds"][1] for r in visits
+                              if r["first_bounds"][1] is not None), default=None)
+        possible = [r for r in visits if earliest_upper is None or
+                    r["first_bounds"][0] is None or r["first_bounds"][0] <= earliest_upper]
+        first_years = {lo.year if lo and hi and lo.year == hi.year else None
+                       for lo, hi in (r["first_bounds"] for r in possible)}
+        first_year = next(iter(first_years)) if len(first_years) == 1 else None
+        exact = all(lo is not None and lo == hi for lo, hi in
+                    (r["first_bounds"] for r in possible))
+        result[ident] = (first_year, {r["visit_id"] for r in possible}, exact)
     return result
 
 
@@ -169,14 +210,18 @@ def highlight(trips, cv, lv):
     city = largest(counts[1])
     gap = 0
     before = after = None
-    if complete:
-        frontier = complete[0]
-        for t in complete[1:]:
-            missing = max(0, (t["start"] - frontier["end"]).days - 1)
+    if dated:
+        # An incomplete trip proves its departure day was occupied, but does
+        # not establish a duration. Merge overlapping known intervals.
+        frontier = dated[0]
+        frontier_end = frontier["end"] if valid_range(frontier) else frontier["start"]
+        for t in dated[1:]:
+            missing = max(0, (t["start"] - frontier_end).days - 1)
             if missing > gap:
                 gap, before, after = missing, frontier, t
-            if t["end"] > frontier["end"]:
-                frontier = t
+            end = t["end"] if valid_range(t) else t["start"]
+            if end > frontier_end:
+                frontier, frontier_end = t, end
     items = []
     for label, t, value in [
         ("최초 여행 기록", first, str(first["start"]) if first else ""),
@@ -205,10 +250,12 @@ def build_dashboard(data, filters):
     domestic = {c["id"] for c in countries.values() if c["en"].strip().casefold() == "korea republic"}
     # Display the explicit scope rather than treating calendar visibility as a trip type.
     all_trips = {t["id"]: t for t in data["trips"] if not calendar_only or t["visible"] == "Y"}
-    all_cv = [v for v in data["country_visits"] if v["trip_id"] in all_trips and v["id"] in countries]
-    all_lv = [v for v in data["city_visits"] if v["trip_id"] in all_trips and v["id"] in cities and v["country_id"] in countries]
-    global_first_country = first_dates(all_cv)
-    global_first_city = first_dates(all_lv)
+    all_cv = [with_visit_timing(v, all_trips[v["trip_id"]]) for v in data["country_visits"]
+              if v["trip_id"] in all_trips and v["id"] in countries]
+    all_lv = [with_visit_timing(v, all_trips[v["trip_id"]]) for v in data["city_visits"]
+              if v["trip_id"] in all_trips and v["id"] in cities and v["country_id"] in countries]
+    global_first_country = first_visit_groups(all_cv)
+    global_first_city = first_visit_groups(all_lv)
 
     def geographic(country_id):
         country = countries[country_id]
@@ -224,19 +271,35 @@ def build_dashboard(data, filters):
         return (not trip_ids or trip_id in trip_ids) and matches_year(t, year)
 
     candidate_ids = {t for t in all_trips if selected_trip(t)}
-    def selected_visit(v):
-        return v["trip_id"] in candidate_ids and matches_year(v, year)
 
-    lv = [v for v in all_lv if selected_visit(v) and geographic(v["country_id"]) and
-          category(cities[v["id"]]) and (not city_ids or v["id"] in city_ids)]
+    # Restrict by destination before date evaluation so unresolved visit years
+    # can be counted and disclosed even when a selected year excludes them.
+    eligible_lv = [v for v in all_lv if v["trip_id"] in candidate_ids and geographic(v["country_id"]) and
+                   category(cities[v["id"]]) and (not city_ids or v["id"] in city_ids)]
+    eligible_parents = {(v["trip_id"], v["country_id"]) for v in eligible_lv}
+    eligible_cv = [v for v in all_cv if v["trip_id"] in candidate_ids and geographic(v["country_id"]) and
+                   category(countries[v["id"]]) and
+                   (not city_ids or (v["trip_id"], v["country_id"]) in eligible_parents)]
+    lv = [v for v in eligible_lv if year is None or year in v["years"]]
     city_parents = {(v["trip_id"], v["country_id"]) for v in lv}
-    cv = [v for v in all_cv if selected_visit(v) and geographic(v["country_id"]) and
-          category(countries[v["id"]]) and (not city_ids or (v["trip_id"], v["country_id"]) in city_parents)]
-    if region is not None or country_ids or city_ids or exclude_domestic or status:
+    cv = [v for v in eligible_cv if (year is None or year in v["years"]) and
+          (not city_ids or (v["trip_id"], v["country_id"]) in city_parents)]
+    trip_destinations = defaultdict(set)
+    for v in all_cv + all_lv:
+        trip_destinations[v["trip_id"]].add(v["country_id"])
+    if exclude_domestic:
+        # A mixed or unclassified trip is not confirmed domestic-only.
+        candidate_ids = {t for t in candidate_ids
+                         if not trip_destinations[t] or not trip_destinations[t] <= domestic}
+    if region is not None or country_ids or city_ids or status:
         candidate_ids &= {v["trip_id"] for v in cv + lv}
     trips = [all_trips[t] for t in sorted(candidate_ids)]
     cv = [v for v in cv if v["trip_id"] in candidate_ids]
     lv = [v for v in lv if v["trip_id"] in candidate_ids]
+    unresolved_years = {"country": sum(not v["years"] for v in eligible_cv),
+                        "city": sum(not v["years"] for v in eligible_lv)}
+    inferred_years = {"country": sum(v["inferred_year"] for v in cv),
+                      "city": sum(v["inferred_year"] for v in lv)}
 
     # Master status describes the destination, not the purpose of a particular trip.
     # Undated wishlist is shown in master-only scope, never invented in a selected year/trip.
@@ -263,8 +326,9 @@ def build_dashboard(data, filters):
         registered = [c for c in countries.values() if c["region_id"] == rid and geographic(c["id"]) and
                       (not city_ids or c["id"] in parent_ids)]
         observed = sum(c["id"] in observed_countries for c in registered)
-        # For unfiltered history, destination status captures visited master data without trip records.
-        visited = (sum(c["status"] in ("TRIP", "STAY") and category(c) for c in registered)
+        # Union, not addition: a matching country is counted at most once.
+        visited = (sum(c["id"] in observed_countries or
+                       (c["status"] in ("TRIP", "STAY") and category(c)) for c in registered)
                    if not historical_scope else observed)
         wants = sum(c["status"] == "WANT" for c in master_countries if c["region_id"] == rid)
         want_cities = sum(c["status"] == "WANT" for c in master_cities if countries[c["country_id"]]["region_id"] == rid)
@@ -292,13 +356,25 @@ def build_dashboard(data, filters):
                     added = days_in_year(t, y)
                     yearly[y]["days"] += added
                     total_days += added
+    unresolved_first = {}
     for rows, firsts, prefix in [(cv, global_first_country, "country"), (lv, global_first_city, "city")]:
+        selected_visits = defaultdict(set)
         for v in rows:
-            for y in date_years(v):
+            selected_visits[v["id"]].add(v["visit_id"])
+            for y in v["years"]:
                 if year is None or year == y:
                     yearly[y][prefix + "_ids"].add(v["id"])
-                    if firsts.get(v["id"]) and firsts[v["id"]].year == y:
-                        yearly[y]["new_" + prefix + "_ids"].add(v["id"])
+        unresolved = 0
+        for ident, selected in selected_visits.items():
+            first_year, possible, exact = firsts[ident]
+            if first_year is None:
+                unresolved += 1
+            elif (year is None or year == first_year) and selected & possible:
+                if exact or possible <= selected:
+                    yearly[first_year]["new_" + prefix + "_ids"].add(ident)
+                else:
+                    unresolved += 1
+        unresolved_first[prefix] = unresolved
     if year is not None:
         yearly[year]
     if yearly:
@@ -344,4 +420,9 @@ def build_dashboard(data, filters):
                               ]],
                 year_options=sorted({y for t in data["trips"] for y in date_years(t)} |
                                     {t["start"].year for t in data["trips"] if t["start"]}, reverse=True),
-                historical_scope=historical_scope, hidden_count=len(data["trips"]) - len(all_trips))
+                historical_scope=historical_scope, hidden_count=len(data["trips"]) - len(all_trips),
+                selected_hidden_count=sum(t["id"] in trip_ids and t["id"] not in all_trips
+                                          for t in data["trips"]),
+                unknown_destination_count=sum(not trip_destinations[t] for t in candidate_ids),
+                unresolved_years=unresolved_years, inferred_years=inferred_years,
+                unresolved_first=unresolved_first)

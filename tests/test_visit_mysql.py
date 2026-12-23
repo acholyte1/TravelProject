@@ -82,6 +82,8 @@ class VisitMySQLTest(unittest.TestCase):
             cursor.execute("UPDATE location_list SET visit_status='TRIP' WHERE location_id=1")
             cursor.execute("UPDATE trip_list SET in_date='2023-12-30', out_date='2024-01-03' WHERE trip_id=1")
             cursor.execute("UPDATE trip_list SET in_date='2024-05-01', out_date='2024-05-02', is_deleted=1 WHERE trip_id=2")
+            cursor.execute("INSERT INTO trip_list(trip_id,trip_name,in_date,out_date,calendar_visible_yn) "
+                           "VALUES (3,'Hidden trip','2020-01-01','2020-01-10','N')")
             cursor.execute("INSERT INTO trip_country_list(trip_country_id,trip_id,country_id,in_date,out_date) VALUES "
                            "(1,1,1,'2023-12-30','2024-01-03'),(2,1,1,'2024-01-01','2024-01-02'),"
                            "(3,2,1,'2024-05-01','2024-05-02')")
@@ -103,6 +105,11 @@ class VisitMySQLTest(unittest.TestCase):
         response = app.test_client().get("/dashboard?year=2024")
         self.assertEqual(response.status_code,200)
         self.assertIn("8.5",response.text)
+        options=app.test_client().get("/api/travel/options?scope=dashboard").json
+        self.assertEqual(next(t["name"] for t in options["trip"] if t["id"]==3),"Hidden trip (만년달력 숨김)")
+        self.assertNotIn(2,{t["id"] for t in options["trip"]})
+        calendar=app.test_client().get("/api/travel/options?scope=calendar").json
+        self.assertNotIn(3,{t["id"] for t in calendar["trip"]})
         with self.connect(self.schema) as conn, conn.cursor(pymysql.cursors.DictCursor) as cursor:
             self.assertEqual(before, load_dashboard(cursor))
 

@@ -14,9 +14,8 @@ function showStatus(message) {
 }
 
 async function refreshRecordList() {
-    if (recordList.dataset.refreshPage === "true") {
-        window.location.reload();
-        return;
+    if (typeof recordList.refreshDashboard === "function") {
+        return recordList.refreshDashboard();
     }
     const response = await fetch(window.location.href, { cache: "no-store" });
     if (!response.ok) throw new Error("Record list request failed");
@@ -65,7 +64,8 @@ async function showRecordView(url, formData, { focusTab = false } = {}) {
         }
         showStatus("");
 
-        if (formData && !form && !actions?.hasAttribute("data-record-keep-list")) {
+        if (formData && !form && (typeof recordList.refreshDashboard === "function" ||
+                !actions?.hasAttribute("data-record-keep-list"))) {
             try {
                 await refreshRecordList();
                 if (deleted) recordDialog.close();

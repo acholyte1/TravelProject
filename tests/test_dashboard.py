@@ -3,7 +3,7 @@ from datetime import date
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
 
-from dashboard import build_dashboard, load_dashboard
+from dashboard import build_dashboard, load_dashboard, percent
 from app import app
 
 
@@ -74,7 +74,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(result["completeness"][1]["count"],2)
         self.assertEqual(result["revisits"]["country"]["rate"],50.0)
         self.assertEqual(result["streak"],3)
-        self.assertEqual(result["gap"]["days"],87)
+        self.assertEqual(result["gap"]["days"],213)
 
     def test_year_boundary_and_first_ever(self):
         result=build_dashboard(fixture(),{"year":2024})
@@ -89,7 +89,8 @@ class DashboardTests(unittest.TestCase):
 
     def test_domestic_and_wishlist(self):
         result=build_dashboard(fixture(),{"exclude_domestic":True})
-        self.assertEqual(result["trip_count"],3)
+        self.assertEqual(result["trip_count"],4)
+        self.assertEqual(result["unknown_destination_count"],1)
         self.assertEqual(result["country_count"],2)
         self.assertEqual(result["status_counts"][1]["countries"],1)
         self.assertEqual(result["status_counts"][2]["countries"],2)
@@ -163,6 +164,124 @@ class DashboardTests(unittest.TestCase):
             response=app.test_client().get("/dashboard")
             self.assertEqual(response.status_code,503)
             self.assertIn("통계를 불러오지 못했습니다",response.text)
+
+    def test_first_visit_detailed_filter_same_year(self):
+        data = fixture()
+        data["trips"] = [trip(1,"2024-01-01","2024-01-03"),trip(2,"2024-03-01","2024-03-04")]
+        data["country_visits"] = [visit(1,1,2,2,"2024-01-01","2024-01-03"),
+                                  visit(2,2,2,2,"2024-03-01","2024-03-04")]
+        data["city_visits"] = [visit(1,1,21,2,"2024-01-01","2024-01-03"),
+                               visit(2,2,21,2,"2024-03-01","2024-03-04")]
+        for filters in ({}, {"trip_id":[1]}, {"trip_id":[1,2]}, {"year":2024,"trip_id":[1]}):
+            y=build_dashboard(data,filters)["years"][0]
+            self.assertEqual((y["new_countries"],y["new_cities"]),(1,1),filters)
+        for filters in ({"trip_id":[2]}, {"trip_id":[2],"location_id":[21]}, {"year":2024,"trip_id":[2]}):
+            y=build_dashboard(data,filters)["years"][0]
+            self.assertEqual((y["new_countries"],y["new_cities"]),(0,0),filters)
+            self.assertEqual((y["countries"],y["cities"]),(1,1))
+
+    def test_missing_visit_dates_with_same_year_trip(self):
+        data=fixture()
+        data["trips"]=[trip(1,"2020-01-01","2020-01-10"),trip(2,"2024-03-01","2024-03-04")]
+        data["country_visits"]=[visit(1,1,2,2,None,None),visit(2,2,2,2,"2024-03-01","2024-03-04")]
+        data["city_visits"]=[visit(1,1,21,2,None,None),visit(2,2,21,2,"2024-03-01","2024-03-04")]
+        result=build_dashboard(data,{"year":2020,"country_id":[2]})
+        y=result["years"][0]
+        self.assertEqual((result["trip_count"],result["total_days"]),(1,9))
+        self.assertEqual((y["countries"],y["cities"],y["new_countries"],y["new_cities"]),(1,1,1,1))
+        self.assertEqual(result["inferred_years"],{"country":1,"city":1})
+        self.assertIsNone(result["rankings"]["country"]["finite"][0]["latest"])
+        self.assertIsNone(data["country_visits"][0]["start"])
+        y=build_dashboard(data,{"year":2024})["years"][0]
+        self.assertEqual((y["new_countries"],y["new_cities"]),(0,0))
+
+    def test_ambiguous_cross_year_and_first_visit(self):
+        data=fixture()
+        data["trips"]=[trip(1,"2023-12-28","2024-01-04"),trip(2,"2024-03-01","2024-03-04")]
+        data["country_visits"]=[visit(1,1,2,2,None,None),visit(2,2,2,2,"2024-03-01","2024-03-04")]
+        data["city_visits"]=[visit(1,1,21,2,None,None),visit(2,2,21,2,"2024-03-01","2024-03-04")]
+        result=build_dashboard(data,{"year":2023})
+        self.assertEqual(result["trip_count"],1)
+        self.assertEqual(result["years"][0]["countries"],0)
+        self.assertEqual(result["unresolved_years"],{"country":1,"city":1})
+        result=build_dashboard(data,{"year":2024})
+        self.assertEqual((result["years"][0]["new_countries"],result["years"][0]["new_cities"]),(0,0))
+        self.assertEqual(result["unresolved_first"],{"country":1,"city":1})
+        all_time=build_dashboard(data,{})
+        self.assertEqual(all_time["country_count"],1)
+        self.assertEqual(all_time["rankings"]["country"]["finite"][0]["count"],2)
+
+    def test_uncertain_order_within_same_year(self):
+        data=fixture()
+        data["trips"]=[trip(1,"2024-01-01","2024-01-10"),trip(2,"2024-01-05","2024-01-08")]
+        data["country_visits"]=[visit(1,1,2,2,None,None),visit(2,2,2,2,"2024-01-05","2024-01-08")]
+        data["city_visits"]=[]
+        self.assertEqual(build_dashboard(data,{})["years"][0]["new_countries"],1)
+        subset=build_dashboard(data,{"trip_id":[2]})
+        self.assertEqual(subset["years"][0]["new_countries"],0)
+        self.assertEqual(subset["unresolved_first"]["country"],1)
+
+    def test_continent_union_status_and_actual_visits(self):
+        data=fixture()
+        data["countries"][2]["status"]=None
+        data["countries"][3]["status"]="TRIP"
+        result=build_dashboard(data,{})
+        europe=next(r for r in result["region_rows"] if r["name"]=="유럽")
+        self.assertEqual((europe["visited"],europe["total"]),(2,2))
+        result=build_dashboard(data,{"year":2024})
+        europe=next(r for r in result["region_rows"] if r["name"]=="유럽")
+        self.assertEqual(europe["visited"],1)
+        result=build_dashboard(data,{"status":"TRIP"})
+        europe=next(r for r in result["region_rows"] if r["name"]=="유럽")
+        self.assertEqual(europe["visited"],1)
+
+    def test_gap_respects_departure_without_end_and_overlaps(self):
+        data=fixture()
+        data["trips"]=[trip(1,"2022-01-01","2022-01-03"),trip(2,"2023-08-01",None),
+                       trip(3,"2024-01-01","2024-01-03")]
+        data["country_visits"]=[]
+        data["city_visits"]=[]
+        result=build_dashboard(data,{})
+        self.assertEqual(result["gap"]["days"],(day("2023-08-01")-day("2022-01-03")).days-1)
+        self.assertEqual(result["gap"]["after"]["id"],2)
+        self.assertEqual(result["incomplete"],1)
+        self.assertEqual(result["total_days"],4)
+
+    def test_domestic_only_vs_mixed_and_unknown(self):
+        data=fixture()
+        data["trips"]=[trip(1,"2024-01-01","2024-01-02"),trip(2,"2024-02-01","2024-02-02"),
+                       trip(3,"2024-03-01","2024-03-02")]
+        data["country_visits"]=[visit(1,2,1,1,"2024-02-01","2024-02-02"),
+                                visit(2,2,2,2,"2024-02-01","2024-02-02")]
+        data["city_visits"]=[visit(1,1,11,1,"2024-01-01","2024-01-02")]
+        result=build_dashboard(data,{"exclude_domestic":True})
+        self.assertEqual((result["trip_count"],result["country_count"],result["city_count"]),(2,1,0))
+        self.assertEqual(result["unknown_destination_count"],1)
+        result=build_dashboard(data,{"exclude_domestic":True,"country_id":[2]})
+        self.assertEqual((result["trip_count"],result["unknown_destination_count"]),(1,0))
+
+    def test_percentage_half_up(self):
+        self.assertEqual(percent(1,16),6.3)
+        self.assertEqual(percent(1,8),12.5)
+        self.assertEqual(percent(0,1),0.0)
+        self.assertIsNone(percent(0,0))
+
+    def test_hidden_selection_notice_and_scope_sql(self):
+        with patch("app.get_connection",return_value=MagicMock()), patch("dashboard.load_dashboard",return_value=fixture()):
+            response=app.test_client().get("/dashboard?trip_id=5")
+            self.assertIn("선택한 숨김 여행 1건",response.text)
+            response=app.test_client().get("/dashboard?trip_id=5&calendar_only=0")
+            self.assertNotIn("선택한 숨김 여행",response.text)
+        for scope, expected in (("dashboard",True),("calendar",False),("",False)):
+            conn=MagicMock()
+            cursor=conn.cursor.return_value.__enter__.return_value
+            cursor.fetchall.side_effect=[[],[],[],[],[]]
+            with patch("app.get_connection",return_value=conn):
+                response=app.test_client().get("/api/travel/options?scope="+scope)
+                self.assertEqual(response.status_code,200)
+            sql=cursor.execute.call_args_list[0].args[0]
+            self.assertEqual("만년달력 숨김" in sql,expected)
+            self.assertEqual("AND t.calendar_visible_yn = 'Y'" in sql,scope=="calendar")
 
     def test_read_queries_use_active_trips_and_no_link_fanout(self):
         cursor=MagicMock()
