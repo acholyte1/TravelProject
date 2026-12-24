@@ -206,8 +206,16 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(result["unresolved_years"],{"country":1,"city":1})
         result=build_dashboard(data,{"year":2024})
         self.assertEqual((result["years"][0]["new_countries"],result["years"][0]["new_cities"]),(0,0))
-        self.assertEqual(result["unresolved_first"],{"country":1,"city":1})
+        self.assertEqual(result["unresolved_first"],{"country":0,"city":0})
+        # The known March revisit cannot be first, even if the earlier
+        # visit's year is unknown. Only selecting a possible first shows it.
+        later=build_dashboard(data,{"trip_id":[2]})
+        self.assertEqual(later["unresolved_first"],{"country":0,"city":0})
+        self.assertEqual((later["years"][0]["new_countries"],later["years"][0]["new_cities"]),(0,0))
+        earlier=build_dashboard(data,{"trip_id":[1]})
+        self.assertEqual(earlier["unresolved_first"],{"country":1,"city":1})
         all_time=build_dashboard(data,{})
+        self.assertEqual(all_time["unresolved_first"],{"country":1,"city":1})
         self.assertEqual(all_time["country_count"],1)
         self.assertEqual(all_time["rankings"]["country"]["finite"][0]["count"],2)
 
@@ -246,6 +254,25 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(result["gap"]["after"]["id"],2)
         self.assertEqual(result["incomplete"],1)
         self.assertEqual(result["total_days"],4)
+
+    def test_gap_respects_return_without_start(self):
+        data=fixture()
+        data["trips"]=[trip(1,"2020-01-01","2020-01-05"),
+                       trip(2,None,"2021-06-05"),
+                       trip(3,"2023-01-01","2023-01-03"),
+                       trip(4,None,None)]
+        data["country_visits"]=[]
+        data["city_visits"]=[]
+        result=build_dashboard(data,{})
+        self.assertEqual(result["gap"]["days"],(day("2023-01-01")-day("2021-06-05")).days-1)
+        self.assertEqual((result["gap"]["before"]["id"],result["gap"]["after"]["id"]),(2,3))
+        self.assertEqual(result["total_days"],6)
+        self.assertEqual(result["incomplete"],2)
+        # A return-only record inside a complete interval does not split it.
+        data["trips"].append(trip(5,"2021-06-01","2021-06-10"))
+        result=build_dashboard(data,{})
+        self.assertEqual(result["gap"]["days"],(day("2023-01-01")-day("2021-06-10")).days-1)
+        self.assertEqual(result["gap"]["before"]["id"],5)
 
     def test_domestic_only_vs_mixed_and_unknown(self):
         data=fixture()

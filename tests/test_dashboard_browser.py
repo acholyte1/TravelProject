@@ -98,7 +98,7 @@ class DashboardBrowserTests(unittest.TestCase):
                             page.evaluate("window.dashboardTestSentinel = 42")
                             page.get_by_role("button", name="수정", exact=True).click()
                             new_name = f"수정 일본 {viewport['width']}"
-                            page.get_by_label("국가명").fill(new_name)
+                            page.get_by_label("국가명", exact=True).fill(new_name)
                             page.get_by_role("button", name="저장", exact=True).click()
                             expect(page.get_by_text("기존 국가 상세")).to_be_visible()
                             expect(page.locator("#record-dialog")).to_be_visible()

@@ -210,16 +210,21 @@ def highlight(trips, cv, lv):
     city = largest(counts[1])
     gap = 0
     before = after = None
-    if dated:
-        # An incomplete trip proves its departure day was occupied, but does
-        # not establish a duration. Merge overlapping known intervals.
-        frontier = dated[0]
-        frontier_end = frontier["end"] if valid_range(frontier) else frontier["start"]
-        for t in dated[1:]:
-            missing = max(0, (t["start"] - frontier_end).days - 1)
+    # A known departure or return establishes at least that travel day, not
+    # a duration. Keep these intervals separate from the departure highlights.
+    intervals = []
+    for t in trips:
+        if valid_range(t):
+            intervals.append((t["start"], t["end"], t))
+        elif known := t["start"] or t["end"]:
+            intervals.append((known, known, t))
+    intervals.sort(key=lambda item: (item[0], item[2]["id"]))
+    if intervals:
+        _, frontier_end, frontier = intervals[0]
+        for start, end, t in intervals[1:]:
+            missing = max(0, (start - frontier_end).days - 1)
             if missing > gap:
                 gap, before, after = missing, frontier, t
-            end = t["end"] if valid_range(t) else t["start"]
             if end > frontier_end:
                 frontier, frontier_end = t, end
     items = []
@@ -368,7 +373,8 @@ def build_dashboard(data, filters):
         for ident, selected in selected_visits.items():
             first_year, possible, exact = firsts[ident]
             if first_year is None:
-                unresolved += 1
+                if selected & possible:
+                    unresolved += 1
             elif (year is None or year == first_year) and selected & possible:
                 if exact or possible <= selected:
                     yearly[first_year]["new_" + prefix + "_ids"].add(ident)
