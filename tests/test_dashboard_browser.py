@@ -15,6 +15,7 @@ from test_dashboard import fixture, trip, visit
                      "opt-in dashboard browser tests")
 class DashboardBrowserTests(unittest.TestCase):
     def test_desktop_and_mobile_filters(self):
+        import pymysql
         from playwright.sync_api import sync_playwright, expect
         data = fixture()
         data["trips"].append(trip(77, "1988-01-01", "9999-12-31", "N"))
@@ -58,13 +59,21 @@ class DashboardBrowserTests(unittest.TestCase):
                             page = browser.new_page(viewport=viewport)
                             errors = []
                             page.on("pageerror", lambda e: errors.append(str(e)))
-                            page.goto(f"http://127.0.0.1:{server.server_port}/dashboard")
+                            url = f"http://127.0.0.1:{server.server_port}/dashboard"
+                            with patch("dashboard.load_dashboard", side_effect=pymysql.OperationalError("fixture")):
+                                self.assertEqual(page.goto(url + "?year=2024").status, 503)
+                                expect(page.locator('select[name="year"]')).to_have_value("2024")
+                                self.assertIn("year=2024", page.url)
+                            page.reload()
+                            expect(page.locator('select[name="year"]')).to_have_value("2024")
+                            page.goto(url)
                             expect(page.get_by_role("heading",name="여행 통계 대시보드")).to_be_visible()
                             year = page.locator('select[name="year"]')
                             hidden = page.get_by_label("만년달력 숨김 기록 포함")
                             expect(year.locator("option")).to_have_count(4)
                             hidden.check()
                             expect(year.locator('option[value="1989"]')).to_have_count(1)
+                            expect(page.get_by_text("랭킹은 여행 ID별", exact=False)).to_be_visible()
                             expect(year.locator('option[value="1988"], option[value="9999"]')).to_have_count(0)
                             year.select_option("1989")
                             expect(page.locator(".dashboard-kpis strong")).to_have_text(["0", "1", "0", "0"])
@@ -112,6 +121,8 @@ class DashboardBrowserTests(unittest.TestCase):
                             expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("1")
                             page.locator("#reset-filters").click()
                             expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("5")
+                            year.select_option("2024")
+                            expect(page.locator(".dashboard-kpis strong").nth(2)).to_have_text("4")
                             page.locator("#rank-kind").select_option("country")
                             page.locator('[data-rank-kind="country"] button.record-name-button').first.click()
                             expect(page.get_by_text("기존 국가 상세")).to_be_visible()
@@ -125,6 +136,8 @@ class DashboardBrowserTests(unittest.TestCase):
                             expect(page.locator("#record-dialog")).not_to_have_attribute("aria-busy", "true")
                             expect(page.locator('[data-rank-kind="country"] button.record-name-button').first).to_have_text(new_name)
                             self.assertEqual(page.evaluate("window.dashboardTestSentinel"), 42)
+                            expect(year).to_have_value("2024")
+                            self.assertIn("year=2024", page.url)
                             expect(page.locator("#year-metric")).to_have_value("days")
                             expect(page.locator("#rank-kind")).to_have_value("country")
                             expect(page.locator("#rating-kind")).to_have_value("city")

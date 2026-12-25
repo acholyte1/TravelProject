@@ -189,8 +189,11 @@ def dashboard_page():
         if conn is not None:
             conn.close()
     stats = build_dashboard(data, filters)
-    years = stats["year_options"]
-    filters["year"] = stats["selected_year"]
+    if error:
+        years = [filters["year"]] if filters["year"] else []
+    else:
+        years = stats["year_options"]
+        filters["year"] = stats["selected_year"]
     regions = list(data["regions"])
     if any(c["region_id"] is None for c in data["countries"]):
         regions.append({"id": "unclassified", "name": "미분류"})

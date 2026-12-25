@@ -91,7 +91,8 @@ class DashboardTests(unittest.TestCase):
         result = build_dashboard(data, {"calendar_only": False})
         self.assertEqual(result["year_options"], [2019, 2018])
         self.assertEqual(result["trip_count"], 0)
-        self.assertEqual(result["years"][-1]["new_countries"], 1)
+        self.assertEqual(result["years"][-1]["new_countries"], 0)
+        self.assertEqual(result["unresolved_first"], {"country": 1, "city": 1})
         self.assertEqual(result["years"][0]["new_cities"], 1)
         self.assertEqual(result["unresolved_years"], {"country": 1, "city": 1})
         self.assertEqual(result["revisits"]["country"]["count"], 0)
@@ -104,6 +105,71 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(only["city_count"], 1)
         self.assertEqual(only["ratings"]["country"]["total"], 1)
         self.assertIsNone(build_dashboard(data, {"year": 2019})["selected_year"])
+
+    def test_unknown_open_visit_can_precede_known_arrival(self):
+        data = fixture()
+        data["trips"].append(trip(70, "1988-01-01", "9999-12-31", "N"))
+        data["city_visits"].append(visit(70, 70, 21, 2, None, None))
+        selected = {"calendar_only": False, "year": 2023}
+        result = build_dashboard(data, selected)
+        self.assertEqual(result["years"][0]["new_cities"], 0)
+        self.assertEqual(result["unresolved_first"]["city"], 1)
+        self.assertEqual(result["revisits"]["city"]["count"], 0)
+        self.assertEqual(build_dashboard(data, {})["years"][0]["new_cities"], 1)
+        data["trips"][-1]["start"] = day("2024-01-01")
+        result = build_dashboard(data, selected)
+        self.assertEqual(result["years"][0]["new_cities"], 1)
+        self.assertEqual(result["unresolved_first"]["city"], 0)
+
+    def test_open_end_only_is_not_an_exact_arrival(self):
+        data = fixture()
+        data["trips"] = [trip(70, "2015-12-01", "9999-12-31")]
+        data["city_visits"] = []
+        data["country_visits"] = [visit(70, 70, 2, 2, None, "2016-01-02")]
+        result = build_dashboard(data, {})
+        self.assertEqual(result["year_options"], [2016])
+        self.assertEqual(result["years"][0]["new_countries"], 0)
+        self.assertEqual(result["unresolved_first"]["country"], 1)
+        data["trips"][0]["start"] = day("2016-01-01")
+        self.assertEqual(build_dashboard(data, {})["years"][0]["new_countries"], 1)
+
+    def test_overlap_affects_revisits_only(self):
+        data = fixture()
+        data["trips"] = [trip(1, "2015-05-01", "2015-05-05"), trip(70, None, "9999-12-31")]
+        data["city_visits"] = [visit(1, 1, 21, 2, None, None),
+                               visit(2, 70, 21, 2, "2015-05-02", None, 8, memo="ok")]
+        data["country_visits"] = [visit(1, 1, 2, 2, "2015-05-02", "2015-05-03"),
+                                  visit(2, 70, 2, 2, "2015-05-02", None, 9)]
+        result = build_dashboard(data, {})
+        for kind in ("country", "city"):
+            self.assertEqual(result["revisits"][kind]["count"], 0)
+            self.assertEqual(result["rankings"][kind]["finite"][0]["count"], 2)
+            self.assertEqual(result["ratings"][kind]["total"], 2)
+        self.assertEqual(result["completeness"][0]["count"], 1)
+        for i in (3, 4):
+            data["city_visits"].append(visit(i, 70, 21, 2, "2015-05-05", None))
+        self.assertEqual(build_dashboard(data, {})["revisits"]["city"]["count"], 0)
+        data["city_visits"].append(visit(5, 70, 21, 2, "2015-05-06", None))
+        self.assertEqual(build_dashboard(data, {})["revisits"]["city"]["count"], 1)
+        self.assertEqual(build_dashboard(data, {"trip_id": [70]})["revisits"]["city"]["count"], 1)
+
+    def test_sentinel_visit_dates_never_expand_years(self):
+        data = fixture()
+        data["trips"].append(trip(70, "1988-01-01", "9999-12-31"))
+        data["country_visits"][0]["end"] = date.max
+        data["city_visits"].append(visit(70, 70, 21, 2, "9999-12-31", "9999-12-31"))
+        result = build_dashboard(data, {})
+        self.assertEqual(result["year_options"], [2025, 2024, 2023])
+        self.assertEqual(len(result["years"]), 3)
+        self.assertEqual(result["unresolved_years"]["city"], 1)
+        self.assertEqual(data["country_visits"][0]["end"], date.max)
+
+    def test_error_keeps_requested_year(self):
+        import pymysql
+        with patch("app.get_connection", side_effect=pymysql.OperationalError("fixture")):
+            response = app.test_client().get("/dashboard?year=2015")
+        self.assertEqual(response.status_code, 503)
+        self.assertIn('value="2015" selected', response.text)
 
     def test_counts_ratings_and_status_independent(self):
         result=build_dashboard(fixture(),{})

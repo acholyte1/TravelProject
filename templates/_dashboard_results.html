@@ -22,7 +22,7 @@
 <p role="alert">{{ error }}</p>
 {% else %}
 <template id="dashboard-year-options" data-years='{{ years|tojson }}' data-year="{{ filters.year or '' }}"></template>
-{% if stats.has_open_visits %}<p class="dashboard-note">무기한 기록은 방문 이력에만 반영하고 여행 횟수와 기간에서 제외합니다. 최초 방문과 재방문은 기록된 방문일을 기준으로 계산합니다.</p>{% endif %}
+{% if stats.has_open_visits %}<p class="dashboard-note">무기한 기록은 방문 이력에만 반영하고 여행 횟수와 기간에서 제외합니다. 방문 시작일이 없으면 최초 방문 연도가 불확실할 수 있습니다.</p>{% endif %}
 {% if not stats.trip_count and not (stats.status_counts|sum(attribute='countries') or stats.status_counts|sum(attribute='cities')) %}
 <p class="dashboard-empty">조건에 일치하는 여행지 또는 여행 기록이 없습니다. 필터를 변경하거나 초기화해 주세요.</p>
 {% endif %}
@@ -81,6 +81,7 @@
 <section class="dashboard-card dashboard-section" aria-labelledby="ranking-heading">
     <div class="section-heading"><h2 id="ranking-heading">방문 랭킹</h2><label class="sr-only" for="rank-kind">랭킹 유형</label><select id="rank-kind"><option value="country">국가</option><option value="city">도시</option></select></div>
     <p class="dashboard-note">조회 범위 내 여행 ID 기준. 무제한 방문은 별도 표시합니다.</p>
+    {% if stats.has_open_visits %}<p class="dashboard-note">랭킹은 여행 ID별로 한 번씩 셉니다. 재방문율은 일반 여행 횟수에 무기한 기록의 서로 다른 방문일을 더해 계산합니다. 날짜가 없거나 같은 여행지의 일반 방문 기간과 겹치는 날은 더하지 않습니다.</p>{% endif %}
     {% for kind, rank in stats.rankings.items() %}
     <div data-rank-kind="{{ kind }}" {% if kind != 'country' %}hidden{% endif %}>
         <div class="dashboard-table"><table><thead><tr><th>순위</th><th>여행지</th><th>방문</th><th>평점</th><th>최근 방문</th></tr></thead><tbody>

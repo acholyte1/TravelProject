@@ -105,17 +105,24 @@ def mean(values):
 
 
 def with_visit_timing(row, trip):
-    """Keep actual dates unchanged. Infer only a provable visit year from bounds.
+    """Separate observed visit years from bounds on the first arrival.
 
     The first-visit interval is exact with a recorded start, otherwise the
     possible start is bounded by the parent trip and the visit's recorded end.
     """
+    row = dict(row)
+    for key in ("start", "end"):
+        if row[key] == date.max:
+            row[key] = None
     if open_ended(trip):
-        end = None if open_ended(row) else row["end"]
-        actual = row["start"] or end
+        start, end = row["start"], row["end"]
+        actual = start or end
         years = date_years(dict(start=actual, end=end))
-        return dict(row, years=years, first_bounds=(actual, actual), inferred_year=False,
-                    visit_date=actual, event=actual)
+        lower, upper = start or trip["start"], actual
+        if lower and upper and lower > upper:
+            lower = None
+        return dict(row, years=years, first_bounds=(lower, upper), inferred_year=False,
+                    visit_date=actual, ordinary_period=None)
     if row["start"] is not None:
         lower = upper = row["start"]
         years = date_years(row)
@@ -131,8 +138,10 @@ def with_visit_timing(row, trip):
             lower = upper = None
         inferred = bool(lower and upper and lower.year == upper.year)
         years = (lower.year,) if inferred else ()
+    begin = row["start"] or trip["start"]
+    finish = row["end"] or trip["end"]
     return dict(row, years=years, first_bounds=(lower, upper), inferred_year=inferred,
-                visit_date=row["start"], event=row["trip_id"])
+                visit_date=row["start"], ordinary_period=(begin or finish, finish or begin))
 
 
 def first_visit_groups(rows):
@@ -145,8 +154,6 @@ def first_visit_groups(rows):
     """
     groups = defaultdict(list)
     for row in rows:
-        if row["event"] is None:
-            continue
         groups[row["id"]].append(row)
     result = {}
     for ident, visits in groups.items():
@@ -163,6 +170,16 @@ def first_visit_groups(rows):
     return result
 
 
+def revisit_count(visits):
+    """Count ordinary trips plus distinct open-ended dates outside their visits."""
+    ordinary = {v["trip_id"] for v in visits if v["ordinary_period"] is not None}
+    dates = {v["visit_date"] for v in visits if v["ordinary_period"] is None and v["visit_date"]}
+    if not dates:
+        return len(ordinary)
+    periods = [v["ordinary_period"] for v in visits if v["ordinary_period"] is not None]
+    return len(ordinary) + sum(not any(lo and lo <= d <= hi for lo, hi in periods) for d in dates)
+
+
 def ranking(rows, master, sort):
     groups = defaultdict(list)
     for row in rows:
@@ -172,9 +189,8 @@ def ranking(rows, master, sort):
         item = master[ident]
         scores = [v["score"] for v in visits if v["score"] is not None]
         latest = max((v["visit_date"] for v in visits if v["visit_date"]), default=None)
-        events = {v["event"] for v in visits if v["event"] is not None}
         results.append(dict(id=ident, name=item["name"], count=len({v["trip_id"] for v in visits}),
-                            revisit_events=len(events),
+                            revisit_events=revisit_count(visits),
                             avg=mean(scores), scores=len(scores), latest=latest,
                             unlimited=item["unlimited"] == "Y"))
     def key(item):
@@ -386,8 +402,7 @@ def build_dashboard(data, filters):
     for rows, firsts, prefix in [(cv, global_first_country, "country"), (lv, global_first_city, "city")]:
         selected_visits = defaultdict(set)
         for v in rows:
-            if v["event"] is not None:
-                selected_visits[v["id"]].add(v["visit_id"])
+            selected_visits[v["id"]].add(v["visit_id"])
             for y in v["years"]:
                 if year is None or year == y:
                     yearly[y][prefix + "_ids"].add(v["id"])
