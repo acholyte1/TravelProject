@@ -58,6 +58,53 @@ def fixture():
 
 
 class DashboardTests(unittest.TestCase):
+    def test_open_ended_visits_preserve_normal_trip_metrics(self):
+        data = fixture()
+        baseline = build_dashboard(data, {})
+        data["trips"].append(trip(80, "1988-03-02", "9999-12-31"))
+        data["country_visits"].append(visit(80, 80, 2, 2, "2012-01-01", "9999-12-31", 7))
+        data["city_visits"].append(visit(81, 80, 21, 2, "2012-12-31", "2013-01-02", 9,
+                                         memo="기록", has_link=1))
+        result = build_dashboard(data, {})
+        for key in ("trip_count", "total_days", "incomplete", "monthly", "durations",
+                    "highlights", "gap", "streak"):
+            self.assertEqual(result[key], baseline[key], key)
+        self.assertEqual(result["year_options"], [2025, 2024, 2023, 2013, 2012])
+        self.assertEqual(result["years"][-1]["year"], 2025)
+        selected = build_dashboard(data, {"year": 2012})
+        self.assertEqual((selected["trip_count"], selected["total_days"]), (0, 0))
+        self.assertEqual([v["count"] for v in selected["completeness"]], [1, 1, 1, 1])
+        self.assertEqual(selected["ratings"]["city"]["average"], 9)
+        self.assertEqual(selected["years"][0], dict(year=2012, count=0, days=0, countries=1,
+                                                    cities=1, new_countries=1, new_cities=1))
+        self.assertEqual(build_dashboard(data, {"year": 2013})["country_count"], 0)
+
+    def test_multiple_open_ended_records_and_missing_dates(self):
+        data = fixture()
+        data["trips"] = [trip(70, None, "9999-12-31", "N"), trip(71, "1990-01-01", "9999-12-31", "N")]
+        data["country_visits"] = [visit(1, 70, 2, 2, None, None, 6),
+                                  visit(2, 71, 2, 2, None, "2019-03-01", 8)]
+        data["city_visits"] = [visit(1, 70, 21, 2, "2018-05-01", None),
+                               visit(2, 70, 21, 2, "2019-06-01", None),
+                               visit(3, 71, 31, 3, None, None, 9, memo="보존", has_link=1)]
+        self.assertEqual(build_dashboard(data, {})["year_options"], [])
+        result = build_dashboard(data, {"calendar_only": False})
+        self.assertEqual(result["year_options"], [2019, 2018])
+        self.assertEqual(result["trip_count"], 0)
+        self.assertEqual(result["years"][-1]["new_countries"], 1)
+        self.assertEqual(result["years"][0]["new_cities"], 1)
+        self.assertEqual(result["unresolved_years"], {"country": 1, "city": 1})
+        self.assertEqual(result["revisits"]["country"]["count"], 0)
+        self.assertEqual(result["revisits"]["city"]["count"], 1)
+        self.assertEqual(result["revisits"]["city"]["total"], 1)
+        self.assertEqual(result["ratings"]["country"]["total"], 2)
+        self.assertEqual(result["city_count"], 2)
+        self.assertEqual(result["completeness"][1]["count"], 1)
+        only = build_dashboard(data, {"calendar_only": False, "year": 2019})
+        self.assertEqual(only["city_count"], 1)
+        self.assertEqual(only["ratings"]["country"]["total"], 1)
+        self.assertIsNone(build_dashboard(data, {"year": 2019})["selected_year"])
+
     def test_counts_ratings_and_status_independent(self):
         result=build_dashboard(fixture(),{})
         self.assertEqual(result["trip_count"],5)

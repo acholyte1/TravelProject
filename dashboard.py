@@ -60,6 +60,11 @@ def load_dashboard(cursor):
     return result
 
 
+def open_ended(row):
+    # Temporary policy until 018 introduces explicit trip types.
+    return row.get("end") == date.max
+
+
 def valid_range(row):
     start, end = row.get("start"), row.get("end")
     return start is not None and end is not None and start <= end
@@ -105,6 +110,12 @@ def with_visit_timing(row, trip):
     The first-visit interval is exact with a recorded start, otherwise the
     possible start is bounded by the parent trip and the visit's recorded end.
     """
+    if open_ended(trip):
+        end = None if open_ended(row) else row["end"]
+        actual = row["start"] or end
+        years = date_years(dict(start=actual, end=end))
+        return dict(row, years=years, first_bounds=(actual, actual), inferred_year=False,
+                    visit_date=actual, event=actual)
     if row["start"] is not None:
         lower = upper = row["start"]
         years = date_years(row)
@@ -120,7 +131,8 @@ def with_visit_timing(row, trip):
             lower = upper = None
         inferred = bool(lower and upper and lower.year == upper.year)
         years = (lower.year,) if inferred else ()
-    return dict(row, years=years, first_bounds=(lower, upper), inferred_year=inferred)
+    return dict(row, years=years, first_bounds=(lower, upper), inferred_year=inferred,
+                visit_date=row["start"], event=row["trip_id"])
 
 
 def first_visit_groups(rows):
@@ -133,6 +145,8 @@ def first_visit_groups(rows):
     """
     groups = defaultdict(list)
     for row in rows:
+        if row["event"] is None:
+            continue
         groups[row["id"]].append(row)
     result = {}
     for ident, visits in groups.items():
@@ -157,8 +171,10 @@ def ranking(rows, master, sort):
     for ident, visits in groups.items():
         item = master[ident]
         scores = [v["score"] for v in visits if v["score"] is not None]
-        latest = max((v["start"] for v in visits if v["start"] is not None), default=None)
+        latest = max((v["visit_date"] for v in visits if v["visit_date"]), default=None)
+        events = {v["event"] for v in visits if v["event"] is not None}
         results.append(dict(id=ident, name=item["name"], count=len({v["trip_id"] for v in visits}),
+                            revisit_events=len(events),
                             avg=mean(scores), scores=len(scores), latest=latest,
                             unlimited=item["unlimited"] == "Y"))
     def key(item):
@@ -259,6 +275,11 @@ def build_dashboard(data, filters):
               if v["trip_id"] in all_trips and v["id"] in countries]
     all_lv = [with_visit_timing(v, all_trips[v["trip_id"]]) for v in data["city_visits"]
               if v["trip_id"] in all_trips and v["id"] in cities and v["country_id"] in countries]
+    indefinite = {i for i, t in all_trips.items() if open_ended(t)}
+    year_options = {y for i, t in all_trips.items() if i not in indefinite for y in date_years(t)}
+    year_options.update(y for v in all_cv + all_lv if v["trip_id"] in indefinite for y in v["years"])
+    if year not in year_options:
+        year = None
     global_first_country = first_visit_groups(all_cv)
     global_first_city = first_visit_groups(all_lv)
 
@@ -273,7 +294,7 @@ def build_dashboard(data, filters):
 
     def selected_trip(trip_id):
         t = all_trips[trip_id]
-        return (not trip_ids or trip_id in trip_ids) and matches_year(t, year)
+        return (not trip_ids or trip_id in trip_ids) and (trip_id in indefinite or matches_year(t, year))
 
     candidate_ids = {t for t in all_trips if selected_trip(t)}
 
@@ -298,7 +319,7 @@ def build_dashboard(data, filters):
                          if not trip_destinations[t] or not trip_destinations[t] <= domestic}
     if region is not None or country_ids or city_ids or status:
         candidate_ids &= {v["trip_id"] for v in cv + lv}
-    trips = [all_trips[t] for t in sorted(candidate_ids)]
+    trips = [all_trips[t] for t in sorted(candidate_ids - indefinite)]
     cv = [v for v in cv if v["trip_id"] in candidate_ids]
     lv = [v for v in lv if v["trip_id"] in candidate_ids]
     unresolved_years = {"country": sum(not v["years"] for v in eligible_cv),
@@ -365,7 +386,8 @@ def build_dashboard(data, filters):
     for rows, firsts, prefix in [(cv, global_first_country, "country"), (lv, global_first_city, "city")]:
         selected_visits = defaultdict(set)
         for v in rows:
-            selected_visits[v["id"]].add(v["visit_id"])
+            if v["event"] is not None:
+                selected_visits[v["id"]].add(v["visit_id"])
             for y in v["years"]:
                 if year is None or year == y:
                     yearly[y][prefix + "_ids"].add(v["id"])
@@ -404,8 +426,8 @@ def build_dashboard(data, filters):
                                               scores=0, latest=None, unlimited=True))
         rank["unlimited"].sort(key=lambda r: (-r["count"], r["name"].casefold(), r["id"]))
     def revisit(rank):
-        finite = rank["finite"]
-        repeated = sum(r["count"] >= 2 for r in finite)
+        finite = [r for r in rank["finite"] if r["revisit_events"]]
+        repeated = sum(r["revisit_events"] >= 2 for r in finite)
         return {"count": repeated, "total": len(finite), "rate": percent(repeated, len(finite))}
     highlights, gap = highlight(trips, cv, lv)
     return dict(status_counts=status_counts, region_rows=region_rows, country_count=len(observed_countries),
@@ -424,11 +446,11 @@ def build_dashboard(data, filters):
                                   ("국가 방문 평점", sum(v["score"] is not None for v in cv), len(cv)),
                                   ("도시 방문 평점", sum(v["score"] is not None for v in lv), len(lv))
                               ]],
-                year_options=sorted({y for t in data["trips"] for y in date_years(t)} |
-                                    {t["start"].year for t in data["trips"] if t["start"]}, reverse=True),
+                year_options=sorted(year_options, reverse=True), selected_year=year,
+                has_open_visits=any(v["trip_id"] in indefinite for v in cv + lv),
                 historical_scope=historical_scope, hidden_count=len(data["trips"]) - len(all_trips),
                 selected_hidden_count=sum(t["id"] in trip_ids and t["id"] not in all_trips
                                           for t in data["trips"]),
-                unknown_destination_count=sum(not trip_destinations[t] for t in candidate_ids),
+                unknown_destination_count=sum(not trip_destinations[t] for t in candidate_ids - indefinite),
                 unresolved_years=unresolved_years, inferred_years=inferred_years,
                 unresolved_first=unresolved_first)

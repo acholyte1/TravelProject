@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 from flask import jsonify, redirect, request, url_for
 from werkzeug.serving import make_server
 from app import app
-from test_dashboard import fixture
+from test_dashboard import fixture, trip, visit
 
 
 @unittest.skipUnless(os.getenv("TRAVEL_TEST_DASHBOARD_BROWSER") == "1",
@@ -17,6 +17,8 @@ class DashboardBrowserTests(unittest.TestCase):
     def test_desktop_and_mobile_filters(self):
         from playwright.sync_api import sync_playwright, expect
         data = fixture()
+        data["trips"].append(trip(77, "1988-01-01", "9999-12-31", "N"))
+        data["city_visits"].append(visit(77, 77, 21, 2, "1989-02-03", None))
         options = {
             "trip": [{"id": t["id"],"name": t["name"] + (" (만년달력 숨김)" if t["visible"] == "N" else ""),"start_date": str(t["start"])} for t in data["trips"]],
             "country": [{"id": c["id"],"name": c["name"],"en": c["en"]} for c in data["countries"]],
@@ -58,6 +60,24 @@ class DashboardBrowserTests(unittest.TestCase):
                             page.on("pageerror", lambda e: errors.append(str(e)))
                             page.goto(f"http://127.0.0.1:{server.server_port}/dashboard")
                             expect(page.get_by_role("heading",name="여행 통계 대시보드")).to_be_visible()
+                            year = page.locator('select[name="year"]')
+                            hidden = page.get_by_label("만년달력 숨김 기록 포함")
+                            expect(year.locator("option")).to_have_count(4)
+                            hidden.check()
+                            expect(year.locator('option[value="1989"]')).to_have_count(1)
+                            expect(year.locator('option[value="1988"], option[value="9999"]')).to_have_count(0)
+                            year.select_option("1989")
+                            expect(page.locator(".dashboard-kpis strong")).to_have_text(["0", "1", "0", "0"])
+                            hidden.uncheck()
+                            expect(year).to_have_value("")
+                            expect(year.locator("option")).to_have_count(4)
+                            self.assertNotIn("year=", page.url)
+                            year.select_option("2024")
+                            hidden.check()
+                            expect(year.locator('option[value="1989"]')).to_have_count(1)
+                            expect(year).to_have_value("2024")
+                            page.locator("#reset-filters").click()
+                            expect(year.locator("option")).to_have_count(4)
                             expect(page.locator(".dashboard-kpis .kpi").nth(2).locator("strong")).to_have_text("5")
                             page.locator("#year-metric").select_option("days")
                             expect(page.locator('[data-year-metric="days"]')).to_be_visible()

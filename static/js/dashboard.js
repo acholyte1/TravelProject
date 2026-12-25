@@ -15,6 +15,19 @@
         },
     });
     let pending;
+    function syncYear(url) {
+        const {years, year} = results.querySelector("#dashboard-year-options").dataset;
+        const select = form.elements.year;
+        select.replaceChildren(new Option("전체 기간", ""),
+            ...JSON.parse(years).map(y => new Option(y + "년", String(y))));
+        select.value = year;
+        if (!year) url.searchParams.delete("year");
+    }
+    if (results.querySelector("#dashboard-year-options")) {
+        const url = new URL(location.href);
+        syncYear(url);
+        if (url.href !== location.href) history.replaceState(history.state, "", url);
+    }
     function currentUrl() {
         const url = new URL(location.pathname, location.origin);
         for (const [key, value] of new FormData(form)) {
@@ -55,6 +68,7 @@
             const html = await response.text();
             if (pending !== controller) return;
             results.innerHTML = html;
+            syncYear(url);
             toggleViews();
             if (panel.hidden) url.searchParams.delete("filters_open");
             else url.searchParams.set("filters_open", "1");

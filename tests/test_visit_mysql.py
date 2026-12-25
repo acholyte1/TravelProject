@@ -75,6 +75,23 @@ class VisitMySQLTest(unittest.TestCase):
         self.request_context.observer = None
         return observer
 
+    def test_dashboard_open_ended_year_options(self):
+        with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
+            cursor.execute("UPDATE trip_list SET in_date='1988-01-01', out_date='9999-12-31', "
+                           "calendar_visible_yn='N' WHERE trip_id=2")
+            cursor.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
+                           "VALUES (2,1,'2017-02-01','2017-02-03')")
+        client = app.test_client()
+        visible = client.get("/dashboard?calendar_only=0&year=2017")
+        self.assertEqual(visible.status_code, 200)
+        self.assertIn('value="2017" selected', visible.text)
+        self.assertNotIn('value="9999"', visible.text)
+        self.assertIn("무기한 기록", visible.text)
+        default = client.get("/dashboard?year=2017")
+        self.assertEqual(default.status_code, 200)
+        self.assertNotIn('value="2017"', default.text)
+        self.assertIn('data-year=""', default.text)
+
     def test_dashboard_read_only_016_schema(self):
         from dashboard import load_dashboard
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
