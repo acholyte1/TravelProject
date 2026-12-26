@@ -34,6 +34,8 @@ vm.runInContext(fs.readFileSync(path.join(root,'static/js/world-map.js'),'utf8')
     const opt = map.chart.getOption();
     const polygonColors = new Map(opt.geo[0].regions.filter(x=>x.itemStyle).map(x=>[x.name,x.itemStyle.areaColor]));
     const markerColors = new Map(opt.series[0].data.map(x=>[x.name,x.itemStyle.color]));
+    const offsets = new Map(opt.series[0].data.map(x=>[x.name,x.symbolOffset]));
+    assert(Math.abs(offsets.get('HKG')[1] - offsets.get('MAC')[1]) > opt.series[0].symbolSize);
     for(const code of ['HKG','MAC','VAT']) assert.equal(polygonColors.get(code),markerColors.get(code));
     const svg = map.chart.renderToSVGString();
     assert(svg.includes('<svg') && svg.includes('#19865c') && svg.includes('#805ad5'));

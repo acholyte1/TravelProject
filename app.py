@@ -30,7 +30,7 @@ def reject_new_special_dates():
     if not typed_018() or request.method != "POST":
         return None
     for key in ("in_date", "out_date", "location_in", "location_out", "visit_date"):
-        if "9999-12-31" in request.form.getlist(key):
+        if any(value.strip() == "9999-12-31" for value in request.form.getlist(key)):
             return jsonify(error="특수 날짜 9999-12-31은 입력할 수 없습니다."), 422
     if "urls" in request.form:
         try:

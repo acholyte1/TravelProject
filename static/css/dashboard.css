@@ -79,7 +79,7 @@
 }
 
 /* 018 local world map */
-.dashboard-world-map{height:clamp(300px,45vw,520px);width:100%;min-width:0;background:#f6f9fb;border-radius:10px;overflow:hidden}
+.dashboard-world-map{aspect-ratio:2/1;width:100%;min-width:0;background:#f6f9fb;border-radius:10px;overflow:hidden}
 .dashboard-map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:8px 0 12px;font-size:0.9rem}
 .dashboard-map-legend span:before{content:'';display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:50%}
 .dashboard-map-life:before{background:#805ad5}.dashboard-map-work:before{background:#2563eb}.dashboard-map-trip:before{background:#19865c}.dashboard-map-pick:before{background:#d97706}

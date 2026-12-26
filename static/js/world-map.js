@@ -61,7 +61,12 @@
             }));
             const markers = [...rendered].filter(([code]) => catalogue.get(code).marker).map(([name, row]) => {
                 const {longitude, latitude} = catalogue.get(name);
-                return {name, value: [longitude, latitude, row.count ?? 0], itemStyle: {color: COLORS[row.status]}};
+                // Keep both hit targets accessible at world scale without changing their coordinates.
+                const adjacent = rendered.has("HKG") && rendered.has("MAC");
+                const symbolOffset = adjacent && name === "HKG" ? [3, -7]
+                    : adjacent && name === "MAC" ? [-3, 7] : [0, 0];
+                return {name, value: [longitude, latitude, row.count ?? 0], symbolOffset,
+                    itemStyle: {color: COLORS[row.status]}};
             });
             chart.setOption({
                 animation: false,
