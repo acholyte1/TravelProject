@@ -33,7 +33,7 @@ class Purpose018Tests(unittest.TestCase):
         self.assertEqual(len(visit_events(visits, suppression, 2016)), 1)
         self.assertEqual(len(visit_events(visits, suppression, 2015)), 1)
         self.assertEqual(len(visit_events(visits, suppression)), 2)
-        self.assertEqual(len(visit_events([visits[0]], suppression, 2016)), 0)
+        self.assertEqual(len(visit_events([visits[0]], suppression, 2016)), 1)
 
     def test_ac02_clamp_known_date_before_deduplication(self):
         ordinary = timed(2, 2, "2016-05-10", None, ts="2016-05-01", te="2016-05-05")

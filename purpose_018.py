@@ -226,22 +226,29 @@ def review_candidates(kind, rows, decisions):
 
 
 def duplicate_ids(candidates):
-    """Compatibility name: return *per-life per-year* confirmed suppression.
+    """Index confirmed links by LIFE ID, ordinary ID and common observed years.
 
-    Never suppress a whole visit based on a single related row. A confirmed
-    pair suppresses one LIFE event in common observed years with possible
-    day intersection (confirmed by the user).
-    Whole-period counts retain LIFE if at least one observed year remains.
+    Keep the ordinary endpoint: a globally confirmed relationship remains
+    confirmed under any filter, but it suppresses LIFE only when the ordinary
+    representative is actually available in that scope and year.
     """
-    suppression=defaultdict(set)
+    links=defaultdict(dict)
     for row in candidates:
         if row["state"]==DUPLICATE:
-            suppression[row["life_id"]].update(row["duplicate_years"])
-    return {vid:frozenset(years) for vid,years in suppression.items()}
+            links[row["life_id"]][row["ordinary_id"]]=frozenset(row["duplicate_years"])
+    return dict(links)
 
 
 def visit_events(rows, suppressed, year=None):
     """Canonical per-destination identities; source and first dates untouched."""
+    present=defaultdict(set)
+    for row in rows:
+        if row["purpose"] in TRAVEL:
+            present[row["visit_id"]].update(row["years"])
+        # A dated country row can represent a city arrival in the same
+        # trip/country/year without creating a second country arrival event.
+        for alias,years in row.get("represented_visits",{}).items():
+            present[alias].update(years)
     events=set()
     for row in rows:
         if row["purpose"] not in ACTUAL:
@@ -252,7 +259,9 @@ def visit_events(rows, suppressed, year=None):
             years=set(row["years"])
             if year is not None:
                 years &= {year}
-            if row["visit_date"] and years-set(suppressed.get(row["visit_id"],())):
+            covered={y for ordinary_id, common in suppressed.get(row["visit_id"],{}).items()
+                     for y in common & present[ordinary_id]}
+            if row["visit_date"] and years-covered:
                 events.add(("LIFE",row["visit_date"]))
         else:
             events.add(("TRIP",row["trip_id"]))

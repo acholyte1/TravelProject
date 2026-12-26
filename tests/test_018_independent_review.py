@@ -73,3 +73,70 @@ class ReviewCounterexamples(unittest.TestCase):
                     response=getattr(app.test_client(),method)(path)
                     self.assertEqual(response.status_code,503)
                 connect.assert_not_called()
+
+    def test_r1_filtered_duplicate_representative_preserves_visible_visit(self):
+        # The relation survives in every scope, but suppression needs its
+        # ordinary counterpart in the visible evidence for that year.
+        trips = [trip(1,"2015-01-01",None,"LIFE"),
+                 trip(2,"2015-05-01","2015-05-03",visible="N")]
+        cities = [visit(1,1,"2015-05-01","2015-05-03","LIFE"),
+                  visit(2,2,"2015-05-01","2015-05-03")]
+        for country_rows in ([], [visit(11,1,"2015-05-01","2015-05-03","LIFE",city=False),
+                                  visit(12,2,"2015-05-01","2015-05-03",city=False)],
+                                  [visit(12,2,"2015-05-01","2015-05-03",city=False)]):
+            rows = data(trips,cities,country_rows,[(1,2,DUPLICATE)])
+            if len(country_rows)==2:
+                rows["country_reviews"] = [dict(life_visit_id=11,ordinary_visit_id=12,state=DUPLICATE)]
+            for scope in ({}, {"year":2015}, {"calendar_only":False}, {"calendar_only":False,"year":2015},
+                          {"calendar_only":False,"trip_id":[1]}, {"calendar_only":False,"trip_id":[1],"year":2015},
+                          {"calendar_only":False,"trip_id":[2],"year":2015}):
+                with self.subTest(country_rows=len(country_rows),scope=scope):
+                    result=build_dashboard(rows,scope)
+                    y=next(y for y in result["years"] if y["year"]==2015)
+                    for kind,plural in (("country","countries"),("city","cities")):
+                        self.assertEqual(result[kind+"_count"],1)
+                        self.assertEqual(y[plural],1)
+                        self.assertEqual(y["new_"+plural],1)
+                        self.assertEqual(y["valid_"+kind+"_visits"],1)
+                        self.assertEqual(result["revisits"][kind]["rate"],0)
+                        self.assertEqual(result["revisits"][kind]["total"],1)
+                    self.assertEqual(result["all_unreviewed_count"],0)
+                    self.assertEqual(result["unreviewed_count"],0)
+
+    def test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope(self):
+        trips=[trip(1,"2015-01-01",None,"LIFE")]
+        for country_start,country_end,city_start,city_end,expected in [
+            (None,None,"2018-04-01","2018-04-03",{2018:1}),
+            ("2016-01-01","2016-01-03","2018-04-01","2018-04-03",{2016:1,2018:1}),
+            ("2018-04-01","2018-04-03","2018-04-01","2018-04-03",{2018:1}),
+            ("2018-04-01","2018-04-03","2017-12-31","2019-01-01",{2017:1,2018:1,2019:1}),
+        ]:
+            rows=data(trips,[visit(1,1,city_start,city_end,"LIFE")],
+                      [visit(11,1,country_start,country_end,"LIFE",city=False)])
+            all_years=build_dashboard(rows,{})
+            self.assertEqual(all_years["rankings"]["country"]["unlimited"][0]["count"],1)
+            for year,count in expected.items():
+                with self.subTest(country_start=country_start,city_start=city_start,year=year):
+                    annual=build_dashboard(rows,{"year":year})
+                    full=next(y for y in all_years["years"] if y["year"]==year)
+                    self.assertEqual(full["countries"],count)
+                    self.assertEqual(full["valid_country_visits"],count)
+                    for key in ("countries","valid_country_visits","cities","valid_city_visits","new_countries","new_cities"):
+                        self.assertEqual(full[key],annual["years"][0][key],key)
+                    self.assertEqual(annual["country_count"],count)
+                    self.assertEqual(annual["rankings"]["country"]["unlimited"][0]["count"],1)
+        # A destination's representative state can change from year to year.
+        # The yearly table must use the same state as the annual query, even
+        # when the all-period map/ranking has a different rollup.
+        trips=[trip(1,"2015-01-01",None,"LIFE"),trip(2,"2018-04-01","2018-04-03")]
+        rows=data(trips,[visit(1,1,"2015-05-01","2015-05-03","LIFE"),
+                          visit(2,2,"2018-04-01","2018-04-03")])
+        for scope in ({"status":"TRIP"},{"status":"LIFE"},{"country_id":[1]},
+                      {"location_id":[10]},{"trip_id":[1]},{"calendar_only":False}):
+            full=build_dashboard(rows,scope)
+            for year in (2015,2018):
+                annual=build_dashboard(rows,dict(scope,year=year))["years"][0]
+                row=next((y for y in full["years"] if y["year"]==year),None)
+                with self.subTest(scope=scope,year=year):
+                    for key in ("count","days","countries","valid_country_visits","cities","valid_city_visits","new_countries","new_cities"):
+                        self.assertEqual((row or {}).get(key,0),annual[key],key)

@@ -56,16 +56,39 @@ def groups(rows):
 
 
 def country_events(countries, cities):
-    """Country rows preferred for arrival events. Cities supplement country-only gaps.
+    """Country arrivals take precedence only in years with country evidence.
 
-    Preserve the separately defined trip-ID union for ranking/counts. A city
-    creates country arrival evidence only if there is no actual country visit
-    for the same trip and recorded country. Synthetic IDs cannot collide.
+    Build the country/city union before year slicing. A city supplements the
+    years not covered by country rows of its trip and recorded country;
+    undated country rows cannot mask observed city years. Preserve original
+    dates/first bounds and the trip-ID union. Aliases on country evidence
+    retain the exact ordinary city endpoint for explicitly reviewed links.
     """
-    existing = {(v["trip_id"],v["country_id"]) for v in countries if v["purpose"] in ACTUAL}
-    extra = [dict(v,id=v["country_id"],visit_id=("city",v["visit_id"]),score=None)
-             for v in cities if v["purpose"] in ACTUAL and (v["trip_id"],v["country_id"]) not in existing]
-    return [v for v in countries if v["purpose"] in ACTUAL] + extra
+    by_trip_country=defaultdict(list)
+    result=[]
+    for v in countries:
+        if v["purpose"] not in ACTUAL:
+            continue
+        row=dict(v,represented_visits={})
+        by_trip_country[(v["trip_id"],v["country_id"])].append(row)
+        result.append(row)
+    for v in cities:
+        if v["purpose"] not in ACTUAL:
+            continue
+        parents=by_trip_country[(v["trip_id"],v["country_id"])]
+        years=set(v["years"])
+        covered=set()
+        alias=("city",v["visit_id"])
+        for parent in parents:
+            shared=years.intersection(parent["years"])
+            covered.update(shared)
+            if shared and v["purpose"] in TRAVEL:
+                parent["represented_visits"][alias]=frozenset(shared)
+        remaining=years-covered
+        if remaining or not parents:
+            result.append(dict(v,id=v["country_id"],visit_id=alias,score=None,
+                               years=tuple(sorted(remaining))))
+    return result
 
 
 def rank(rows, master, status_by_id, rated_rows, suppressed, sort, year):
@@ -111,8 +134,11 @@ def build_dashboard(data, filters):
     decisions={(kind,r["life_visit_id"],r["ordinary_visit_id"]):r["state"]
                for kind,key in (("country","country_reviews"),("location","city_reviews")) for r in data.get(key,[])}
     reviews_c=review_candidates("country",cv,decisions); reviews_l=review_candidates("location",lv,decisions)
-    suppressed_l=duplicate_ids(reviews_l); suppressed_c=duplicate_ids(reviews_c)|{("city",v):ys for v,ys in suppressed_l.items()}
-    # Resolve duplicate identities before ANY filter, including the calendar visibility switch.
+    suppressed_l=duplicate_ids(reviews_l)
+    suppressed_c=duplicate_ids(reviews_c)|{("city",v):{("city",ordinary):ys for ordinary,ys in links.items()}
+                                          for v,links in suppressed_l.items()}
+    # Resolve confirmed identities before ANY filter; visit_events chooses
+    # the representative only from evidence still visible in the scope.
     calendar_only=filters.get("calendar_only",True)
     visible={i:t for i,t in trips.items() if not calendar_only or t["visible"]=="Y"}
     all_cv=[v for v in cv if v["trip_id"] in visible]; all_lv=[v for v in lv if v["trip_id"] in visible]
@@ -149,8 +175,28 @@ def build_dashboard(data, filters):
     child_picks={m["country_id"] for i,m in city_master.items() if lst[i]=="PICK"}
     cst={i:master_status(m,country_purposes[i],not historical,i in child_picks) for i,m in country_master.items()}
     # Country evidence includes cities even if their own representative status differs.
-    cca=country_events(cc,cl)
     eligible_ca=country_events(eligible_c,eligible_l)
+    cca=[v for v in eligible_ca if fits(v)]
+    # Annual table rows use the representative status of each individual
+    # year, just like a directly selected year. Keep the original eligible
+    # evidence before applying the all-period representative status.
+    annual_data={"country":defaultdict(list),"city":defaultdict(list)}
+    annual_status={"country":defaultdict(list),"city":defaultdict(list)}
+    for prefix,source in (("country",eligible_c+eligible_l),("city",eligible_l)):
+        for v in source:
+            if v["purpose"] in ACTUAL:
+                ident=v["country_id"] if prefix=="country" else v["id"]
+                for y in v["years"]:
+                    if year is None or y==year:
+                        annual_status[prefix][y,ident].append(v["purpose"])
+    for prefix,source in (("country",eligible_ca),("city",eligible_l)):
+        for v in source:
+            if v["purpose"] in ACTUAL:
+                for y in v["years"]:
+                    if (year is None or y==year) and (not wanted_status or
+                            rollup(annual_status[prefix][y,v["id"]])==wanted_status):
+                        annual_data[prefix][y].append(v)
+    all_eligible={"country":groups(eligible_ca),"city":groups(v for v in eligible_l if v["purpose"] in ACTUAL)}
     if wanted_status:
         # Purpose selection is destination representative state in the current scope.
         country_master={i:m for i,m in country_master.items() if cst[i]==wanted_status}
@@ -169,39 +215,61 @@ def build_dashboard(data, filters):
     full_dest=defaultdict(set)
     for v in all_cv+all_lv:
         if v["purpose"] in ACTUAL: full_dest[v["trip_id"]].add(v["country_id"])
-    metric_trips=[t for i,t in visible.items() if i in candidate and t["trip_type"] in TRAVEL and (year is None or year in date_years(t))
-                  and (not exclude or not full_dest[i] or not full_dest[i]<=domestic)
-                  and (not (region is not None or cids or lids or wanted_status) or i in {v["trip_id"] for v in cca+rated_l})]
+    base_metric_trips=[t for i,t in visible.items() if i in candidate and t["trip_type"] in TRAVEL
+                       and (not exclude or not full_dest[i] or not full_dest[i]<=domestic)]
+    destination_filtered=bool(region is not None or cids or lids or wanted_status)
+    selected_trip_ids={v["trip_id"] for v in cca+rated_l}
+    metric_trips=[t for t in base_metric_trips if (year is None or year in date_years(t))
+                  and (not destination_filtered or t["id"] in selected_trip_ids)]
     yearly=defaultdict(lambda:dict(count=0,days=0,countries=set(),cities=set(),new_countries=set(),new_cities=set(),valid_country_visits=0,valid_city_visits=0))
     monthly=Counter(); durations=Counter(); total_days=0; complete=0
     for t in metric_trips:
         if t["start"] and (year is None or t["start"].year==year):
-            yearly[t["start"].year]["count"]+=1; monthly[t["start"].month]+=1
+            monthly[t["start"].month]+=1
         if valid_range(t):
             complete+=1; d=duration(t)
             durations[DURATION_LABELS[0 if d==0 else 1 if d<=3 else 2 if d<=7 else 3 if d<=14 else 4]]+=1
             for y in date_years(t):
                 if year is None or year==y:
-                    n=days_in_year(t,y); yearly[y]["days"]+=n; total_days+=n
+                    total_days+=days_in_year(t,y)
+    annual_trip_ids=defaultdict(set)
+    for by_year in annual_data.values():
+        for y,visits in by_year.items():
+            annual_trip_ids[y].update(v["trip_id"] for v in visits)
+    for t in base_metric_trips:
+        for y in date_years(t):
+            if (year is not None and y!=year) or (destination_filtered and t["id"] not in annual_trip_ids[y]):
+                continue
+            if t["start"] and t["start"].year==y:
+                yearly[y]["count"]+=1
+            if valid_range(t):
+                yearly[y]["days"]+=days_in_year(t,y)
     unresolved_first={}; inferred={}; unresolved_years={}
     for prefix,raw,selected,eligible,suppressed in (("country",all_ca,cca,eligible_ca,suppressed_c),
                     ("city",[v for v in all_lv if v["purpose"] in ACTUAL],rated_l,[v for v in eligible_l if v["purpose"] in ACTUAL],suppressed_l)):
         first=first_groups(raw); sel=groups(selected); elig=groups(eligible)
         unresolved_first[prefix]=0; inferred[prefix]=sum(v["inferred_year"] for v in selected); unresolved_years[prefix]=sum(not v["years"] for v in eligible)
         plural="countries" if prefix=="country" else "cities"
-        for ident,visits in sel.items():
-            for y in {y for v in visits for y in v["years"] if year is None or year==y}:
+        for y,annual_visits in annual_data[prefix].items():
+            for ident,visits in groups(annual_visits).items():
                 events=visit_events(visits,suppressed,y)
-                if events:
-                    yearly[y][plural].add(ident)
-                    yearly[y][f"valid_{prefix}_visits"]+=len(events)
+                if not events:
+                    continue
+                yearly[y][plural].add(ident)
+                yearly[y][f"valid_{prefix}_visits"]+=len(events)
+                if ident in first:
+                    fy,possible,exact=first[ident]
+                    chosen={v["visit_id"] for v in all_eligible[prefix][ident]}
+                    if fy==y and chosen & possible and (exact or possible<=chosen):
+                        yearly[y]["new_"+plural].add(ident)
+        # First-visit uncertainty badges describe the current summary scope.
+        for ident in sel:
             if ident not in first: continue
             fy,possible,exact=first[ident]; chosen={v["visit_id"] for v in elig[ident]}
             if chosen & possible:
                 if fy is None: unresolved_first[prefix]+=1
-                elif year is None or fy==year:
-                    if exact or possible<=chosen: yearly[fy]["new_"+plural].add(ident)
-                    else: unresolved_first[prefix]+=1
+                elif (year is None or fy==year) and not (exact or possible<=chosen):
+                    unresolved_first[prefix]+=1
     if year is not None: yearly[year]
     if yearly:
         for y in range(min(yearly),max(yearly)+1): yearly[y]
