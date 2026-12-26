@@ -140,3 +140,43 @@ class ReviewCounterexamples(unittest.TestCase):
                 with self.subTest(scope=scope,year=year):
                     for key in ("count","days","countries","valid_country_visits","cities","valid_city_visits","new_countries","new_cities"):
                         self.assertEqual((row or {}).get(key,0),annual[key],key)
+
+    def test_n1_one_life_country_with_multiyear_city_is_one_visit(self):
+        trips=[trip(1,"2015-01-01",None,"LIFE")]
+        countries=[visit(11,1,"2015-01-01",None,"LIFE",city=False)]
+        cities=[visit(1,1,"2015-03-01","2017-12-31","LIFE")]
+        rows=data(trips,cities,countries)
+        full=build_dashboard(rows,{})
+        self.assertEqual(full["rankings"]["country"]["unlimited"][0]["count"],1)
+        self.assertEqual(full["rankings"]["country"]["unlimited"][0]["revisit_events"],1)
+        self.assertEqual(full["revisits"]["country"]["rate"],0)
+        for year in (2015,2016,2017):
+            annual=build_dashboard(rows,{"year":year})
+            y=next(y for y in full["years"] if y["year"]==year)
+            self.assertEqual(y,annual["years"][0])
+            self.assertEqual(y["valid_country_visits"],1)
+            self.assertEqual(annual["revisits"]["country"]["rate"],0)
+        self.assertEqual(full["years"][0]["new_countries"],1)
+
+    def test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip(self):
+        trips=[trip(1,"2015-01-01",None,"LIFE")]
+        countries=[visit(11,1,"2015-01-01",None,"LIFE",city=False)]
+        for second_purpose in ("LIFE","WORK"):
+            cities=[visit(1,1,"2015-03-01","2017-12-31","LIFE"),
+                    dict(visit(2,1,"2016-03-01","2017-12-31",second_purpose),id=20)]
+            rows=data(trips,cities,countries)
+            rows["cities"].append(dict(rows["cities"][0],id=20,name="Osaka"))
+            for scope in ({},{"year":2016},{"year":2017},{"location_id":[10,20]},
+                          {"country_id":[1]},{"trip_id":[1]}):
+                with self.subTest(second=second_purpose,scope=scope):
+                    full=build_dashboard(rows,scope)
+                    self.assertEqual(full["rankings"]["country"]["unlimited"][0]["revisit_events"],1)
+                    self.assertEqual(full["revisits"]["country"]["rate"],0)
+                    self.assertTrue(all(y["valid_country_visits"]==1 for y in full["years"]))
+            # A genuinely distinct LIFE trip must remain a second visit,
+            # even if its known date is the same as the first trip's date.
+            separate=dict(rows,trips=trips+[trip(2,"2015-01-01",None,"LIFE")],
+                          country_visits=countries+[visit(12,2,"2015-01-01",None,"LIFE",city=False)])
+            result=build_dashboard(separate,{})
+            self.assertEqual(result["rankings"]["country"]["unlimited"][0]["revisit_events"],2)
+            self.assertEqual(result["revisits"]["country"]["rate"],100)

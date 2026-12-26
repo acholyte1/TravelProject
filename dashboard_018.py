@@ -91,7 +91,7 @@ def country_events(countries, cities):
     return result
 
 
-def rank(rows, master, status_by_id, rated_rows, suppressed, sort, year):
+def rank(rows, master, status_by_id, rated_rows, suppressed, sort, year, *, country=False):
     arrivals=groups(rows)
     scores_by_id=groups(rated_rows)
     result=[]
@@ -102,7 +102,7 @@ def rank(rows, master, status_by_id, rated_rows, suppressed, sort, year):
         scores=[v["score"] for v in scores_by_id[ident] if v["score"] is not None]
         latest=max((v["visit_date"] for v in visits if v["visit_date"]),default=None)
         result.append(dict(id=ident,name=master[ident]["name"],count=len({v["trip_id"] for v in visits}),
-                           revisit_events=len(visit_events(visits,suppressed,year)),avg=mean(scores),scores=len(scores),
+                           revisit_events=len(visit_events(visits,suppressed,year,country=country)),avg=mean(scores),scores=len(scores),
                            latest=latest,unlimited=status_by_id.get(ident)=="LIFE"))
     def key(item):
         latest=item["latest"].toordinal() if item["latest"] else 0
@@ -209,7 +209,7 @@ def build_dashboard(data, filters):
     # Country visit count = distinct trip IDs across both source tables.
     rated_c=[v for v in cc if v["purpose"] in ACTUAL]; rated_l=[v for v in cl if v["purpose"] in ACTUAL]
     # Add country evidence for rank even where country row is present but date filter removed it.
-    rc=rank(cca,cs,cst,rated_c,suppressed_c,filters.get("sort","count"),year)
+    rc=rank(cca,cs,cst,rated_c,suppressed_c,filters.get("sort","count"),year,country=True)
     rl=rank(rated_l,ls,lst,rated_l,suppressed_l,filters.get("sort","count"),year)
     observed_c={v["id"] for v in cca}; observed_l={v["id"] for v in rated_l}
     full_dest=defaultdict(set)
@@ -252,7 +252,7 @@ def build_dashboard(data, filters):
         plural="countries" if prefix=="country" else "cities"
         for y,annual_visits in annual_data[prefix].items():
             for ident,visits in groups(annual_visits).items():
-                events=visit_events(visits,suppressed,y)
+                events=visit_events(visits,suppressed,y,country=prefix=="country")
                 if not events:
                     continue
                 yearly[y][plural].add(ident)

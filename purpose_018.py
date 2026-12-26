@@ -239,8 +239,14 @@ def duplicate_ids(candidates):
     return dict(links)
 
 
-def visit_events(rows, suppressed, year=None):
-    """Canonical per-destination identities; source and first dates untouched."""
+def visit_events(rows, suppressed, year=None, *, country=False):
+    """Canonical per-destination identities; source and first dates untouched.
+
+    Country events are one per trip, including LIFE and mixed city purposes.
+    City LIFE events retain the established recorded-date granularity.
+    Resolve confirmed per-row suppression before deduplicating surviving
+    country evidence; supplemental city years never form a second trip.
+    """
     present=defaultdict(set)
     for row in rows:
         if row["purpose"] in TRAVEL:
@@ -262,7 +268,7 @@ def visit_events(rows, suppressed, year=None):
             covered={y for ordinary_id, common in suppressed.get(row["visit_id"],{}).items()
                      for y in common & present[ordinary_id]}
             if row["visit_date"] and years-covered:
-                events.add(("LIFE",row["visit_date"]))
+                events.add(("TRIP",row["trip_id"]) if country else ("LIFE",row["visit_date"]))
         else:
             events.add(("TRIP",row["trip_id"]))
     return events

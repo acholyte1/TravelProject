@@ -430,3 +430,47 @@ class Test018ExpandMySQL(unittest.TestCase):
                 self.assertEqual(cur.fetchone()[0],2)
                 cur.execute("SELECT state FROM trip_country_review WHERE country_id=10")
                 self.assertEqual(cur.fetchone()[0],"confirmed_duplicate")
+
+    def test_n2_confirmed_open_life_without_common_observed_year_is_noop(self):
+        from unittest.mock import patch
+        from app import app
+        from dashboard_018 import load_dashboard, build_dashboard
+        from review_018 import prepare_reviews
+        from scripts.migrate_018 import gate
+        self.prepare_review_fixture()
+        with self.conn.cursor() as cur:
+            cur.execute("DELETE FROM trip_country_list WHERE trip_country_id=3")
+            cur.execute("UPDATE trip_country_list SET in_date='2015-01-01',out_date=NULL WHERE trip_country_id=1")
+            cur.execute("UPDATE trip_location_list SET location_in='2015-01-01',location_out=NULL WHERE trip_location_id=1")
+            cur.execute("""INSERT INTO trip_location_list(trip_location_id,trip_id,country_id,location_id,trip_country_id,location_in,location_out)
+                           VALUES(2,2,1,1,2,'2024-05-01','2024-05-03')""")
+        with self.conn.cursor(pymysql.cursors.DictCursor) as cur:
+            before=load_dashboard(cur)
+        before_stats=build_dashboard(before,{})
+        self.assertFalse(gate(self.conn)["cutover_allowed"])
+        with patch.dict(app.config,TRAVEL_018_ENABLED=False,TRAVEL_018_REVIEW_ONLY=True), patch("app.get_connection",self.route_connection):
+            client=app.test_client()
+            page=client.get("/dashboard/reviews")
+            self.assertEqual(page.status_code,200)
+            self.assertIn("공통 관측 연도 없음",page.text)
+            for kind in ("country","location"):
+                response=client.post("/dashboard/reviews",data=dict(kind=kind,life_visit_id=1,
+                                     ordinary_visit_id=2,state="confirmed_duplicate"))
+                self.assertEqual(response.status_code,303)
+            page=client.get("/dashboard/reviews")
+            self.assertIn("집계 수치 변경 없음",page.text)
+        self.assertTrue(gate(self.conn)["cutover_allowed"])
+        with self.conn.cursor(pymysql.cursors.DictCursor) as cur:
+            after=load_dashboard(cur)
+        _,_,candidates=prepare_reviews(after)
+        self.assertEqual(len(candidates),2)
+        self.assertTrue(all(c["state"]=="confirmed_duplicate" and c["duplicate_years"]==() for c in candidates))
+        final=build_dashboard(after,{})
+        self.assertEqual(final["years"],before_stats["years"])
+        self.assertEqual(final["revisits"],before_stats["revisits"])
+        self.assertEqual(final["all_unreviewed_count"],0)
+        for prefix in ("country","city"):
+            self.assertEqual(final["revisits"][prefix]["rate"],100)
+            self.assertEqual(build_dashboard(after,{"year":2015})["years"][0]["valid_"+prefix+"_visits"],1)
+            self.assertEqual(build_dashboard(after,{"year":2024})["years"][0]["valid_"+prefix+"_visits"],1)
+        self.assertNotIn(2016,final["year_options"])

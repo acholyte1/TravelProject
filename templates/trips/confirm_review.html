@@ -6,7 +6,7 @@
 <form method="post" id="confirm-review">
 {% for key in request.form.keys() if key != 'review_choices' %}{% for value in request.form.getlist(key) %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% endfor %}
 <input type="hidden" name="review_choices" value="{{ request.form.get('review_choices','{}') }}">
-{% for row in candidates %}<label>{{ row.name }}: {{ row.life_name }} / {{ row.ordinary_name }}<select data-other="{{ row.other_id }}" required><option value="">선택</option>{% if row.can_duplicate %}<option value="confirmed_duplicate">중복 확정</option>{% endif %}<option value="confirmed_independent">독립 방문 확정</option></select></label>{% endfor %}
+{% for row in candidates %}<label>{{ row.name }}: {{ row.life_name }} / {{ row.ordinary_name }}<select data-other="{{ row.other_id }}" required><option value="">선택</option>{% if row.can_duplicate %}<option value="confirmed_duplicate">중복 확정{% if row.duplicate_years is defined and not row.duplicate_years %} (공통 관측 연도 없음 · 집계 수치 변경 없음){% endif %}</option>{% endif %}<option value="confirmed_independent">독립 방문 확정</option></select></label>{% endfor %}
 <button>확인 후 저장</button><a href="javascript:history.back()">취소</a>
 </form>
 <script>

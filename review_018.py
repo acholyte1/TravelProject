@@ -110,5 +110,5 @@ def verify_reviews(cursor,matches,key,choices):
         if isinstance(value,str) and value in allowed:
             save_review(cursor,c["kind"],c["life_id"],c["ordinary_id"],value,rows)
         else:
-            pending.append(dict(other_id=ident,name=c["name"],life_name=c["life_name"],ordinary_name=c["ordinary_name"],priority=c["priority"],can_duplicate=c["can_duplicate"]))
+            pending.append(dict(other_id=ident,name=c["name"],life_name=c["life_name"],ordinary_name=c["ordinary_name"],priority=c["priority"],can_duplicate=c["can_duplicate"],duplicate_years=c["duplicate_years"]))
     return pending
