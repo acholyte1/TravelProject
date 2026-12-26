@@ -102,7 +102,7 @@
         {% for row in rank.finite[:10] %}<tr><td>{{ loop.index }}</td><td>{{ destination_name(kind,row) }}</td><td>{{ row.count }}회</td><td>{{ row.avg|average_score }}</td><td>{{ row.latest or '—' }}</td></tr>
         {% else %}<tr><td colspan="5" class="dashboard-empty">방문 이력이 없습니다.</td></tr>{% endfor %}
         </tbody></table></div>
-        {% if rank.unlimited %}<details class="dashboard-unlimited"><summary>무제한 방문 {{ rank.unlimited|length }}개</summary><ul>{% for row in rank.unlimited %}<li>{{ destination_name(kind,row) }} · 기록 {{ row.count }}회</li>{% endfor %}</ul></details>{% endif %}
+        {% if rank.unlimited %}<details class="dashboard-unlimited"><summary>무제한 방문 {{ rank.unlimited|length }}개</summary><ul>{% for row in rank.unlimited %}<li>{{ destination_name(kind,row) }} · {% if typed_018 %}∞{% else %}기록 {{ row.count }}회{% endif %}</li>{% endfor %}</ul></details>{% endif %}
         {% set revisit=stats.revisits[kind] %}<p class="dashboard-revisit">재방문율 <strong>{{ (revisit.rate|string + '%') if revisit.rate is not none else '—' }}</strong> <span>({{ revisit.count }}/{{ revisit.total }}, {% if typed_018 %}유효 방문 대상 기준{% else %}유한 방문 대상 기준{% endif %})</span></p>
     </div>
     {% endfor %}

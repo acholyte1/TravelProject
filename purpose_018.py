@@ -166,7 +166,8 @@ def review_candidates(kind, rows, decisions):
                 state = decisions.get(key)
                 pa, pb = a["comparison"], b["comparison"]
                 overlap = bool(pa and pb and max(pa[0], pb[0]) <= min(pa[1], pb[1]))
-                contained = bool(overlap and pa[0] <= pb[0] <= pb[1] <= pa[1])
+                contained = bool(overlap and (pa[0] <= pb[0] <= pb[1] <= pa[1]
+                                              or pb[0] <= pa[0] <= pa[1] <= pb[1]))
                 if state is None and not overlap:
                     continue
                 if state is not None and state not in REVIEW_STATES:

@@ -148,15 +148,19 @@ def build_dashboard(data, filters):
     lst={i:master_status(m,city_purposes[i],not historical) for i,m in city_master.items()}
     child_picks={m["country_id"] for i,m in city_master.items() if lst[i]=="PICK"}
     cst={i:master_status(m,country_purposes[i],not historical,i in child_picks) for i,m in country_master.items()}
+    # Country evidence includes cities even if their own representative status differs.
+    cca=country_events(cc,cl)
+    eligible_ca=country_events(eligible_c,eligible_l)
     if wanted_status:
         # Purpose selection is destination representative state in the current scope.
         country_master={i:m for i,m in country_master.items() if cst[i]==wanted_status}
         city_master={i:m for i,m in city_master.items() if lst[i]==wanted_status}
         cst={i:cst[i] for i in country_master}; lst={i:lst[i] for i in city_master}
+        cca=[v for v in cca if v["id"] in cst]
+        eligible_ca=[v for v in eligible_ca if v["id"] in cst]
         cc=[v for v in cc if v["id"] in cst]; cl=[v for v in cl if v["id"] in lst]
         eligible_c=[v for v in eligible_c if v["id"] in cst]; eligible_l=[v for v in eligible_l if v["id"] in lst]
     # Country visit count = distinct trip IDs across both source tables.
-    cca=country_events(cc,cl)
     rated_c=[v for v in cc if v["purpose"] in ACTUAL]; rated_l=[v for v in cl if v["purpose"] in ACTUAL]
     # Add country evidence for rank even where country row is present but date filter removed it.
     rc=rank(cca,cs,cst,rated_c,suppressed_c,filters.get("sort","count"),year)
@@ -167,7 +171,7 @@ def build_dashboard(data, filters):
         if v["purpose"] in ACTUAL: full_dest[v["trip_id"]].add(v["country_id"])
     metric_trips=[t for i,t in visible.items() if i in candidate and t["trip_type"] in TRAVEL and (year is None or year in date_years(t))
                   and (not exclude or not full_dest[i] or not full_dest[i]<=domestic)
-                  and (not (region is not None or cids or lids or wanted_status) or i in {v["trip_id"] for v in rated_c+rated_l})]
+                  and (not (region is not None or cids or lids or wanted_status) or i in {v["trip_id"] for v in cca+rated_l})]
     yearly=defaultdict(lambda:dict(count=0,days=0,countries=set(),cities=set(),new_countries=set(),new_cities=set(),valid_country_visits=0,valid_city_visits=0))
     monthly=Counter(); durations=Counter(); total_days=0; complete=0
     for t in metric_trips:
@@ -180,7 +184,7 @@ def build_dashboard(data, filters):
                 if year is None or year==y:
                     n=days_in_year(t,y); yearly[y]["days"]+=n; total_days+=n
     unresolved_first={}; inferred={}; unresolved_years={}
-    for prefix,raw,selected,eligible,suppressed in (("country",all_ca,cca,country_events(eligible_c,eligible_l),suppressed_c),
+    for prefix,raw,selected,eligible,suppressed in (("country",all_ca,cca,eligible_ca,suppressed_c),
                     ("city",[v for v in all_lv if v["purpose"] in ACTUAL],rated_l,[v for v in eligible_l if v["purpose"] in ACTUAL],suppressed_l)):
         first=first_groups([v for v in raw if v["visit_id"] not in suppressed]); sel=groups(selected); elig=groups(eligible)
         unresolved_first[prefix]=0; inferred[prefix]=sum(v["inferred_year"] for v in selected); unresolved_years[prefix]=sum(not v["years"] for v in eligible)

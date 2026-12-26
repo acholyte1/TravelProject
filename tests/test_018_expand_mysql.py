@@ -40,6 +40,57 @@ class Test018ExpandMySQL(unittest.TestCase):
         with pymysql.connect(**self.params) as conn, conn.cursor() as cur:
             cur.execute(f"DROP DATABASE `{self.schema}`")
 
+    def test_interrupted_prepare_and_review_lifecycle(self):
+        from unittest.mock import patch
+        from app import app
+        from scripts.migrate_018 import gate
+        from scripts.migrate_018_data import migrate_data, backfill_city_parents, create_views
+        from scripts.migrate_018_expand import create_review_tables
+
+        with self.conn.cursor() as cur:
+            cur.execute("UPDATE trip_list SET in_date='2015-01-01',out_date='9999-12-31' WHERE trip_id=1")
+            cur.execute("UPDATE trip_list SET in_date='2024-05-01',out_date='2024-05-03' WHERE trip_id=2")
+            cur.execute("UPDATE trip_country_list SET in_date='2024-05-01',out_date='2024-05-03'")
+            apply_expand(cur)
+            with self.assertRaises(RuntimeError):
+                migrate_data(self.conn, life_trip_ids=[2])
+            cur.execute("SELECT COUNT(*) FROM trip_list WHERE trip_type IS NOT NULL")
+            self.assertEqual(cur.fetchone()[0], 0)
+            apply_expand(cur)
+            migrate_data(self.conn, life_trip_ids=[1], work_trip_ids=[2])
+            backfill_city_parents(self.conn)
+            create_review_tables(cur)
+            create_views(cur)
+            cur.execute("UPDATE trip_location_list SET trip_country_id=NULL,visit_purpose='TRIP'")
+            cur.execute("SELECT purpose FROM trip_location_purpose_view")
+            self.assertEqual(cur.fetchone()[0], "TRIP")
+            cur.execute("UPDATE trip_location_list SET visit_purpose=NULL")
+            cur.execute("SELECT purpose FROM trip_location_purpose_view")
+            self.assertEqual(cur.fetchone()[0], "LIFE")
+
+        def connect():
+            return pymysql.connect(database=self.schema, **{**self.params, "autocommit": False})
+
+        with patch.dict(app.config, TRAVEL_018_ENABLED=True), patch("app.get_connection", connect):
+            client = app.test_client()
+            self.assertFalse(gate(self.conn)["cutover_allowed"])
+            self.assertIn("∞", client.get("/dashboard").text)
+            for state in ("confirmed_duplicate", "confirmed_independent", "clear", "confirmed_duplicate"):
+                response = client.post("/dashboard/reviews", data=dict(
+                    kind="country", life_visit_id=1, ordinary_visit_id=2, state=state))
+                self.assertEqual(response.status_code, 303)
+                self.assertEqual(gate(self.conn)["cutover_allowed"], state != "clear")
+            response = client.post("/trips/1/edit", data=dict(
+                trip_type="TRIP", trip_name="Changed", in_date="2015-01-01", out_date="2024-05-03",
+                calendar_visible_yn="Y"))
+            self.assertEqual(response.status_code, 302)
+            with self.conn.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM trip_country_review")
+                self.assertEqual(cur.fetchone()[0], 0)
+                cur.execute("SELECT visit_count FROM country_visit_count_view WHERE country_id=1")
+                self.assertEqual(cur.fetchone()[0], 2)
+            self.assertNotIn("∞", client.get("/dashboard").text)
+
     def test_nullable_link_immutable_trip_country_and_rerun(self):
         with self.conn.cursor() as cur:
             apply_expand(cur)

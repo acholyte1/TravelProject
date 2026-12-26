@@ -27,6 +27,27 @@ def data(trips, cities, countries=(), links=()):
 
 
 class Dashboard018Tests(unittest.TestCase):
+    def test_country_filter_preserves_union_independent_of_city_status(self):
+        trips = [trip(1, "2024-01-01", "2024-01-02"), trip(2, "2024-02-01", "2024-02-02")]
+        rows = data(trips, [visit(1, 1, "2024-01-01", None)],
+                    [visit(2, 2, "2024-02-01", None, "WORK", city=False)])
+        work = build_dashboard(rows, {"status": "WORK"})
+        self.assertEqual(work["map_rows"][0]["count"], 2)
+        self.assertEqual(work["country_count"], 1)
+        self.assertEqual(work["city_count"], 0)
+        leisure = build_dashboard(rows, {"status": "TRIP"})
+        self.assertEqual(leisure["country_count"], 0)
+        self.assertEqual(leisure["city_count"], 1)
+        self.assertEqual(leisure["rankings"]["country"]["finite"], [])
+
+    def test_life_day_inside_ordinary_range_is_priority_not_a_decision(self):
+        trips = [trip(1, "2024-01-01", None, "LIFE"), trip(2, "2024-05-01", "2024-05-03")]
+        rows = data(trips, [visit(1, 1, "2024-05-02", None, "LIFE"),
+                            visit(2, 2, "2024-05-01", "2024-05-03")])
+        result = build_dashboard(rows, {"year": 2024})
+        self.assertEqual(result["unreviewed_queue"][0]["priority"], "C")
+        self.assertEqual(result["years"][0]["valid_city_visits"], 2)
+
     def test_ac01(self):
         trips=[trip(1,"2015-01-01",None,"LIFE"),trip(2,"2015-05-02","2015-05-03"),trip(3,"2016-07-02","2016-07-03")]
         visits=[visit(1,1,"2015-05-02","2016-12-31","LIFE",score=10),
