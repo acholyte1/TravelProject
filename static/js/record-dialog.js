@@ -38,11 +38,28 @@ async function showRecordView(url, formData, { focusTab = false } = {}) {
     recordDialog.setAttribute("aria-busy", "true");
     showStatus("불러오는 중…");
     try {
-        const response = await fetch(url, {
-            cache: "no-store",
-            method: formData ? "POST" : "GET",
-            body: formData,
-        });
+        let response;
+        while (true) {
+            response = await fetch(url, {
+                cache: "no-store",
+                method: formData ? "POST" : "GET",
+                body: formData,
+            });
+            if (response.status !== 409 || !formData || !(response.headers.get("Content-Type") || "").includes("application/json")) break;
+            const result = await response.json();
+            if (!Array.isArray(result.review_candidates)) throw new Error("Record request conflict");
+            const choices = JSON.parse(formData.get("review_choices") || "{}");
+            for (const item of result.review_candidates) {
+                const answer = window.prompt(item.name + ": " + item.life_name + " / " + item.ordinary_name +
+                    (item.can_duplicate === false ? "\n기간 불일치: 2 = 독립 방문 (취소하면 저장하지 않음)" : "\n1 = 중복 방문, 2 = 독립 방문 (취소하면 저장하지 않음)"));
+                if (!(item.can_duplicate === false ? ["2"] : ["1", "2"]).includes(answer)) {
+                    showStatus("저장을 취소했습니다.");
+                    return;
+                }
+                choices[item.other_id] = answer === "1" ? "confirmed_duplicate" : "confirmed_independent";
+            }
+            formData.set("review_choices", JSON.stringify(choices));
+        }
         if (!response.ok) throw new Error("Record request failed");
 
         const deleted = response.status === 204;

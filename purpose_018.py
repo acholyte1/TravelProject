@@ -75,7 +75,18 @@ def normalize_visit(row, trip):
             low = high
             contradiction = True
         observed = (actual, end or actual) if actual else None
+        # Observation and candidate detection are intentionally independent.
+        # A missing end is a possible ongoing residence, not known visits
+        # in every intervening year. Do not generate an unbounded year range.
         comparison = observed
+        if start and end:
+            candidate_period = (start, end)
+        elif start:
+            candidate_period = (start, None)
+        elif end:
+            candidate_period = (low, end)
+        else:
+            candidate_period = (low, None)
     else:
         # Ordinary trip date boundaries can clarify a missing visit endpoint,
         # but only observed dates may force a contradictory period to clamp.
@@ -101,10 +112,12 @@ def normalize_visit(row, trip):
             inferred = bool(low and high and low.year == high.year)
             observed = (low, low) if inferred else None
         comparison = (begin, finish) if begin and finish else None
+        candidate_period = comparison or (begin, finish)
     years = tuple(range(observed[0].year, observed[1].year + 1)) if observed else ()
     return dict(row, start=start, end=end, years=years, visit_date=actual,
                 first_bounds=(low, high), inferred_year=inferred,
-                comparison=comparison, contradictory=contradiction)
+                comparison=comparison, candidate_period=candidate_period,
+                observed_period=observed, contradictory=contradiction)
 
 
 def first_groups(rows):
@@ -145,11 +158,34 @@ def review_key(kind, life_id, ordinary_id):
     return kind, life_id, ordinary_id
 
 
-def review_candidates(kind, rows, decisions):
-    """Detect B/C only. Explicit confirmed decisions also survive date changes.
+def periods_may_overlap(left, right):
+    """Unknown endpoints are unbounded for candidate detection only."""
+    a,b=left
+    c,d=right
+    return not ((b is not None and c is not None and b<c) or
+                (d is not None and a is not None and d<a))
 
-    A pair of same-destination visits is still a candidate if recorded dates
-    partially overlap. Complete containment is a priority, not a decision.
+
+def intersect_years(life, ordinary):
+    """A confirmed pair may merge only years observed on BOTH endpoints.
+
+    When either end is unknown, a possible overlap (and explicit user
+    confirmation) is enough within a common observed year. Possible bounds
+    never create new yearly visit evidence. Proven-disjoint pairs are rejected.
+    """
+    common=set(life["years"]) & set(ordinary["years"])
+    a,b=life["candidate_period"],ordinary["candidate_period"]
+    if not periods_may_overlap(a,b):
+        return frozenset()
+    return frozenset(y for y in common if periods_may_overlap(a,(date(y,1,1),date(y,12,31)))
+                     and periods_may_overlap(b,(date(y,1,1),date(y,12,31))))
+
+
+def review_candidates(kind, rows, decisions):
+    """B/C priority is candidate detection, not a deletion instruction.
+
+    Missing LIFE endpoints are possible bounds. Proven-disjoint stored
+    duplicate decisions become stale/unreviewed, never suppress history.
     """
     groups = defaultdict(list)
     for row in rows:
@@ -164,41 +200,60 @@ def review_candidates(kind, rows, decisions):
                     continue
                 key = review_key(kind, a["visit_id"], b["visit_id"])
                 state = decisions.get(key)
-                pa, pb = a["comparison"], b["comparison"]
-                overlap = bool(pa and pb and max(pa[0], pb[0]) <= min(pa[1], pb[1]))
-                contained = bool(overlap and (pa[0] <= pb[0] <= pb[1] <= pa[1]
-                                              or pb[0] <= pa[0] <= pa[1] <= pb[1]))
-                if state is None and not overlap:
-                    continue
                 if state is not None and state not in REVIEW_STATES:
                     raise ValueError(f"Unknown review state: {state}")
-                result.append(dict(kind=kind, life_id=a["visit_id"], ordinary_id=b["visit_id"],
-                                   id=a["id"], country_id=a["country_id"], life_trip_id=a["trip_id"],
-                                   ordinary_trip_id=b["trip_id"], priority="C" if contained else "B" if overlap else "D",
-                                   state=state or UNREVIEWED, life_period=pa, ordinary_period=pb))
-    return sorted(result, key=lambda r: (r["state"] != UNREVIEWED, r["priority"] != "C", r["id"], r["life_id"], r["ordinary_id"]))
+                pa,pb=a["candidate_period"],b["candidate_period"]
+                possible=periods_may_overlap(pa,pb)
+                if state is None and not possible:
+                    continue
+                # C means known containment of recorded comparison intervals.
+                # An open interval can still be C if one recorded day lies within the other.
+                oa,ob=a["comparison"],b["comparison"]
+                contained=bool(oa and ob and (oa[0]<=ob[0]<=ob[1]<=oa[1] or ob[0]<=oa[0]<=oa[1]<=ob[1]))
+                stale=state==DUPLICATE and not possible
+                if stale:
+                    state=UNREVIEWED
+                years=intersect_years(a,b) if possible else frozenset()
+                # A one-day observed LIFE with missing end must not create
+                # years for later general visits; the review resolves candidate
+                # ambiguity but never invents evidence.
+                result.append(dict(kind=kind,life_id=a["visit_id"],ordinary_id=b["visit_id"],
+                                   id=a["id"],country_id=a["country_id"],life_trip_id=a["trip_id"],
+                                   ordinary_trip_id=b["trip_id"],priority="C" if contained else "B" if possible else "D",
+                                   state=state or UNREVIEWED,life_period=pa,ordinary_period=pb,
+                                   duplicate_years=tuple(sorted(years)),stale=stale,can_duplicate=possible))
+    return sorted(result,key=lambda r:(r["state"]!=UNREVIEWED,r["priority"]!="C",r["id"],r["life_id"],r["ordinary_id"]))
 
 
 def duplicate_ids(candidates):
-    """Confirmed LIFE duplicates suppress that LIFE visit throughout history.
+    """Compatibility name: return *per-life per-year* confirmed suppression.
 
-    Multiple ordinary trip IDs remain distinct, even when a broad LIFE row is
-    linked to each. Filtering must never resurrect a suppressed LIFE event.
+    Never suppress a whole visit based on a single related row. A confirmed
+    pair suppresses one LIFE event in common observed years with possible
+    day intersection (confirmed by the user).
+    Whole-period counts retain LIFE if at least one observed year remains.
     """
-    return {row["life_id"] for row in candidates if row["state"] == DUPLICATE}
+    suppression=defaultdict(set)
+    for row in candidates:
+        if row["state"]==DUPLICATE:
+            suppression[row["life_id"]].update(row["duplicate_years"])
+    return {vid:frozenset(years) for vid,years in suppression.items()}
 
 
 def visit_events(rows, suppressed, year=None):
-    """Canonical valid visit-event identities for one destination."""
-    events = set()
+    """Canonical per-destination identities; source and first dates untouched."""
+    events=set()
     for row in rows:
-        if row["purpose"] not in ACTUAL or row["visit_id"] in suppressed:
+        if row["purpose"] not in ACTUAL:
             continue
         if year is not None and year not in row["years"]:
             continue
-        if row["purpose"] == "LIFE":
-            if row["visit_date"]:
-                events.add(("LIFE", row["visit_date"]))
+        if row["purpose"]=="LIFE":
+            years=set(row["years"])
+            if year is not None:
+                years &= {year}
+            if row["visit_date"] and years-set(suppressed.get(row["visit_id"],())):
+                events.add(("LIFE",row["visit_date"]))
         else:
-            events.add(("TRIP", row["trip_id"]))
+            events.add(("TRIP",row["trip_id"]))
     return events

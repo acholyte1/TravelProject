@@ -528,8 +528,8 @@
                 unlock();
                 let choices = JSON.parse(body.get('review_choices') || '{}');
                 for (const item of result.review_candidates) {
-                    const answer = window.prompt(item.name + ': ' + item.life_name + ' / ' + item.ordinary_name + '\n1 = 중복 방문, 2 = 독립 방문 (취소하면 저장하지 않음)');
-                    if (!['1', '2'].includes(answer)) return;
+                    const answer = window.prompt(item.name + ': ' + item.life_name + ' / ' + item.ordinary_name + (item.can_duplicate === false ? '\n기간 불일치: 2 = 독립 방문 (취소하면 저장하지 않음)' : '\n1 = 중복 방문, 2 = 독립 방문 (취소하면 저장하지 않음)'));
+                    if (!(item.can_duplicate === false ? ['2'] : ['1', '2']).includes(answer)) return;
                     choices[item.other_id] = answer === '1' ? 'confirmed_duplicate' : 'confirmed_independent';
                 }
                 body.set('review_choices', JSON.stringify(choices));

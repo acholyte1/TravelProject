@@ -5,12 +5,24 @@ import pymysql
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
-from db import get_connection
+from db import get_connection, MigratedDatabaseError
 from visit_details import digest, load_details, parse_details, save_urls
 
 app = Flask(__name__)
 # Disabled by default while the 018 expand/cutover is independently verified.
 app.config["TRAVEL_018_ENABLED"] = os.getenv("TRAVEL_018_ENABLED") == "1"
+app.config["TRAVEL_018_REVIEW_ONLY"] = os.getenv("TRAVEL_018_REVIEW_ONLY") == "1"
+
+
+@app.before_request
+def review_only_018():
+    # Explicit offline maintenance on a prepared DB. Never use legacy routes
+    # against converted data, and do not expose normal writes during review.
+    if app.config["TRAVEL_018_REVIEW_ONLY"]:
+        if request.endpoint in {"static","review_visits_018"}:
+            return None
+        return render_template("018_maintenance.html"),503
+
 
 
 def typed_018():
@@ -23,6 +35,11 @@ def purpose_context():
         from purpose_018 import PURPOSE_LABELS
         return dict(typed_018=True, visit_status_labels=PURPOSE_LABELS)
     return dict(typed_018=False)
+
+
+@app.errorhandler(MigratedDatabaseError)
+def migrated_database_error(error):
+    return render_template("018_maintenance.html"),503
 
 
 @app.before_request
@@ -263,22 +280,28 @@ def dashboard_page():
 
 @app.route("/dashboard/reviews", methods=["GET", "POST"])
 def review_visits_018():
-    if not typed_018():
+    if not (typed_018() or app.config["TRAVEL_018_REVIEW_ONLY"]):
         abort(404)
     from review_018 import load_reviews, save_review
     conn=get_connection()
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             if request.method=="POST":
-                # Serialize review writes with visit changes before loading decisions.
-                cursor.execute("SELECT trip_id FROM trip_list WHERE is_deleted=0 ORDER BY trip_id FOR UPDATE")
-                cursor.fetchall()
+                begin_018_write(cursor)
                 try:
                     kind=request.form.get("kind")
                     a=request.form.get("life_visit_id",type=int)
                     b=request.form.get("ordinary_visit_id",type=int)
-                    if not a or not b or a<=0 or b<=0: raise ValueError("방문 기록 ID를 입력해 주세요.")
+                    if kind not in ("country","location") or not a or not b or a<=0 or b<=0:
+                        raise ValueError("방문 기록 ID를 입력해 주세요.")
+                    cursor.execute(f"SELECT {kind}_id AS target FROM trip_{kind}_list WHERE trip_{kind}_id=%s",(a,))
+                    target=cursor.fetchone()
+                    if not target:
+                        raise ValueError("방문 기록을 찾을 수 없습니다.")
+                    lock_018_destinations(cursor,kind,[target["target"]])
                     _,rows,_=load_reviews(cursor)
+                    if not any(v["visit_id"]==a and v["id"]==target["target"] for v in rows[kind]):
+                        return jsonify(error="방문 대상이 변경되었습니다. 다시 확인해 주세요."),409
                     save_review(cursor,kind,a,b,request.form.get("state"),rows)
                 except ValueError as exc:
                     conn.rollback()
@@ -1820,6 +1843,8 @@ def delete_trip_visit(trip_id):
     try:
         conn = get_connection()
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            if typed_018():
+                begin_018_write(cursor)
             cursor.execute(
                 "SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
                 (trip_id,),
@@ -1827,6 +1852,11 @@ def delete_trip_visit(trip_id):
             if cursor.fetchone() is None:
                 conn.rollback()
                 return jsonify(error="여행을 찾을 수 없습니다."), 404
+            if typed_018():
+                cursor.execute(f"SELECT {kind}_id AS target FROM trip_{kind}_list WHERE trip_{kind}_id=%s AND trip_id=%s",(visit_id,trip_id))
+                dest=cursor.fetchone()
+                if dest:
+                    lock_018_destinations(cursor,kind,[dest["target"]])
             cursor.execute(
                 f"SELECT s.{kind}_score AS score FROM trip_{kind}_score s "
                 f"JOIN trip_{kind}_list v USING (trip_{kind}_id) "
@@ -1888,10 +1918,26 @@ def delete_trip_visit(trip_id):
             conn.close()
 
 
-def lock_018_visits(cursor):
-    if typed_018():
-        cursor.execute("SELECT trip_id FROM trip_list WHERE is_deleted=0 ORDER BY trip_id FOR UPDATE")
+def begin_018_write(cursor):
+    # Per-destination review locks are acquired after the visit-period check.
+    # READ COMMITTED lets review evaluation see earlier committed same-target
+    # writes after acquiring that lock, instead of an old RR snapshot.
+    cursor.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
+
+
+def lock_018_destinations(cursor,kind,ids):
+    if kind not in ("country","location"):
+        raise ValueError("Invalid review kind")
+    for ident in sorted(set(ids)):
+        cursor.execute(f"SELECT {kind}_id FROM {kind}_list WHERE {kind}_id=%s FOR UPDATE",(ident,))
         cursor.fetchall()
+
+
+def lock_018_trip_destinations(cursor,trip_id):
+    # Consistent order: countries then locations, IDs ascending.
+    for kind in ("country","location"):
+        cursor.execute(f"SELECT DISTINCT {kind}_id AS target FROM trip_{kind}_list WHERE trip_id=%s",(trip_id,))
+        lock_018_destinations(cursor,kind,[r["target"] for r in cursor.fetchall()])
 
 
 def visit_purpose_input(original=None):
@@ -1899,8 +1945,8 @@ def visit_purpose_input(original=None):
     return purpose(request.form.get("visit_purpose", (original or {}).get("visit_purpose")), nullable=True)
 
 
-def check_018_reviews(conn, cursor, kind, visit_id):
-    from review_018 import verify_new_reviews
+def check_018_reviews(conn, cursor, kind, visit_id, child_ids=()):
+    from review_018 import verify_new_reviews, verify_trip_reviews, verify_country_and_children
     try:
         choices = json.loads(request.form.get("review_choices", "{}"))
         if not isinstance(choices, dict):
@@ -1908,10 +1954,15 @@ def check_018_reviews(conn, cursor, kind, visit_id):
     except ValueError:
         conn.rollback()
         return jsonify(error="중복 검토 입력을 확인해 주세요."), 422
-    pending = verify_new_reviews(cursor, kind, visit_id, choices)
+    if kind=="trip":
+        pending=verify_trip_reviews(cursor,visit_id,choices)
+    elif child_ids:
+        pending=verify_country_and_children(cursor,visit_id,child_ids,choices)
+    else:
+        pending=verify_new_reviews(cursor,kind,visit_id,choices)
     if pending:
         conn.rollback()
-        if detail_submission():
+        if detail_submission() or request.args.get("modal")=="edit":
             return jsonify(error="중복 후보를 확인해 주세요.", review_candidates=pending), 409
         return render_template("trips/confirm_review.html", candidates=pending), 409
     return None
@@ -1930,8 +1981,8 @@ def trip_detail(trip_id, *, retry_notice=False):
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
-            if saving:
-                lock_018_visits(cursor)
+            if saving and typed_018():
+                begin_018_write(cursor)
             # On save the parent lock must precede the first consistent read.
             cursor.execute(
                 f"""
@@ -1963,7 +2014,7 @@ def trip_detail(trip_id, *, retry_notice=False):
                     editing_trip_country_id = int(trip_country_id)
                     cursor.execute(
                         f"""
-                        SELECT trip_country_id, country_id AS target_id, country_score AS score{", visit_purpose" if typed_018() else ""}
+                        SELECT trip_country_id, country_id AS target_id, country_score AS score{", visit_purpose, in_date, out_date" if typed_018() else ""}
                         FROM trip_country_list
                         LEFT JOIN trip_country_score USING (trip_country_id)
                         WHERE trip_country_id = %s AND trip_id = %s
@@ -2003,6 +2054,14 @@ def trip_detail(trip_id, *, retry_notice=False):
                     else:
                         stayed_day = calculate_stayed_day(in_date, out_date)
                         try:
+                            affected_children=set()
+                            if typed_018():
+                                targets=[int(country_id)]
+                                if action=="edit": targets.append(original_visit["target_id"])
+                                lock_018_destinations(cursor,"country",targets)
+                                if action=="edit":
+                                    cursor.execute("SELECT location_id AS target FROM trip_location_list WHERE trip_country_id=%s",(editing_trip_country_id,))
+                                    lock_018_destinations(cursor,"location",[r["target"] for r in cursor.fetchall()])
                             if action == "add":
                                 cursor.execute(
                                     """
@@ -2031,7 +2090,11 @@ def trip_detail(trip_id, *, retry_notice=False):
                                     invalidate_review(cursor, "country", editing_trip_country_id)
                                     cursor.execute("SELECT trip_location_id FROM trip_location_list WHERE trip_country_id=%s", (editing_trip_country_id,))
                                     for child in cursor.fetchall():
-                                        invalidate_review(cursor, "location", child["trip_location_id"])
+                                        affected_children.add(child["trip_location_id"])
+                                        invalidate_review(cursor,"location",child["trip_location_id"])
+                                elif typed_018() and (original_visit["in_date"],original_visit["out_date"])!=(in_date,out_date):
+                                    from review_018 import reconsider_review
+                                    reconsider_review(cursor,"country",editing_trip_country_id)
                                 cursor.execute(
                                     """
                                     DELETE s FROM trip_country_score s
@@ -2060,7 +2123,7 @@ def trip_detail(trip_id, *, retry_notice=False):
                                 )
                             if typed_018():
                                 cursor.execute("UPDATE trip_country_list SET visit_purpose=%s WHERE trip_country_id=%s", (override,editing_trip_country_id))
-                                response = check_018_reviews(conn,cursor,"country",editing_trip_country_id)
+                                response = check_018_reviews(conn,cursor,"country",editing_trip_country_id,affected_children)
                                 if response:
                                     return response
                             conn.commit()
@@ -2146,7 +2209,8 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             if saving:
-                lock_018_visits(cursor)
+                if typed_018():
+                    begin_018_write(cursor)
                 # Use the same parent lock as country saves before any consistent read.
                 cursor.execute(
                     "SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
@@ -2228,7 +2292,10 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                         override = visit_purpose_input(original_visit if action == "edit" else None)
                         if "trip_country_id" in request.form:
                             raw = request.form.get("trip_country_id")
-                            parent_id = int(raw) if raw else None
+                            if raw=="auto":
+                                parent_id,_=classify_parent(dict(trip_id=trip_id,country_id=country_id,start=location_in,end=location_out),parent_options)
+                            else:
+                                parent_id = int(raw) if raw else None
                         elif action=="edit":
                             parent_id=original_visit["trip_country_id"]
                         else:
@@ -2270,6 +2337,11 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                         error = "이 여행에 같은 도시의 중복되거나 겹치는 방문 기간이 있습니다."
                     else:
                         stayed_day = calculate_stayed_day(location_in, location_out)
+                        if typed_018():
+                            targets=[int(location_id)]
+                            if action=="edit": targets.append(original_visit["location_id"])
+                            lock_018_destinations(cursor,"country",[country_id])
+                            lock_018_destinations(cursor,"location",targets)
                         if action == "add":
                             cursor.execute(
                                 """
@@ -2300,6 +2372,9 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                             if typed_018() and (original_visit["location_id"] != int(location_id) or original_visit["trip_country_id"] != parent_id or original_visit["visit_purpose"] != override):
                                 from review_018 import invalidate_review
                                 invalidate_review(cursor,"location",editing_trip_location_id)
+                            elif typed_018() and (original_visit["location_in"],original_visit["location_out"])!=(location_in,location_out):
+                                from review_018 import reconsider_review
+                                reconsider_review(cursor,"location",editing_trip_location_id)
                             cursor.execute(
                                 """
                                 DELETE s FROM trip_location_score s
@@ -2564,14 +2639,14 @@ def edit_trip(trip_id):
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
-            if request.method == "POST":
-                lock_018_visits(cursor)
+            if request.method == "POST" and typed_018():
+                begin_018_write(cursor)
             cursor.execute(
                 f"""
                 SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn{', trip_type' if typed_018() else ''}
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
-                """,
+                """ + (" FOR UPDATE" if typed_018() and request.method=="POST" else ""),
                 (trip_id,),
             )
             trip = cursor.fetchone()
@@ -2587,7 +2662,7 @@ def edit_trip(trip_id):
                 in_date = parse_date(in_date_value)
                 out_date = parse_date(out_date_value)
 
-                trip_type = request.form.get("trip_type", "TRIP")
+                trip_type = request.form.get("trip_type", trip.get("trip_type","TRIP") if typed_018() else "TRIP")
                 if typed_018():
                     from purpose_018 import purpose
                     try:
@@ -2610,11 +2685,21 @@ def edit_trip(trip_id):
                 else:
                     stayed_day = calculate_stayed_day(in_date,out_date)
                     if typed_018():
-                        from review_018 import invalidate_trip_reviews
-                        if trip.get("trip_type")!=trip_type:
+                        from review_018 import invalidate_trip_reviews, reconsider_trip_reviews
+                        type_changed=trip.get("trip_type")!=trip_type
+                        dates_changed=(trip["in_date"],trip["out_date"])!=(in_date,out_date)
+                        if type_changed or dates_changed:
+                            lock_018_trip_destinations(cursor,trip_id)
+                        if type_changed:
                             invalidate_trip_reviews(cursor,trip_id)
+                        elif dates_changed:
+                            reconsider_trip_reviews(cursor,trip_id)
                         cursor.execute("UPDATE trip_list SET trip_name=%s,trip_memo=%s,in_date=%s,out_date=%s,stayed_day=%s,calendar_visible_yn=%s,trip_type=%s WHERE trip_id=%s AND is_deleted=0",
                                        (trip_name,trip_memo,in_date,out_date,stayed_day,visibility,trip_type,trip_id))
+                        if type_changed or dates_changed:
+                            response=check_018_reviews(conn,cursor,"trip",trip_id)
+                            if response:
+                                return response
                     else:
                         cursor.execute(
                             """
@@ -2678,6 +2763,14 @@ def delete_trip(trip_id):
     conn = get_connection()
 
     try:
+        if typed_018():
+            with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+                begin_018_write(cursor)
+                cursor.execute("SELECT trip_id FROM trip_list WHERE trip_id=%s AND is_deleted=0 FOR UPDATE",(trip_id,))
+                if cursor.fetchone():
+                    lock_018_trip_destinations(cursor,trip_id)
+                    from review_018 import invalidate_trip_reviews
+                    invalidate_trip_reviews(cursor,trip_id)
         with conn.cursor() as cursor:
             cursor.execute(
                 """

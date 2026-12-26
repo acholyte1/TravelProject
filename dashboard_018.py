@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from dashboard import DURATION_LABELS, YEAR_METRICS as BASE_YEAR_METRICS, days_in_year, duration, highlight, mean, percent, valid_range, date_years
 from purpose_018 import (ACTUAL, TRAVEL, PURPOSE_LABELS, UNREVIEWED, normalize_visit, first_groups,
-                         review_candidates, duplicate_ids, visit_events, rollup, safe_date)
+                         review_candidates, duplicate_ids, visit_events, rollup, safe_date, periods_may_overlap)
 
 STATUS_LABELS = PURPOSE_LABELS
 YEAR_METRICS = BASE_YEAR_METRICS + (("valid_country_visits", "유효 국가 방문 횟수", "회"),
@@ -111,7 +111,7 @@ def build_dashboard(data, filters):
     decisions={(kind,r["life_visit_id"],r["ordinary_visit_id"]):r["state"]
                for kind,key in (("country","country_reviews"),("location","city_reviews")) for r in data.get(key,[])}
     reviews_c=review_candidates("country",cv,decisions); reviews_l=review_candidates("location",lv,decisions)
-    suppressed_l=duplicate_ids(reviews_l); suppressed_c=duplicate_ids(reviews_c)|{("city",v) for v in suppressed_l}
+    suppressed_l=duplicate_ids(reviews_l); suppressed_c=duplicate_ids(reviews_c)|{("city",v):ys for v,ys in suppressed_l.items()}
     # Resolve duplicate identities before ANY filter, including the calendar visibility switch.
     calendar_only=filters.get("calendar_only",True)
     visible={i:t for i,t in trips.items() if not calendar_only or t["visible"]=="Y"}
@@ -186,7 +186,7 @@ def build_dashboard(data, filters):
     unresolved_first={}; inferred={}; unresolved_years={}
     for prefix,raw,selected,eligible,suppressed in (("country",all_ca,cca,eligible_ca,suppressed_c),
                     ("city",[v for v in all_lv if v["purpose"] in ACTUAL],rated_l,[v for v in eligible_l if v["purpose"] in ACTUAL],suppressed_l)):
-        first=first_groups([v for v in raw if v["visit_id"] not in suppressed]); sel=groups(selected); elig=groups(eligible)
+        first=first_groups(raw); sel=groups(selected); elig=groups(eligible)
         unresolved_first[prefix]=0; inferred[prefix]=sum(v["inferred_year"] for v in selected); unresolved_years[prefix]=sum(not v["years"] for v in eligible)
         plural="countries" if prefix=="country" else "cities"
         for ident,visits in sel.items():
@@ -223,7 +223,14 @@ def build_dashboard(data, filters):
             region_rows.append(dict(name=name,total=len(registered),visited=visited,want=wants,want_cities=want_cities,percent=percent(visited,len(registered))))
     highlights,gap=highlight(metric_trips,rated_c,rated_l)
     selected_review_keys={("country",v["visit_id"]) for v in cc}|{("location",v["visit_id"]) for v in cl}
-    queue=[r for r in reviews_c+reviews_l if r["state"]==UNREVIEWED and ((r["kind"],r["life_id"]) in selected_review_keys or (r["kind"],r["ordinary_id"]) in selected_review_keys)]
+    selected_review_keys.update(("location",v["visit_id"][1]) for v in cca if isinstance(v["visit_id"],tuple))
+    def review_in_year(r):
+        if year is None or r.get("stale") or not r["can_duplicate"]:
+            return True
+        window=(date(year,1,1),date(year,12,31))
+        return periods_may_overlap(r["life_period"],window) and periods_may_overlap(r["ordinary_period"],window)
+    queue=[r for r in reviews_c+reviews_l if r["state"]==UNREVIEWED and review_in_year(r)
+           and ((r["kind"],r["life_id"]) in selected_review_keys or (r["kind"],r["ordinary_id"]) in selected_review_keys)]
     country_counts={r["id"]:r["count"] for r in rc["finite"]+rc["unlimited"]}
     map_rows=[dict(id=i,name=m["name"],map_code=m.get("map_code"),status=cst[i],count=country_counts.get(i,0)) for i,m in country_master.items() if cst[i]]
     return dict(status_counts=[dict(code=k,label=v,countries=sum(x==k for x in cst.values()),cities=sum(x==k for x in lst.values())) for k,v in STATUS_LABELS.items()],

@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def prepare_legacy_status(cursor):
     """Expand the legacy master enum without changing rows (idempotent)."""
+    cursor.execute("""CREATE TABLE IF NOT EXISTS migration_018_state (
+        stage VARCHAR(32) NOT NULL PRIMARY KEY,
+        completed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB""")
     expanded = "enum('TRIP','STAY','WANT','WORK','LIFE','PICK')"
     final = "enum('TRIP','WORK','LIFE','PICK')"
     for table in ("country_list", "location_list"):
@@ -25,10 +29,6 @@ def prepare_legacy_status(cursor):
             raise RuntimeError(f"Unexpected legacy status schema: {table}: {row!r}")
         if row[0] not in (expanded, final):
             cursor.execute(f"ALTER TABLE {table} MODIFY COLUMN visit_status {expanded} NULL")
-    cursor.execute("""CREATE TABLE IF NOT EXISTS migration_018_state (
-        stage VARCHAR(32) NOT NULL PRIMARY KEY,
-        completed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-    ) ENGINE=InnoDB""")
 
 
 def migrate_data(conn, *, life_trip_ids, work_trip_ids=()):

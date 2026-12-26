@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}018 전환 검토 중{% endblock %}
+{% block content %}
+<h1>018 전환 검토 중</h1>
+<p>변환된 데이터베이스는 017 모드에서 운영할 수 없습니다. 운영 전환 승인 전에는 일반 조회 및 수정을 차단합니다.</p>
+{% if config.TRAVEL_018_REVIEW_ONLY %}<p><a href="{{ url_for('review_visits_018') }}">방문 중복 검토</a></p>{% else %}<p>검토 전용 모드 또는 검증된 017 백업 복원이 필요합니다.</p>{% endif %}
+{% endblock %}

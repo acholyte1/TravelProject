@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 
-def gate(conn):
+def gate(conn, *, legacy_ack=()):
     import pymysql
     from dashboard_018 import load_dashboard
     from review_018 import prepare_reviews
@@ -39,6 +39,27 @@ def gate(conn):
                 block.append({"ambiguous_purpose":row})
             else:
                 warn.append({"unlinked_city":row})
+    # Physical legacy flags are read ONLY for migration discrepancy audit,
+    # never as a second operational status. A change from infinity to finite
+    # must be explicitly reviewed rather than silently discarded.
+    legacy_ack=set(legacy_ack)
+    with conn.cursor() as cur:
+        for kind in ("country","location"):
+            cur.execute("""SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE()
+                           AND TABLE_NAME=%s AND COLUMN_NAME='unlimited_visit_yn'""",(f"{kind}_list",))
+            if not cur.fetchone()[0]:
+                continue
+            cur.execute(f"""SELECT m.{kind}_id,s.actual_visit_count,s.representative_status
+                            FROM {kind}_list m JOIN {kind}_visit_summary_view s USING({kind}_id)
+                            WHERE m.unlimited_visit_yn='Y' AND NOT (s.representative_status <=> 'LIFE')""")
+            for ident,count,status in cur.fetchall():
+                key=f"{kind}:{ident}"
+                item={"legacy_unlimited_without_life":dict(key=key,actual_visit_count=count,representative_status=status)}
+                if key in legacy_ack:
+                    item["acknowledged"]=True
+                    warn.append(item)
+                else:
+                    block.append(item)
     with conn.cursor(pymysql.cursors.DictCursor) as cur:
         _,_,candidates=prepare_reviews(load_dashboard(cur))
         # Conservative deployment gate; every detected unreviewed overlap can
@@ -47,9 +68,9 @@ def gate(conn):
     return dict(block=block,warn=warn,cutover_allowed=not block)
 
 
-def contract(conn):
+def contract(conn, *, legacy_ack=()):
     """Separate phase, only after full independent test/dependency verification."""
-    result=gate(conn)
+    result=gate(conn,legacy_ack=legacy_ack)
     if not result["cutover_allowed"]:
         raise RuntimeError("Unresolved 018 migration gate")
     with conn.cursor() as cur:
@@ -80,6 +101,8 @@ def main():
     parser.add_argument("--database",required=True,help="Explicit, approved restored DB schema")
     parser.add_argument("--backup",type=Path,help="Path to verified external backup dump (required for writes)")
     parser.add_argument("--offline-confirmed",action="store_true",help="All writers stopped and backup restore verified")
+    parser.add_argument("--ack-legacy-unlimited",action="append",default=[],metavar="KIND:ID",
+                        help="Explicit operator-approved audit discrepancy (country:ID or location:ID); repeat per row")
     sub=parser.add_subparsers(dest="phase",required=True)
     prepare=sub.add_parser("prepare",help="Expand, migrate, backfill, review tables and views on restored DB")
     prepare.add_argument("--life-id",type=int,action="append",required=True)
@@ -88,6 +111,9 @@ def main():
     finish=sub.add_parser("contract")
     finish.add_argument("--independent-verification-passed",action="store_true",required=True)
     args=parser.parse_args()
+    import re
+    if any(not re.fullmatch(r"(country|location):[1-9][0-9]*",key) for key in args.ack_legacy_unlimited):
+        parser.error("Invalid legacy unlimited acknowledgement; use country:ID or location:ID")
     if args.phase!="gate" and (not args.offline_confirmed or not args.backup or not args.backup.is_file() or not args.backup.stat().st_size):
         parser.error("Writes require an existing verified backup and explicit offline confirmation")
     from config import DB_HOST,DB_USER,DB_PASSWORD
@@ -102,11 +128,11 @@ def main():
             with conn.cursor() as cur:
                 create_review_tables(cur)
                 create_views(cur)
-            result=dict(data=report,parents=parents,**gate(conn))
+            result=dict(data=report,parents=parents,**gate(conn,legacy_ack=args.ack_legacy_unlimited))
         elif args.phase=="gate":
-            result=gate(conn)
+            result=gate(conn,legacy_ack=args.ack_legacy_unlimited)
         else:
-            result=contract(conn)
+            result=contract(conn,legacy_ack=args.ack_legacy_unlimited)
         print(json.dumps(result,ensure_ascii=False,default=str,indent=2))
         return 0 if result["cutover_allowed"] else 2
 

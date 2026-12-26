@@ -19,7 +19,7 @@
 
 기준 커밋의 테스트 파일 목록과 최종 실행 로그의 고유 테스트 ID 221개를 대조했다. 확인 범위에서 재현되는 미해결 결함은 없다.
 
-Windows, 내장 Python 3.12.13, MySQL 9.7.0 REPEATABLE-READ, Edge 159.0.4402.78에서 검증했다. 전체 실행은 `python -m unittest discover -s tests -v`로 수행했다. TRAVEL_TEST_MYSQL, TRAVEL_TEST_EDGE, TRAVEL_TEST_DASHBOARD_두 화면 모두 대륙 77(아시아)을 선택하고 DB 연결 예외를 주입했다. AJAX 및 전체 페이지 503에서 표시명이 유지됐다. 복구 후 숨김 여행 포함을 해제하면 2020년 선택이 전체 기간으로 바뀌고 URL에서 year가 제거됐다. 새로고침 후에도 대륙 표시명과 HTTP 200을 확인했다.를 활성화하고 TRAVEL_TEST_MYSQL_BIN과 TRAVEL_TEST_CHROMIUM_BIN을 지정했다. 테스트 프로세스 전용 PyMySQL 연결 설정으로 127.0.0.1의 34289와 34389 포트를 분리하고 서버 데이터 경로를 확인했다. 별도 VIEW 테스트는 자체 임시 명명 파이프를 사용한다. 재현 시 개인 .env 연결을 사용하지 말고 폐기 가능한 전용 인스턴스만 사용한다.
+Windows, 내장 Python 3.12.13, MySQL 9.7.0 REPEATABLE-READ, Edge 159.0.4402.78에서 검증했다. 전체 실행은 `python -m unittest discover -s tests -v`로 수행했다. TRAVEL_TEST_MYSQL, TRAVEL_TEST_EDGE, TRAVEL_TEST_DASHBOARD_BROWSER를 활성화하고 TRAVEL_TEST_MYSQL_BIN과 TRAVEL_TEST_CHROMIUM_BIN을 지정했다. 테스트 프로세스 전용 PyMySQL 연결 설정으로 127.0.0.1의 34289와 34389 포트를 분리하고 서버 데이터 경로를 확인했다. 별도 VIEW 테스트는 자체 임시 명명 파이프를 사용한다. 재현 시 개인 .env 연결을 사용하지 말고 폐기 가능한 전용 인스턴스만 사용한다.
 
 기본 회귀는 017 모드에서 실행했고 018 전용 테스트와 아래 018 앱 시나리오를 별도 실행했다. 195건 모두를 018 모드에서 반복 실행한 것으로 해석하면 안 된다. Node SSR은 전체 건수에 포함된다. 별도 브라우저·DB 리허설을 테스트 수에 더하지 않았다.
 
@@ -52,7 +52,7 @@ Windows, 내장 Python 3.12.13, MySQL 9.7.0 REPEATABLE-READ, Edge 159.0.4402.78�
 
 실제 Edge를 Playwright로 실행했다. 모바일은 데스크톱 Edge의 좁은 뷰포트다. 두 화면에서 HKG·MAC 마커를 좌표 클릭해 각기 다른 국가의 상세 요청 200을 확인했다. TWN은 독립 폴리곤으로 표시됐다. 코드가 없는 국가도 목록에서 상세 대화상자를 열었다. SGP·LUX·VAT 등은 지도 자산 검증에 포함되며 모든 소국을 직접 클릭한 것은 아니다. [지도 명세](018-map.md)의 242개 키와 로컬 ECharts 렌더링을 확인했다.
 
-BROWSER
+두 화면에서 대륙 77(아시아)을 선택하고 DB 연결 예외를 주입했다. AJAX 및 전체 페이지 503에서 표시명이 유지됐다. 복구 후 숨김 여행 포함을 해제하면 2020년 선택이 전체 기간으로 바뀌고 URL에서 year가 제거됐다. 새로고침 후에도 대륙 표시명과 HTTP 200을 확인했다.
 
 ## Claude 독립 검증 시 남은 판단
 
