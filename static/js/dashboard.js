@@ -15,8 +15,35 @@
         },
     });
     let pending;
+    const regionLabelsKey = "travel.dashboard.region-labels";
+    function cachedRegions() {
+        try { return JSON.parse(sessionStorage.getItem(regionLabelsKey) || "{}"); }
+        catch (_) { return {}; }
+    }
+    function rememberRegions(regions) {
+        try {
+            const known = cachedRegions();
+            for (const item of regions) {
+                if (item.name !== "존재하지 않는 대륙" && item.name !== "대륙 정보 확인 불가") known[item.id] = item.name;
+                else if (item.name === "존재하지 않는 대륙") delete known[item.id];
+            }
+            sessionStorage.setItem(regionLabelsKey, JSON.stringify(known));
+        } catch (_) { /* Optional session cache must not block filters. */ }
+    }
+    function syncRegion(url, meta) {
+        const regions = JSON.parse(meta.dataset.regions || "[]");
+        const selected = meta.dataset.region;
+        const select = form.elements.region_id;
+        select.replaceChildren(new Option("전체 대륙", ""), ...regions.map(r => new Option(r.name, String(r.id))));
+        select.value = selected;
+        if (selected) url.searchParams.set("region_id", selected);
+        else url.searchParams.delete("region_id");
+        rememberRegions(regions);
+    }
     function syncYear(url) {
-        const {years, year} = results.querySelector("#dashboard-year-options").dataset;
+        const meta = results.querySelector("#dashboard-year-options");
+        const {years, year} = meta.dataset;
+        syncRegion(url, meta);
         const select = form.elements.year;
         select.replaceChildren(new Option("전체 기간", ""),
             ...JSON.parse(years).map(y => new Option(y + "년", String(y))));
@@ -28,6 +55,13 @@
         syncYear(url);
         if (url.href !== location.href) history.replaceState(history.state, "", url);
     }
+    if (!results.querySelector("#dashboard-year-options")) {
+        const selected = form.elements.region_id.selectedOptions[0];
+        if (selected?.value && selected.text === "대륙 정보 확인 불가") {
+            selected.text = cachedRegions()[selected.value] || `대륙 ID ${selected.value} · 연결 오류`;
+        }
+    }
+    window.mountDashboardMap?.();
     function currentUrl() {
         const url = new URL(location.pathname, location.origin);
         for (const [key, value] of new FormData(form)) {
@@ -67,7 +101,9 @@
             if (!response.ok) throw new Error();
             const html = await response.text();
             if (pending !== controller) return;
+            window.destroyDashboardMap?.();
             results.innerHTML = html;
+            window.mountDashboardMap?.();
             syncYear(url);
             toggleViews();
             if (panel.hidden) url.searchParams.delete("filters_open");

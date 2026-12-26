@@ -410,7 +410,7 @@
         if (city) {
             const visits = page.querySelectorAll('[data-url][data-country="' + data.country + '"]');
             form.setAttribute('action', visits[0].dataset.url);
-            if (visits.length > 1) {
+            if (visits.length > 1 && !form.elements.trip_country_id) {
                 const hint = document.createElement('p');
                 hint.textContent = '같은 국가를 여러 번 방문했습니다. 도착일과 출발일이 모두 한 방문 기간에 속하면 해당 회차에 표시됩니다. 그 외에는 회차 미확정으로 표시됩니다.';
                 form.querySelector('.td-scroll').prepend(hint);
@@ -442,6 +442,12 @@
             select.value = data.value;
             form.elements[city ? 'location_in' : 'in_date'].value = data.start;
             form.elements[city ? 'location_out' : 'out_date'].value = data.end;
+        }
+        if (form.elements.visit_purpose) form.elements.visit_purpose.value = data.purpose || '';
+        if (form.elements.trip_country_id && city) {
+            const parent = form.elements.trip_country_id;
+            for (const opt of [...parent.options]) if (opt.dataset.country && opt.dataset.country !== data.country) opt.remove();
+            parent.value = data.parentId || '';
         }
         if (city) setupNotes(form, select, data);
         for (const [name, value] of Object.entries(fields)) {
@@ -517,6 +523,17 @@
                 try { sessionStorage.setItem(savedKey, deleting ? 'deleted' : 'saved'); } catch {}
                 location.replace(location.pathname);
                 return;
+            }
+            if (!deleting && response.status === 409 && Array.isArray(result?.review_candidates)) {
+                unlock();
+                let choices = JSON.parse(body.get('review_choices') || '{}');
+                for (const item of result.review_candidates) {
+                    const answer = window.prompt(item.name + ': ' + item.life_name + ' / ' + item.ordinary_name + '\n1 = 중복 방문, 2 = 독립 방문 (취소하면 저장하지 않음)');
+                    if (!['1', '2'].includes(answer)) return;
+                    choices[item.other_id] = answer === '1' ? 'confirmed_duplicate' : 'confirmed_independent';
+                }
+                body.set('review_choices', JSON.stringify(choices));
+                return submitVisit(url, body, false);
             }
             if (!deleting && response.status === 409 && (result?.confirm_score || result?.confirm_change)) {
                 unlock();

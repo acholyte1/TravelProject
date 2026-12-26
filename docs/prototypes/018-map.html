@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>018 세계 여행 지도 · 설계 프로토타입</title>
+<style>
+:root{color-scheme:light;--ink:#182b3a;--muted:#607080;--border:#dbe3ea;--paper:#f3f6f8}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:1280px;padding:32px 24px;margin:0 auto}h1{font-size:30px;letter-spacing:-.04em;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}p{margin:0 0 16px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:18px}.panel{background:white;border:1px solid var(--border);border-radius:14px;min-width:0;padding:18px}.map{height:480px;border-radius:8px;background:#f7fafc}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:14px}.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:11px;height:11px;display:inline-block;border-radius:50%;flex:none}.filter{display:flex;align-items:center;gap:8px;margin-bottom:12px}.filter select,.filter input{border:1px solid #cbd5df;border-radius:8px;padding:9px;background:#fff;font:inherit;min-width:0;width:100%}.list{display:grid;gap:5px;max-height:348px;overflow:auto}.entry{display:flex;align-items:center;gap:9px;border:1px solid transparent;background:#f7f9fb;cursor:pointer;border-radius:8px;padding:9px;width:100%;text-align:left;color:var(--ink);font:inherit}.entry:hover,.entry[aria-current="true"]{border-color:#a6b6c6;background:#edf4fb}.entry small{margin-left:auto;color:var(--muted)}.selected{margin-top:16px;border-top:1px solid var(--border);padding-top:14px}.selected strong{font-size:21px}.selected p{margin-top:3px}.key-link{color:#20634b;font-weight:600}.note{margin:12px 0 0;font-size:13px}.error{color:#aa263b}@media(max-width:800px){main{padding:20px 12px}.layout{grid-template-columns:minmax(0,1fr)}.map{height:350px}.list{max-height:260px}}@media(max-width:410px){.map{height:300px}h1{font-size:25px}.panel{padding:13px}.legend{gap:8px 12px}}
+</style></head><body><main>
+<h1>세계 여행 지도</h1><p>018 프로토타입 · 확정된 실제 지도 코드와 예시 방문 정보</p>
+<div class="layout"><section class="panel" aria-labelledby="map-heading"><h2 id="map-heading">방문 상태</h2><div id="world-map" class="map" role="img" aria-label="세계 지도. 여행지는 오른쪽 목록으로도 선택할 수 있습니다."></div><div id="legend" class="legend"></div><p id="map-error" class="error" role="alert" hidden></p><p class="note">Natural Earth v5.1.2 · 1:50m · Apache ECharts 5.6.0</p></section>
+<aside class="panel"><h2>여행지 목록</h2><div class="filter"><input id="search" aria-label="여행지 검색" placeholder="여행지 검색"><select id="status" aria-label="방문 상태 필터"><option value="">전체 상태</option></select></div><div id="list" class="list"></div><div class="selected" aria-live="polite"><strong id="selected-name">여행지 선택</strong><p id="selected-detail">지도 또는 목록에서 선택하세요.</p></div><a class="key-link" href="../../static/maps/world-50m-keys.csv" download>지도 키 목록 (CSV)</a><p class="note" id="unplotted"></p></aside></div></main>
+<script src="../../static/vendor/echarts-5.6.0/echarts.min.js"></script><script src="../../static/js/world-map.js"></script><script>
+"use strict";
+const rows = [
+ {id:1,name:"대한민국",map_code:"KOR",status:"LIFE",count:8},
+ {id:2,name:"벨기에",map_code:"BEL",status:"WORK",count:3},
+ {id:3,name:"영국",map_code:"GBR",status:"TRIP",count:2},
+ {id:4,name:"홍콩",map_code:"HKG",status:"TRIP",count:2},
+ {id:5,name:"마카오",map_code:"MAC",status:"TRIP",count:1},
+ {id:6,name:"대만",map_code:"TWN",status:"TRIP",count:2},
+ {id:7,name:"싱가포르",map_code:"SGP",status:"PICK",count:0},
+ {id:8,name:"룩셈부르크",map_code:"LUX",status:"TRIP",count:1},
+ {id:9,name:"바티칸",map_code:"VAT",status:"TRIP",count:1},
+ {id:10,name:"모나코",map_code:"MCO",status:"TRIP",count:1},
+ {id:11,name:"지도 코드 미설정 예시",map_code:null,status:"PICK",count:0},
+ {id:12,name:"일본",map_code:"JPN",status:"TRIP",count:4},
+ {id:13,name:"프랑스",map_code:"FRA",status:"TRIP",count:2},
+ {id:14,name:"그리스",map_code:"GRC",status:"PICK",count:0},
+];
+const $=id=>document.getElementById(id), labels=TravelWorldMap.LABELS, colors=TravelWorldMap.COLORS;
+let map, picked=null;
+for(const [code,label] of Object.entries(labels)){
+ const span=document.createElement("span"),dot=document.createElement("i");dot.className="dot";dot.style.background=colors[code];span.append(dot,document.createTextNode(label));$("legend").append(span);$("status").add(new Option(label,code));
+}
+function select(row){picked=row.id;$("selected-name").textContent=row.name;$("selected-detail").textContent=`${labels[row.status]} · ${row.status==="LIFE"?"∞":row.count+"회"} · ${row.map_code||"지도 미표시"}`;renderList();}
+function visible(){const state=$("status").value, term=$("search").value.trim().toLocaleLowerCase();return rows.filter(row=>(!state||row.status===state)&&(!term||row.name.toLocaleLowerCase().includes(term)||(row.map_code||"").toLowerCase().includes(term)));}
+function renderList(){const list=$("list");list.replaceChildren();for(const row of visible()){const b=document.createElement("button"),dot=document.createElement("i"),name=document.createElement("span"),count=document.createElement("small");b.className="entry";b.type="button";b.dataset.id=row.id;b.setAttribute("aria-current",String(row.id===picked));dot.className="dot";dot.style.background=colors[row.status];name.textContent=row.name;count.textContent=row.status==="LIFE"?"∞":row.count+"회";b.append(dot,name,count);b.addEventListener("click",()=>select(row));list.append(b);} }
+function refresh(){renderList();if(map){const shown=map.setRows(visible());$("unplotted").textContent=`지도 미표시 ${shown.unplotted.length}개 · 목록에서 선택 가능`;}}
+$("search").addEventListener("input",refresh);$("status").addEventListener("change",refresh);renderList();
+TravelWorldMap.create($("world-map"),rows,{assetBase:"../../static/maps",onSelect:select}).then(result=>{map=result;window.prototypeMap=map;refresh();}).catch(error=>{$("map-error").hidden=false;$("map-error").textContent="지도를 불러오지 못했습니다. 여행지 목록은 계속 이용할 수 있습니다.";console.error(error);});
+</script></body></html>

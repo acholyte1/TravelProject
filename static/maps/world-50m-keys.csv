@@ -1,0 +1,243 @@
+﻿code,name_en,name_ko,longitude,latitude,marker
+ABW,Aruba,아루바,-69.972795,12.5174,True
+AFG,Afghanistan,아프가니스탄,66.496586,34.164262,False
+AGO,Angola,앙골라,17.984249,-12.182762,False
+AIA,Anguilla,앵귈라,-63.026361,18.242979,False
+ALB,Albania,알바니아,20.11384,40.654855,False
+ALD,Åland,올란드 제도,19.869671,60.156467,True
+AND,Andorra,안도라,1.539409,42.547643,True
+ARE,United Arab Emirates,아랍에미리트,54.547256,23.466285,False
+ARG,Argentina,아르헨티나,-64.173331,-33.501159,False
+ARM,Armenia,아르메니아,44.800564,40.459077,False
+ASM,American Samoa,아메리칸사모아,-170.747153,-14.32671,True
+ATA,Antarctica,남극,35.885455,-79.843222,False
+ATC,Ashmore and Cartier Islands,애시모어 카르티에 제도,123.586368,-12.432571,False
+ATF,French Southern and Antarctic Lands,프랑스령 남방 및 남극,69.122136,-49.303721,True
+ATG,Antigua and Barbuda,앤티가 바부다,-61.790612,17.352249,True
+AUS,Australia,오스트레일리아,134.04972,-24.129522,False
+AUT,Austria,오스트리아,14.130515,47.518859,False
+AZE,Azerbaijan,아제르바이잔,47.210994,40.402387,False
+BDI,Burundi,부룬디,29.917086,-3.332836,False
+BEL,Belgium,벨기에,4.800448,50.785392,False
+BEN,Benin,베냉,2.352018,10.324775,False
+BFA,Burkina Faso,부르키나파소,-1.36388,12.673048,False
+BGD,Bangladesh,방글라데시,89.684963,24.214956,False
+BGR,Bulgaria,불가리아,25.15709,42.508785,False
+BHR,Bahrain,바레인,50.554816,26.055972,True
+BHS,The Bahamas,바하마,-77.146688,26.401789,False
+BIH,Bosnia and Herzegovina,보스니아 헤르체고비나,18.06841,44.091051,False
+BLM,Saint Barthélemy,생바르텔레미,-62.833193,17.901987,True
+BLR,Belarus,벨라루스,28.417701,53.821888,False
+BLZ,Belize,벨리즈,-88.712962,17.202068,False
+BMU,Bermuda,버뮤다,-64.763573,32.296592,True
+BOL,Bolivia,볼리비아,-64.593433,-16.666015,False
+BRA,Brazil,브라질,-49.55945,-12.098687,False
+BRB,Barbados,바베이도스,-59.568966,13.163709,True
+BRN,Brunei,브루나이,114.551943,4.448298,True
+BTN,Bhutan,부탄,90.040294,27.536685,False
+BWA,Botswana,보츠와나,24.179216,-22.102634,False
+CAF,Central African Republic,중앙아프리카 공화국,20.906897,6.989681,False
+CAN,Canada,캐나다,-101.9107,60.324287,False
+CHE,Switzerland,스위스,7.463965,46.719114,False
+CHL,Chile,칠레,-72.318871,-38.151771,False
+CHN,People's Republic of China,중화인민공화국,106.337289,32.498178,False
+CIV,Ivory Coast,코트디부아르,-5.568618,7.49139,False
+CMR,Cameroon,카메룬,12.473488,4.585041,False
+COD,Democratic Republic of the Congo,콩고 민주 공화국,23.458829,-1.858167,False
+COG,Republic of the Congo,콩고 공화국,15.9005,0.142331,False
+COK,Cook Islands,쿡 제도,-159.785675,-21.215993,True
+COL,Colombia,콜롬비아,-73.174347,3.373111,False
+COM,Comoros,코모로,43.318094,-11.727683,True
+CPV,Cape Verde,카보베르데,-23.639434,15.074761,False
+CRI,Costa Rica,코스타리카,-84.077922,10.0651,False
+CUB,Cuba,쿠바,-77.975855,21.334024,False
+CUW,Curaçao,퀴라소,-68.920578,12.145039,True
+CYM,Cayman Islands,케이맨 제도,-81.24055,19.319862,True
+CYN,Turkish Republic of Northern Cyprus,북키프로스,33.692434,35.216071,False
+CYP,Cyprus,키프로스,33.084182,34.913329,False
+CZE,Czech Republic,체코,15.377555,49.882364,False
+DEU,Germany,독일,9.678348,50.961733,False
+DJI,Djibouti,지부티,42.498825,11.976343,False
+DMA,Dominica,도미니카 연방,-61.344958,15.458829,True
+DNK,Denmark,덴마크,9.018163,55.966965,False
+DOM,Dominican Republic,도미니카 공화국,-70.653998,19.104137,False
+DZA,Algeria,알제리,2.808241,27.397406,False
+ECU,Ecuador,에콰도르,-78.188375,-1.259076,False
+EGY,Egypt,이집트,29.445837,26.186173,False
+ERI,Eritrea,에리트레아,38.285566,15.787401,False
+ESP,Spain,스페인,-3.464718,40.090953,False
+EST,Estonia,에스토니아,25.867126,58.724865,False
+ETH,Ethiopia,에티오피아,39.0886,8.032795,False
+FIN,Finland,핀란드,27.276449,63.252361,False
+FJI,Fiji,피지,177.975427,-17.826099,False
+FLK,Falkland Islands,포클랜드 제도,-58.738602,-51.608913,False
+FRA,France,프랑스,2.552275,46.696113,False
+FRO,Faroe Islands,페로 제도,-7.058429,62.185604,True
+FSM,Federated States of Micronesia,미크로네시아 연방,158.234019,6.887553,False
+GAB,Gabon,가봉,11.835939,-0.437739,True
+GBR,United Kingdom,영국,-2.116346,54.402739,False
+GEO,Georgia,조지아,43.735724,41.870087,False
+GGY,Guernsey,건지섬,-2.561736,49.463533,False
+GHA,Ghana,가나,-1.036941,7.717639,False
+GIN,Guinea,기니,-10.016402,10.618516,False
+GMB,The Gambia,감비아,-14.998318,13.641721,False
+GNB,Guinea-Bissau,기니비사우,-14.52413,12.163712,False
+GNQ,Equatorial Guinea,적도 기니,8.9902,2.333,False
+GRC,Greece,그리스,21.72568,39.492763,False
+GRD,Grenada,그레나다,-61.680461,12.113156,False
+GRL,Greenland,그린란드,-39.335251,74.319387,False
+GTM,Guatemala,과테말라,-90.497134,14.982133,True
+GUM,Guam,괌,144.703614,13.354173,True
+GUY,Guyana,가이아나,-58.942643,5.124317,False
+HKG,Hong Kong,홍콩,114.097769,22.448829,True
+HMD,Heard Island and McDonald Islands,허드 맥도널드 제도,73.50521,-53.103462,False
+HND,Honduras,온두라스,-86.887604,14.794801,False
+HRV,Croatia,크로아티아,16.37241,45.805799,False
+HTI,Haiti,아이티,-72.224051,19.263784,False
+HUN,Hungary,헝가리,19.447867,47.086841,False
+IDN,Indonesia,인도네시아,101.892949,-0.954404,False
+IMN,Isle of Man,맨섬,-4.530069,54.220833,False
+IND,India,인도,79.358105,22.686852,False
+IOA,Australian Indian Ocean Territories,호주령 인도양 지역,105.67259,-10.490789,False
+IOT,British Indian Ocean Territory,영국령 인도양 지역,71.348349,-6.190826,True
+IRL,Ireland,아일랜드,-7.798588,53.078726,False
+IRN,Iran,이란,54.931495,32.166225,False
+IRQ,Iraq,이라크,43.26181,33.09403,False
+ISL,Iceland,아이슬란드,-18.673711,64.779286,False
+ISR,Israel,이스라엘,34.847915,30.911148,False
+ITA,Italy,이탈리아,11.076907,44.732482,False
+JAM,Jamaica,자메이카,-77.318767,18.137124,False
+JEY,Jersey,저지섬,-2.090146,49.220808,False
+JOR,Jordan,요르단,36.375991,30.805025,False
+JPN,Japan,일본,138.44217,36.142538,False
+KAS,Siachen Glacier,시아첸 빙하,77.129553,35.340606,False
+KAZ,Kazakhstan,카자흐스탄,68.685548,49.054149,False
+KEN,Kenya,케냐,37.907632,0.549043,False
+KGZ,Kyrgyzstan,키르기스스탄,74.532637,41.66854,False
+KHM,Cambodia,캄보디아,104.50487,12.647584,False
+KIR,Kiribati,키리바시,-157.384577,1.820437,True
+KNA,Saint Kitts and Nevis,세인트키츠 네비스,-62.757975,17.336558,True
+KOR,South Korea,대한민국,128.129504,36.384924,False
+KOS,Kosovo,코소보,20.860719,42.593587,False
+KWT,Kuwait,쿠웨이트,47.313999,29.413628,False
+LAO,Laos,라오스,102.533912,19.431821,False
+LBN,Lebanon,레바논,35.992892,34.133368,True
+LBR,Liberia,라이베리아,-9.460379,6.447177,False
+LBY,Libya,리비아,18.011015,26.638944,False
+LCA,Saint Lucia,세인트루시아,-60.980094,13.892371,True
+LIE,Liechtenstein,리히텐슈타인,9.559439,47.111405,True
+LKA,Sri Lanka,스리랑카,80.704823,7.581097,False
+LSO,Lesotho,레소토,28.246639,-29.480158,False
+LTU,Lithuania,리투아니아,24.089932,55.103703,False
+LUX,Luxembourg,룩셈부르크,6.07762,49.733732,True
+LVA,Latvia,라트비아,25.458723,57.066872,False
+MAC,Macau,마카오,113.556038,22.129735,True
+MAF,Saint Martin,생마르탱,-63.049399,18.081302,True
+MAR,Morocco,모로코,-7.187296,31.650723,False
+MCO,Monaco,모나코,7.398291,43.739652,True
+MDA,Moldova,몰도바,28.487904,47.434999,False
+MDG,Madagascar,마다가스카르,46.704241,-18.628288,False
+MDV,Maldives,몰디브,73.507554,4.174441,True
+MEX,Mexico,멕시코,-102.289448,23.919988,False
+MHL,Marshall Islands,마셜 제도,171.193609,7.082568,True
+MKD,North Macedonia,북마케도니아,21.555839,41.558223,False
+MLI,Mali,말리,-2.038455,18.692713,False
+MLT,Malta,몰타,14.433005,35.892886,True
+MMR,Myanmar,미얀마,95.804497,21.573855,False
+MNE,Montenegro,몬테네그로,19.143727,42.803101,False
+MNG,Mongolia,몽골,104.150405,45.997488,False
+MNP,Northern Mariana Islands,북마리아나 제도,145.734397,15.188188,True
+MOZ,Mozambique,모잠비크,37.83789,-13.94323,False
+MRT,Mauritania,모리타니,-9.740299,19.587062,False
+MSR,Montserrat,몬트세랫,-62.188252,16.73717,True
+MUS,Mauritius,모리셔스,57.565848,-20.299506,True
+MWI,Malawi,말라위,33.608082,-13.386737,False
+MYS,Malaysia,말레이시아,113.83708,2.528667,False
+NAM,Namibia,나미비아,17.108166,-20.575298,False
+NCL,New Caledonia,누벨칼레도니,165.084004,-21.064697,False
+NER,Niger,니제르,9.504356,17.446195,False
+NFK,Norfolk Island,노퍽섬,167.954531,-29.033042,False
+NGA,Nigeria,나이지리아,7.50322,9.439799,False
+NIC,Nicaragua,니카라과,-85.069347,12.670697,False
+NIU,Niue,니우에,-169.862565,-19.045956,True
+NLD,Netherlands,네덜란드,5.61144,52.422211,False
+NOR,Norway,노르웨이,9.679975,61.357092,False
+NPL,Nepal,네팔,83.639914,28.297925,False
+NRU,Nauru,나우루,166.932644,-0.520261,True
+NZL,New Zealand,뉴질랜드,172.787,-39.759,False
+OMN,Oman,오만,57.336553,22.120427,False
+PAK,Pakistan,파키스탄,68.545632,29.328389,False
+PAN,Panama,파나마,-80.352106,8.72198,False
+PCN,Pitcairn Islands,핏케언 제도,-128.317536,-24.364576,False
+PER,Peru,페루,-72.90016,-12.976679,False
+PHL,Philippines,필리핀,122.465,11.198,False
+PLW,Palau,팔라우,134.580157,7.518252,True
+PNG,Papua New Guinea,파푸아뉴기니,143.910216,-5.695285,False
+POL,Poland,폴란드,19.490468,51.990316,False
+PRI,Puerto Rico,푸에르토리코,-66.481065,18.234668,False
+PRK,North Korea,조선민주주의인민공화국,126.444516,39.885252,False
+PRT,Portugal,포르투갈,-8.271754,39.606675,False
+PRY,Paraguay,파라과이,-60.146394,-21.674509,False
+PSX,Palestine,팔레스타인,35.291341,32.047431,False
+PYF,French Polynesia,프랑스령 폴리네시아,-149.46157,-17.628081,True
+QAT,Qatar,카타르,51.143509,25.237383,False
+ROU,Romania,루마니아,24.972624,45.733237,False
+RUS,Russia,러시아,44.686469,58.249357,False
+RWA,Rwanda,르완다,30.103894,-1.897196,False
+SAH,Western Sahara,서사하라,-12.630304,23.967592,False
+SAU,Saudi Arabia,사우디아라비아,44.6996,23.806908,False
+SDN,Sudan,수단,29.260657,16.330746,False
+SDS,South Sudan,남수단,30.390151,7.230477,False
+SEN,Senegal,세네갈,-14.778586,15.138125,False
+SGP,Singapore,싱가포르,103.816925,1.366587,True
+SGS,South Georgia and the South Sandwich Islands,사우스조지아 사우스샌드위치 제도,-31.063179,-55.683402,True
+SHN,Saint Helena,세인트헬레나,-5.71262,-15.950487,False
+SLB,Solomon Islands,솔로몬 제도,159.170468,-8.029548,False
+SLE,Sierra Leone,시에라리온,-11.763677,8.617449,False
+SLV,El Salvador,엘살바도르,-88.890124,13.685371,False
+SMR,San Marino,산마리노,12.441206,43.933916,True
+SOL,Somaliland,소말릴란드,46.731595,9.443889,False
+SOM,Somalia,소말리아,45.19238,3.568925,False
+SPM,Saint Pierre and Miquelon,생피에르 미클롱,-56.332352,47.040344,True
+SRB,Serbia,세르비아,20.787989,44.189919,False
+STP,São Tomé and Príncipe,상투메 프린시페,7.021,0.9709,True
+SUR,Suriname,수리남,-55.91094,4.143987,False
+SVK,Slovakia,슬로바키아,19.049868,48.734044,False
+SVN,Slovenia,슬로베니아,14.915312,46.06076,False
+SWE,Sweden,스웨덴,19.01705,65.85918,False
+SWZ,Eswatini,에스와티니,31.467264,-26.533676,False
+SXM,Sint Maarten,신트마르턴,-63.070133,18.04088,True
+SYC,Seychelles,세이셸,55.480175,-4.676659,True
+SYR,Syria,시리아,38.277783,35.006636,False
+TCA,Turks and Caicos Islands,터크스 케이커스 제도,-71.752704,21.81663,False
+TCD,Chad,차드,18.645041,15.142959,False
+TGO,Togo,토고,1.058113,8.80722,False
+THA,Thailand,태국,101.073198,15.45974,False
+TJK,Tajikistan,타지키스탄,72.587276,38.199835,False
+TKM,Turkmenistan,투르크메니스탄,58.676647,39.855246,False
+TLS,East Timor,동티모르,125.854679,-8.803705,False
+TON,Tonga,통가,-175.163014,-21.210026,True
+TTO,Trinidad and Tobago,트리니다드 토바고,-60.9184,10.9989,True
+TUN,Tunisia,튀니지,9.007881,33.687263,False
+TUR,Turkey,터키,34.508268,39.345388,False
+TUV,Tuvalu,투발루,179.209587,-8.513717,True
+TWN,Taiwan,중화민국,120.868204,23.652408,False
+TZA,Tanzania,탄자니아,34.959183,-6.051866,False
+UGA,Uganda,우간다,32.948555,1.972589,False
+UKR,Ukraine,우크라이나,32.140865,49.724739,False
+URY,Uruguay,우루과이,-55.966942,-32.961127,False
+USA,United States of America,미국,-97.482602,39.538479,False
+UZB,Uzbekistan,우즈베키스탄,64.005429,41.693603,True
+VAT,Vatican City,바티칸 시국,12.453418,41.903323,True
+VCT,Saint Vincent and the Grenadines,세인트빈센트 그레나딘,-61.3359,13.0879,False
+VEN,Venezuela,베네수엘라,-64.599381,7.182476,False
+VGB,British Virgin Islands,영국령 버진아일랜드,-64.63661,18.426606,True
+VIR,United States Virgin Islands,미국령 버진아일랜드,-64.779172,17.746706,True
+VNM,Vietnam,베트남,105.387292,21.715416,True
+VUT,Vanuatu,바누아투,166.908762,-15.37153,True
+WLF,Wallis and Futuna,왈리스 푸투나,-178.137436,-14.286415,True
+WSM,Samoa,사모아,-172.438241,-13.639139,False
+YEM,Yemen,예멘,45.874383,15.328226,False
+ZAF,South Africa,남아프리카 공화국,23.665734,-29.708776,False
+ZMB,Zambia,잠비아,26.395298,-14.660804,False
+ZWE,Zimbabwe,짐바브웨,29.925444,-18.91164,False

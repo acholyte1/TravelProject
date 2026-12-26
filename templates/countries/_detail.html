@@ -8,7 +8,7 @@
     <dt>방문 상태</dt>
     <dd>{{ visit_status_labels.get(country.visit_status, country.visit_status or '—') }}</dd>
     <dt>방문 횟수</dt>
-    <dd>{{ '무제한' if country.unlimited_visit_yn == 'Y' else country.visit_count }}</dd>
+    <dd>{{ ('∞' if typed_018 else '무제한') if country.unlimited_visit_yn == 'Y' else country.visit_count }}</dd>
     <dt>평균 평점</dt><dd>{{ country.avg_score|average_score }}</dd>
     <dt>평가 건수</dt><dd>{{ country.score_count|default(0) }}건</dd>
     <dt>대륙</dt>

@@ -17,6 +17,10 @@
                   data-name-check-message="이미 등록된 국가입니다."></span>
         </p>
 
+        {% if typed_018 %}
+        <p><label><input type="checkbox" name="pick_yn" value="Y" {% if form_data.get('pick_yn') == 'Y' %}checked{% endif %}> 방문 희망</label><br><small>실제 방문 및 방문 횟수는 기록으로 자동 집계합니다.</small></p>
+        <p><label for="map_code">지도 식별 코드</label><br><input id="map_code" name="map_code" maxlength="3" pattern="[A-Z]{3}" value="{{ form_data.get('map_code') or '' }}"><br><small><a href="{{ url_for('static',filename='maps/world-50m-keys.csv') }}" download>실제 지도 코드 목록</a>에서 선택하세요. 비워 두어도 통계에 반영됩니다.</small></p>
+        {% else %}
         <p>
             <label for="edit_visit_status">방문 상태</label><br>
             <select id="edit_visit_status" name="visit_status" required>
@@ -35,6 +39,7 @@
             </span>
         </p>
 
+        {% endif %}
         <p>
             <label for="edit_region_id">대륙</label><br>
             <select id="edit_region_id" name="region_id" required>

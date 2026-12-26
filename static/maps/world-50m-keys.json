@@ -1,0 +1,1945 @@
+{
+  "source": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_admin_0_countries.geojson",
+  "source_sha256": "3e458fc036ad0a66411f2c1e6cac49c5d7bfb81cb1123bc513b22511a2b7fdeb",
+  "natural_earth_version": "5.1.2",
+  "key_property": "ADM0_A3",
+  "key_count": 242,
+  "items": [
+    {
+      "code": "ABW",
+      "name_en": "Aruba",
+      "name_ko": "아루바",
+      "longitude": -69.972795,
+      "latitude": 12.5174,
+      "marker": true
+    },
+    {
+      "code": "AFG",
+      "name_en": "Afghanistan",
+      "name_ko": "아프가니스탄",
+      "longitude": 66.496586,
+      "latitude": 34.164262,
+      "marker": false
+    },
+    {
+      "code": "AGO",
+      "name_en": "Angola",
+      "name_ko": "앙골라",
+      "longitude": 17.984249,
+      "latitude": -12.182762,
+      "marker": false
+    },
+    {
+      "code": "AIA",
+      "name_en": "Anguilla",
+      "name_ko": "앵귈라",
+      "longitude": -63.026361,
+      "latitude": 18.242979,
+      "marker": false
+    },
+    {
+      "code": "ALB",
+      "name_en": "Albania",
+      "name_ko": "알바니아",
+      "longitude": 20.11384,
+      "latitude": 40.654855,
+      "marker": false
+    },
+    {
+      "code": "ALD",
+      "name_en": "Åland",
+      "name_ko": "올란드 제도",
+      "longitude": 19.869671,
+      "latitude": 60.156467,
+      "marker": true
+    },
+    {
+      "code": "AND",
+      "name_en": "Andorra",
+      "name_ko": "안도라",
+      "longitude": 1.539409,
+      "latitude": 42.547643,
+      "marker": true
+    },
+    {
+      "code": "ARE",
+      "name_en": "United Arab Emirates",
+      "name_ko": "아랍에미리트",
+      "longitude": 54.547256,
+      "latitude": 23.466285,
+      "marker": false
+    },
+    {
+      "code": "ARG",
+      "name_en": "Argentina",
+      "name_ko": "아르헨티나",
+      "longitude": -64.173331,
+      "latitude": -33.501159,
+      "marker": false
+    },
+    {
+      "code": "ARM",
+      "name_en": "Armenia",
+      "name_ko": "아르메니아",
+      "longitude": 44.800564,
+      "latitude": 40.459077,
+      "marker": false
+    },
+    {
+      "code": "ASM",
+      "name_en": "American Samoa",
+      "name_ko": "아메리칸사모아",
+      "longitude": -170.747153,
+      "latitude": -14.32671,
+      "marker": true
+    },
+    {
+      "code": "ATA",
+      "name_en": "Antarctica",
+      "name_ko": "남극",
+      "longitude": 35.885455,
+      "latitude": -79.843222,
+      "marker": false
+    },
+    {
+      "code": "ATC",
+      "name_en": "Ashmore and Cartier Islands",
+      "name_ko": "애시모어 카르티에 제도",
+      "longitude": 123.586368,
+      "latitude": -12.432571,
+      "marker": false
+    },
+    {
+      "code": "ATF",
+      "name_en": "French Southern and Antarctic Lands",
+      "name_ko": "프랑스령 남방 및 남극",
+      "longitude": 69.122136,
+      "latitude": -49.303721,
+      "marker": true
+    },
+    {
+      "code": "ATG",
+      "name_en": "Antigua and Barbuda",
+      "name_ko": "앤티가 바부다",
+      "longitude": -61.790612,
+      "latitude": 17.352249,
+      "marker": true
+    },
+    {
+      "code": "AUS",
+      "name_en": "Australia",
+      "name_ko": "오스트레일리아",
+      "longitude": 134.04972,
+      "latitude": -24.129522,
+      "marker": false
+    },
+    {
+      "code": "AUT",
+      "name_en": "Austria",
+      "name_ko": "오스트리아",
+      "longitude": 14.130515,
+      "latitude": 47.518859,
+      "marker": false
+    },
+    {
+      "code": "AZE",
+      "name_en": "Azerbaijan",
+      "name_ko": "아제르바이잔",
+      "longitude": 47.210994,
+      "latitude": 40.402387,
+      "marker": false
+    },
+    {
+      "code": "BDI",
+      "name_en": "Burundi",
+      "name_ko": "부룬디",
+      "longitude": 29.917086,
+      "latitude": -3.332836,
+      "marker": false
+    },
+    {
+      "code": "BEL",
+      "name_en": "Belgium",
+      "name_ko": "벨기에",
+      "longitude": 4.800448,
+      "latitude": 50.785392,
+      "marker": false
+    },
+    {
+      "code": "BEN",
+      "name_en": "Benin",
+      "name_ko": "베냉",
+      "longitude": 2.352018,
+      "latitude": 10.324775,
+      "marker": false
+    },
+    {
+      "code": "BFA",
+      "name_en": "Burkina Faso",
+      "name_ko": "부르키나파소",
+      "longitude": -1.36388,
+      "latitude": 12.673048,
+      "marker": false
+    },
+    {
+      "code": "BGD",
+      "name_en": "Bangladesh",
+      "name_ko": "방글라데시",
+      "longitude": 89.684963,
+      "latitude": 24.214956,
+      "marker": false
+    },
+    {
+      "code": "BGR",
+      "name_en": "Bulgaria",
+      "name_ko": "불가리아",
+      "longitude": 25.15709,
+      "latitude": 42.508785,
+      "marker": false
+    },
+    {
+      "code": "BHR",
+      "name_en": "Bahrain",
+      "name_ko": "바레인",
+      "longitude": 50.554816,
+      "latitude": 26.055972,
+      "marker": true
+    },
+    {
+      "code": "BHS",
+      "name_en": "The Bahamas",
+      "name_ko": "바하마",
+      "longitude": -77.146688,
+      "latitude": 26.401789,
+      "marker": false
+    },
+    {
+      "code": "BIH",
+      "name_en": "Bosnia and Herzegovina",
+      "name_ko": "보스니아 헤르체고비나",
+      "longitude": 18.06841,
+      "latitude": 44.091051,
+      "marker": false
+    },
+    {
+      "code": "BLM",
+      "name_en": "Saint Barthélemy",
+      "name_ko": "생바르텔레미",
+      "longitude": -62.833193,
+      "latitude": 17.901987,
+      "marker": true
+    },
+    {
+      "code": "BLR",
+      "name_en": "Belarus",
+      "name_ko": "벨라루스",
+      "longitude": 28.417701,
+      "latitude": 53.821888,
+      "marker": false
+    },
+    {
+      "code": "BLZ",
+      "name_en": "Belize",
+      "name_ko": "벨리즈",
+      "longitude": -88.712962,
+      "latitude": 17.202068,
+      "marker": false
+    },
+    {
+      "code": "BMU",
+      "name_en": "Bermuda",
+      "name_ko": "버뮤다",
+      "longitude": -64.763573,
+      "latitude": 32.296592,
+      "marker": true
+    },
+    {
+      "code": "BOL",
+      "name_en": "Bolivia",
+      "name_ko": "볼리비아",
+      "longitude": -64.593433,
+      "latitude": -16.666015,
+      "marker": false
+    },
+    {
+      "code": "BRA",
+      "name_en": "Brazil",
+      "name_ko": "브라질",
+      "longitude": -49.55945,
+      "latitude": -12.098687,
+      "marker": false
+    },
+    {
+      "code": "BRB",
+      "name_en": "Barbados",
+      "name_ko": "바베이도스",
+      "longitude": -59.568966,
+      "latitude": 13.163709,
+      "marker": true
+    },
+    {
+      "code": "BRN",
+      "name_en": "Brunei",
+      "name_ko": "브루나이",
+      "longitude": 114.551943,
+      "latitude": 4.448298,
+      "marker": true
+    },
+    {
+      "code": "BTN",
+      "name_en": "Bhutan",
+      "name_ko": "부탄",
+      "longitude": 90.040294,
+      "latitude": 27.536685,
+      "marker": false
+    },
+    {
+      "code": "BWA",
+      "name_en": "Botswana",
+      "name_ko": "보츠와나",
+      "longitude": 24.179216,
+      "latitude": -22.102634,
+      "marker": false
+    },
+    {
+      "code": "CAF",
+      "name_en": "Central African Republic",
+      "name_ko": "중앙아프리카 공화국",
+      "longitude": 20.906897,
+      "latitude": 6.989681,
+      "marker": false
+    },
+    {
+      "code": "CAN",
+      "name_en": "Canada",
+      "name_ko": "캐나다",
+      "longitude": -101.9107,
+      "latitude": 60.324287,
+      "marker": false
+    },
+    {
+      "code": "CHE",
+      "name_en": "Switzerland",
+      "name_ko": "스위스",
+      "longitude": 7.463965,
+      "latitude": 46.719114,
+      "marker": false
+    },
+    {
+      "code": "CHL",
+      "name_en": "Chile",
+      "name_ko": "칠레",
+      "longitude": -72.318871,
+      "latitude": -38.151771,
+      "marker": false
+    },
+    {
+      "code": "CHN",
+      "name_en": "People's Republic of China",
+      "name_ko": "중화인민공화국",
+      "longitude": 106.337289,
+      "latitude": 32.498178,
+      "marker": false
+    },
+    {
+      "code": "CIV",
+      "name_en": "Ivory Coast",
+      "name_ko": "코트디부아르",
+      "longitude": -5.568618,
+      "latitude": 7.49139,
+      "marker": false
+    },
+    {
+      "code": "CMR",
+      "name_en": "Cameroon",
+      "name_ko": "카메룬",
+      "longitude": 12.473488,
+      "latitude": 4.585041,
+      "marker": false
+    },
+    {
+      "code": "COD",
+      "name_en": "Democratic Republic of the Congo",
+      "name_ko": "콩고 민주 공화국",
+      "longitude": 23.458829,
+      "latitude": -1.858167,
+      "marker": false
+    },
+    {
+      "code": "COG",
+      "name_en": "Republic of the Congo",
+      "name_ko": "콩고 공화국",
+      "longitude": 15.9005,
+      "latitude": 0.142331,
+      "marker": false
+    },
+    {
+      "code": "COK",
+      "name_en": "Cook Islands",
+      "name_ko": "쿡 제도",
+      "longitude": -159.785675,
+      "latitude": -21.215993,
+      "marker": true
+    },
+    {
+      "code": "COL",
+      "name_en": "Colombia",
+      "name_ko": "콜롬비아",
+      "longitude": -73.174347,
+      "latitude": 3.373111,
+      "marker": false
+    },
+    {
+      "code": "COM",
+      "name_en": "Comoros",
+      "name_ko": "코모로",
+      "longitude": 43.318094,
+      "latitude": -11.727683,
+      "marker": true
+    },
+    {
+      "code": "CPV",
+      "name_en": "Cape Verde",
+      "name_ko": "카보베르데",
+      "longitude": -23.639434,
+      "latitude": 15.074761,
+      "marker": false
+    },
+    {
+      "code": "CRI",
+      "name_en": "Costa Rica",
+      "name_ko": "코스타리카",
+      "longitude": -84.077922,
+      "latitude": 10.0651,
+      "marker": false
+    },
+    {
+      "code": "CUB",
+      "name_en": "Cuba",
+      "name_ko": "쿠바",
+      "longitude": -77.975855,
+      "latitude": 21.334024,
+      "marker": false
+    },
+    {
+      "code": "CUW",
+      "name_en": "Curaçao",
+      "name_ko": "퀴라소",
+      "longitude": -68.920578,
+      "latitude": 12.145039,
+      "marker": true
+    },
+    {
+      "code": "CYM",
+      "name_en": "Cayman Islands",
+      "name_ko": "케이맨 제도",
+      "longitude": -81.24055,
+      "latitude": 19.319862,
+      "marker": true
+    },
+    {
+      "code": "CYN",
+      "name_en": "Turkish Republic of Northern Cyprus",
+      "name_ko": "북키프로스",
+      "longitude": 33.692434,
+      "latitude": 35.216071,
+      "marker": false
+    },
+    {
+      "code": "CYP",
+      "name_en": "Cyprus",
+      "name_ko": "키프로스",
+      "longitude": 33.084182,
+      "latitude": 34.913329,
+      "marker": false
+    },
+    {
+      "code": "CZE",
+      "name_en": "Czech Republic",
+      "name_ko": "체코",
+      "longitude": 15.377555,
+      "latitude": 49.882364,
+      "marker": false
+    },
+    {
+      "code": "DEU",
+      "name_en": "Germany",
+      "name_ko": "독일",
+      "longitude": 9.678348,
+      "latitude": 50.961733,
+      "marker": false
+    },
+    {
+      "code": "DJI",
+      "name_en": "Djibouti",
+      "name_ko": "지부티",
+      "longitude": 42.498825,
+      "latitude": 11.976343,
+      "marker": false
+    },
+    {
+      "code": "DMA",
+      "name_en": "Dominica",
+      "name_ko": "도미니카 연방",
+      "longitude": -61.344958,
+      "latitude": 15.458829,
+      "marker": true
+    },
+    {
+      "code": "DNK",
+      "name_en": "Denmark",
+      "name_ko": "덴마크",
+      "longitude": 9.018163,
+      "latitude": 55.966965,
+      "marker": false
+    },
+    {
+      "code": "DOM",
+      "name_en": "Dominican Republic",
+      "name_ko": "도미니카 공화국",
+      "longitude": -70.653998,
+      "latitude": 19.104137,
+      "marker": false
+    },
+    {
+      "code": "DZA",
+      "name_en": "Algeria",
+      "name_ko": "알제리",
+      "longitude": 2.808241,
+      "latitude": 27.397406,
+      "marker": false
+    },
+    {
+      "code": "ECU",
+      "name_en": "Ecuador",
+      "name_ko": "에콰도르",
+      "longitude": -78.188375,
+      "latitude": -1.259076,
+      "marker": false
+    },
+    {
+      "code": "EGY",
+      "name_en": "Egypt",
+      "name_ko": "이집트",
+      "longitude": 29.445837,
+      "latitude": 26.186173,
+      "marker": false
+    },
+    {
+      "code": "ERI",
+      "name_en": "Eritrea",
+      "name_ko": "에리트레아",
+      "longitude": 38.285566,
+      "latitude": 15.787401,
+      "marker": false
+    },
+    {
+      "code": "ESP",
+      "name_en": "Spain",
+      "name_ko": "스페인",
+      "longitude": -3.464718,
+      "latitude": 40.090953,
+      "marker": false
+    },
+    {
+      "code": "EST",
+      "name_en": "Estonia",
+      "name_ko": "에스토니아",
+      "longitude": 25.867126,
+      "latitude": 58.724865,
+      "marker": false
+    },
+    {
+      "code": "ETH",
+      "name_en": "Ethiopia",
+      "name_ko": "에티오피아",
+      "longitude": 39.0886,
+      "latitude": 8.032795,
+      "marker": false
+    },
+    {
+      "code": "FIN",
+      "name_en": "Finland",
+      "name_ko": "핀란드",
+      "longitude": 27.276449,
+      "latitude": 63.252361,
+      "marker": false
+    },
+    {
+      "code": "FJI",
+      "name_en": "Fiji",
+      "name_ko": "피지",
+      "longitude": 177.975427,
+      "latitude": -17.826099,
+      "marker": false
+    },
+    {
+      "code": "FLK",
+      "name_en": "Falkland Islands",
+      "name_ko": "포클랜드 제도",
+      "longitude": -58.738602,
+      "latitude": -51.608913,
+      "marker": false
+    },
+    {
+      "code": "FRA",
+      "name_en": "France",
+      "name_ko": "프랑스",
+      "longitude": 2.552275,
+      "latitude": 46.696113,
+      "marker": false
+    },
+    {
+      "code": "FRO",
+      "name_en": "Faroe Islands",
+      "name_ko": "페로 제도",
+      "longitude": -7.058429,
+      "latitude": 62.185604,
+      "marker": true
+    },
+    {
+      "code": "FSM",
+      "name_en": "Federated States of Micronesia",
+      "name_ko": "미크로네시아 연방",
+      "longitude": 158.234019,
+      "latitude": 6.887553,
+      "marker": false
+    },
+    {
+      "code": "GAB",
+      "name_en": "Gabon",
+      "name_ko": "가봉",
+      "longitude": 11.835939,
+      "latitude": -0.437739,
+      "marker": true
+    },
+    {
+      "code": "GBR",
+      "name_en": "United Kingdom",
+      "name_ko": "영국",
+      "longitude": -2.116346,
+      "latitude": 54.402739,
+      "marker": false
+    },
+    {
+      "code": "GEO",
+      "name_en": "Georgia",
+      "name_ko": "조지아",
+      "longitude": 43.735724,
+      "latitude": 41.870087,
+      "marker": false
+    },
+    {
+      "code": "GGY",
+      "name_en": "Guernsey",
+      "name_ko": "건지섬",
+      "longitude": -2.561736,
+      "latitude": 49.463533,
+      "marker": false
+    },
+    {
+      "code": "GHA",
+      "name_en": "Ghana",
+      "name_ko": "가나",
+      "longitude": -1.036941,
+      "latitude": 7.717639,
+      "marker": false
+    },
+    {
+      "code": "GIN",
+      "name_en": "Guinea",
+      "name_ko": "기니",
+      "longitude": -10.016402,
+      "latitude": 10.618516,
+      "marker": false
+    },
+    {
+      "code": "GMB",
+      "name_en": "The Gambia",
+      "name_ko": "감비아",
+      "longitude": -14.998318,
+      "latitude": 13.641721,
+      "marker": false
+    },
+    {
+      "code": "GNB",
+      "name_en": "Guinea-Bissau",
+      "name_ko": "기니비사우",
+      "longitude": -14.52413,
+      "latitude": 12.163712,
+      "marker": false
+    },
+    {
+      "code": "GNQ",
+      "name_en": "Equatorial Guinea",
+      "name_ko": "적도 기니",
+      "longitude": 8.9902,
+      "latitude": 2.333,
+      "marker": false
+    },
+    {
+      "code": "GRC",
+      "name_en": "Greece",
+      "name_ko": "그리스",
+      "longitude": 21.72568,
+      "latitude": 39.492763,
+      "marker": false
+    },
+    {
+      "code": "GRD",
+      "name_en": "Grenada",
+      "name_ko": "그레나다",
+      "longitude": -61.680461,
+      "latitude": 12.113156,
+      "marker": false
+    },
+    {
+      "code": "GRL",
+      "name_en": "Greenland",
+      "name_ko": "그린란드",
+      "longitude": -39.335251,
+      "latitude": 74.319387,
+      "marker": false
+    },
+    {
+      "code": "GTM",
+      "name_en": "Guatemala",
+      "name_ko": "과테말라",
+      "longitude": -90.497134,
+      "latitude": 14.982133,
+      "marker": true
+    },
+    {
+      "code": "GUM",
+      "name_en": "Guam",
+      "name_ko": "괌",
+      "longitude": 144.703614,
+      "latitude": 13.354173,
+      "marker": true
+    },
+    {
+      "code": "GUY",
+      "name_en": "Guyana",
+      "name_ko": "가이아나",
+      "longitude": -58.942643,
+      "latitude": 5.124317,
+      "marker": false
+    },
+    {
+      "code": "HKG",
+      "name_en": "Hong Kong",
+      "name_ko": "홍콩",
+      "longitude": 114.097769,
+      "latitude": 22.448829,
+      "marker": true
+    },
+    {
+      "code": "HMD",
+      "name_en": "Heard Island and McDonald Islands",
+      "name_ko": "허드 맥도널드 제도",
+      "longitude": 73.50521,
+      "latitude": -53.103462,
+      "marker": false
+    },
+    {
+      "code": "HND",
+      "name_en": "Honduras",
+      "name_ko": "온두라스",
+      "longitude": -86.887604,
+      "latitude": 14.794801,
+      "marker": false
+    },
+    {
+      "code": "HRV",
+      "name_en": "Croatia",
+      "name_ko": "크로아티아",
+      "longitude": 16.37241,
+      "latitude": 45.805799,
+      "marker": false
+    },
+    {
+      "code": "HTI",
+      "name_en": "Haiti",
+      "name_ko": "아이티",
+      "longitude": -72.224051,
+      "latitude": 19.263784,
+      "marker": false
+    },
+    {
+      "code": "HUN",
+      "name_en": "Hungary",
+      "name_ko": "헝가리",
+      "longitude": 19.447867,
+      "latitude": 47.086841,
+      "marker": false
+    },
+    {
+      "code": "IDN",
+      "name_en": "Indonesia",
+      "name_ko": "인도네시아",
+      "longitude": 101.892949,
+      "latitude": -0.954404,
+      "marker": false
+    },
+    {
+      "code": "IMN",
+      "name_en": "Isle of Man",
+      "name_ko": "맨섬",
+      "longitude": -4.530069,
+      "latitude": 54.220833,
+      "marker": false
+    },
+    {
+      "code": "IND",
+      "name_en": "India",
+      "name_ko": "인도",
+      "longitude": 79.358105,
+      "latitude": 22.686852,
+      "marker": false
+    },
+    {
+      "code": "IOA",
+      "name_en": "Australian Indian Ocean Territories",
+      "name_ko": "호주령 인도양 지역",
+      "longitude": 105.67259,
+      "latitude": -10.490789,
+      "marker": false
+    },
+    {
+      "code": "IOT",
+      "name_en": "British Indian Ocean Territory",
+      "name_ko": "영국령 인도양 지역",
+      "longitude": 71.348349,
+      "latitude": -6.190826,
+      "marker": true
+    },
+    {
+      "code": "IRL",
+      "name_en": "Ireland",
+      "name_ko": "아일랜드",
+      "longitude": -7.798588,
+      "latitude": 53.078726,
+      "marker": false
+    },
+    {
+      "code": "IRN",
+      "name_en": "Iran",
+      "name_ko": "이란",
+      "longitude": 54.931495,
+      "latitude": 32.166225,
+      "marker": false
+    },
+    {
+      "code": "IRQ",
+      "name_en": "Iraq",
+      "name_ko": "이라크",
+      "longitude": 43.26181,
+      "latitude": 33.09403,
+      "marker": false
+    },
+    {
+      "code": "ISL",
+      "name_en": "Iceland",
+      "name_ko": "아이슬란드",
+      "longitude": -18.673711,
+      "latitude": 64.779286,
+      "marker": false
+    },
+    {
+      "code": "ISR",
+      "name_en": "Israel",
+      "name_ko": "이스라엘",
+      "longitude": 34.847915,
+      "latitude": 30.911148,
+      "marker": false
+    },
+    {
+      "code": "ITA",
+      "name_en": "Italy",
+      "name_ko": "이탈리아",
+      "longitude": 11.076907,
+      "latitude": 44.732482,
+      "marker": false
+    },
+    {
+      "code": "JAM",
+      "name_en": "Jamaica",
+      "name_ko": "자메이카",
+      "longitude": -77.318767,
+      "latitude": 18.137124,
+      "marker": false
+    },
+    {
+      "code": "JEY",
+      "name_en": "Jersey",
+      "name_ko": "저지섬",
+      "longitude": -2.090146,
+      "latitude": 49.220808,
+      "marker": false
+    },
+    {
+      "code": "JOR",
+      "name_en": "Jordan",
+      "name_ko": "요르단",
+      "longitude": 36.375991,
+      "latitude": 30.805025,
+      "marker": false
+    },
+    {
+      "code": "JPN",
+      "name_en": "Japan",
+      "name_ko": "일본",
+      "longitude": 138.44217,
+      "latitude": 36.142538,
+      "marker": false
+    },
+    {
+      "code": "KAS",
+      "name_en": "Siachen Glacier",
+      "name_ko": "시아첸 빙하",
+      "longitude": 77.129553,
+      "latitude": 35.340606,
+      "marker": false
+    },
+    {
+      "code": "KAZ",
+      "name_en": "Kazakhstan",
+      "name_ko": "카자흐스탄",
+      "longitude": 68.685548,
+      "latitude": 49.054149,
+      "marker": false
+    },
+    {
+      "code": "KEN",
+      "name_en": "Kenya",
+      "name_ko": "케냐",
+      "longitude": 37.907632,
+      "latitude": 0.549043,
+      "marker": false
+    },
+    {
+      "code": "KGZ",
+      "name_en": "Kyrgyzstan",
+      "name_ko": "키르기스스탄",
+      "longitude": 74.532637,
+      "latitude": 41.66854,
+      "marker": false
+    },
+    {
+      "code": "KHM",
+      "name_en": "Cambodia",
+      "name_ko": "캄보디아",
+      "longitude": 104.50487,
+      "latitude": 12.647584,
+      "marker": false
+    },
+    {
+      "code": "KIR",
+      "name_en": "Kiribati",
+      "name_ko": "키리바시",
+      "longitude": -157.384577,
+      "latitude": 1.820437,
+      "marker": true
+    },
+    {
+      "code": "KNA",
+      "name_en": "Saint Kitts and Nevis",
+      "name_ko": "세인트키츠 네비스",
+      "longitude": -62.757975,
+      "latitude": 17.336558,
+      "marker": true
+    },
+    {
+      "code": "KOR",
+      "name_en": "South Korea",
+      "name_ko": "대한민국",
+      "longitude": 128.129504,
+      "latitude": 36.384924,
+      "marker": false
+    },
+    {
+      "code": "KOS",
+      "name_en": "Kosovo",
+      "name_ko": "코소보",
+      "longitude": 20.860719,
+      "latitude": 42.593587,
+      "marker": false
+    },
+    {
+      "code": "KWT",
+      "name_en": "Kuwait",
+      "name_ko": "쿠웨이트",
+      "longitude": 47.313999,
+      "latitude": 29.413628,
+      "marker": false
+    },
+    {
+      "code": "LAO",
+      "name_en": "Laos",
+      "name_ko": "라오스",
+      "longitude": 102.533912,
+      "latitude": 19.431821,
+      "marker": false
+    },
+    {
+      "code": "LBN",
+      "name_en": "Lebanon",
+      "name_ko": "레바논",
+      "longitude": 35.992892,
+      "latitude": 34.133368,
+      "marker": true
+    },
+    {
+      "code": "LBR",
+      "name_en": "Liberia",
+      "name_ko": "라이베리아",
+      "longitude": -9.460379,
+      "latitude": 6.447177,
+      "marker": false
+    },
+    {
+      "code": "LBY",
+      "name_en": "Libya",
+      "name_ko": "리비아",
+      "longitude": 18.011015,
+      "latitude": 26.638944,
+      "marker": false
+    },
+    {
+      "code": "LCA",
+      "name_en": "Saint Lucia",
+      "name_ko": "세인트루시아",
+      "longitude": -60.980094,
+      "latitude": 13.892371,
+      "marker": true
+    },
+    {
+      "code": "LIE",
+      "name_en": "Liechtenstein",
+      "name_ko": "리히텐슈타인",
+      "longitude": 9.559439,
+      "latitude": 47.111405,
+      "marker": true
+    },
+    {
+      "code": "LKA",
+      "name_en": "Sri Lanka",
+      "name_ko": "스리랑카",
+      "longitude": 80.704823,
+      "latitude": 7.581097,
+      "marker": false
+    },
+    {
+      "code": "LSO",
+      "name_en": "Lesotho",
+      "name_ko": "레소토",
+      "longitude": 28.246639,
+      "latitude": -29.480158,
+      "marker": false
+    },
+    {
+      "code": "LTU",
+      "name_en": "Lithuania",
+      "name_ko": "리투아니아",
+      "longitude": 24.089932,
+      "latitude": 55.103703,
+      "marker": false
+    },
+    {
+      "code": "LUX",
+      "name_en": "Luxembourg",
+      "name_ko": "룩셈부르크",
+      "longitude": 6.07762,
+      "latitude": 49.733732,
+      "marker": true
+    },
+    {
+      "code": "LVA",
+      "name_en": "Latvia",
+      "name_ko": "라트비아",
+      "longitude": 25.458723,
+      "latitude": 57.066872,
+      "marker": false
+    },
+    {
+      "code": "MAC",
+      "name_en": "Macau",
+      "name_ko": "마카오",
+      "longitude": 113.556038,
+      "latitude": 22.129735,
+      "marker": true
+    },
+    {
+      "code": "MAF",
+      "name_en": "Saint Martin",
+      "name_ko": "생마르탱",
+      "longitude": -63.049399,
+      "latitude": 18.081302,
+      "marker": true
+    },
+    {
+      "code": "MAR",
+      "name_en": "Morocco",
+      "name_ko": "모로코",
+      "longitude": -7.187296,
+      "latitude": 31.650723,
+      "marker": false
+    },
+    {
+      "code": "MCO",
+      "name_en": "Monaco",
+      "name_ko": "모나코",
+      "longitude": 7.398291,
+      "latitude": 43.739652,
+      "marker": true
+    },
+    {
+      "code": "MDA",
+      "name_en": "Moldova",
+      "name_ko": "몰도바",
+      "longitude": 28.487904,
+      "latitude": 47.434999,
+      "marker": false
+    },
+    {
+      "code": "MDG",
+      "name_en": "Madagascar",
+      "name_ko": "마다가스카르",
+      "longitude": 46.704241,
+      "latitude": -18.628288,
+      "marker": false
+    },
+    {
+      "code": "MDV",
+      "name_en": "Maldives",
+      "name_ko": "몰디브",
+      "longitude": 73.507554,
+      "latitude": 4.174441,
+      "marker": true
+    },
+    {
+      "code": "MEX",
+      "name_en": "Mexico",
+      "name_ko": "멕시코",
+      "longitude": -102.289448,
+      "latitude": 23.919988,
+      "marker": false
+    },
+    {
+      "code": "MHL",
+      "name_en": "Marshall Islands",
+      "name_ko": "마셜 제도",
+      "longitude": 171.193609,
+      "latitude": 7.082568,
+      "marker": true
+    },
+    {
+      "code": "MKD",
+      "name_en": "North Macedonia",
+      "name_ko": "북마케도니아",
+      "longitude": 21.555839,
+      "latitude": 41.558223,
+      "marker": false
+    },
+    {
+      "code": "MLI",
+      "name_en": "Mali",
+      "name_ko": "말리",
+      "longitude": -2.038455,
+      "latitude": 18.692713,
+      "marker": false
+    },
+    {
+      "code": "MLT",
+      "name_en": "Malta",
+      "name_ko": "몰타",
+      "longitude": 14.433005,
+      "latitude": 35.892886,
+      "marker": true
+    },
+    {
+      "code": "MMR",
+      "name_en": "Myanmar",
+      "name_ko": "미얀마",
+      "longitude": 95.804497,
+      "latitude": 21.573855,
+      "marker": false
+    },
+    {
+      "code": "MNE",
+      "name_en": "Montenegro",
+      "name_ko": "몬테네그로",
+      "longitude": 19.143727,
+      "latitude": 42.803101,
+      "marker": false
+    },
+    {
+      "code": "MNG",
+      "name_en": "Mongolia",
+      "name_ko": "몽골",
+      "longitude": 104.150405,
+      "latitude": 45.997488,
+      "marker": false
+    },
+    {
+      "code": "MNP",
+      "name_en": "Northern Mariana Islands",
+      "name_ko": "북마리아나 제도",
+      "longitude": 145.734397,
+      "latitude": 15.188188,
+      "marker": true
+    },
+    {
+      "code": "MOZ",
+      "name_en": "Mozambique",
+      "name_ko": "모잠비크",
+      "longitude": 37.83789,
+      "latitude": -13.94323,
+      "marker": false
+    },
+    {
+      "code": "MRT",
+      "name_en": "Mauritania",
+      "name_ko": "모리타니",
+      "longitude": -9.740299,
+      "latitude": 19.587062,
+      "marker": false
+    },
+    {
+      "code": "MSR",
+      "name_en": "Montserrat",
+      "name_ko": "몬트세랫",
+      "longitude": -62.188252,
+      "latitude": 16.73717,
+      "marker": true
+    },
+    {
+      "code": "MUS",
+      "name_en": "Mauritius",
+      "name_ko": "모리셔스",
+      "longitude": 57.565848,
+      "latitude": -20.299506,
+      "marker": true
+    },
+    {
+      "code": "MWI",
+      "name_en": "Malawi",
+      "name_ko": "말라위",
+      "longitude": 33.608082,
+      "latitude": -13.386737,
+      "marker": false
+    },
+    {
+      "code": "MYS",
+      "name_en": "Malaysia",
+      "name_ko": "말레이시아",
+      "longitude": 113.83708,
+      "latitude": 2.528667,
+      "marker": false
+    },
+    {
+      "code": "NAM",
+      "name_en": "Namibia",
+      "name_ko": "나미비아",
+      "longitude": 17.108166,
+      "latitude": -20.575298,
+      "marker": false
+    },
+    {
+      "code": "NCL",
+      "name_en": "New Caledonia",
+      "name_ko": "누벨칼레도니",
+      "longitude": 165.084004,
+      "latitude": -21.064697,
+      "marker": false
+    },
+    {
+      "code": "NER",
+      "name_en": "Niger",
+      "name_ko": "니제르",
+      "longitude": 9.504356,
+      "latitude": 17.446195,
+      "marker": false
+    },
+    {
+      "code": "NFK",
+      "name_en": "Norfolk Island",
+      "name_ko": "노퍽섬",
+      "longitude": 167.954531,
+      "latitude": -29.033042,
+      "marker": false
+    },
+    {
+      "code": "NGA",
+      "name_en": "Nigeria",
+      "name_ko": "나이지리아",
+      "longitude": 7.50322,
+      "latitude": 9.439799,
+      "marker": false
+    },
+    {
+      "code": "NIC",
+      "name_en": "Nicaragua",
+      "name_ko": "니카라과",
+      "longitude": -85.069347,
+      "latitude": 12.670697,
+      "marker": false
+    },
+    {
+      "code": "NIU",
+      "name_en": "Niue",
+      "name_ko": "니우에",
+      "longitude": -169.862565,
+      "latitude": -19.045956,
+      "marker": true
+    },
+    {
+      "code": "NLD",
+      "name_en": "Netherlands",
+      "name_ko": "네덜란드",
+      "longitude": 5.61144,
+      "latitude": 52.422211,
+      "marker": false
+    },
+    {
+      "code": "NOR",
+      "name_en": "Norway",
+      "name_ko": "노르웨이",
+      "longitude": 9.679975,
+      "latitude": 61.357092,
+      "marker": false
+    },
+    {
+      "code": "NPL",
+      "name_en": "Nepal",
+      "name_ko": "네팔",
+      "longitude": 83.639914,
+      "latitude": 28.297925,
+      "marker": false
+    },
+    {
+      "code": "NRU",
+      "name_en": "Nauru",
+      "name_ko": "나우루",
+      "longitude": 166.932644,
+      "latitude": -0.520261,
+      "marker": true
+    },
+    {
+      "code": "NZL",
+      "name_en": "New Zealand",
+      "name_ko": "뉴질랜드",
+      "longitude": 172.787,
+      "latitude": -39.759,
+      "marker": false
+    },
+    {
+      "code": "OMN",
+      "name_en": "Oman",
+      "name_ko": "오만",
+      "longitude": 57.336553,
+      "latitude": 22.120427,
+      "marker": false
+    },
+    {
+      "code": "PAK",
+      "name_en": "Pakistan",
+      "name_ko": "파키스탄",
+      "longitude": 68.545632,
+      "latitude": 29.328389,
+      "marker": false
+    },
+    {
+      "code": "PAN",
+      "name_en": "Panama",
+      "name_ko": "파나마",
+      "longitude": -80.352106,
+      "latitude": 8.72198,
+      "marker": false
+    },
+    {
+      "code": "PCN",
+      "name_en": "Pitcairn Islands",
+      "name_ko": "핏케언 제도",
+      "longitude": -128.317536,
+      "latitude": -24.364576,
+      "marker": false
+    },
+    {
+      "code": "PER",
+      "name_en": "Peru",
+      "name_ko": "페루",
+      "longitude": -72.90016,
+      "latitude": -12.976679,
+      "marker": false
+    },
+    {
+      "code": "PHL",
+      "name_en": "Philippines",
+      "name_ko": "필리핀",
+      "longitude": 122.465,
+      "latitude": 11.198,
+      "marker": false
+    },
+    {
+      "code": "PLW",
+      "name_en": "Palau",
+      "name_ko": "팔라우",
+      "longitude": 134.580157,
+      "latitude": 7.518252,
+      "marker": true
+    },
+    {
+      "code": "PNG",
+      "name_en": "Papua New Guinea",
+      "name_ko": "파푸아뉴기니",
+      "longitude": 143.910216,
+      "latitude": -5.695285,
+      "marker": false
+    },
+    {
+      "code": "POL",
+      "name_en": "Poland",
+      "name_ko": "폴란드",
+      "longitude": 19.490468,
+      "latitude": 51.990316,
+      "marker": false
+    },
+    {
+      "code": "PRI",
+      "name_en": "Puerto Rico",
+      "name_ko": "푸에르토리코",
+      "longitude": -66.481065,
+      "latitude": 18.234668,
+      "marker": false
+    },
+    {
+      "code": "PRK",
+      "name_en": "North Korea",
+      "name_ko": "조선민주주의인민공화국",
+      "longitude": 126.444516,
+      "latitude": 39.885252,
+      "marker": false
+    },
+    {
+      "code": "PRT",
+      "name_en": "Portugal",
+      "name_ko": "포르투갈",
+      "longitude": -8.271754,
+      "latitude": 39.606675,
+      "marker": false
+    },
+    {
+      "code": "PRY",
+      "name_en": "Paraguay",
+      "name_ko": "파라과이",
+      "longitude": -60.146394,
+      "latitude": -21.674509,
+      "marker": false
+    },
+    {
+      "code": "PSX",
+      "name_en": "Palestine",
+      "name_ko": "팔레스타인",
+      "longitude": 35.291341,
+      "latitude": 32.047431,
+      "marker": false
+    },
+    {
+      "code": "PYF",
+      "name_en": "French Polynesia",
+      "name_ko": "프랑스령 폴리네시아",
+      "longitude": -149.46157,
+      "latitude": -17.628081,
+      "marker": true
+    },
+    {
+      "code": "QAT",
+      "name_en": "Qatar",
+      "name_ko": "카타르",
+      "longitude": 51.143509,
+      "latitude": 25.237383,
+      "marker": false
+    },
+    {
+      "code": "ROU",
+      "name_en": "Romania",
+      "name_ko": "루마니아",
+      "longitude": 24.972624,
+      "latitude": 45.733237,
+      "marker": false
+    },
+    {
+      "code": "RUS",
+      "name_en": "Russia",
+      "name_ko": "러시아",
+      "longitude": 44.686469,
+      "latitude": 58.249357,
+      "marker": false
+    },
+    {
+      "code": "RWA",
+      "name_en": "Rwanda",
+      "name_ko": "르완다",
+      "longitude": 30.103894,
+      "latitude": -1.897196,
+      "marker": false
+    },
+    {
+      "code": "SAH",
+      "name_en": "Western Sahara",
+      "name_ko": "서사하라",
+      "longitude": -12.630304,
+      "latitude": 23.967592,
+      "marker": false
+    },
+    {
+      "code": "SAU",
+      "name_en": "Saudi Arabia",
+      "name_ko": "사우디아라비아",
+      "longitude": 44.6996,
+      "latitude": 23.806908,
+      "marker": false
+    },
+    {
+      "code": "SDN",
+      "name_en": "Sudan",
+      "name_ko": "수단",
+      "longitude": 29.260657,
+      "latitude": 16.330746,
+      "marker": false
+    },
+    {
+      "code": "SDS",
+      "name_en": "South Sudan",
+      "name_ko": "남수단",
+      "longitude": 30.390151,
+      "latitude": 7.230477,
+      "marker": false
+    },
+    {
+      "code": "SEN",
+      "name_en": "Senegal",
+      "name_ko": "세네갈",
+      "longitude": -14.778586,
+      "latitude": 15.138125,
+      "marker": false
+    },
+    {
+      "code": "SGP",
+      "name_en": "Singapore",
+      "name_ko": "싱가포르",
+      "longitude": 103.816925,
+      "latitude": 1.366587,
+      "marker": true
+    },
+    {
+      "code": "SGS",
+      "name_en": "South Georgia and the South Sandwich Islands",
+      "name_ko": "사우스조지아 사우스샌드위치 제도",
+      "longitude": -31.063179,
+      "latitude": -55.683402,
+      "marker": true
+    },
+    {
+      "code": "SHN",
+      "name_en": "Saint Helena",
+      "name_ko": "세인트헬레나",
+      "longitude": -5.71262,
+      "latitude": -15.950487,
+      "marker": false
+    },
+    {
+      "code": "SLB",
+      "name_en": "Solomon Islands",
+      "name_ko": "솔로몬 제도",
+      "longitude": 159.170468,
+      "latitude": -8.029548,
+      "marker": false
+    },
+    {
+      "code": "SLE",
+      "name_en": "Sierra Leone",
+      "name_ko": "시에라리온",
+      "longitude": -11.763677,
+      "latitude": 8.617449,
+      "marker": false
+    },
+    {
+      "code": "SLV",
+      "name_en": "El Salvador",
+      "name_ko": "엘살바도르",
+      "longitude": -88.890124,
+      "latitude": 13.685371,
+      "marker": false
+    },
+    {
+      "code": "SMR",
+      "name_en": "San Marino",
+      "name_ko": "산마리노",
+      "longitude": 12.441206,
+      "latitude": 43.933916,
+      "marker": true
+    },
+    {
+      "code": "SOL",
+      "name_en": "Somaliland",
+      "name_ko": "소말릴란드",
+      "longitude": 46.731595,
+      "latitude": 9.443889,
+      "marker": false
+    },
+    {
+      "code": "SOM",
+      "name_en": "Somalia",
+      "name_ko": "소말리아",
+      "longitude": 45.19238,
+      "latitude": 3.568925,
+      "marker": false
+    },
+    {
+      "code": "SPM",
+      "name_en": "Saint Pierre and Miquelon",
+      "name_ko": "생피에르 미클롱",
+      "longitude": -56.332352,
+      "latitude": 47.040344,
+      "marker": true
+    },
+    {
+      "code": "SRB",
+      "name_en": "Serbia",
+      "name_ko": "세르비아",
+      "longitude": 20.787989,
+      "latitude": 44.189919,
+      "marker": false
+    },
+    {
+      "code": "STP",
+      "name_en": "São Tomé and Príncipe",
+      "name_ko": "상투메 프린시페",
+      "longitude": 7.021,
+      "latitude": 0.9709,
+      "marker": true
+    },
+    {
+      "code": "SUR",
+      "name_en": "Suriname",
+      "name_ko": "수리남",
+      "longitude": -55.91094,
+      "latitude": 4.143987,
+      "marker": false
+    },
+    {
+      "code": "SVK",
+      "name_en": "Slovakia",
+      "name_ko": "슬로바키아",
+      "longitude": 19.049868,
+      "latitude": 48.734044,
+      "marker": false
+    },
+    {
+      "code": "SVN",
+      "name_en": "Slovenia",
+      "name_ko": "슬로베니아",
+      "longitude": 14.915312,
+      "latitude": 46.06076,
+      "marker": false
+    },
+    {
+      "code": "SWE",
+      "name_en": "Sweden",
+      "name_ko": "스웨덴",
+      "longitude": 19.01705,
+      "latitude": 65.85918,
+      "marker": false
+    },
+    {
+      "code": "SWZ",
+      "name_en": "Eswatini",
+      "name_ko": "에스와티니",
+      "longitude": 31.467264,
+      "latitude": -26.533676,
+      "marker": false
+    },
+    {
+      "code": "SXM",
+      "name_en": "Sint Maarten",
+      "name_ko": "신트마르턴",
+      "longitude": -63.070133,
+      "latitude": 18.04088,
+      "marker": true
+    },
+    {
+      "code": "SYC",
+      "name_en": "Seychelles",
+      "name_ko": "세이셸",
+      "longitude": 55.480175,
+      "latitude": -4.676659,
+      "marker": true
+    },
+    {
+      "code": "SYR",
+      "name_en": "Syria",
+      "name_ko": "시리아",
+      "longitude": 38.277783,
+      "latitude": 35.006636,
+      "marker": false
+    },
+    {
+      "code": "TCA",
+      "name_en": "Turks and Caicos Islands",
+      "name_ko": "터크스 케이커스 제도",
+      "longitude": -71.752704,
+      "latitude": 21.81663,
+      "marker": false
+    },
+    {
+      "code": "TCD",
+      "name_en": "Chad",
+      "name_ko": "차드",
+      "longitude": 18.645041,
+      "latitude": 15.142959,
+      "marker": false
+    },
+    {
+      "code": "TGO",
+      "name_en": "Togo",
+      "name_ko": "토고",
+      "longitude": 1.058113,
+      "latitude": 8.80722,
+      "marker": false
+    },
+    {
+      "code": "THA",
+      "name_en": "Thailand",
+      "name_ko": "태국",
+      "longitude": 101.073198,
+      "latitude": 15.45974,
+      "marker": false
+    },
+    {
+      "code": "TJK",
+      "name_en": "Tajikistan",
+      "name_ko": "타지키스탄",
+      "longitude": 72.587276,
+      "latitude": 38.199835,
+      "marker": false
+    },
+    {
+      "code": "TKM",
+      "name_en": "Turkmenistan",
+      "name_ko": "투르크메니스탄",
+      "longitude": 58.676647,
+      "latitude": 39.855246,
+      "marker": false
+    },
+    {
+      "code": "TLS",
+      "name_en": "East Timor",
+      "name_ko": "동티모르",
+      "longitude": 125.854679,
+      "latitude": -8.803705,
+      "marker": false
+    },
+    {
+      "code": "TON",
+      "name_en": "Tonga",
+      "name_ko": "통가",
+      "longitude": -175.163014,
+      "latitude": -21.210026,
+      "marker": true
+    },
+    {
+      "code": "TTO",
+      "name_en": "Trinidad and Tobago",
+      "name_ko": "트리니다드 토바고",
+      "longitude": -60.9184,
+      "latitude": 10.9989,
+      "marker": true
+    },
+    {
+      "code": "TUN",
+      "name_en": "Tunisia",
+      "name_ko": "튀니지",
+      "longitude": 9.007881,
+      "latitude": 33.687263,
+      "marker": false
+    },
+    {
+      "code": "TUR",
+      "name_en": "Turkey",
+      "name_ko": "터키",
+      "longitude": 34.508268,
+      "latitude": 39.345388,
+      "marker": false
+    },
+    {
+      "code": "TUV",
+      "name_en": "Tuvalu",
+      "name_ko": "투발루",
+      "longitude": 179.209587,
+      "latitude": -8.513717,
+      "marker": true
+    },
+    {
+      "code": "TWN",
+      "name_en": "Taiwan",
+      "name_ko": "중화민국",
+      "longitude": 120.868204,
+      "latitude": 23.652408,
+      "marker": false
+    },
+    {
+      "code": "TZA",
+      "name_en": "Tanzania",
+      "name_ko": "탄자니아",
+      "longitude": 34.959183,
+      "latitude": -6.051866,
+      "marker": false
+    },
+    {
+      "code": "UGA",
+      "name_en": "Uganda",
+      "name_ko": "우간다",
+      "longitude": 32.948555,
+      "latitude": 1.972589,
+      "marker": false
+    },
+    {
+      "code": "UKR",
+      "name_en": "Ukraine",
+      "name_ko": "우크라이나",
+      "longitude": 32.140865,
+      "latitude": 49.724739,
+      "marker": false
+    },
+    {
+      "code": "URY",
+      "name_en": "Uruguay",
+      "name_ko": "우루과이",
+      "longitude": -55.966942,
+      "latitude": -32.961127,
+      "marker": false
+    },
+    {
+      "code": "USA",
+      "name_en": "United States of America",
+      "name_ko": "미국",
+      "longitude": -97.482602,
+      "latitude": 39.538479,
+      "marker": false
+    },
+    {
+      "code": "UZB",
+      "name_en": "Uzbekistan",
+      "name_ko": "우즈베키스탄",
+      "longitude": 64.005429,
+      "latitude": 41.693603,
+      "marker": true
+    },
+    {
+      "code": "VAT",
+      "name_en": "Vatican City",
+      "name_ko": "바티칸 시국",
+      "longitude": 12.453418,
+      "latitude": 41.903323,
+      "marker": true
+    },
+    {
+      "code": "VCT",
+      "name_en": "Saint Vincent and the Grenadines",
+      "name_ko": "세인트빈센트 그레나딘",
+      "longitude": -61.3359,
+      "latitude": 13.0879,
+      "marker": false
+    },
+    {
+      "code": "VEN",
+      "name_en": "Venezuela",
+      "name_ko": "베네수엘라",
+      "longitude": -64.599381,
+      "latitude": 7.182476,
+      "marker": false
+    },
+    {
+      "code": "VGB",
+      "name_en": "British Virgin Islands",
+      "name_ko": "영국령 버진아일랜드",
+      "longitude": -64.63661,
+      "latitude": 18.426606,
+      "marker": true
+    },
+    {
+      "code": "VIR",
+      "name_en": "United States Virgin Islands",
+      "name_ko": "미국령 버진아일랜드",
+      "longitude": -64.779172,
+      "latitude": 17.746706,
+      "marker": true
+    },
+    {
+      "code": "VNM",
+      "name_en": "Vietnam",
+      "name_ko": "베트남",
+      "longitude": 105.387292,
+      "latitude": 21.715416,
+      "marker": true
+    },
+    {
+      "code": "VUT",
+      "name_en": "Vanuatu",
+      "name_ko": "바누아투",
+      "longitude": 166.908762,
+      "latitude": -15.37153,
+      "marker": true
+    },
+    {
+      "code": "WLF",
+      "name_en": "Wallis and Futuna",
+      "name_ko": "왈리스 푸투나",
+      "longitude": -178.137436,
+      "latitude": -14.286415,
+      "marker": true
+    },
+    {
+      "code": "WSM",
+      "name_en": "Samoa",
+      "name_ko": "사모아",
+      "longitude": -172.438241,
+      "latitude": -13.639139,
+      "marker": false
+    },
+    {
+      "code": "YEM",
+      "name_en": "Yemen",
+      "name_ko": "예멘",
+      "longitude": 45.874383,
+      "latitude": 15.328226,
+      "marker": false
+    },
+    {
+      "code": "ZAF",
+      "name_en": "South Africa",
+      "name_ko": "남아프리카 공화국",
+      "longitude": 23.665734,
+      "latitude": -29.708776,
+      "marker": false
+    },
+    {
+      "code": "ZMB",
+      "name_en": "Zambia",
+      "name_ko": "잠비아",
+      "longitude": 26.395298,
+      "latitude": -14.660804,
+      "marker": false
+    },
+    {
+      "code": "ZWE",
+      "name_en": "Zimbabwe",
+      "name_ko": "짐바브웨",
+      "longitude": 29.925444,
+      "latitude": -18.91164,
+      "marker": false
+    }
+  ]
+}

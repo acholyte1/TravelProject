@@ -23,7 +23,7 @@
     {% for city in cities %}
     <div class="td-stop"{% if city.order_group is defined %} data-group="{{ city.order_group }}"{% endif %}>
         <button class="td-city" data-open="city" data-country="{{ city.country_id }}"
-                data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}" data-score="{{ city.score or '' }}"
+                {% if typed_018 %}data-purpose="{{ city.visit_purpose or '' }}" data-parent-id="{{ city.trip_country_id or '' }}"{% endif %} data-key="{{ city.trip_location_id }}" data-value="{{ city.location_id }}" data-score="{{ city.score or '' }}"
                 data-version="{{ city.version }}" data-memo="{{ city.memo or '' }}"
                 data-urls="{{ city.urls|tojson|forceescape }}"
                 data-start="{{ city.location_in or '' }}" data-end="{{ city.location_out or '' }}"
@@ -91,10 +91,10 @@
             {% if regular|length < visit.cities|length %}<p>국가 정보가 다른 도시는 아래 경고 영역에 표시됩니다.</p>{% endif %}
             <div class="td-row">
                 <button class="admin-button admin-button--neutral" data-open="country"
-                        data-key="{{ visit.trip_country_id }}" data-value="{{ visit.country_id }}" data-score="{{ visit.score or '' }}" data-country-name="{{ visit.country_name }}"
+                        {% if typed_018 %}data-purpose="{{ visit.visit_purpose or '' }}"{% endif %} data-key="{{ visit.trip_country_id }}" data-value="{{ visit.country_id }}" data-score="{{ visit.score or '' }}" data-country-name="{{ visit.country_name }}"
                         data-start="{{ visit.in_date or '' }}" data-end="{{ visit.out_date or '' }}">국가 수정</button>
                 <button class="admin-button admin-button--secondary" data-open="location"
-                        data-country="{{ visit.country_id }}" data-country-name="{{ visit.country_name }}"
+                        data-country="{{ visit.country_id }}" {% if typed_018 %}data-parent-id="{{ visit.trip_country_id }}"{% endif %} data-country-name="{{ visit.country_name }}"
                         data-url="{{ url_for('trip_locations', trip_id=trip.trip_id, country_id=visit.country_id) }}">+ 도시 추가</button>
             </div>
         </details>
@@ -105,7 +105,7 @@
         {% set active = country_id in trip_countries|map(attribute='country_id') %}
         <article>
             <h3>{{ cities[0].country_name }} · 방문 회차 미확정</h3>
-            <p>{{ '도시 일정을 한 방문 기간 안에 입력하면 해당 회차에 표시됩니다.' if active else '방문 국가를 다시 등록하면 도시를 수정할 수 있습니다.' }}</p>
+            <p>{{ ('수정에서 국가 방문 회차를 직접 선택하세요.' if typed_018 else '도시 일정을 한 방문 기간 안에 입력하면 해당 회차에 표시됩니다.') if active else '방문 국가를 다시 등록하면 도시를 수정할 수 있습니다.' }}</p>
             {{ timeline(cities, active) }}
         </article>
         {% endif %}
@@ -135,6 +135,7 @@
                 <option value="">국가를 선택하세요</option>
                 {% for c in countries %}<option value="{{ c.country_id }}"{% if retry.get('country_id') == c.country_id|string %} selected{% endif %}>{{ c.country_name }}</option>{% endfor %}
             </select></label>
+            {% if typed_018 %}<label>개별 목적<select name="visit_purpose"><option value="">상위 목적 상속</option>{% for code,label in visit_status_labels.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>{% endif %}
             <label>입국일<input type="date" name="in_date" value="{{ retry.get('in_date', '') }}"></label>
             <label>출국일<input type="date" name="out_date" value="{{ retry.get('out_date', '') }}"></label>
             <button class="admin-button admin-button--primary">저장</button>
@@ -144,6 +145,8 @@
         <form method="post" class="td-city-form">
           <div class="td-scroll">
             <label>도시<select name="location_id" required><option value="">도시를 선택하세요</option></select></label>
+            {% if typed_018 %}<label>개별 목적<select name="visit_purpose"><option value="">상위 목적 상속</option>{% for code,label in visit_status_labels.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>{% endif %}
+            {% if typed_018 %}<label>국가 방문 회차<select name="trip_country_id"><option value="">미확정</option>{% for v in trip_countries %}<option value="{{ v.trip_country_id }}" data-country="{{ v.country_id }}">{{ v.country_name }} · {{ v.in_date or "?" }} ~ {{ v.out_date or "?" }} (#{{ v.trip_country_id }})</option>{% endfor %}</select></label>{% endif %}
             <div class="td-pair">
                 <label>도착일<input type="date" name="location_in"></label>
                 <label>출발일<input type="date" name="location_out"></label>

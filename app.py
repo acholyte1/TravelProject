@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import pymysql
 from datetime import datetime
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
@@ -8,6 +9,36 @@ from db import get_connection
 from visit_details import digest, load_details, parse_details, save_urls
 
 app = Flask(__name__)
+# Disabled by default while the 018 expand/cutover is independently verified.
+app.config["TRAVEL_018_ENABLED"] = os.getenv("TRAVEL_018_ENABLED") == "1"
+
+
+def typed_018():
+    return app.config["TRAVEL_018_ENABLED"]
+
+
+@app.context_processor
+def purpose_context():
+    if typed_018():
+        from purpose_018 import PURPOSE_LABELS
+        return dict(typed_018=True, visit_status_labels=PURPOSE_LABELS)
+    return dict(typed_018=False)
+
+
+@app.before_request
+def reject_new_special_dates():
+    if not typed_018() or request.method != "POST":
+        return None
+    for key in ("in_date", "out_date", "location_in", "location_out", "visit_date"):
+        if "9999-12-31" in request.form.getlist(key):
+            return jsonify(error="특수 날짜 9999-12-31은 입력할 수 없습니다."), 422
+    if "urls" in request.form:
+        try:
+            urls=json.loads(request.form["urls"])
+        except (ValueError, TypeError):
+            return None  # The existing details validator rejects malformed JSON.
+        if isinstance(urls,list) and any(isinstance(item,dict) and item.get("visit_date")=="9999-12-31" for item in urls):
+            return jsonify(error="특수 날짜 9999-12-31은 입력할 수 없습니다."), 422
 app.jinja_env.globals["visit_status_labels"] = {
     "TRIP": "여행",
     "STAY": "체류",
@@ -40,6 +71,25 @@ def page_error(error):
         title, message = PAGE_ERRORS[error.code]
         response.set_data(render_template("error.html", title=title, message=message))
     return response
+
+
+def master_018_values(form, *, country=False):
+    from purpose_018 import map_code
+    values=form.getlist("pick_yn")
+    if values not in ([], ["Y"]):
+        raise ValueError("방문 희망 값을 확인해 주세요.")
+    if form.getlist("unlimited_visit_yn") or form.getlist("visit_status"):
+        raise ValueError("018 방문 상태는 실제 방문 기록에서 자동 집계됩니다.")
+    code=None
+    if country:
+        raw=form.getlist("map_code")
+        if len(raw)>1: raise ValueError("지도 코드는 하나만 입력해 주세요.")
+        code=map_code(raw[0] if raw else None)
+    return ("Y" if values else "N"),code
+
+
+def valid_visit_statuses():
+    return {"TRIP","WORK","LIFE","PICK"} if typed_018() else {"TRIP","STAY","WANT"}
 
 
 def parse_unlimited_visit(form):
@@ -140,7 +190,10 @@ def travel():
 
 @app.get("/dashboard")
 def dashboard_page():
-    from dashboard import build_dashboard, load_dashboard, STATUS_LABELS, YEAR_METRICS
+    if typed_018():
+        from dashboard_018 import build_dashboard, load_dashboard, STATUS_LABELS, YEAR_METRICS
+    else:
+        from dashboard import build_dashboard, load_dashboard, STATUS_LABELS, YEAR_METRICS
 
     def optional_number(name, minimum, maximum):
         raw = request.args.get(name, "")
@@ -198,7 +251,7 @@ def dashboard_page():
     if any(c["region_id"] is None for c in data["countries"]):
         regions.append({"id": "unclassified", "name": "미분류"})
     if filters["region_id"] is not None and not any(r["id"] == filters["region_id"] for r in regions):
-        regions.append({"id": filters["region_id"], "name": "존재하지 않는 대륙"})
+        regions.append({"id": filters["region_id"], "name": ("대륙 정보 확인 불가" if error else "존재하지 않는 대륙")})
     template = "_dashboard_results.html" if request.headers.get("X-Dashboard-Results") == "1" else "dashboard.html"
     response = app.make_response((render_template(template, stats=stats, filters=filters,
                                                   years=years, regions=regions, statuses=STATUS_LABELS,
@@ -206,6 +259,36 @@ def dashboard_page():
     response.vary.add("X-Dashboard-Results")
     response.headers["Cache-Control"] = "no-store"
     return response
+
+
+@app.route("/dashboard/reviews", methods=["GET", "POST"])
+def review_visits_018():
+    if not typed_018():
+        abort(404)
+    from review_018 import load_reviews, save_review
+    conn=get_connection()
+    try:
+        with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            if request.method=="POST":
+                # Serialize review writes with visit changes before loading decisions.
+                cursor.execute("SELECT trip_id FROM trip_list WHERE is_deleted=0 ORDER BY trip_id FOR UPDATE")
+                cursor.fetchall()
+                try:
+                    kind=request.form.get("kind")
+                    a=request.form.get("life_visit_id",type=int)
+                    b=request.form.get("ordinary_visit_id",type=int)
+                    if not a or not b or a<=0 or b<=0: raise ValueError("방문 기록 ID를 입력해 주세요.")
+                    _,rows,_=load_reviews(cursor)
+                    save_review(cursor,kind,a,b,request.form.get("state"),rows)
+                except ValueError as exc:
+                    conn.rollback()
+                    return jsonify(error=str(exc)),422
+                conn.commit()
+                return redirect(url_for("review_visits_018"),code=303)
+            _,_,candidates=load_reviews(cursor)
+        return render_template("dashboard_reviews.html",candidates=candidates)
+    finally:
+        conn.close()
 
 
 @app.after_request
@@ -239,19 +322,21 @@ def calendar_page():
     try:
         connection = get_connection()
         with connection.cursor(pymysql.cursors.DictCursor) as cursor:
-            cursor.execute("SELECT trip_id, trip_name, trip_memo, calendar_visible_yn, in_date, out_date FROM trip_list WHERE is_deleted = 0 AND calendar_visible_yn = 'Y'")
+            cursor.execute(f"SELECT trip_id, trip_name, trip_memo, calendar_visible_yn, in_date, out_date{', trip_type' if typed_018() else ''} FROM trip_list WHERE is_deleted = 0 AND calendar_visible_yn = 'Y'")
             trips = cursor.fetchall()
-            cursor.execute("""
+            cursor.execute(f"""
                 SELECT tc.trip_id, tc.country_id, tc.in_date, tc.out_date,
-                       COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS name
+                       COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS name{', p.purpose' if typed_018() else ''}
                 FROM trip_country_list tc JOIN country_list c ON c.country_id = tc.country_id
+                {"JOIN trip_country_purpose_view p USING(trip_country_id)" if typed_018() else ""}
                 JOIN trip_list t ON t.trip_id = tc.trip_id WHERE t.is_deleted = 0 AND t.calendar_visible_yn = 'Y'
             """)
             countries = cursor.fetchall()
-            cursor.execute("""
+            cursor.execute(f"""
                 SELECT tl.trip_id, tl.country_id, tl.location_id, tl.location_in, tl.location_out,
-                       COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS name
+                       COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS name{', p.purpose' if typed_018() else ''}
                 FROM trip_location_list tl JOIN location_list l ON l.location_id = tl.location_id
+                {"JOIN trip_location_purpose_view p USING(trip_location_id)" if typed_018() else ""}
                 JOIN trip_list t ON t.trip_id = tl.trip_id WHERE t.is_deleted = 0 AND t.calendar_visible_yn = 'Y'
             """)
             locations = cursor.fetchall()
@@ -399,7 +484,7 @@ def travel_search():
     if region:
         where_clauses.append("region_name = %s")
         query_params.append(region)
-    if status in {"TRIP", "STAY", "WANT"}:
+    if status in valid_visit_statuses():
         where_clauses.append("visit_status = %s")
         query_params.append(status)
 
@@ -483,7 +568,7 @@ def travel_search():
                         COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
                         c.country_name AS country_name_en,
                         r.region_name_ko AS region_name,
-                        c.visit_status AS visit_status,
+                        {"vc.representative_status" if typed_018() else "c.visit_status"} AS visit_status,
                         vc.visit_count AS visit_count,
                         vc.unlimited_visit_yn AS unlimited_visit_yn,
                         scores.avg_score AS avg_score,
@@ -504,7 +589,7 @@ def travel_search():
                         COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
                         c.country_name AS country_name_en,
                         COALESCE(lr.region_name_ko, cr.region_name_ko) AS region_name,
-                        l.visit_status AS visit_status,
+                        {"vc.representative_status" if typed_018() else "l.visit_status"} AS visit_status,
                         vc.visit_count AS visit_count,
                         vc.unlimited_visit_yn AS unlimited_visit_yn,
                         scores.avg_score AS avg_score,
@@ -572,7 +657,7 @@ def countries():
         query_params.extend(
             [f"%{filters['country_name']}%", f"%{filters['country_name']}%"]
         )
-    if filters["visit_status"] in {"TRIP", "STAY", "WANT"}:
+    if filters["visit_status"] in valid_visit_statuses():
         where_clauses.append("visit_status = %s")
         query_params.append(filters["visit_status"])
     if filters["visit_count"].isdigit():
@@ -680,10 +765,18 @@ def add_country():
                 country_name = request.form["country_name"].strip()
                 country_name_ko = request.form.get("country_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                if visit_status not in {"TRIP", "STAY", "WANT"}:
-                    error = error or "방문 상태를 선택해 주세요."
-                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
-                error = error or count_error
+                pick_yn, code = "N", None
+                if typed_018():
+                    try:
+                        pick_yn, code = master_018_values(request.form, country=True)
+                    except ValueError as exc:
+                        error = error or str(exc)
+                    unlimited_visit_yn = "N"
+                else:
+                    if visit_status not in {"TRIP", "STAY", "WANT"}:
+                        error = error or "방문 상태를 선택해 주세요."
+                    unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
+                    error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if error is None and country_name_ko and not lock_country_names(cursor):
@@ -697,15 +790,19 @@ def add_country():
 
                 if error is None:
                     try:
-                        cursor.execute(
-                            """
-                            INSERT INTO country_list
-                                (country_name, country_name_ko, visit_status, visit_count, unlimited_visit_yn, region_id)
-                            VALUES
-                                (%s, %s, %s, %s, %s, %s)
-                            """,
-                            (country_name, country_name_ko, visit_status, None if unlimited_visit_yn == "Y" else 0, unlimited_visit_yn, region_id),
-                        )
+                        if typed_018():
+                            cursor.execute("INSERT INTO country_list(country_name,country_name_ko,region_id,pick_yn,map_code) VALUES(%s,%s,%s,%s,%s)",
+                                           (country_name,country_name_ko,region_id,pick_yn,code))
+                        else:
+                            cursor.execute(
+                                """
+                                INSERT INTO country_list
+                                    (country_name, country_name_ko, visit_status, visit_count, unlimited_visit_yn, region_id)
+                                VALUES
+                                    (%s, %s, %s, %s, %s, %s)
+                                """,
+                                (country_name, country_name_ko, visit_status, None if unlimited_visit_yn == "Y" else 0, unlimited_visit_yn, region_id),
+                            )
                         if modal:
                             detail_url = url_for(
                                 "edit_country", country_id=cursor.lastrowid, modal="detail"
@@ -759,16 +856,16 @@ def edit_country(country_id):
                 error = "다른 국가를 저장 중입니다. 잠시 후 다시 시도해 주세요."
 
             cursor.execute(
-                """
+                f"""
                 SELECT
                     country_id,
                     country_name,
                     country_name_ko,
-                    visit_status,
+                    {"vc.representative_status AS visit_status" if typed_018() else "visit_status"},
                     vc.visit_count,
                     vc.unlimited_visit_yn,
                     region_id,
-                    avg_score, score_count
+                    avg_score, score_count{', country_list.pick_yn, country_list.map_code' if typed_018() else ''}
                 FROM country_list
                 JOIN country_visit_count_view vc USING (country_id)
                 LEFT JOIN country_score_view USING (country_id)
@@ -784,10 +881,18 @@ def edit_country(country_id):
             if request.method == "POST":
                 country_name = request.form["country_name"].strip()
                 visit_status = request.form.get("visit_status", "")
-                if visit_status not in {"TRIP", "STAY", "WANT"}:
-                    error = error or "방문 상태를 선택해 주세요."
-                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
-                error = error or count_error
+                pick_yn, code = "N", None
+                if typed_018():
+                    try:
+                        pick_yn, code = master_018_values(request.form, country=True)
+                    except ValueError as exc:
+                        error = error or str(exc)
+                    unlimited_visit_yn = "N"
+                else:
+                    if visit_status not in {"TRIP", "STAY", "WANT"}:
+                        error = error or "방문 상태를 선택해 주세요."
+                    unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
+                    error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if error is None and country_name_exists(cursor, country_name, country_name_ko, country_id):
@@ -798,28 +903,32 @@ def edit_country(country_id):
 
                 if error is None:
                     try:
-                        cursor.execute(
-                            """
-                            UPDATE country_list
-                            SET
-                                country_name = %s,
-                                country_name_ko = %s,
-                                visit_status = %s,
-                                visit_count = IF(%s = 'Y', NULL, COALESCE(visit_count, 0)),
-                                unlimited_visit_yn = %s,
-                                region_id = %s
-                            WHERE country_id = %s
-                            """,
-                            (
-                                country_name,
-                                country_name_ko,
-                                visit_status,
-                                unlimited_visit_yn,
-                                unlimited_visit_yn,
-                                region_id,
-                                country_id,
-                            ),
-                        )
+                        if typed_018():
+                            cursor.execute("UPDATE country_list SET country_name=%s,country_name_ko=%s,region_id=%s,pick_yn=%s,map_code=%s WHERE country_id=%s",
+                                           (country_name,country_name_ko,region_id,pick_yn,code,country_id))
+                        else:
+                            cursor.execute(
+                                """
+                                UPDATE country_list
+                                SET
+                                    country_name = %s,
+                                    country_name_ko = %s,
+                                    visit_status = %s,
+                                    visit_count = IF(%s = 'Y', NULL, COALESCE(visit_count, 0)),
+                                    unlimited_visit_yn = %s,
+                                    region_id = %s
+                                WHERE country_id = %s
+                                """,
+                                (
+                                    country_name,
+                                    country_name_ko,
+                                    visit_status,
+                                    unlimited_visit_yn,
+                                    unlimited_visit_yn,
+                                    region_id,
+                                    country_id,
+                                ),
+                            )
                         conn.commit()
                         if modal == "edit":
                             return redirect(
@@ -836,8 +945,10 @@ def edit_country(country_id):
                 form_data = {
                     "country_name": country_name,
                     "country_name_ko": country_name_ko or "",
+                    "map_code": request.form.get("map_code", ""),
                     "visit_status": visit_status,
                     "unlimited_visit_yn": unlimited_visit_yn,
+                    "pick_yn": pick_yn,
                     "region_id": region_id,
                 }
             else:
@@ -882,7 +993,7 @@ def edit_country(country_id):
                     f"""
                     SELECT location_id,
                            COALESCE(NULLIF(location_name_ko, ''), location_name) AS location_name,
-                           visit_status, vc.visit_count, vc.unlimited_visit_yn
+                           {"vc.representative_status AS visit_status" if typed_018() else "visit_status"}, vc.visit_count, vc.unlimited_visit_yn
                     FROM location_list
                     JOIN location_visit_count_view vc USING (location_id)
                     WHERE country_id = %s {name_filter}
@@ -932,7 +1043,7 @@ def locations():
         "id": "c.location_id",
         "country": "COALESCE(NULLIF(co.country_name_ko, ''), co.country_name)",
         "location": "COALESCE(NULLIF(c.location_name_ko, ''), c.location_name)",
-        "status": "c.visit_status",
+        "status": "vc.representative_status" if typed_018() else "c.visit_status",
         "avg_score": "avg_score",
         "visit_count": "vc.visit_count",
         "region": "r.region_name_ko",
@@ -969,8 +1080,8 @@ def locations():
         query_params.extend(
             [f"%{filters['location_name']}%", f"%{filters['location_name']}%"]
         )
-    if filters["visit_status"] in {"TRIP", "STAY", "WANT"}:
-        where_clauses.append("c.visit_status = %s")
+    if filters["visit_status"] in valid_visit_statuses():
+        where_clauses.append(("vc.representative_status" if typed_018() else "c.visit_status") + " = %s")
         query_params.append(filters["visit_status"])
     if filters["visit_count"].isdigit():
         where_clauses.append("vc.visit_count = %s")
@@ -1013,7 +1124,7 @@ def locations():
                     c.country_id,
                     COALESCE(NULLIF(co.country_name_ko, ''), co.country_name) AS country_name,
                     COALESCE(NULLIF(c.location_name_ko, ''), c.location_name) AS location_name,
-                    c.visit_status,
+                    {"vc.representative_status AS visit_status" if typed_018() else "c.visit_status"},
                     vc.visit_count,
                     vc.unlimited_visit_yn,
                     c.region_id,
@@ -1096,14 +1207,22 @@ def add_location():
                 location_name = request.form.get("location_name", "").strip()
                 location_name_ko = request.form.get("location_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
-                error = error or count_error
+                pick_yn = "N"
+                if typed_018():
+                    try:
+                        pick_yn, _ = master_018_values(request.form)
+                    except ValueError as exc:
+                        error = error or str(exc)
+                    unlimited_visit_yn = "N"
+                else:
+                    unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
+                    error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if (
                     not country_id.isdigit()
                     or not location_name
-                    or visit_status not in {"TRIP", "STAY", "WANT"}
+                    or (not typed_018() and visit_status not in {"TRIP", "STAY", "WANT"})
                 ):
                     error = "국가, 도시명, 방문 상태를 입력해 주세요."
                 elif error is None:
@@ -1121,23 +1240,27 @@ def add_location():
 
                     if error is None:
                         try:
-                            cursor.execute(
-                                """
-                                INSERT INTO location_list
-                                    (country_id, location_name, location_name_ko,
-                                     visit_status, visit_count, unlimited_visit_yn, region_id)
-                                VALUES (%s, %s, %s, %s, %s, %s, %s)
-                                """,
-                                (
-                                    int(country_id),
-                                    location_name,
-                                    location_name_ko,
-                                    visit_status,
-                                    None if unlimited_visit_yn == "Y" else 0,
-                                    unlimited_visit_yn,
-                                    region_id,
-                                ),
-                            )
+                            if typed_018():
+                                cursor.execute("INSERT INTO location_list(country_id,location_name,location_name_ko,region_id,pick_yn) VALUES(%s,%s,%s,%s,%s)",
+                                               (int(country_id),location_name,location_name_ko,region_id,pick_yn))
+                            else:
+                                cursor.execute(
+                                    """
+                                    INSERT INTO location_list
+                                        (country_id, location_name, location_name_ko,
+                                         visit_status, visit_count, unlimited_visit_yn, region_id)
+                                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                                    """,
+                                    (
+                                        int(country_id),
+                                        location_name,
+                                        location_name_ko,
+                                        visit_status,
+                                        None if unlimited_visit_yn == "Y" else 0,
+                                        unlimited_visit_yn,
+                                        region_id,
+                                    ),
+                                )
                             if modal:
                                 detail_url = url_for(
                                     "edit_location", location_id=cursor.lastrowid, modal="detail"
@@ -1204,17 +1327,17 @@ def edit_location(location_id):
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             cursor.execute(
-                """
+                f"""
                 SELECT
                     location_id,
                     country_id,
                     location_name,
                     location_name_ko,
-                    visit_status,
+                    {"vc.representative_status AS visit_status" if typed_018() else "visit_status"},
                     vc.visit_count,
                     vc.unlimited_visit_yn,
                     region_id,
-                    avg_score, score_count
+                    avg_score, score_count{', location_list.pick_yn' if typed_018() else ''}
                 FROM location_list
                 JOIN location_visit_count_view vc USING (location_id)
                 LEFT JOIN location_score_view USING (location_id)
@@ -1232,14 +1355,22 @@ def edit_location(location_id):
                 location_name = request.form.get("location_name", "").strip()
                 location_name_ko = request.form.get("location_name_ko", "").strip() or None
                 visit_status = request.form.get("visit_status", "")
-                unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
-                error = error or count_error
+                pick_yn = "N"
+                if typed_018():
+                    try:
+                        pick_yn, _ = master_018_values(request.form)
+                    except ValueError as exc:
+                        error = error or str(exc)
+                    unlimited_visit_yn = "N"
+                else:
+                    unlimited_visit_yn, count_error = parse_unlimited_visit(request.form)
+                    error = error or count_error
                 region_id = request.form.get("region_id") or None
 
                 if (
                     not country_id.isdigit()
                     or not location_name
-                    or visit_status not in {"TRIP", "STAY", "WANT"}
+                    or (not typed_018() and visit_status not in {"TRIP", "STAY", "WANT"})
                 ):
                     error = "국가, 도시명, 방문 상태를 입력해 주세요."
                 elif error is None:
@@ -1259,30 +1390,34 @@ def edit_location(location_id):
 
                     if error is None:
                         try:
-                            cursor.execute(
-                                """
-                                UPDATE location_list
-                                SET
-                                    country_id = %s,
-                                    location_name = %s,
-                                    location_name_ko = %s,
-                                    visit_status = %s,
-                                    visit_count = IF(%s = 'Y', NULL, COALESCE(visit_count, 0)),
-                                    unlimited_visit_yn = %s,
-                                    region_id = %s
-                                WHERE location_id = %s
-                                """,
-                                (
-                                    int(country_id),
-                                    location_name,
-                                    location_name_ko,
-                                    visit_status,
-                                    unlimited_visit_yn,
-                                    unlimited_visit_yn,
-                                    region_id,
-                                    location_id,
-                                ),
-                            )
+                            if typed_018():
+                                cursor.execute("UPDATE location_list SET country_id=%s,location_name=%s,location_name_ko=%s,region_id=%s,pick_yn=%s WHERE location_id=%s",
+                                               (int(country_id),location_name,location_name_ko,region_id,pick_yn,location_id))
+                            else:
+                                cursor.execute(
+                                    """
+                                    UPDATE location_list
+                                    SET
+                                        country_id = %s,
+                                        location_name = %s,
+                                        location_name_ko = %s,
+                                        visit_status = %s,
+                                        visit_count = IF(%s = 'Y', NULL, COALESCE(visit_count, 0)),
+                                        unlimited_visit_yn = %s,
+                                        region_id = %s
+                                    WHERE location_id = %s
+                                    """,
+                                    (
+                                        int(country_id),
+                                        location_name,
+                                        location_name_ko,
+                                        visit_status,
+                                        unlimited_visit_yn,
+                                        unlimited_visit_yn,
+                                        region_id,
+                                        location_id,
+                                    ),
+                                )
                             conn.commit()
                             if modal == "edit":
                                 return redirect(
@@ -1306,6 +1441,7 @@ def edit_location(location_id):
                     "location_name_ko": location_name_ko or "",
                     "visit_status": visit_status,
                     "unlimited_visit_yn": unlimited_visit_yn,
+                    "pick_yn": pick_yn,
                     "region_id": region_id,
                 }
             else:
@@ -1391,7 +1527,7 @@ def detail_submission():
 
 def load_timeline(cursor, trip_id):
     cursor.execute(
-        """
+        f"""
         SELECT
             tc.trip_country_id,
             tc.country_id,
@@ -1399,7 +1535,7 @@ def load_timeline(cursor, trip_id):
             tc.in_date,
             tc.out_date,
             tc.stayed_day,
-            s.country_score AS score
+            s.country_score AS score{", tc.visit_purpose" if typed_018() else ""}
         FROM trip_country_list tc
         LEFT JOIN trip_country_score s ON s.trip_country_id = tc.trip_country_id
         INNER JOIN country_list c
@@ -1411,14 +1547,14 @@ def load_timeline(cursor, trip_id):
     )
     trip_countries = cursor.fetchall()
     cursor.execute(
-        """
+        f"""
         SELECT tl.trip_location_id, tl.country_id, tl.location_id,
                tl.location_in, tl.location_out, tl.stayed_day, tl.sort_order, tl.memo,
                (l.country_id <> tl.country_id) AS mismatch,
                COALESCE(NULLIF(mc.country_name_ko, ''), mc.country_name) AS master_country_name,
                COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
                COALESCE(NULLIF(c.country_name_ko, ''), c.country_name) AS country_name,
-               s.location_score AS score
+               s.location_score AS score{", tl.trip_country_id, tl.visit_purpose" if typed_018() else ""}
         FROM trip_location_list tl
         LEFT JOIN trip_location_score s ON s.trip_location_id = tl.trip_location_id
         JOIN location_list l ON l.location_id = tl.location_id
@@ -1438,7 +1574,7 @@ def timeline_order(visits, cities, pending):
     snapshot = [
         [(v["trip_country_id"], v["country_id"], v["in_date"], v["out_date"]) for v in visits],
         [(c["trip_location_id"], c["country_id"], c["location_id"], c["location_in"],
-          c["location_out"], c.get("sort_order"), c.get("mismatch")) for c in cities],
+          c["location_out"], c.get("sort_order"), c.get("mismatch"), c.get("trip_country_id")) for c in cities],
     ]
     version = hashlib.sha256(json.dumps(snapshot, default=str).encode()).hexdigest()
     active = {v["country_id"] for v in visits}
@@ -1513,7 +1649,9 @@ def group_trip_cities(visits, cities):
     for city in cities:
         country_id = city["country_id"]
         candidates = by_country.get(country_id, [])
-        if len(candidates) > 1:
+        if "trip_country_id" in city:
+            candidates = [v for v in candidates if v["trip_country_id"] == city["trip_country_id"]]
+        elif len(candidates) > 1:
             start, end = city["location_in"], city["location_out"]
             candidates = [
                 v for v in candidates
@@ -1541,8 +1679,8 @@ def country_delete_block(cursor, trip_id, visit_id):
         return "삭제할 국가 방문 기록을 찾을 수 없습니다.", 404
     country_id = target["country_id"]
     cursor.execute(
-        """
-        SELECT country_id, location_id, location_in, location_out FROM trip_location_list
+        f"""
+        SELECT country_id, location_id, location_in, location_out{", trip_country_id" if typed_018() else ""} FROM trip_location_list
         WHERE trip_id = %s AND country_id = %s FOR UPDATE
         """,
         (trip_id, country_id),
@@ -1593,6 +1731,10 @@ def score_visit(trip_id, kind, visit_id):
                 abort(404)
             if row[0] != int(target):
                 abort(409, "방문 대상이 변경되었습니다. 새로고침해 주세요.")
+            if typed_018() and action=="save":
+                cursor.execute(f"SELECT purpose FROM trip_{kind}_purpose_view WHERE trip_{kind}_id=%s", (visit_id,))
+                if cursor.fetchone()[0]=="PICK":
+                    return jsonify(error="방문 희망에는 평점을 등록할 수 없습니다."),422
             if action == "cancel":
                 cursor.execute(f"DELETE FROM trip_{kind}_score WHERE trip_{kind}_id = %s", (visit_id,))
             else:
@@ -1746,6 +1888,35 @@ def delete_trip_visit(trip_id):
             conn.close()
 
 
+def lock_018_visits(cursor):
+    if typed_018():
+        cursor.execute("SELECT trip_id FROM trip_list WHERE is_deleted=0 ORDER BY trip_id FOR UPDATE")
+        cursor.fetchall()
+
+
+def visit_purpose_input(original=None):
+    from purpose_018 import purpose
+    return purpose(request.form.get("visit_purpose", (original or {}).get("visit_purpose")), nullable=True)
+
+
+def check_018_reviews(conn, cursor, kind, visit_id):
+    from review_018 import verify_new_reviews
+    try:
+        choices = json.loads(request.form.get("review_choices", "{}"))
+        if not isinstance(choices, dict):
+            raise ValueError()
+    except ValueError:
+        conn.rollback()
+        return jsonify(error="중복 검토 입력을 확인해 주세요."), 422
+    pending = verify_new_reviews(cursor, kind, visit_id, choices)
+    if pending:
+        conn.rollback()
+        if detail_submission():
+            return jsonify(error="중복 후보를 확인해 주세요.", review_candidates=pending), 409
+        return render_template("trips/confirm_review.html", candidates=pending), 409
+    return None
+
+
 @app.route("/trips/<int:trip_id>", methods=["GET", "POST"])
 def trip_detail(trip_id, *, retry_notice=False):
     conn = get_connection()
@@ -1759,10 +1930,12 @@ def trip_detail(trip_id, *, retry_notice=False):
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            if saving:
+                lock_018_visits(cursor)
             # On save the parent lock must precede the first consistent read.
             cursor.execute(
-                """
-                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn
+                f"""
+                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn{', trip_type' if typed_018() else ''}
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
                 """ + (" FOR UPDATE" if saving else ""),
@@ -1789,8 +1962,8 @@ def trip_detail(trip_id, *, retry_notice=False):
                         abort(404)
                     editing_trip_country_id = int(trip_country_id)
                     cursor.execute(
-                        """
-                        SELECT trip_country_id, country_id AS target_id, country_score AS score
+                        f"""
+                        SELECT trip_country_id, country_id AS target_id, country_score AS score{", visit_purpose" if typed_018() else ""}
                         FROM trip_country_list
                         LEFT JOIN trip_country_score USING (trip_country_id)
                         WHERE trip_country_id = %s AND trip_id = %s
@@ -1802,6 +1975,12 @@ def trip_detail(trip_id, *, retry_notice=False):
                         abort(404)
                 elif action != "add":
                     abort(400)
+
+                if typed_018():
+                    try:
+                        override = visit_purpose_input(original_visit if action == "edit" else None)
+                    except ValueError as exc:
+                        return jsonify(error=str(exc)),422
 
                 if not country_id.isdigit():
                     error = "국가를 선택해 주세요."
@@ -1839,12 +2018,20 @@ def trip_detail(trip_id, *, retry_notice=False):
                                         stayed_day,
                                     ),
                                 )
+                                if typed_018():
+                                    editing_trip_country_id = cursor.lastrowid
                             else:
                                 confirmation = confirm_score_removal(
                                     conn, original_visit, int(country_id), "국가", trip_id,
                                 )
                                 if confirmation:
                                     return confirmation
+                                if typed_018() and (original_visit["target_id"] != int(country_id) or original_visit["visit_purpose"] != override):
+                                    from review_018 import invalidate_review
+                                    invalidate_review(cursor, "country", editing_trip_country_id)
+                                    cursor.execute("SELECT trip_location_id FROM trip_location_list WHERE trip_country_id=%s", (editing_trip_country_id,))
+                                    for child in cursor.fetchall():
+                                        invalidate_review(cursor, "location", child["trip_location_id"])
                                 cursor.execute(
                                     """
                                     DELETE s FROM trip_country_score s
@@ -1871,12 +2058,19 @@ def trip_detail(trip_id, *, retry_notice=False):
                                         trip_id,
                                     ),
                                 )
+                            if typed_018():
+                                cursor.execute("UPDATE trip_country_list SET visit_purpose=%s WHERE trip_country_id=%s", (override,editing_trip_country_id))
+                                response = check_018_reviews(conn,cursor,"country",editing_trip_country_id)
+                                if response:
+                                    return response
                             conn.commit()
                             if detail_submission():
                                 return jsonify(saved=True)
                             return redirect(f"/trips/{trip_id}")
                         except pymysql.err.IntegrityError as exc:
                             conn.rollback()
+                            if typed_018() and exc.args[0] in (1451,1452):
+                                return jsonify(error="연결된 도시의 국가 귀속을 먼저 변경해 주세요."),409
                             if exc.args[0] != 1062:
                                 raise
                             error = "이 여행에 같은 국가와 날짜의 방문 기록이 이미 있습니다."
@@ -1952,6 +2146,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
             if saving:
+                lock_018_visits(cursor)
                 # Use the same parent lock as country saves before any consistent read.
                 cursor.execute(
                     "SELECT trip_id FROM trip_list WHERE trip_id = %s AND is_deleted = 0 FOR UPDATE",
@@ -1989,6 +2184,10 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
             if trip_country is None:
                 abort(404)
 
+            parent_options = []
+            if typed_018():
+                cursor.execute("SELECT trip_country_id AS visit_id, trip_id, country_id, in_date AS `start`, out_date AS `end` FROM trip_country_list WHERE trip_id=%s AND country_id=%s ORDER BY trip_country_id", (trip_id,country_id))
+                parent_options=cursor.fetchall()
             if saving:
                 location_id = request.form.get("location_id", "").strip()
                 location_in_value = request.form.get("location_in", "").strip()
@@ -2002,9 +2201,9 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                         abort(404)
                     editing_trip_location_id = int(trip_location_id)
                     cursor.execute(
-                        """
+                        f"""
                         SELECT trip_location_id, location_id, location_id AS target_id, location_score AS score,
-                               location_in, location_out, sort_order, memo
+                               location_in, location_out, sort_order, memo{", trip_country_id, visit_purpose" if typed_018() else ""}
                         FROM trip_location_list
                         LEFT JOIN trip_location_score USING (trip_location_id)
                         WHERE trip_location_id = %s
@@ -2022,6 +2221,22 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                         return visit_conflict(conn)
                 elif action != "add":
                     abort(400)
+
+                if typed_018():
+                    from purpose_018 import classify_parent
+                    try:
+                        override = visit_purpose_input(original_visit if action == "edit" else None)
+                        if "trip_country_id" in request.form:
+                            raw = request.form.get("trip_country_id")
+                            parent_id = int(raw) if raw else None
+                        elif action=="edit":
+                            parent_id=original_visit["trip_country_id"]
+                        else:
+                            parent_id,_=classify_parent(dict(trip_id=trip_id,country_id=country_id,start=location_in,end=location_out),parent_options)
+                        if parent_id is not None and parent_id not in {row["visit_id"] for row in parent_options}:
+                            raise ValueError("같은 여행·국가의 방문 회차를 선택해 주세요.")
+                    except (ValueError,TypeError) as exc:
+                        return jsonify(error=str(exc)),422
 
                 existing = original_visit["urls"] if action == "edit" else []
                 write_memo = "memo" in request.form
@@ -2071,7 +2286,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                     stayed_day,
                                 ),
                             )
-                            if "memo" in request.form or urls is not None:
+                            if typed_018() or "memo" in request.form or urls is not None:
                                 editing_trip_location_id = cursor.lastrowid
                         else:
                             if original_visit["location_id"] != int(location_id):
@@ -2082,6 +2297,9 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                 memo, urls = None, []
                             elif "confirmed_change" in request.form:
                                 return visit_conflict(conn)
+                            if typed_018() and (original_visit["location_id"] != int(location_id) or original_visit["trip_country_id"] != parent_id or original_visit["visit_purpose"] != override):
+                                from review_018 import invalidate_review
+                                invalidate_review(cursor,"location",editing_trip_location_id)
                             cursor.execute(
                                 """
                                 DELETE s FROM trip_location_score s
@@ -2115,6 +2333,11 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                                     country_id,
                                 ),
                             )
+                        if typed_018():
+                            cursor.execute("UPDATE trip_location_list SET trip_country_id=%s,visit_purpose=%s WHERE trip_location_id=%s",(parent_id,override,editing_trip_location_id))
+                            response=check_018_reviews(conn,cursor,"location",editing_trip_location_id)
+                            if response:
+                                return response
                         if write_memo:
                             cursor.execute("UPDATE trip_location_list SET memo=%s WHERE trip_location_id=%s",
                                            (memo, editing_trip_location_id))
@@ -2140,14 +2363,14 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
             locations = cursor.fetchall()
 
             cursor.execute(
-                """
+                f"""
                 SELECT
                     tl.trip_location_id,
                     tl.location_id, tl.memo, tl.sort_order,
                     COALESCE(NULLIF(l.location_name_ko, ''), l.location_name) AS location_name,
                     tl.location_in,
                     tl.location_out,
-                    tl.stayed_day
+                    tl.stayed_day{", tl.trip_country_id, tl.visit_purpose" if typed_018() else ""}
                 FROM trip_location_list tl
                 INNER JOIN location_list l
                     ON tl.location_id = l.location_id
@@ -2174,6 +2397,7 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
     return render_template(
         "trips/locations.html",
         trip_country=trip_country,
+        parent_options=parent_options,
         locations=locations,
         trip_locations=visited_locations,
         error=error,
@@ -2277,6 +2501,15 @@ def add_trip():
         in_date = parse_date(request.form.get("in_date", "").strip())
         out_date = parse_date(request.form.get("out_date", "").strip())
 
+        trip_type = request.form.get("trip_type", "TRIP")
+        if typed_018():
+            from purpose_018 import purpose
+            try:
+                purpose(trip_type)
+            except ValueError as exc:
+                return jsonify(error=str(exc)),422
+            if any(request.form.get(k, "").strip() and v is None for k,v in (("in_date",in_date),("out_date",out_date))):
+                return jsonify(error="올바른 날짜를 입력해 주세요."),422
         visibility = calendar_visibility()
         if visibility is None:
             error = "만년달력 표시 값은 Y 또는 N이어야 합니다."
@@ -2284,23 +2517,27 @@ def add_trip():
             error = "여행 이름을 입력해 주세요."
         elif len(trip_name) > 100:
             error = "여행 이름은 100자 이하로 입력해 주세요."
-        elif in_date is None or out_date is None:
+        elif (in_date is None or out_date is None) and (not typed_018() or trip_type in ("TRIP","WORK")):
             error = "시작일과 종료일을 입력해 주세요."
-        elif in_date > out_date:
+        elif in_date is not None and out_date is not None and in_date > out_date:
             error = "시작일은 종료일보다 늦을 수 없습니다."
         else:
-            stayed_day = (out_date - in_date).days
+            stayed_day = calculate_stayed_day(in_date,out_date)
             conn = get_connection()
             try:
                 with conn.cursor() as cursor:
-                    cursor.execute(
-                        """
-                        INSERT INTO trip_list
-                            (trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn)
-                        VALUES (%s, %s, %s, %s, %s, %s)
-                        """,
-                        (trip_name, trip_memo, in_date, out_date, stayed_day, visibility),
-                    )
+                    if typed_018():
+                        cursor.execute("INSERT INTO trip_list(trip_name,trip_memo,in_date,out_date,stayed_day,calendar_visible_yn,trip_type) VALUES(%s,%s,%s,%s,%s,%s,%s)",
+                                       (trip_name,trip_memo,in_date,out_date,stayed_day,visibility,trip_type))
+                    else:
+                        cursor.execute(
+                            """
+                            INSERT INTO trip_list
+                                (trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn)
+                            VALUES (%s, %s, %s, %s, %s, %s)
+                            """,
+                            (trip_name, trip_memo, in_date, out_date, stayed_day, visibility),
+                        )
                     if modal:
                         detail_url = url_for("trip_detail", trip_id=cursor.lastrowid, modal="detail")
                 conn.commit()
@@ -2327,9 +2564,11 @@ def edit_trip(trip_id):
 
     try:
         with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            if request.method == "POST":
+                lock_018_visits(cursor)
             cursor.execute(
-                """
-                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn
+                f"""
+                SELECT trip_id, trip_name, trip_memo, in_date, out_date, stayed_day, calendar_visible_yn{', trip_type' if typed_018() else ''}
                 FROM trip_list
                 WHERE trip_id = %s AND is_deleted = 0
                 """,
@@ -2348,6 +2587,15 @@ def edit_trip(trip_id):
                 in_date = parse_date(in_date_value)
                 out_date = parse_date(out_date_value)
 
+                trip_type = request.form.get("trip_type", "TRIP")
+                if typed_018():
+                    from purpose_018 import purpose
+                    try:
+                        purpose(trip_type)
+                    except ValueError as exc:
+                        return jsonify(error=str(exc)),422
+                    if any(request.form.get(k, "").strip() and v is None for k,v in (("in_date",in_date),("out_date",out_date))):
+                        return jsonify(error="올바른 날짜를 입력해 주세요."),422
                 visibility = calendar_visibility()
                 if visibility is None:
                     error = "만년달력 표시 값은 Y 또는 N이어야 합니다."
@@ -2355,33 +2603,40 @@ def edit_trip(trip_id):
                     error = "여행 이름을 입력해 주세요."
                 elif len(trip_name) > 100:
                     error = "여행 이름은 100자 이하로 입력해 주세요."
-                elif in_date is None or out_date is None:
+                elif (in_date is None or out_date is None) and (not typed_018() or trip_type in ("TRIP","WORK")):
                     error = "시작일과 종료일을 입력해 주세요."
-                elif in_date > out_date:
+                elif in_date is not None and out_date is not None and in_date > out_date:
                     error = "시작일은 종료일보다 늦을 수 없습니다."
                 else:
-                    stayed_day = (out_date - in_date).days
-                    cursor.execute(
-                        """
-                        UPDATE trip_list
-                        SET trip_name = %s,
-                            trip_memo = %s,
-                            in_date = %s,
-                            out_date = %s,
-                            stayed_day = %s,
-                            calendar_visible_yn = %s
-                        WHERE trip_id = %s AND is_deleted = 0
-                        """,
-                        (
-                            trip_name,
-                            trip_memo,
-                            in_date,
-                            out_date,
-                            stayed_day,
-                            visibility,
-                            trip_id,
-                        ),
-                    )
+                    stayed_day = calculate_stayed_day(in_date,out_date)
+                    if typed_018():
+                        from review_018 import invalidate_trip_reviews
+                        if trip.get("trip_type")!=trip_type:
+                            invalidate_trip_reviews(cursor,trip_id)
+                        cursor.execute("UPDATE trip_list SET trip_name=%s,trip_memo=%s,in_date=%s,out_date=%s,stayed_day=%s,calendar_visible_yn=%s,trip_type=%s WHERE trip_id=%s AND is_deleted=0",
+                                       (trip_name,trip_memo,in_date,out_date,stayed_day,visibility,trip_type,trip_id))
+                    else:
+                        cursor.execute(
+                            """
+                            UPDATE trip_list
+                            SET trip_name = %s,
+                                trip_memo = %s,
+                                in_date = %s,
+                                out_date = %s,
+                                stayed_day = %s,
+                                calendar_visible_yn = %s
+                            WHERE trip_id = %s AND is_deleted = 0
+                            """,
+                            (
+                                trip_name,
+                                trip_memo,
+                                in_date,
+                                out_date,
+                                stayed_day,
+                                visibility,
+                                trip_id,
+                            ),
+                        )
                     conn.commit()
                     if detail_submission():
                         return jsonify(saved=True)
@@ -2399,6 +2654,7 @@ def edit_trip(trip_id):
                     "trip_name": trip_name,
                     "trip_memo": trip_memo or "",
                     "calendar_visible_yn": visibility,
+                    "trip_type": trip_type,
                     "in_date": in_date_value,
                     "out_date": out_date_value,
                 }

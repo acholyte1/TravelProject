@@ -38,5 +38,10 @@
 {% include "_record_dialog.html" %}
 <script defer src="{{ url_for('static', filename='js/name-check.js') }}"></script>
 <script src="{{ url_for('static', filename='js/travel-filters.js') }}"></script>
+{% if typed_018 %}
+<script src="{{ url_for('static', filename='vendor/echarts-5.6.0/echarts.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/world-map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard-world-map.js') }}"></script>
+{% endif %}
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endblock %}

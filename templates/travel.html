@@ -77,9 +77,7 @@
                         <span class="sr-only">방문 상태</span>
                         <select id="status-filter" name="status">
                             <option value="">전체 상태</option>
-                            <option value="TRIP">여행</option>
-                            <option value="STAY">체류</option>
-                            <option value="WANT">방문 희망</option>
+                            {% for code,label in visit_status_labels.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}
                         </select>
                     </label>
                     <label>

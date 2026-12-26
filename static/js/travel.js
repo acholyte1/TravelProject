@@ -36,6 +36,9 @@
         TRIP: "여행",
         STAY: "체류",
         WANT: "방문 희망",
+        WORK: "출장",
+        LIFE: "일상·무기한",
+        PICK: "방문 희망",
     };
 
     const kindLabel = {
@@ -232,7 +235,7 @@
             ["대륙", valueOrDash(item.region_name)],
             ["소속 국가", valueOrDash(item.country_name)],
             ["평균 평점", item.avg_score == null ? "미평가" : `${item.avg_score_display}점 (${item.score_count}건)`],
-            ["방문 횟수", item.unlimited_visit_yn === "Y" ? "무제한" : (Number(item.visit_count || 0) ? `${item.visit_count}회` : "아직 없음")],
+            ["방문 횟수", item.unlimited_visit_yn === "Y" ? (item.visit_status === "LIFE" ? "∞" : "무제한") : (Number(item.visit_count || 0) ? `${item.visit_count}회` : "아직 없음")],
         ];
 
         for (const [label, value] of details) {

@@ -27,6 +27,9 @@
                   data-name-check-message="선택한 국가에 이미 등록된 도시입니다."></span>
         </p>
 
+        {% if typed_018 %}
+        <p><label><input type="checkbox" name="pick_yn" value="Y" {% if form_data.get('pick_yn') == 'Y' %}checked{% endif %}> 방문 희망</label><br><small>실제 방문 및 방문 횟수는 기록으로 자동 집계합니다.</small></p>
+        {% else %}
         <p>
             <label for="location_form_visit_status">방문 상태</label><br>
             <select id="location_form_visit_status" name="visit_status" required>
@@ -45,6 +48,7 @@
             </span>
         </p>
 
+        {% endif %}
         <p>
             <label for="location_form_region_id">대륙</label><br>
             <select id="location_form_region_id" name="region_id" required>

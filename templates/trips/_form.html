@@ -9,6 +9,7 @@
             <input type="text" id="trip_form_trip_name" name="trip_name" maxlength="100" value="{{ form_data.get('trip_name', '') }}" required>
         </p>
 
+        {% if typed_018 %}<p><label>여행 기본 목적 <select name="trip_type" required>{% for code,label in visit_status_labels.items() %}<option value="{{ code }}" {% if form_data.get('trip_type','TRIP')==code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label></p>{% endif %}
         <p>
             <label class="calendar-visibility-check">
                 <input type="checkbox" name="calendar_visible_yn" value="Y"
@@ -25,12 +26,12 @@
 
         <p>
             <label for="trip_form_in_date">시작일</label><br>
-            <input type="date" id="trip_form_in_date" name="in_date" value="{{ form_data.get('in_date', '') }}" required>
+            <input type="date" id="trip_form_in_date" name="in_date" value="{{ form_data.get('in_date', '') or '' }}" {% if not typed_018 %}required{% endif %}>
         </p>
 
         <p>
             <label for="trip_form_out_date">종료일</label><br>
-            <input type="date" id="trip_form_out_date" name="out_date" value="{{ form_data.get('out_date', '') }}" required>
+            <input type="date" id="trip_form_out_date" name="out_date" value="{{ form_data.get('out_date', '') or '' }}" {% if not typed_018 %}required{% endif %}>
         </p>
 
         <p>체류 일수는 자동으로 계산됩니다.</p>

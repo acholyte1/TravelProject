@@ -38,9 +38,7 @@
             <label for="visit_status">방문 상태</label>
             <select id="visit_status" name="visit_status">
                 <option value="">전체</option>
-                <option value="TRIP" {% if filters.visit_status == "TRIP" %}selected{% endif %}>여행</option>
-                <option value="STAY" {% if filters.visit_status == "STAY" %}selected{% endif %}>체류</option>
-                <option value="WANT" {% if filters.visit_status == "WANT" %}selected{% endif %}>방문 희망</option>
+                {% for code,label in visit_status_labels.items() %}<option value="{{ code }}" {% if filters.visit_status == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
             </select>
         </div>
 
@@ -95,7 +93,7 @@
                 <td><button type="button" class="record-name-button" aria-haspopup="dialog"
                             data-record-view="{{ url_for('edit_location', location_id=location.location_id, modal='detail') }}">{{ location.location_name }}</button></td>
                 <td>{{ visit_status_labels.get(location.visit_status, location.visit_status or '') }}</td>
-                <td>{{ '무제한' if location.unlimited_visit_yn == 'Y' else location.visit_count }}</td>
+                <td>{{ ('∞' if typed_018 else '무제한') if location.unlimited_visit_yn == 'Y' else location.visit_count }}</td>
                 <td>{{ location.avg_score|average_score }}</td>
                 <td>{{ location.region_name or "" }}</td>
             </tr>
