@@ -263,7 +263,7 @@
         function updateDates(row) {
             const picker = row.querySelector('[data-date]');
             const wanted = row.dataset.wanted;
-            const from = start.value, to = end.value;
+            const from = form.elements.location_in.value, to = form.elements.location_out.value;
             picker.replaceChildren(new Option(undated, ''));
             const year = row.querySelector('[data-year]');
             year?.remove();
@@ -448,6 +448,7 @@
             const parent = form.elements.trip_country_id;
             for (const opt of [...parent.options]) if (opt.dataset.country && opt.dataset.country !== data.country) opt.remove();
             parent.value = data.parentId || '';
+            bindCityPeriod(parent);
         }
         if (city) setupNotes(form, select, data);
         for (const [name, value] of Object.entries(fields)) {

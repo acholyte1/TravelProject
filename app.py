@@ -155,6 +155,13 @@ def parse_optional_date(value):
     return parsed, parsed is not None
 
 
+def outside_country_period(start, end, arrival, departure):
+    from purpose_018 import safe_date
+    start, end = safe_date(start), safe_date(end)
+    return any((start is not None and day < start) or (end is not None and day > end)
+               for day in (arrival, departure) if safe_date(day) is not None)
+
+
 def visit_period_conflicts(start, end, existing_start, existing_end):
     # Missing dates are unknown, not open-ended intervals.
     if None in (start, end, existing_start, existing_end):
@@ -2060,8 +2067,18 @@ def trip_detail(trip_id, *, retry_notice=False):
                                 if action=="edit": targets.append(original_visit["target_id"])
                                 lock_018_destinations(cursor,"country",targets)
                                 if action=="edit":
-                                    cursor.execute("SELECT location_id AS target FROM trip_location_list WHERE trip_country_id=%s",(editing_trip_country_id,))
-                                    lock_018_destinations(cursor,"location",[r["target"] for r in cursor.fetchall()])
+                                    cursor.execute("""SELECT location_id AS target, location_in, location_out
+                                                      FROM trip_location_list WHERE trip_country_id=%s""",
+                                                   (editing_trip_country_id,))
+                                    children = cursor.fetchall()
+                                    changed = (original_visit["in_date"], original_visit["out_date"]) != (in_date, out_date)
+                                    if changed and any(outside_country_period(
+                                            in_date, out_date, child["location_in"], child["location_out"])
+                                            for child in children):
+                                        conn.rollback()
+                                        message = "새 국가 방문 기간을 벗어나는 도시 일정이 있습니다. 도시 날짜나 방문 회차를 먼저 수정해 주세요."
+                                        return (jsonify(error=message) if detail_submission() else message), 422
+                                    lock_018_destinations(cursor,"location",[r["target"] for r in children])
                             if action == "add":
                                 cursor.execute(
                                     """
@@ -2300,7 +2317,8 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                             parent_id=original_visit["trip_country_id"]
                         else:
                             parent_id,_=classify_parent(dict(trip_id=trip_id,country_id=country_id,start=location_in,end=location_out),parent_options)
-                        if parent_id is not None and parent_id not in {row["visit_id"] for row in parent_options}:
+                        parent = next((row for row in parent_options if row["visit_id"] == parent_id), None)
+                        if parent_id is not None and parent is None:
                             raise ValueError("같은 여행·국가의 방문 회차를 선택해 주세요.")
                     except (ValueError,TypeError) as exc:
                         return jsonify(error=str(exc)),422
@@ -2319,6 +2337,9 @@ def trip_locations(trip_id, country_id, *, retry_notice=False):
                     error = "올바른 도시 도착일과 출발일을 입력해 주세요."
                 elif location_in is not None and location_out is not None and location_in > location_out:
                     error = "도시 도착일은 출발일보다 늦을 수 없습니다."
+                elif typed_018() and parent and outside_country_period(
+                        parent["start"], parent["end"], location_in, location_out):
+                    error = "도시 도착일과 출발일은 선택한 국가 방문 기간 안에서 입력해 주세요."
                 else:
                     cursor.execute(
                         """

@@ -146,7 +146,7 @@
           <div class="td-scroll">
             <label>도시<select name="location_id" required><option value="">도시를 선택하세요</option></select></label>
             {% if typed_018 %}<label>개별 목적<select name="visit_purpose"><option value="">상위 목적 상속</option>{% for code,label in visit_status_labels.items() %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>{% endif %}
-            {% if typed_018 %}<label>국가 방문 회차<select name="trip_country_id"><option value="">미확정</option>{% for v in trip_countries %}<option value="{{ v.trip_country_id }}" data-country="{{ v.country_id }}">{{ v.country_name }} · {{ v.in_date or "?" }} ~ {{ v.out_date or "?" }} (#{{ v.trip_country_id }})</option>{% endfor %}</select></label>{% endif %}
+            {% if typed_018 %}<label>국가 방문 회차<select name="trip_country_id"><option value="">미확정</option>{% for v in trip_countries %}<option value="{{ v.trip_country_id }}" data-start="{{ v.in_date or '' }}" data-end="{{ v.out_date or '' }}" data-country="{{ v.country_id }}">{{ v.country_name }} · {{ v.in_date or "?" }} ~ {{ v.out_date or "?" }} (#{{ v.trip_country_id }})</option>{% endfor %}</select></label>{% endif %}
             <div class="td-pair">
                 <label>도착일<input type="date" name="location_in"></label>
                 <label>출발일<input type="date" name="location_out"></label>
@@ -195,5 +195,6 @@
     </template>
     <script type="application/json" id="td-options">{{ options|tojson }}</script>
 </div>
+<script src="{{ url_for('static', filename='js/city-period.js') }}"></script>
 <script src="{{ url_for('static', filename='js/trip-detail.js') }}" defer></script>
 {% endblock %}

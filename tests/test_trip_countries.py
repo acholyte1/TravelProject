@@ -48,6 +48,46 @@ class FakeConnection:
 
 
 class TripCountryRoutesTest(unittest.TestCase):
+    def test_city_period_boundaries(self):
+        from app import outside_country_period
+        first, last = date(2026, 6, 2), date(2026, 6, 4)
+        self.assertFalse(outside_country_period(first, last, first, last))
+        self.assertFalse(outside_country_period(first, first, first, first))
+        self.assertFalse(outside_country_period(first, last, None, None))
+        self.assertFalse(outside_country_period(None, None, first, last))
+        self.assertTrue(outside_country_period(last, None, None, first))
+        self.assertTrue(outside_country_period(None, first, last, None))
+
+    @patch.dict(app.config, TRAVEL_018_ENABLED=True)
+    def test_city_rejects_outside_explicit_or_automatic_visit(self):
+        parent = dict(visit_id=4, trip_id=7, country_id=3,
+                      start=date(2026, 6, 2), end=date(2026, 6, 4))
+        for choice in ("4", "auto"):
+            conn = FakeConnection(FakeCursor([self.trip, parent], [[parent]]))
+            with patch("app.get_connection", return_value=conn):
+                result = self.client.post("/trips/7/countries/3/locations",
+                    headers={"X-Trip-Detail": "1"}, data=dict(action="add",
+                    location_id="8", trip_country_id=choice, location_in="2026-06-05"))
+            self.assertEqual(result.status_code, 422)
+            self.assertIn("국가 방문 기간", result.json["error"])
+            self.assertFalse(conn.committed)
+
+    @patch.dict(app.config, TRAVEL_018_ENABLED=True)
+    @patch("app.lock_018_destinations")
+    def test_country_cannot_exclude_child_date(self, lock):
+        original = dict(target_id=3, visit_purpose=None, in_date=date(2026, 6, 1),
+                        out_date=date(2026, 6, 5))
+        child = dict(target=8, location_in=None, location_out=date(2026, 6, 5))
+        conn = FakeConnection(FakeCursor([self.trip, original, {"country_id": 3}], [[], [child]]))
+        with patch("app.get_connection", return_value=conn):
+            result = self.client.post("/trips/7", headers={"X-Trip-Detail": "1"},
+                data=dict(action="edit", country_id="3", trip_country_id="4",
+                          in_date="2026-06-01", out_date="2026-06-04"))
+        self.assertEqual(result.status_code, 422)
+        self.assertIn("도시 일정", result.json["error"])
+        self.assertTrue(conn.rolled_back)
+        self.assertFalse(conn.committed)
+
     def setUp(self):
         app.config["TESTING"] = True
         self.client = app.test_client()

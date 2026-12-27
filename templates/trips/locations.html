@@ -38,7 +38,7 @@
 
 {% if typed_018 %}
 <label>개별 목적<select name="visit_purpose" ><option value="">상위 목적 상속</option>{% for code,label in visit_status_labels.items() %}<option value="{{ code }}" {% if add_form_data.get('visit_purpose')==code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-<label>국가 방문 회차<select name="trip_country_id"><option value="auto">자동 귀속 (유일한 경우)</option><option value="" {% if add_form_data and add_form_data.get("trip_country_id")=="" %}selected{% endif %}>미확정</option>{% for parent in parent_options %}<option value="{{ parent.visit_id }}" {% if add_form_data.get('trip_country_id')|string==parent.visit_id|string %}selected{% endif %}>{{ parent.start or "?" }} ~ {{ parent.end or "?" }} (#{{ parent.visit_id }})</option>{% endfor %}</select></label>
+<label>국가 방문 회차<select name="trip_country_id"><option value="auto">자동 귀속 (유일한 경우)</option><option value="" {% if add_form_data and add_form_data.get("trip_country_id")=="" %}selected{% endif %}>미확정</option>{% for parent in parent_options %}<option value="{{ parent.visit_id }}" data-start="{{ parent.start or '' }}" data-end="{{ parent.end or '' }}" {% if add_form_data.get('trip_country_id')|string==parent.visit_id|string %}selected{% endif %}>{{ parent.start or "?" }} ~ {{ parent.end or "?" }} (#{{ parent.visit_id }})</option>{% endfor %}</select></label>
 {% endif %}
         <label for="add_location_in">도시 도착일</label>
         <input type="date" id="add_location_in" name="location_in" value="{{ add_form_data.get('location_in', '') }}">
@@ -72,7 +72,7 @@
                     </select>
 {% if typed_018 %}
 <label>개별 목적<select name="visit_purpose" form="edit-location-{{ trip_location.trip_location_id }}"><option value="">상위 목적 상속</option>{% for code,label in visit_status_labels.items() %}<option value="{{ code }}" {% if row_form.get('visit_purpose')==code %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
-<label>국가 방문 회차<select name="trip_country_id" form="edit-location-{{ trip_location.trip_location_id }}"><option value="">미확정</option>{% for parent in parent_options %}<option value="{{ parent.visit_id }}" {% if row_form.get('trip_country_id')|string==parent.visit_id|string %}selected{% endif %}>{{ parent.start or "?" }} ~ {{ parent.end or "?" }} (#{{ parent.visit_id }})</option>{% endfor %}</select></label>
+<label>국가 방문 회차<select name="trip_country_id" form="edit-location-{{ trip_location.trip_location_id }}"><option value="">미확정</option>{% for parent in parent_options %}<option value="{{ parent.visit_id }}" data-start="{{ parent.start or '' }}" data-end="{{ parent.end or '' }}" {% if row_form.get('trip_country_id')|string==parent.visit_id|string %}selected{% endif %}>{{ parent.start or "?" }} ~ {{ parent.end or "?" }} (#{{ parent.visit_id }})</option>{% endfor %}</select></label>
 {% endif %}
                 </td>
                 <td><input type="date" name="location_in" aria-label="도시 도착일" form="edit-location-{{ trip_location.trip_location_id }}" value="{{ row_form.get('location_in') or '' }}"></td>
@@ -96,16 +96,19 @@
         </tbody>
     </table></div>
 
+<script src="{{ url_for('static', filename='js/city-period.js') }}"></script>
 <script>
+    document.querySelectorAll('select[name="trip_country_id"]').forEach(bindCityPeriod);
     document.querySelectorAll('[data-days]').forEach(note => {
         if (!note.dataset.days) return;
-        const {location_in: start, location_out: end} = note.closest('form').elements;
+        const fields = note.closest('form').elements;
         function warn() {
+            const {location_in: start, location_out: end} = fields;
             const count = note.dataset.days.split(',').filter(day =>
                 !start.value || !end.value || day < start.value || day > end.value).length;
             note.textContent = count ? '저장 시 링크 ' + count + '건이 날짜 미지정으로 변경됩니다.' : '';
         }
-        start.oninput = end.oninput = warn;
+        fields.location_in.oninput = fields.location_out.oninput = warn;
         warn();
     });
 </script>
