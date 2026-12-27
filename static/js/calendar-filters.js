@@ -6,6 +6,31 @@
         optionsUrl: "/api/travel/options?scope=calendar",
     });
     let pending;
+    let detailDismissed = false;
+
+    function syncDayDetail() {
+        const content = results.querySelector("#day-detail-content");
+        if (!content) return;
+        content.hidden = detailDismissed;
+        results.querySelector("#day-detail-empty").hidden = !detailDismissed;
+        results.querySelector("#day-detail-close").hidden = false;
+    }
+    syncDayDetail();
+
+    results.addEventListener("click", event => {
+        if (event.target.closest("#day-detail-close")) {
+            detailDismissed = true;
+            syncDayDetail();
+            results.querySelector(".day-cell[aria-current]")?.focus({ preventScroll: true });
+        } else if (detailDismissed && event.target.closest(".day-cell[aria-current]") &&
+                !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            // The current date link may only change the hash; reopen without reloading.
+            event.preventDefault();
+            detailDismissed = false;
+            syncDayDetail();
+            results.querySelector("#day-detail h2")?.focus();
+        }
+    });
 
     function withPanelState(url) {
         if (document.getElementById("panel").hidden) url.searchParams.delete("filters_open");
@@ -43,6 +68,7 @@
             const html = await response.text();
             if (pending !== controller) return;
             results.innerHTML = html;
+            syncDayDetail();
             syncPanelState(url);
         } catch {
             if (pending === controller) location.assign(withPanelState(url));

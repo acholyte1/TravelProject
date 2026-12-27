@@ -26,6 +26,7 @@
     const state = {
         kind: "all",
         selectedKey: null,
+        detailDismissed: false,
         allItems: [],
         items: [],
         debounceId: null,
@@ -223,6 +224,15 @@
         top.className = "detail-top";
         appendText(top, "span", kindLabel[item.kind] || valueOrDash(item.kind), "detail-kind");
         appendText(top, "span", statusLabel[item.visit_status] || valueOrDash(item.visit_status), `status ${statusClass(item.visit_status)}`);
+        const close = appendText(top, "button", "닫기", "detail-close");
+        close.type = "button";
+        close.addEventListener("click", () => {
+            const index = state.items.findIndex((record) => makeRecordKey(record) === state.selectedKey);
+            state.selectedKey = null;
+            state.detailDismissed = true;
+            renderRecords(state.items);
+            recordList.querySelectorAll(".record-row")[index]?.focus({ preventScroll: true });
+        });
         detailCard.appendChild(top);
 
         appendText(detailCard, "p", `${kindLabel[item.kind] || valueOrDash(item.kind)} 상세`, "detail-type");
@@ -259,7 +269,7 @@
         }
 
         const hasSelected = items.some((item) => makeRecordKey(item) === state.selectedKey);
-        if (!hasSelected) {
+        if (!hasSelected && !state.detailDismissed) {
             state.selectedKey = makeRecordKey(items[0]);
         }
 
@@ -288,6 +298,7 @@
 
             row.addEventListener("click", () => {
                 state.selectedKey = key;
+                state.detailDismissed = false;
                 renderRecords(state.items);
             });
 
