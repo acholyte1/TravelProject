@@ -14,11 +14,25 @@ from werkzeug.datastructures import MultiDict
 import test_018_expand_mysql as expanded
 import test_visit_mysql as mysql
 from app import app
-from trip_urls import parse_trip_urls
+from trip_urls import load_trip_urls, parse_trip_urls
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 URL = "https://example.org/docs?a=1&share=ABC#sheet"
 LINK = {"url": URL}
+
+
+def expand_url_fixture(conn):
+    """Run the 018 conversion on the disposable 016+019 fixture for active-mode runs."""
+    from scripts.migrate_018_data import migrate_data, backfill_city_parents, create_views
+    from scripts.migrate_018_expand import apply_expand, create_review_tables
+
+    with conn.cursor() as cur:
+        apply_expand(cur)
+    migrate_data(conn, life_trip_ids=[])
+    backfill_city_parents(conn)
+    with conn.cursor() as cur:
+        create_review_tables(cur)
+        create_views(cur)
 
 
 def version(trip=1):
@@ -60,6 +74,8 @@ class TripURLs(unittest.TestCase):
         self.f.setUp()
         self.db = self.f.connect(self.f.schema, autocommit=True)
         self.addCleanup(self.db.close)
+        if app.config["TRAVEL_018_ENABLED"]:
+            expand_url_fixture(self.db)
 
     def sql(self, statement):
         with self.db.cursor() as cur:
@@ -95,6 +111,13 @@ class TripURLs(unittest.TestCase):
                             f"table_name='{table}' AND column_name!='visit_date' ORDER BY ordinal_position")
         self.assertEqual(columns("trip_url"), columns("trip_location_url"))
         self.assertEqual(columns("trip_url")[1][0], columns("trip_list")[0][0])
+        self.assertEqual(self.sql("SELECT column_name FROM information_schema.key_column_usage "
+                                  "WHERE table_schema=DATABASE() AND table_name='trip_url' "
+                                  "AND constraint_name='PRIMARY'"), (("trip_url_id",),))
+        self.assertEqual(self.sql("SELECT column_name,referenced_table_name,referenced_column_name "
+                                  "FROM information_schema.key_column_usage WHERE table_schema=DATABASE() "
+                                  "AND table_name='trip_url' AND referenced_table_name IS NOT NULL"),
+                         (("trip_id", "trip_list", "trip_id"),))
         self.assertEqual(self.sql("SELECT column_name FROM information_schema.statistics WHERE "
                                   "table_schema=DATABASE() AND table_name='trip_url' AND "
                                   "index_name='idx_trip_url_order' ORDER BY seq_in_index"),
@@ -121,6 +144,7 @@ class TripURLs(unittest.TestCase):
         ordered = [dict(LINK, id=row[0], sort_order=500) for row in (c, b, a)]
         self.assertEqual(save(ordered, version()), 200)
         self.assertEqual([row[0] for row in self.rows()], [c[0], b[0], a[0]])
+        self.assertEqual([row[4] for row in self.rows()], [0, 1, 2])
         changed = [dict(ordered[2], title="  일정 ", url="http://example.org", platform="map"),
                    ordered[1], LINK]
         self.assertEqual(save(changed, version()), 200)
@@ -129,6 +153,13 @@ class TripURLs(unittest.TestCase):
         self.assertEqual(second, b)
         self.assertGreater(third[0], c[0])
         self.assertEqual(third[4], 2)
+        changed[2] = dict(LINK, id=third[0])
+        token = version()
+        self.assertEqual(save(changed, token), 200)
+        self.assertEqual(self.rows(), (first, second, third))
+        self.assertEqual(version(), token)
+        self.assertEqual(save(changed[:2], token), 200)
+        self.assertEqual(self.rows(), (first, second))
         self.assertEqual(before, counts())
         self.assertEqual(save([], version()), 200)
         self.assertFalse(self.rows())
@@ -160,10 +191,16 @@ class TripURLs(unittest.TestCase):
         token = version()
         self.sql("UPDATE trip_list SET trip_name='renamed' WHERE trip_id=1")
         self.assertEqual(save([dict(LINK, id=2), dict(LINK, id=1)], token), 200)
+        reordered = self.rows()
         self.assertEqual(save([dict(LINK, id=1)], token), 409)
+        self.assertEqual(self.rows(), reordered)
+        token = version()
+        self.assertEqual(save([dict(LINK, id=2, title="winner")], token), 200)
+        self.assertEqual(save([dict(LINK, id=2, title="stale")], token), 409)
+        self.assertEqual(self.rows()[0][1], "winner")
         token = version()
         self.assertEqual(save([], token), 200)
-        self.assertEqual(save([dict(LINK, id=1, title="stale")], token), 409)
+        self.assertEqual(save([dict(LINK, id=2, title="stale")], token), 409)
         self.assertFalse(self.rows())
 
     def test_parallel_saves(self):
@@ -182,6 +219,29 @@ class TripURLs(unittest.TestCase):
                 one = pool.submit(save, [LINK], token)
                 two = pool.submit(save, [LINK], other, 2)
                 self.assertEqual((one.result(), two.result()), (200, 200))
+
+    def test_empty_lists_read_before_parallel_inserts(self):
+        # Empty collections share an InnoDB index gap. Both transactions must
+        # finish reading it before either can insert into it.
+        tokens = {trip: version(trip) for trip in (1, 2)}
+        synchronized = Event()
+        read_both = Barrier(2, action=synchronized.set, timeout=10)
+
+        def read_then_wait(cursor, trip_id):
+            result = load_trip_urls(cursor, trip_id)
+            self.assertEqual(result[0], [])
+            read_both.wait()
+            return result
+
+        def write(trip):
+            return save([dict(title=f"Trip {trip}", url=f"{URL}/{trip}")], tokens[trip], trip)
+
+        with patch("app.load_trip_urls", read_then_wait), ThreadPoolExecutor(2) as pool:
+            statuses = list(pool.map(write, (1, 2)))
+        self.assertTrue(synchronized.is_set())
+        self.assertEqual(statuses, [200, 200])
+        self.assertEqual(self.sql("SELECT trip_id,title,url,sort_order FROM trip_url ORDER BY trip_id"),
+                         ((1, "Trip 1", URL+"/1", 0), (2, "Trip 2", URL+"/2", 0)))
 
     def test_parallel_city_and_trip_links(self):
         self.f.seed_country_visits()
@@ -268,7 +328,33 @@ class TripURLs(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv("TRAVEL_TEST_MYSQL") == "1", "requires disposable MySQL")
 class ExpandedURLs(unittest.TestCase):
+    def test_deep_json_rejected_without_writes(self):
+        fixture = expanded.Test018ExpandMySQL()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        # Also cover 019 installed before the 018 conversion, with existing data.
+        with fixture.conn.cursor() as cur:
+            cur.execute((MIGRATIONS / "019_trip_url.sql").read_text())
+            cur.execute("INSERT INTO trip_url(trip_id,url) VALUES(1,%s)", (URL,))
+            cur.execute("SELECT * FROM trip_url")
+            before = cur.fetchall()
+        fixture.prepare_review_fixture()
+        with fixture.conn.cursor() as cur, patch("app.get_connection", fixture.route_connection), \
+                patch.dict(app.config, TRAVEL_018_ENABLED=True):
+            token = version()
+            cur.execute("SELECT * FROM trip_url")
+            self.assertEqual(cur.fetchall(), before)
+            response = app.test_client().post("/trips/1/urls", data={
+                "trip_urls_version": token, "urls": "[" * 5000 + "]" * 5000})
+            self.assertEqual(response.status_code, 422)
+            self.assertTrue(response.json["error"])
+            cur.execute("SELECT * FROM trip_url")
+            self.assertEqual(cur.fetchall(), before)
+            self.assertEqual(version(), token)
+
     def test_all_types_and_review_mode(self):
+        from dashboard_018 import load_dashboard, build_dashboard
+
         fixture = expanded.Test018ExpandMySQL()
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
@@ -276,7 +362,12 @@ class ExpandedURLs(unittest.TestCase):
         with fixture.conn.cursor() as cur, patch("app.get_connection", fixture.route_connection):
             cur.execute((MIGRATIONS / "019_trip_url.sql").read_text())
             cur.execute("INSERT INTO trip_list(trip_name,trip_type) VALUES('Trip','TRIP'),('Pick','PICK')")
+            cur.execute("INSERT INTO trip_country_review(life_visit_id,ordinary_visit_id,life_trip_id,"
+                        "ordinary_trip_id,country_id,state) VALUES(1,2,1,2,1,'confirmed_duplicate')")
             with patch.dict(app.config, TRAVEL_018_ENABLED=True):
+                with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
+                    baseline = load_dashboard(reader)
+                self.assertEqual(baseline["country_reviews"][0]["state"], "confirmed_duplicate")
                 for table in ("trip_country_purpose_view", "trip_location_purpose_view"):
                     cur.execute(f"SELECT * FROM {table} ORDER BY 1")
                     before = cur.fetchall()
@@ -284,6 +375,10 @@ class ExpandedURLs(unittest.TestCase):
                         self.assertEqual(save([LINK, LINK], version(trip), trip), 200)
                     cur.execute(f"SELECT * FROM {table} ORDER BY 1")
                     self.assertEqual(before, cur.fetchall())
+                with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
+                    after = load_dashboard(reader)
+                self.assertEqual(after["country_reviews"], baseline["country_reviews"])
+                self.assertEqual(build_dashboard(after, {}), build_dashboard(baseline, {}))
                 token = version()
             with patch.dict(app.config, TRAVEL_018_ENABLED=False, TRAVEL_018_REVIEW_ONLY=True):
                 self.assertEqual(save([], token), 503)

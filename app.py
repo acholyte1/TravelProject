@@ -53,6 +53,8 @@ def reject_new_special_dates():
     if "urls" in request.form:
         try:
             urls=json.loads(request.form["urls"])
+        except RecursionError:
+            return jsonify(error="링크 목록 형식이 올바르지 않습니다."), 422
         except (ValueError, TypeError):
             return None  # The existing details validator rejects malformed JSON.
         if isinstance(urls,list) and any(isinstance(item,dict) and item.get("visit_date")=="9999-12-31" for item in urls):
