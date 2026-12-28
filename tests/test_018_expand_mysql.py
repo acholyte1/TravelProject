@@ -303,10 +303,15 @@ class Test018ExpandMySQL(unittest.TestCase):
             with self.subTest(kind=kind,edit=edit), self.conn.cursor() as cur:
                 cur.execute("INSERT INTO country_list(country_id,country_name) VALUES(%s,%s)",(index,f"C{index}"))
                 cur.execute("INSERT INTO location_list(location_id,country_id,location_name) VALUES(%s,%s,%s)",(index,index,f"L{index}"))
+                country_end = "2025-02-28" if kind == "location" else "2025-01-02"
                 ids={}
                 for trip_id in (1,2):
                     if kind=="location" or edit:
-                        cur.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date,visit_purpose) VALUES(%s,%s,'2025-01-01','2025-01-02','TRIP')",(trip_id,index))
+                        cur.execute(
+                            "INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date,visit_purpose) "
+                            "VALUES(%s,%s,'2025-01-01',%s,'TRIP')",
+                            (trip_id, index, country_end),
+                        )
                         ids[trip_id]=cur.lastrowid
                     if kind=="location" and edit:
                         cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,trip_country_id,location_in,location_out,visit_purpose) VALUES(%s,%s,%s,%s,'2025-01-01','2025-01-02','TRIP')",(trip_id,index,index,ids[trip_id]))
