@@ -31,7 +31,10 @@ const path = require('node:path');
         await add('취소', 'https://example.org');
         await dialog.locator('[data-cancel]').click();
         assert(!await dialog.isVisible());
+        await open();
+        assert.equal(await rows.count(), 0, 'cancelled draft survived reopening before reload');
         await page.reload();
+        assert.match(await panel.innerText(), /등록된 외부 링크가 없습니다/);
         await open();
         assert.equal(await rows.count(), 0);
         await add('여행 여정표', 'https://docs.google.com/example');
@@ -52,7 +55,10 @@ const path = require('node:path');
         assert(await broken.locator('.td-trip-links button').isDisabled());
         assert.match(await broken.locator('.td-trip-links').innerText(), /새로고침/);
         await broken.close();
-        for (const width of [1440, 390, 320]) {
+        const widths = [1440, 390, 320];
+        const longTitle = '여행🌏'.repeat(35);
+        const longUrl = 'https://example.org/' + 'a'.repeat(1900);
+        for (const width of widths) {
             await page.setViewportSize({width, height: 900});
             await page.evaluate(() => scrollTo(0, 0));
             await shot('detail-' + width);
@@ -65,13 +71,31 @@ const path = require('node:path');
             await shot('editor-' + width);
             await rows.first().locator('[data-down]').click();
             assert(await rows.nth(1).locator('.td-fold').evaluate(el => el === document.activeElement));
-            await rows.nth(1).locator('[data-title]').fill('여행🌏'.repeat(35));
-            await rows.nth(1).locator('[data-url-input]').fill('https://example.org/' + 'a'.repeat(1900));
-            assert.equal(await rows.nth(1).locator('strong').textContent(), '여행🌏'.repeat(35));
-            assert.equal(await rows.nth(1).locator('[data-url-input]').inputValue(), 'https://example.org/' + 'a'.repeat(1900));
+            await rows.nth(1).locator('[data-title]').fill(longTitle);
+            await rows.nth(1).locator('[data-url-input]').fill(longUrl);
+            assert.equal(await rows.nth(1).locator('strong').textContent(), longTitle);
+            assert.equal(await rows.nth(1).locator('[data-url-input]').inputValue(), longUrl);
             assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
             assert(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
             await dialog.locator('[data-cancel]').click();
+        }
+        await open();
+        await rows.last().locator('.td-fold').click();
+        await rows.last().locator('[data-title]').fill(longTitle);
+        await rows.last().locator('[data-url-input]').fill(longUrl);
+        await commit();
+        await page.reload();
+        const saved = anchors.last();
+        for (const width of widths) {
+            await page.setViewportSize({width, height: 900});
+            assert(await saved.locator('strong').isVisible());
+            assert.equal(await saved.locator('strong').innerText(), longTitle);
+            assert.equal(await saved.locator('small').innerText(), 'example.org');
+            assert.equal(await saved.getAttribute('href'), longUrl);
+            assert.equal(await saved.getAttribute('title'), longUrl);
+            assert(await saved.evaluate(el => el.scrollWidth <= el.clientWidth));
+            assert(await panel.evaluate(el => el.scrollWidth <= el.clientWidth));
+            assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         }
         const stale = await browser.newPage();
         await stale.goto(process.argv[2]);

@@ -180,6 +180,23 @@ class TripURLs(unittest.TestCase):
             self.assertEqual(save([LINK]*100, token), 413)
         self.assertEqual(before, self.sql("SELECT * FROM trip_url"))
 
+    def test_multipart_urls_field_limit(self):
+        # Match the browser's FormData transport. ASCII padding counts one byte
+        # per space and leaves the JSON (and therefore the stored row) unchanged.
+        self.assertEqual(save([LINK], version()), 200)
+        before = self.rows()
+        token = version()
+        payload = json.dumps([dict(LINK, id=before[0][0])])
+        limit = app.config["MAX_FORM_MEMORY_SIZE"]
+        self.assertEqual(limit, 500_000)
+        for size, status in ((limit, 200), (limit + 1, 413)):
+            with self.subTest(size=size):
+                response = app.test_client().post("/trips/1/urls", content_type="multipart/form-data",
+                    data={"trip_urls_version": token, "urls": payload.ljust(size)})
+                self.assertEqual(response.status_code, status)
+                self.assertEqual(self.rows(), before)
+                self.assertEqual(version(), token)
+
     def test_prior_snapshot_and_stale_edits(self):
         token = version()
         old = self.f.connect(self.f.schema)
@@ -344,13 +361,24 @@ class ExpandedURLs(unittest.TestCase):
             token = version()
             cur.execute("SELECT * FROM trip_url")
             self.assertEqual(cur.fetchall(), before)
-            response = app.test_client().post("/trips/1/urls", data={
-                "trip_urls_version": token, "urls": "[" * 5000 + "]" * 5000})
-            self.assertEqual(response.status_code, 422)
-            self.assertTrue(response.json["error"])
-            cur.execute("SELECT * FROM trip_url")
-            self.assertEqual(cur.fetchall(), before)
-            self.assertEqual(version(), token)
+            def check_rejection(raw):
+                response = app.test_client().post("/trips/1/urls", content_type="multipart/form-data",
+                    data={"trip_urls_version": token, "urls": raw})
+                self.assertEqual(response.status_code, 422)
+                self.assertTrue(response.json["error"])
+                cur.execute("SELECT * FROM trip_url")
+                self.assertEqual(cur.fetchall(), before)
+                self.assertEqual(version(), token)
+
+            # Patch only app.py's binding, leaving Flask and trip_urls.json intact.
+            # [] would be a valid full delete if it reached the normal parser.
+            with self.subTest(case="injected"), patch("app.json", wraps=json) as parser:
+                parser.loads.side_effect = RecursionError("nested array")
+                check_rejection("[]")
+                parser.loads.assert_called_once_with("[]")
+            for depth in (5_000, 100_000):
+                with self.subTest(depth=depth):
+                    check_rejection("[" * depth + "]" * depth)
 
     def test_all_types_and_review_mode(self):
         from dashboard_018 import load_dashboard, build_dashboard

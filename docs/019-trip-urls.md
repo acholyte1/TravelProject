@@ -21,6 +21,25 @@
 
 ## 개발자 검증
 
+### Windows 전체 실행
+
+[격리 실행기](../tests/run_regression.py)를 저장소 루트에서 아래처럼 실행한다. Windows용 MySQL 9.7 bin, Microsoft Edge, Node.js, Node에서 불러올 수 있는 playwright 패키지, Python 3.12에서 가져올 수 있는 requirements.txt 의존성과 Python playwright 패키지가 필요하다. Node 모듈을 외부에 설치했다면 NODE_PATH를 해당 node_modules 폴더로 지정한다. Python 의존성은 아래 인터프리터에서 import할 수 있게 준비한다.
+
+```powershell
+$python = 'C:\Users\acholyte\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+$env:TRAVEL_TEST_CHROMIUM_BIN = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+& $python -B tests/run_regression.py --mode default
+if ($LASTEXITCODE -ne 0) { throw '기본 회귀 실패' }
+& $python -B tests/run_regression.py --mode 018-split
+if ($LASTEXITCODE -ne 0) { throw '018 분리 회귀 실패' }
+```
+
+MySQL 설치 위치가 다르면 각 명령에 `--mysql-bin "MySQL 실행 파일 폴더"`를 추가한다. 기본 경로는 `C:\Program Files\MySQL\MySQL Server 9.7\bin`이다. Edge 경로도 실제 설치 위치에 맞춘다. 실행기는 프로세스 내 DB 환경 변수를 임시 계정으로 덮어쓰고 .env 로드를 차단한다. 각 실행마다 새 임시 데이터 디렉터리와 루프백 포트에서 mysqld를 시작하고 포트·데이터 경로·REPEATABLE-READ를 확인한 뒤 테스트를 수집한다. 기존 Windows 뷰 테스트는 자체 임시 명명 파이프를 사용한다. 종료 시 실행기가 시작한 서버를 내리고 임시 디렉터리를 정리한다.
+
+`default`는 018 비활성 상태로 시작한다. `018-split`은 018 활성 상태로 시작하고 아래 ‘018 실행 조건’의 구형 테스트에 한해 설정을 임시로 바꾼다. 두 모드 모두 전체 테스트를 수집한다. 수집 개수가 260개 미만이거나 수집·실행 개수가 다르거나 실패·오류·Skip이 있으면 비정상 종료한다. 독립 Edge 4종과 018 전역 강제 실행은 포함하지 않는다.
+
+### 검증 범위
+
 개인 DB 연결을 사용하지 않는다. [기존 격리 환경 설명](018-verification.md)을 참고해 폐기 가능한 서버의 포트와 데이터 디렉터리를 검증한 뒤 unittest 전체를 실행한다. [019 MySQL 및 입력 검증](../tests/test_trip_urls.py)과 [019 실제 Edge](../tests/trip-urls-edge.cjs)는 전체 실행에 포함된다. 선택 환경 변수 `TRIP_URL_SCREENSHOTS`에 기존 폴더를 지정하면 합성 여행의 상세 및 편집 화면을 1440, 390, 320px로 저장한다.
 
 기존 독립 Edge 스크립트는 별도로 실행한다. city-period는 자체 화면을 사용한다. detail-close, calendar-filters, travel-filters에는 각각 격리 서버의 루트, /calendar, /travel 주소를 전달한다. 필터 검증에는 지역, 복수 여행과 국가, 해당 국가와 같은 여행에 연결된 도시 및 기간 데이터가 필요하다.
@@ -73,13 +92,13 @@
 | VAL-07 | 인증정보·호스트·포트 | test_invalid_rows | a@b, -a.org, 포트 0, 내부 공백에 ValueError |
 | VAL-08 | 플랫폼 5종·기본값 | test_boundaries_and_defaults | 다섯 입력값 그대로 반환, 생략 시 other |
 | VAL-09 | 미지원 플랫폼 | test_invalid_rows | docs 거부 |
-| VAL-10 | JSON 형식·중첩 | test_reject_malformed_and_foreign_ids, test_deep_json_rejected_without_writes | null, 깨진 JSON, 객체, 빈 값, [null], 5,000단계 중첩은 422, DB 불변 |
+| VAL-10 | JSON 형식·중첩 | test_reject_malformed_and_foreign_ids, test_deep_json_rejected_without_writes | null, 깨진 JSON, 객체, 빈 값, [null] 거부. 018에서 RecursionError 직접 주입 및 실제 5,000·100,000단계 배열 각각 422, 오류 메시지 확인, DB 행과 버전 불변 |
 | VAL-11 | 누락·중복 필드 | test_reject_malformed_and_foreign_ids | MultiDict로 urls 또는 버전 누락·중복 시 422 |
 | VAL-12 | 중복 행 ID | test_reject_malformed_and_foreign_ids | (1,1) 거부 422, 전체 행 동일 |
 | VAL-13 | 타 여행 ID | test_reject_malformed_and_foreign_ids | 여행 2의 행 ID 2를 여행 1에 전송 시 422, 양쪽 행 동일 |
 | VAL-14 | 미존재 ID | test_reject_malformed_and_foreign_ids | ID 999 거부 422 |
 | VAL-15 | HTML 제목 | Edge | 두 번째 링크에 <img 문자열 표시, 실제 img 요소 0개 |
-| VAL-16 | 요청 크기 초과 | test_reject_malformed_and_foreign_ids | 테스트 한도 128바이트에서 413, DB 전체 행 동일 |
+| VAL-16 | 요청 크기 초과 | test_reject_malformed_and_foreign_ids, test_multipart_urls_field_limit | 전체 요청 128바이트 임시 제한 초과 시 413. 실제 multipart urls 필드 500,000바이트는 200, 500,001바이트는 413. 행과 버전 동일 |
 
 ### TX · 동시성과 정합성
 
@@ -108,10 +127,10 @@
 | UI-04 | 접기·펼치기 | Edge | 기존 항목 aria-expanded가 Enter 전 false, 이후 true |
 | UI-05 | 제목 대체 | Edge | 마지막 링크에 photos.example.org 표시 |
 | UI-06 | 새 탭 | Edge | target과 rel이 각각 _blank, noopener noreferrer |
-| UI-07 | 긴 제목·URL·이모지 | Edge | 여행🌏 35회 반복 제목과 경로 1,900자 입력값 보존, 가로 넘침 없음 |
+| UI-07 | 긴 제목·URL·이모지 | Edge | 여행🌏 35회 반복 제목과 경로 1,900자 입력값 보존. 저장·재로드 후 제목 표시, 도메인, href·title 원문과 1440·390·320px 링크·패널·문서의 가로 넘침 검사 |
 | UI-08 | 이동 경계 | Edge | 첫 행 위로 및 마지막 행 아래로 버튼 비활성 |
 | UI-09 | 순서 영속성 | Edge | 첫 항목 아래로 이동·저장·문서 재로드 후 두 번째 앵커에 변경한 제목 |
-| UI-10 | 취소 | Edge | 추가 취소 후 재로드·재진입 시 0행, 전체 삭제 확인 취소 시 팝업 유지 |
+| UI-10 | 취소 | Edge | 신규 입력 취소 후 재로드 없이 즉시 재진입해 0행 확인. 이어서 새로고침 후 빈 목록 안내와 재진입 0행 확인. 전체 삭제 확인 취소 시 팝업 유지 |
 | UI-11 | 오류 시 입력 유지 | Edge | ftp 거부 후 경고 표시와 기존 ‘여행 여정표’ 제목 유지 |
 | UI-12 | 충돌 안내 | Edge | 먼저 연 탭에서 뒤늦게 저장하면 경고에 ‘새로고침’ 포함 |
 | UI-13 | 모바일 | Edge | 390px와 320px에서 문서 및 팝업 scrollWidth가 표시 폭 이하 |
@@ -179,3 +198,35 @@
 | 독립 Edge | city-period, detail-close, calendar-filters, travel-filters 각각 종료 코드 0 |
 
 이전 257개 테스트 이름을 두 전체 통과 실행과 대조했다. 추가된 두 메서드는 M1과 L1이다. 실제 Edge 159.0.4402.78을 사용했다. 전역 강제 실행과 독립 Edge 실행 이후에 TX-12의 순번 배열과 REG-09의 검토 관계·대시보드 비교를 보강했고, 이 두 검증을 포함해 기본 및 모드별 전체 실행을 마쳤다.
+
+## 2차 독립 QA 후 테스트 보완
+
+### L2 · JSON 재귀 예외
+
+018 활성 상태에서 app.py의 json 모듈 참조만 대체하고 loads에 RecursionError를 주입한다. 입력은 정상이라면 전체 삭제에 해당하는 빈 배열이다. 호출 인자와 호출 횟수 1회를 확인해 다른 파서의 일반 검증으로 우연히 통과하는 경우를 구분한다. 같은 테스트에서 모의 객체를 해제하고 실제 5,000단계와 100,000단계의 배열 문자열도 multipart로 전송한다. 매번 HTTP 422, JSON 오류 메시지, 저장된 전체 행 및 버전 불변을 확인한다.
+
+기준 커밋의 임시 사본에서 reject_new_special_dates의 RecursionError 처리만 제거했다. 이 환경에서는 직접 주입과 실제 중첩 두 입력이 모두 500으로 바뀌어 세 하위 검증이 실패했다. Python 실행 환경이 달라도 직접 주입은 재귀 깊이 임계값에 의존하지 않는다.
+
+### L3 · 취소와 상세 화면
+
+신규 입력을 취소하고 문서를 다시 불러오기 전에 팝업을 열어 0행을 검사한다. 이후 새로고침하고 서버 응답으로 렌더링된 빈 목록과 편집 0행을 다시 확인한다. 별도 임시 사본에서 팝업을 다시 열 때 이전 폼을 재사용하도록 변이한 결과 첫 번째 검사에서 실제 1행, 기대 0행으로 실패했다. 두 변이는 테스트 대상 임시 사본에만 적용했다.
+
+UI-07은 기존 편집 중 확인에 더해 긴 제목과 URL을 실제로 저장한다. 상세 페이지의 표시 문자열은 제목과 호스트명이다. 전체 주소는 링크의 href와 title에서 검증한다.
+
+### VAL-16 · 요청 크기 근거
+
+- 기존 128바이트는 MAX_CONTENT_LENGTH를 테스트 중에만 낮춰 전체 요청 제한을 검증하는 값이다. 검증 환경의 Flask 3.1.3 기본 MAX_CONTENT_LENGTH는 None이다.
+- Flask 3.1.3의 flask/app.py 기본 MAX_FORM_MEMORY_SIZE는 500,000바이트다. flask/wrappers.py의 Request.max_form_memory_size가 앱 설정을 읽고 Werkzeug 3.1.9의 werkzeug/formparser.py MultiPartParser.parse가 파일이 아닌 필드의 누적 바이트 수가 한도를 초과하면 RequestEntityTooLarge를 발생시킨다.
+- 신규 테스트는 설정을 덮어쓰지 않고 실제 앱 설정값을 확인한다. 브라우저의 FormData와 같은 multipart/form-data에 기존 행을 나타내는 JSON과 ASCII 공백을 넣어 urls 필드만 정확히 500,000바이트와 500,001바이트로 만든다. 각각 200과 413을 검증한다. 전체 HTTP 본문 크기나 여행당 링크 수 한도를 의미하지 않는다. 별도 프록시 설정은 검증 대상에 포함하지 않았다.
+
+### 최종 실행 기록
+
+기준 커밋 `7dbd66a`의 259개 메서드와 두 실행의 테스트 이름을 대조했다. 추가된 한 건은 test_multipart_urls_field_limit이다. Windows 내장 Python 3.12.13, 격리 MySQL 9.7.0 REPEATABLE-READ, Microsoft Edge 159.0.4402.78을 사용했다.
+
+| 실행 | 결과 | 실패 / 오류 / Skip |
+|---|---|---|
+| default | 260/260 통과 (168.006초) | 0 / 0 / 0 |
+| 018-split | 260/260 통과 (139.573초) | 0 / 0 / 0 |
+| 별도 Edge | city-period, detail-close, calendar-filters, travel-filters 모두 종료 코드 0 | 0 / 0 / 0 |
+
+위 표는 정상 코드 실행 결과다. L2·L3의 결함 재현은 별도 사본에서 실행했다. 018 전역 강제 실행, 독립 Edge 4종 통합 및 공통 CSRF 개선은 이번 범위에서 제외했다.
