@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
 from db import get_connection, MigratedDatabaseError
 from visit_details import digest, load_details, parse_details, save_urls
+from trip_urls import load_trip_urls, parse_trip_urls, save_trip_urls
 
 app = Flask(__name__)
 # Disabled by default while the 018 expand/cutover is independently verified.
@@ -1975,6 +1976,47 @@ def check_018_reviews(conn, cursor, kind, visit_id, child_ids=()):
     return None
 
 
+@app.post("/trips/<int:trip_id>/urls")
+def update_trip_urls(trip_id):
+    form = request.form
+    if (set(form) != {"urls", "trip_urls_version"} or request.files
+            or any(len(form.getlist(k)) != 1 for k in form) or not form["trip_urls_version"]):
+        return jsonify(error="링크 목록과 버전을 한 번씩 전달해 주세요."), 422
+    conn = get_connection()
+    try:
+        # Discard any snapshot from connection setup. All URL writers serialize
+        # on the parent; the first consistent read must follow that lock.
+        conn.rollback()
+        with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+            cursor.execute("SELECT trip_id FROM trip_list WHERE trip_id=%s AND is_deleted=0 FOR UPDATE",
+                           (trip_id,))
+            if not cursor.fetchone():
+                conn.rollback()
+                abort(404)
+            # A child range lock can deadlock inserts for unrelated trips in the same gap.
+            existing, version = load_trip_urls(cursor, trip_id)
+            if form["trip_urls_version"] != version:
+                conn.rollback()
+                return jsonify(error="여행 링크가 변경되었습니다. 새로고침 후 다시 시도해 주세요."), 409
+            try:
+                rows = parse_trip_urls(form["urls"], existing)
+            except ValueError as exc:
+                conn.rollback()
+                return jsonify(error=str(exc)), 422
+            save_trip_urls(cursor, trip_id, existing, rows)
+        conn.commit()
+        return jsonify(saved=True)
+    except pymysql.MySQLError as exc:
+        conn.rollback()
+        if exc.args[0] in (1205, 1213):
+            return jsonify(error=VISIT_LOCK_RETRY_MESSAGE), 409
+        if exc.args[0] == 1146:
+            return jsonify(error="여행 링크 기능을 사용할 수 없습니다."), 503
+        raise
+    finally:
+        conn.close()
+
+
 @app.route("/trips/<int:trip_id>", methods=["GET", "POST"])
 def trip_detail(trip_id, *, retry_notice=False):
     conn = get_connection()
@@ -2180,6 +2222,13 @@ def trip_detail(trip_id, *, retry_notice=False):
             )
             options = cursor.fetchall()
             load_details(cursor, trip_id, cities)
+            try:
+                trip_urls, trip_urls_version = load_trip_urls(cursor, trip_id)
+            except pymysql.ProgrammingError as exc:
+                if exc.args[0] != 1146:
+                    raise
+                # Keep existing details available during a staggered 019 rollout.
+                trip_urls, trip_urls_version = None, None
     except pymysql.err.OperationalError as exc:
         if not saving or exc.args[0] not in (1213, 1205):
             raise
@@ -2197,6 +2246,7 @@ def trip_detail(trip_id, *, retry_notice=False):
     mismatches = [city for city in cities if city.get("mismatch")]
     return render_template(
         "trips/detail.html",
+        trip_urls=trip_urls, trip_urls_version=trip_urls_version,
         trip=trip,
         trip_countries=trip_countries,
         pending=pending,

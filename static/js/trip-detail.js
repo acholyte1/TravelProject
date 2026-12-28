@@ -211,6 +211,11 @@
     function visitNotes(data) {
         const notes = document.createElement('div');
         notes.className = 'td-notes td-scroll';
+        renderNotes(notes, JSON.parse(data.urls), data);
+        return notes;
+    }
+
+    function renderNotes(notes, links, data) {
         function add(parent, tag, text, className = '') {
             const el = document.createElement(tag);
             el.className = className;
@@ -218,16 +223,19 @@
             parent.append(el);
             return el;
         }
-        add(notes, 'h3', '메모');
-        add(notes, 'p', data.memo || '등록된 메모가 없습니다.', data.memo ? '' : 'td-muted');
-        const heading = add(notes, 'h3', '외부 링크', 'td-divider');
+        let heading;
+        if (data) {
+            add(notes, 'h3', '메모');
+            add(notes, 'p', data.memo || '등록된 메모가 없습니다.', data.memo ? '' : 'td-muted');
+            heading = add(notes, 'h3', '외부 링크', 'td-divider');
+        }
         let group, count = 0;
-        for (const item of JSON.parse(data.urls)) {
+        for (const item of links) {
             let url;
             try { url = new URL(item.url); } catch { continue; }
             if (!['http:', 'https:'].includes(url.protocol)) continue;
             const day = item.visit_date || undated;
-            if (group !== day) {
+            if (data && group !== day) {
                 add(notes, 'h4', day);
                 group = day;
             }
@@ -240,9 +248,8 @@
             add(link, 'span', '↗').setAttribute('aria-label', '새 탭에서 열기');
             count++;
         }
-        add(heading, 'span', ' ' + count + '건');
+        if (heading) add(heading, 'span', ' ' + count + '건');
         if (!count) add(notes, 'p', '등록된 외부 링크가 없습니다.', 'td-muted');
-        return notes;
     }
 
     function setupNotes(form, select, data) {
@@ -251,10 +258,10 @@
         const start = form.elements.location_in;
         const end = form.elements.location_out;
         const rows = () => [...list.children];
-        const date = row => row.querySelector('[data-date]').value;
+        const date = row => select ? row.querySelector('[data-date]').value : '';
         let serial = 0;
-        form.elements.memo.value = data.memo || '';
-        select.onchange = () => {
+        if (select) form.elements.memo.value = data.memo || '';
+        if (select) select.onchange = () => {
             notes.disabled = Boolean(data.key && select.value !== data.value);
             form.querySelector('[data-change-hint]').hidden = !notes.disabled;
             refresh();
@@ -304,7 +311,7 @@
         function summarize(row) {
             const platform = row.querySelector('[data-platform]').value;
             platformLabel(row.querySelector('.td-platform'), platform);
-            row.querySelector('[data-day]').textContent = date(row) || undated;
+            if (select) row.querySelector('[data-day]').textContent = date(row) || undated;
             let host = '';
             try { host = new URL(row.querySelector('[data-url-input]').value).hostname; } catch {}
             row.querySelector('strong').textContent = row.querySelector('[data-title]').value.trim() || host || '새 링크';
@@ -323,6 +330,7 @@
                 row.querySelector('[data-down]').disabled = !items[i + 1] || date(items[i + 1]) !== date(row);
             });
             notes.querySelector('[data-count]').textContent = items.length + '건';
+            if (!select) return;
             const reset = items.filter(row => row.dataset.wanted && !date(row)).length;
             form.querySelector('[data-reset]').textContent = !notes.disabled && reset
                 ? '저장 시 방문 기간을 벗어난 링크 ' + reset + '건이 날짜 미지정으로 변경됩니다.' : '';
@@ -343,8 +351,11 @@
             expand(!item.id);
             if (item.id) row.dataset.id = item.id;
             row.dataset.wanted = item.visit_date || '';
-            updateDates(row);
-            row.querySelector('[data-date]').onchange = event => {
+            if (!select) {
+                row.querySelector('[data-day]').remove();
+                row.querySelector('[data-date]').closest('.td-pair > div').remove();
+            } else updateDates(row);
+            if (select) row.querySelector('[data-date]').onchange = event => {
                 row.dataset.wanted = event.target.value;
                 if (row.dataset.browseYear) updateDates(row);
                 refresh();
@@ -364,11 +375,11 @@
             list.append(row);
             return row;
         }
-        start.oninput = end.oninput = () => {
+        if (select) start.oninput = end.oninput = () => {
             rows().forEach(row => { delete row.dataset.browseYear; updateDates(row); });
             refresh();
         };
-        JSON.parse(data.urls || '[]').forEach(add);
+        (select ? JSON.parse(data.urls || '[]') : data.links).forEach(add);
         refresh();
         notes.querySelector('[data-add-link]').onclick = () => {
             const row = add();
@@ -378,12 +389,13 @@
         function serializeLinks() {
             return JSON.stringify(rows().map(row => ({
                 id: row.dataset.id ? Number(row.dataset.id) : null,
-                visit_date: date(row) || null,
+                ...(select ? {visit_date: date(row) || null} : {}),
                 title: row.querySelector('[data-title]').value,
                 url: row.querySelector('[data-url-input]').value,
                 platform: row.querySelector('[data-platform]').value
             })));
         }
+        if (!select) return serializeLinks;
         const initialMemo = form.elements.memo.value;
         const initialLinks = serializeLinks();
         form.onformdata = event => {
@@ -492,6 +504,38 @@
         alert.focus();
     }
 
+    const panel = page.querySelector('.td-trip-links');
+    if (panel) {
+        let links;
+        try { links = JSON.parse(panel.dataset.urls); } catch { /* Leave editing disabled. */ }
+        const manage = panel.querySelector('button');
+        if (Array.isArray(links) && String(links.length) === panel.dataset.size && panel.dataset.linksVersion &&
+            links.every(item => Number.isInteger(item?.id) && typeof item.url === 'string')) {
+            renderNotes(panel.querySelector('[data-preview]'), links);
+            manage.onclick = () => {
+                // Initialize off-screen. A failed setup must never submit an empty collection.
+                const form = page.querySelector('#td-trip-links').content.firstElementChild.cloneNode(true);
+                const serialize = setupNotes(form, null, {links});
+                if (JSON.parse(serialize()).length !== links.length) return;
+                form.querySelector('[data-cancel]').onclick = () => dialog.close();
+                form.onsubmit = event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    const urls = serialize();
+                    if (links.length && urls === '[]' && !window.confirm('이 여행의 링크를 모두 삭제할까요?')) return;
+                    const body = new FormData();
+                    body.set('trip_urls_version', panel.dataset.linksVersion);
+                    body.set('urls', urls);
+                    submitVisit(form.action, body, false);
+                };
+                content.replaceChildren(form);
+                show('여행 링크 관리');
+            };
+            manage.disabled = false;
+        } else {
+            panel.querySelector('[data-preview]').textContent = '링크를 불러오지 못했습니다. 새로고침해 주세요.';
+        }
+    }
     dialog.querySelector('#td-close').onclick = () => dialog.close();
     dialog.oncancel = event => { if (saving) event.preventDefault(); };
     dialog.onsubmit = event => {
@@ -547,6 +591,8 @@
             }
             if (typeof result?.error === 'string' && result.error) {
                 alert.textContent = result.error;
+            } else if (response.status === 413) {
+                alert.textContent = '저장할 데이터가 너무 큽니다. 내용을 줄여 주세요.';
             } else if (response.status === 404) {
                 alert.textContent = '여행 또는 방문 기록을 찾을 수 없습니다. 새로고침해 주세요.';
             } else if (response.status >= 500) {

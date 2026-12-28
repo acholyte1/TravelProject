@@ -63,6 +63,33 @@
         </div>
         <b>여행 메모</b>
         <p class="td-memo">{{ trip.trip_memo or '등록된 메모가 없습니다.' }}</p>
+        {% if trip_urls_version %}
+        <div class="td-notes td-trip-links" data-links-version="{{ trip_urls_version }}"
+             data-urls="{{ trip_urls|tojson|forceescape }}" data-size="{{ trip_urls|length }}">
+            <div class="td-row">
+                <h3>관련 링크 <span>{{ trip_urls|length }}건</span></h3>
+                <button type="button" disabled class="admin-button admin-button--secondary admin-button--compact">링크 관리</button>
+            </div>
+            <div data-preview></div>
+        </div>
+        <template id="td-trip-links">
+            <form class="td-city-form td-url-form" action="{{ url_for('update_trip_urls', trip_id=trip.trip_id) }}" method="post">
+                <div class="td-scroll">
+                    <fieldset class="td-notes">
+                        <div class="td-row">
+                            <h3>외부 링크 <span data-count></span></h3>
+                            <button type="button" class="admin-button admin-button--secondary admin-button--compact" data-add-link>링크 추가</button>
+                        </div>
+                        <div data-links></div>
+                    </fieldset>
+                </div>
+                <div class="td-save">
+                    <button type="button" class="admin-button admin-button--neutral" data-cancel>취소</button>
+                    <button class="admin-button admin-button--primary">저장</button>
+                </div>
+            </form>
+        </template>
+        {% endif %}
     </section>
     <section>
         <div class="td-row">

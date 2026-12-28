@@ -49,7 +49,7 @@ class VisitMySQLTest(unittest.TestCase):
             for filename in (
                 "baseline_009.sql", "010_add_country_name_unique.sql",
                 "011_add_trip_is_deleted_constraints.sql", "012_calendar_visibility.sql",
-                "013_visit_count_views.sql", "014_visit_scores.sql", "015_city_order.sql", "016_visit_details.sql",
+                "013_visit_count_views.sql", "014_visit_scores.sql", "015_city_order.sql", "016_visit_details.sql", "019_trip_url.sql",
             ):
                 sql = (migrations / filename).read_text(encoding="utf-8")
                 sql = "\n".join(line for line in sql.splitlines() if not line.startswith("--"))

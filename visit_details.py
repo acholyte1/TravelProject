@@ -74,20 +74,24 @@ def parse_details(form, existing, start, end):
             except ValueError:
                 raise ValueError("링크 날짜는 방문 기간 안의 유효한 날짜를 선택해 주세요.") from None
         row.pop("sort_order", None)
-        title = row.get("title", "")
-        if title is None:
-            title = ""
-        if not isinstance(title, str) or len(title.strip()) > 150 or re.search(r"[\ud800-\udfff]", title):
-            raise ValueError("링크 제목은 150자 이내로 입력해 주세요.")
-        if "\x00" in title:
-            raise ValueError("링크 제목에 NULL 문자(U+0000)를 사용할 수 없습니다.")
-        row["title"] = title.strip() or None
-        if not isinstance(row.get("url"), str) or not valid_url(row["url"].strip()):
-            raise ValueError("유효한 HTTP 또는 HTTPS 주소를 2,048자 이내로 입력해 주세요.")
-        row["url"] = row["url"].strip()
-        if row.setdefault("platform", "other") not in ("blog", "instagram", "youtube", "map", "other"):
-            raise ValueError("링크 플랫폼이 올바르지 않습니다.")
+        validate_link(row)
     return memo, rows
+
+
+def validate_link(row):
+    title = row.get("title", "")
+    if title is None:
+        title = ""
+    if not isinstance(title, str) or len(title.strip()) > 150 or re.search(r"[\ud800-\udfff]", title):
+        raise ValueError("링크 제목은 150자 이내로 입력해 주세요.")
+    if "\x00" in title:
+        raise ValueError("링크 제목에 NULL 문자(U+0000)를 사용할 수 없습니다.")
+    row["title"] = title.strip() or None
+    if not isinstance(row.get("url"), str) or not valid_url(row["url"].strip()):
+        raise ValueError("유효한 HTTP 또는 HTTPS 주소를 2,048자 이내로 입력해 주세요.")
+    row["url"] = row["url"].strip()
+    if row.setdefault("platform", "other") not in ("blog", "instagram", "youtube", "map", "other"):
+        raise ValueError("링크 플랫폼이 올바르지 않습니다.")
 
 
 def load_details(cursor, trip_id, visits, visit_id=None, country_id=None):

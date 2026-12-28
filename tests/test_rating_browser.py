@@ -100,6 +100,9 @@ class RatingBrowserTest(unittest.TestCase):
     def test_visit_details_in_edge(self):
         self.run_city_browser("visit-details-edge.cjs")
 
+    def test_trip_urls_in_edge(self):
+        self.run_city_browser("trip-urls-edge.cjs")
+
     def test_city_order_in_edge(self):
         self.run_city_browser("city-order-edge.cjs")
 
