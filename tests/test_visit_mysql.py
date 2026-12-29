@@ -716,6 +716,33 @@ class VisitMySQLTest(unittest.TestCase):
                         cur.execute(f"SELECT {kind}_score FROM trip_{kind}_score WHERE trip_{kind}_id=%s", (key,))
                         self.assertEqual(cur.fetchall(), ((6,),))
 
+    def check_master_flag(self, kind, route):
+        # Both valid legacy pairs must survive an unrelated 018 edit.
+        table = kind + "_list"
+        name = kind + "_name"
+        for flag, count in (("Y", None), ("N", 77)):
+            with self.subTest(flag=flag):
+                with self.connect(self.schema, autocommit=True) as db, db.cursor() as cur:
+                    cur.execute(f"UPDATE {table} SET unlimited_visit_yn=%s,visit_count=%s "
+                                f"WHERE {kind}_id=1", (flag, count))
+                new_name = f"Edited {kind} {flag}"
+                form = {name: new_name, "pick_yn": "Y"}
+                if kind == "location":
+                    form["country_id"] = "1"
+                response = app.test_client().post(f"/{route}/1/edit", data=form)
+                self.assertEqual(response.status_code, 302)
+                # Read committed physical values, not the LIFE-derived view.
+                with self.connect(self.schema) as db, db.cursor() as cur:
+                    cur.execute(f"SELECT {name},pick_yn,unlimited_visit_yn,visit_count "
+                                f"FROM {table} WHERE {kind}_id=1")
+                    self.assertEqual(cur.fetchone(), (new_name, "Y", flag, count))
+
+    def test_country_edit_preserves_unlimited(self):
+        self.check_master_flag("country", "countries")
+
+    def test_location_edit_preserves_unlimited(self):
+        self.check_master_flag("location", "locations")
+
     def test_live_counts_across_lists_details_and_search(self):
         client = app.test_client()
         targets = (("country", "countries", "Test country"), ("location", "locations", "Test city"))

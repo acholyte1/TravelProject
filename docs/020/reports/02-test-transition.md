@@ -2,7 +2,11 @@
 
 [020 목차](../00-index.md) · [1단계 환경](01-environment.md) · [승인된 2-1 설계](02-test-transition-plan.md) · [원본별 대응](#mapping) · [검증 로그](#logs) · [후속 검토](#follow)
 
-기준은 `refactor/020-01-environment`의 `c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499`이다. 작업 브랜치는 `refactor/020-02-test-transition`이다. 이 보고서는 커밋 전 작업 트리를 대상으로 한다. 설계 문서는 당시의 진단 기록과 링크를 그대로 유지한다. 변경된 테스트 위치는 아래 대응표에 연결했다.
+**2단계 최종 승인 완료** — 작업 브랜치는 `refactor/020-02-test-transition`이다. 1단계 완료 SHA는 `c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499`, 독립 QA 기준 SHA는 `aa10b42a38cfdb827aabcbebf5b34c71a12d9091`이다.
+
+Python 3.12.14와 3.14.5 각각 **원본 검증 목적 260개**를 보존했다. 추가 비교·분리 9회와 국가·도시 보존 검사 2건을 포함해 **회귀 271회**가 통과했다. **독립 Edge 4종**과 **실행기 자체 검사 5건**도 별도로 모두 통과했다. 실패·오류·Skip·누락은 모두 0건이다.
+
+최종 판정은 [9절 독립 QA 보완 결과](#independent-qa)를 따른다. 1~8절의 269회는 최초 자체 검증 기록이다. [Q1·Q2](../16-debt.md#qa-defects)는 미해결 제품 결함이다. 결함 수정, main 병합, 3단계 착수는 별도 승인 대상이다.
 
 ## 1. 결과와 수량의 의미
 
@@ -52,7 +56,7 @@
 
 ### 27건 외에 확인한 차이
 
-아래는 제품의 현행 동작을 기록한 추가 비교다. 두 통계 동작은 제품 정책으로 확정하지 않았다. 이전 기대도 고정 SHA에서 다시 실행한다. 원래 F·U 분류는 추적을 위해 그대로 표시한다.
+아래는 제품의 현행 동작을 기록한 추가 비교다. 두 통계 동작은 최초 자체 검증 당시 정책으로 확정하지 않았다. 이전 기대도 고정 SHA에서 다시 실행한다. 원래 F·U 분류는 추적을 위해 그대로 표시한다.
 
 |원본|실제 차이와 근거|보존 방법|
 |---|---|---|
@@ -141,28 +145,28 @@
 |3|[test_dashboard.DashboardTests.test_unknown_open_visit_can_precede_known_arrival](../../../tests/test_dashboard.py#L112)|F|C|동일 ID|
 |4|[test_dashboard.DashboardTests.test_open_end_only_is_not_an_exact_arrival](../../../tests/test_dashboard.py#L127)|F|C|동일 ID|
 |5|[test_dashboard.DashboardTests.test_overlap_affects_revisits_only](../../../tests/test_dashboard.py#L139)|P|C|open, confirmed, dates|
-|6|[test_dashboard.DashboardTests.test_sentinel_visit_dates_never_expand_years](../../../tests/test_dashboard.py#L169)|F|C|동일 ID|
-|7|[test_dashboard.DashboardTests.test_error_keeps_requested_year](../../../tests/test_dashboard.py#L180)|U|C|동일 ID|
-|8|[test_dashboard.DashboardTests.test_counts_ratings_and_status_independent](../../../tests/test_dashboard.py#L187)|P|C|동일 ID|
-|9|[test_dashboard.DashboardTests.test_year_boundary_and_first_ever](../../../tests/test_dashboard.py#L205)|P|C|동일 ID|
-|10|[test_dashboard.DashboardTests.test_domestic_and_wishlist](../../../tests/test_dashboard.py#L217)|P|C|동일 ID|
-|11|[test_dashboard.DashboardTests.test_selected_city_and_trips_and_region](../../../tests/test_dashboard.py#L231)|F|C|동일 ID|
-|12|[test_dashboard.DashboardTests.test_hidden_scope_is_explicit](../../../tests/test_dashboard.py#L241)|F|C|동일 ID|
-|13|[test_dashboard.DashboardTests.test_sort_and_highlights_overlap](../../../tests/test_dashboard.py#L250)|F|C|동일 ID|
-|14|[test_dashboard.DashboardTests.test_no_data_and_missing_dates](../../../tests/test_dashboard.py#L258)|F|C|동일 ID|
-|15|[test_dashboard.DashboardTests.test_master_country_change_preserves_recorded_parent](../../../tests/test_dashboard.py#L265)|F|C|동일 ID|
-|16|[test_dashboard.DashboardTests.test_route_validation_partial_error_and_escaping](../../../tests/test_dashboard.py#L275)|F|C|동일 ID|
-|17|[test_dashboard.DashboardTests.test_first_visit_detailed_filter_same_year](../../../tests/test_dashboard.py#L298)|F|C|동일 ID|
-|18|[test_dashboard.DashboardTests.test_missing_visit_dates_with_same_year_trip](../../../tests/test_dashboard.py#L313)|F|C|동일 ID|
-|19|[test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit](../../../tests/test_dashboard.py#L328)|F|C|H 원본 재현|
-|20|[test_dashboard.DashboardTests.test_uncertain_order_within_same_year](../../../tests/test_dashboard.py#L352)|F|C|동일 ID|
-|21|[test_dashboard.DashboardTests.test_continent_union_status_and_actual_visits](../../../tests/test_dashboard.py#L362)|P|C|동일 ID|
-|22|[test_dashboard.DashboardTests.test_gap_respects_departure_without_end_and_overlaps](../../../tests/test_dashboard.py#L376)|F|C|동일 ID|
-|23|[test_dashboard.DashboardTests.test_gap_respects_return_without_start](../../../tests/test_dashboard.py#L388)|F|C|동일 ID|
-|24|[test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown](../../../tests/test_dashboard.py#L407)|F|C|H 원본 재현|
-|25|[test_dashboard.DashboardTests.test_percentage_half_up](../../../tests/test_dashboard.py#L423)|U|C|동일 ID|
-|26|[test_dashboard.DashboardTests.test_hidden_selection_notice_and_scope_sql](../../../tests/test_dashboard.py#L429)|F|C|동일 ID|
-|27|[test_dashboard.DashboardTests.test_read_queries_use_active_trips_and_no_link_fanout](../../../tests/test_dashboard.py#L446)|P|C|동일 ID|
+|6|[test_dashboard.DashboardTests.test_sentinel_visit_dates_never_expand_years](../../../tests/test_dashboard.py#L176)|F|C|동일 ID|
+|7|[test_dashboard.DashboardTests.test_error_keeps_requested_year](../../../tests/test_dashboard.py#L187)|U|C|동일 ID|
+|8|[test_dashboard.DashboardTests.test_counts_ratings_and_status_independent](../../../tests/test_dashboard.py#L194)|P|C|동일 ID|
+|9|[test_dashboard.DashboardTests.test_year_boundary_and_first_ever](../../../tests/test_dashboard.py#L212)|P|C|동일 ID|
+|10|[test_dashboard.DashboardTests.test_domestic_and_wishlist](../../../tests/test_dashboard.py#L224)|P|C|동일 ID|
+|11|[test_dashboard.DashboardTests.test_selected_city_and_trips_and_region](../../../tests/test_dashboard.py#L238)|F|C|동일 ID|
+|12|[test_dashboard.DashboardTests.test_hidden_scope_is_explicit](../../../tests/test_dashboard.py#L248)|F|C|동일 ID|
+|13|[test_dashboard.DashboardTests.test_sort_and_highlights_overlap](../../../tests/test_dashboard.py#L257)|F|C|동일 ID|
+|14|[test_dashboard.DashboardTests.test_no_data_and_missing_dates](../../../tests/test_dashboard.py#L265)|F|C|동일 ID|
+|15|[test_dashboard.DashboardTests.test_master_country_change_preserves_recorded_parent](../../../tests/test_dashboard.py#L272)|F|C|동일 ID|
+|16|[test_dashboard.DashboardTests.test_route_validation_partial_error_and_escaping](../../../tests/test_dashboard.py#L282)|F|C|동일 ID|
+|17|[test_dashboard.DashboardTests.test_first_visit_detailed_filter_same_year](../../../tests/test_dashboard.py#L305)|F|C|동일 ID|
+|18|[test_dashboard.DashboardTests.test_missing_visit_dates_with_same_year_trip](../../../tests/test_dashboard.py#L320)|F|C|동일 ID|
+|19|[test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit](../../../tests/test_dashboard.py#L335)|F|C|H 원본 재현|
+|20|[test_dashboard.DashboardTests.test_uncertain_order_within_same_year](../../../tests/test_dashboard.py#L361)|F|C|동일 ID|
+|21|[test_dashboard.DashboardTests.test_continent_union_status_and_actual_visits](../../../tests/test_dashboard.py#L371)|P|C|동일 ID|
+|22|[test_dashboard.DashboardTests.test_gap_respects_departure_without_end_and_overlaps](../../../tests/test_dashboard.py#L385)|F|C|동일 ID|
+|23|[test_dashboard.DashboardTests.test_gap_respects_return_without_start](../../../tests/test_dashboard.py#L397)|F|C|동일 ID|
+|24|[test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown](../../../tests/test_dashboard.py#L416)|F|C|H 원본 재현|
+|25|[test_dashboard.DashboardTests.test_percentage_half_up](../../../tests/test_dashboard.py#L435)|U|C|동일 ID|
+|26|[test_dashboard.DashboardTests.test_hidden_selection_notice_and_scope_sql](../../../tests/test_dashboard.py#L441)|F|C|동일 ID|
+|27|[test_dashboard.DashboardTests.test_read_queries_use_active_trips_and_no_link_fanout](../../../tests/test_dashboard.py#L458)|P|C|동일 ID|
 |1|[test_dashboard_018.Dashboard018Tests.test_country_filter_preserves_union_independent_of_city_status](../../../tests/test_dashboard_018.py#L30)|U|C|동일 ID|
 |2|[test_dashboard_018.Dashboard018Tests.test_life_day_inside_ordinary_range_is_priority_not_a_decision](../../../tests/test_dashboard_018.py#L43)|U|C|동일 ID|
 |3|[test_dashboard_018.Dashboard018Tests.test_ac01](../../../tests/test_dashboard_018.py#L51)|U|C|동일 ID|
@@ -305,35 +309,35 @@
 |15|[test_visit_mysql.VisitMySQLTest.test_pending_city_blocks_both_repeats](../../../tests/test_visit_mysql.py#L635)|F|C|동일 ID|
 |16|[test_visit_mysql.VisitMySQLTest.test_rating_lifecycle](../../../tests/test_visit_mysql.py#L653)|F|C|동일 ID|
 |17|[test_visit_mysql.VisitMySQLTest.test_score_lock_timeout_and_deadlock](../../../tests/test_visit_mysql.py#L696)|F|C|동일 ID|
-|18|[test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search](../../../tests/test_visit_mysql.py#L719)|P|C|live, life, H 원본 재현|
-|19|[test_visit_mysql.VisitMySQLTest.test_count_sort_ignores_reversed_legacy_order](../../../tests/test_visit_mysql.py#L767)|F|C|동일 ID|
-|20|[test_visit_mysql.VisitMySQLTest.test_score_half_up_and_distinct_trips](../../../tests/test_visit_mysql.py#L782)|F|C|동일 ID|
-|21|[test_visit_mysql.VisitMySQLTest.test_travel_search_score_bounds_and_soft_delete](../../../tests/test_visit_mysql.py#L795)|F|C|동일 ID|
-|22|[test_visit_mysql.VisitMySQLTest.test_score_race](../../../tests/test_visit_mysql.py#L838)|F|C|동일 ID|
-|23|[test_visit_mysql.VisitMySQLTest.test_score_sort_before_rounding](../../../tests/test_visit_mysql.py#L852)|F|C|동일 ID|
-|24|[test_visit_mysql.VisitMySQLTest.test_score_target_change_and_sort](../../../tests/test_visit_mysql.py#L880)|F|C|동일 ID|
-|25|[test_visit_mysql.VisitMySQLTest.test_score_migration_rollback](../../../tests/test_visit_mysql.py#L929)|F|M|동일 ID|
-|26|[test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery](../../../tests/test_visit_mysql.py#L977)|F|M|동일 ID|
-|27|[test_visit_mysql.VisitMySQLTest.test_score_cascade](../../../tests/test_visit_mysql.py#L1034)|F|C|동일 ID|
-|28|[test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add](../../../tests/test_visit_mysql.py#L1080)|F|C|동일 ID|
-|29|[test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete](../../../tests/test_visit_mysql.py#L1083)|F|C|동일 ID|
-|30|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_countries_concurrently](../../../tests/test_visit_mysql.py#L1112)|F|C|동일 ID|
-|31|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_cities_concurrently](../../../tests/test_visit_mysql.py#L1115)|F|C|동일 ID|
-|32|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_countries_concurrently](../../../tests/test_visit_mysql.py#L1118)|F|C|동일 ID|
-|33|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_cities_concurrently](../../../tests/test_visit_mysql.py#L1121)|F|C|동일 ID|
-|34|[test_visit_mysql.VisitMySQLTest.test_edit_excludes_its_own_period](../../../tests/test_visit_mysql.py#L1124)|F|C|동일 ID|
-|35|[test_visit_mysql.VisitMySQLTest.test_edit_rejects_overlap_with_another_visit](../../../tests/test_visit_mysql.py#L1135)|F|C|동일 ID|
-|36|[test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_duplicate](../../../tests/test_visit_mysql.py#L1187)|F|C|동일 ID|
-|37|[test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_overlap](../../../tests/test_visit_mysql.py#L1191)|F|C|동일 ID|
-|38|[test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input](../../../tests/test_visit_mysql.py#L1195)|F|C|동일 ID|
-|39|[test_visit_mysql.VisitMySQLTest.test_edit_lock_timeout_rolls_back_and_preserves_input](../../../tests/test_visit_mysql.py#L1217)|F|C|동일 ID|
-|40|[test_visit_mysql.VisitMySQLTest.test_edit_deadlock_rolls_back_and_preserves_input](../../../tests/test_visit_mysql.py#L1244)|F|C|동일 ID|
-|41|[test_visit_mysql.VisitMySQLTest.test_null_dates_render_as_empty_inputs_and_missing_dates](../../../tests/test_visit_mysql.py#L1288)|F|C|동일 ID|
-|42|[test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge](../../../tests/test_visit_mysql.py#L1343)|P|C|pending, linked, H 원본 재현|
-|43|[test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save](../../../tests/test_visit_mysql.py#L1368)|F|M|동일 ID|
-|44|[test_visit_mysql.VisitMySQLTest.test_order_on_country_locations_page](../../../tests/test_visit_mysql.py#L1386)|F|C|동일 ID|
-|45|[test_visit_mysql.VisitMySQLTest.test_order_excludes_same_day_country_mismatch](../../../tests/test_visit_mysql.py#L1394)|F|C|동일 ID|
-|46|[test_visit_mysql.VisitMySQLTest.test_city_order](../../../tests/test_visit_mysql.py#L1411)|F|C|동일 ID|
+|18|[test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search](../../../tests/test_visit_mysql.py#L746)|P|C|live, life, H 원본 재현|
+|19|[test_visit_mysql.VisitMySQLTest.test_count_sort_ignores_reversed_legacy_order](../../../tests/test_visit_mysql.py#L794)|F|C|동일 ID|
+|20|[test_visit_mysql.VisitMySQLTest.test_score_half_up_and_distinct_trips](../../../tests/test_visit_mysql.py#L809)|F|C|동일 ID|
+|21|[test_visit_mysql.VisitMySQLTest.test_travel_search_score_bounds_and_soft_delete](../../../tests/test_visit_mysql.py#L822)|F|C|동일 ID|
+|22|[test_visit_mysql.VisitMySQLTest.test_score_race](../../../tests/test_visit_mysql.py#L865)|F|C|동일 ID|
+|23|[test_visit_mysql.VisitMySQLTest.test_score_sort_before_rounding](../../../tests/test_visit_mysql.py#L879)|F|C|동일 ID|
+|24|[test_visit_mysql.VisitMySQLTest.test_score_target_change_and_sort](../../../tests/test_visit_mysql.py#L907)|F|C|동일 ID|
+|25|[test_visit_mysql.VisitMySQLTest.test_score_migration_rollback](../../../tests/test_visit_mysql.py#L956)|F|M|동일 ID|
+|26|[test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery](../../../tests/test_visit_mysql.py#L1004)|F|M|동일 ID|
+|27|[test_visit_mysql.VisitMySQLTest.test_score_cascade](../../../tests/test_visit_mysql.py#L1061)|F|C|동일 ID|
+|28|[test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add](../../../tests/test_visit_mysql.py#L1107)|F|C|동일 ID|
+|29|[test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete](../../../tests/test_visit_mysql.py#L1110)|F|C|동일 ID|
+|30|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_countries_concurrently](../../../tests/test_visit_mysql.py#L1139)|F|C|동일 ID|
+|31|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_cities_concurrently](../../../tests/test_visit_mysql.py#L1142)|F|C|동일 ID|
+|32|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_countries_concurrently](../../../tests/test_visit_mysql.py#L1145)|F|C|동일 ID|
+|33|[test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_cities_concurrently](../../../tests/test_visit_mysql.py#L1148)|F|C|동일 ID|
+|34|[test_visit_mysql.VisitMySQLTest.test_edit_excludes_its_own_period](../../../tests/test_visit_mysql.py#L1151)|F|C|동일 ID|
+|35|[test_visit_mysql.VisitMySQLTest.test_edit_rejects_overlap_with_another_visit](../../../tests/test_visit_mysql.py#L1162)|F|C|동일 ID|
+|36|[test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_duplicate](../../../tests/test_visit_mysql.py#L1214)|F|C|동일 ID|
+|37|[test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_overlap](../../../tests/test_visit_mysql.py#L1218)|F|C|동일 ID|
+|38|[test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input](../../../tests/test_visit_mysql.py#L1222)|F|C|동일 ID|
+|39|[test_visit_mysql.VisitMySQLTest.test_edit_lock_timeout_rolls_back_and_preserves_input](../../../tests/test_visit_mysql.py#L1244)|F|C|동일 ID|
+|40|[test_visit_mysql.VisitMySQLTest.test_edit_deadlock_rolls_back_and_preserves_input](../../../tests/test_visit_mysql.py#L1271)|F|C|동일 ID|
+|41|[test_visit_mysql.VisitMySQLTest.test_null_dates_render_as_empty_inputs_and_missing_dates](../../../tests/test_visit_mysql.py#L1315)|F|C|동일 ID|
+|42|[test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge](../../../tests/test_visit_mysql.py#L1370)|P|C|pending, linked, H 원본 재현|
+|43|[test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save](../../../tests/test_visit_mysql.py#L1395)|F|M|동일 ID|
+|44|[test_visit_mysql.VisitMySQLTest.test_order_on_country_locations_page](../../../tests/test_visit_mysql.py#L1413)|F|C|동일 ID|
+|45|[test_visit_mysql.VisitMySQLTest.test_order_excludes_same_day_country_mismatch](../../../tests/test_visit_mysql.py#L1421)|F|C|동일 ID|
+|46|[test_visit_mysql.VisitMySQLTest.test_city_order](../../../tests/test_visit_mysql.py#L1438)|F|C|동일 ID|
 |1|[test_world_map.WorldMapAssetTests.test_unique_exact_keys_and_geometry](../../../tests/test_world_map.py#L21)|U|C|동일 ID|
 |2|[test_world_map.WorldMapAssetTests.test_independent_regions_and_microstates](../../../tests/test_world_map.py#L31)|U|C|동일 ID|
 |3|[test_world_map.WorldMapAssetTests.test_csv_matches_json_for_manual_entry](../../../tests/test_world_map.py#L39)|U|C|동일 ID|
@@ -491,7 +495,150 @@ README와 실행 가이드는 현재 명령으로 연결하고 사전 명세에�
 
 ## 8. 독립 QA와 후속 단계
 
-1. dashboard 19·24는 현행 수치와 사용자에게 보여야 할 의미가 같은지 별도 검토한다. 특히 선택 국가에 속하지 않는 여행의 미등록 안내는 제품 결함 후보로 남긴다. 제품 수정은 하지 않았다.
+1. dashboard 19·24는 현행 수치와 사용자에게 보여야 할 의미가 같은지 별도 검토한다. 특히 선택 국가에 속하지 않는 여행의 미등록 안내는 당시 제품 결함 후보로 남겼고 독립 QA에서 결함으로 확인했다. 제품 수정은 하지 않았다.
 2. 클로 QA에서는 위 두 사례, 명시 부모와 미확정 회차의 차이, 오류 후 독립 연결 조회, 스크립트 실패 전파를 우선 확인한다. 3단계 E·G 신규 집계·동시성 시나리오는 이번 실행 횟수에 포함하지 않았다.
 3. 4단계에서 호환 코드 제거 전에 고정 SHA 재현 및 Git 객체 보존을 확인한다. 제거 이후 과거 이력은 별도 실행으로 분리한다. 이번에는 제품의 017 호환 코드를 유지했다.
 4. 제품 소스·DB 정의·개인 DB 변경, 커밋·푸시·병합은 수행하지 않았다. 기존 진단 자료와 이전 공유 ZIP은 변경하지 않았다.
+
+<a id="independent-qa"></a>
+
+## 9. 독립 QA 보완 결과
+
+기준 커밋 [aa10b42a38cfdb827aabcbebf5b34c71a12d9091](https://github.com/acholyte1/TravelProject/commit/aa10b42a38cfdb827aabcbebf5b34c71a12d9091) · 브랜치 `refactor/020-02-test-transition`. 앞 절은 이 커밋의 최초 자체 검증 이력이다. 두 Python 환경에서 전체 회귀 종료 코드 0을 확인했다. 아래 결과가 독립 QA 이후의 판정이다. 과거 재현용 소스는 계속 1단계 완료 커밋 `c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499`에서 가져온다.
+
+### 9.1 Q1·Q2는 알려진 제품 결함
+
+두 건 모두 미수정 상태다. [대시보드 검사](../../../tests/test_dashboard.py)의 `subTest(known_defect=...)`는 현재 결함이 재현되는지 확인한다. 이 검사가 통과해도 정상 정책을 충족한 것으로 판정하지 않는다. 결함이 수정되면 해당 재현 단언을 정상값으로 변경하고 결함 표식을 해제해야 한다. 구형 SHA 재현은 이전 기대의 증거로 유지한다.
+
+|결함·원본|재현 조건|정상 정책|현행 결과와 영향|후속 수정 및 확인|
+|---|---|---|---|---|
+|Q1 · dashboard 19 · test_ambiguous_cross_year_and_first_visit|2023-12-28~2024-01-04 여행의 방문일은 미상이다. 같은 국가·도시를 2024-03-01~04 다시 방문하고 2024년을 선택한다.|보이는 3월 방문은 최초 후보가 아니다. 최초 불확실 국가·도시 각 0, 신규 방문 각 0이다.|최초 불확실 안내가 각 1로 과대 표시된다. 신규 방문 각 0은 유지된다.|[선택 자료와 후보 비교](../../../dashboard_018.py#L247)에서 선택 연도 범위와 전체 이력의 역할을 분리한다. 3월 여행 단독 0/0, 앞선 여행 단독 1/1, 전체 1/1도 유지한다.|
+|Q2 · dashboard 24 · test_domestic_only_vs_mixed_and_unknown|방문지 없는 여행 3과 국내 전용 여행 1, 국내외 혼합 여행 2를 둔다. 국내 제외 후 국가 2를 선택한다.|혼합 여행만 1건, 목적지 미등록 안내 0건이다.|여행 수는 1이지만 제외한 여행 3까지 미등록 안내에 남아 1건으로 표시된다.|[후보 구성](../../../dashboard_018.py#L215)과 [안내 집계](../../../dashboard_018.py#L315)의 범위를 맞춘다. 국내 제외만 적용 시 미등록 1, 여행 2까지 한정 시 0이라는 별도 정상 단언을 유지한다.|
+
+### 9.2 원본·추가 검사와 결함 주입
+
+- **국가·도시 수정** — [VisitMySQLTest](../../../tests/test_visit_mysql.py)의 `test_country_edit_preserves_unlimited`와 `test_location_edit_preserves_unlimited` 두 메서드를 현행군에 추가했다. 각각 Y/NULL, N/77 두 경우를 준비하고 이름과 희망 여부만 바꿔 POST한다. 302 뒤 새 연결에서 변경된 이름·희망 Y와 기존 물리 열 두 개를 함께 대조한다. [국가 수정](../../../app.py#L940)과 [도시 수정](../../../app.py#L1427) 경로가 실제로 저장해야만 통과한다. 파생 VIEW 값만으로 판정하지 않는다.
+- **덮어쓰기 주입** — 원 QA의 주입 스크립트가 작업 트리에 없어 요청에 명시된 결함을 동등한 방식으로 재현했다. Python 3.12.14의 임시 MySQL에서 PyMySQL 실행 직전에 해당 사전의 이름 수정 SQL에만 `unlimited_visit_yn='N', visit_count=0`을 삽입했다. 두 값을 함께 바꾸면 기존 CHECK 제약을 만족해 잘못된 쓰기가 실제로 확정된다. 국가와 도시를 한 번에 하나씩 주입했다. 정상 시 신규 2건과 재방문 1건 통과, 국가 주입 시 국가 2개 하위 검사 실패·도시 통과, 도시 주입 시 반대로 도시 2개 실패·국가 통과였다. 예외·Skip 0이다.
+- **재방문 경계일** — dashboard 5의 `dates`에서 중복 확정 후 유효 도시 방문 사건 1건 → 일반 여행 마지막 날인 2015-05-05 추가 후 2건 → 같은 날짜를 다시 추가해도 2건 → 05-06 추가 후 3건을 비교한다. 재방문 도시의 개수는 계속 1이므로 그 값만으로 증가를 입증할 수 없다. 별도 메모리 자료에서 05-05 행을 제외하면 1≠2, 05-06 행을 제외하면 2≠3으로 검출했다. 사건 수 단언은 동일한 사건 수를 만드는 날짜 치환까지 보증하지 않는다.
+- **브라우저** — 독립 4종의 각 페이지를 만든 직후 pageerror를 수집한다. 닫기까지 오류가 없어야 해당 화면 폭의 EDGE_OK를 출력한다. 처리되지 않은 JS 실행 예외는 Node 비정상 종료 → edge 실행군 실패 → 부모 전체 회귀 실패로 전달된다. 콘솔 경고나 의도적으로 처리한 예외를 동일하게 취급하지 않는다.
+- **실제 Edge 예외 주입** — 네 CJS 임시 복사본에서 리스너 등록 직후 타이머로 식별 가능한 Error를 던지고 pageerror를 기다렸다. 첫 실행에서는 달력 스크립트가 메시지를 숨겨 로그 출력까지 보완했다. 재실행에서 city-period, detail-close, calendar-filters, travel-filters 모두 고유한 QA_INJECT 메시지와 종료 코드 1, 완료 폭 없음이 확인됐다. 실제 edge 그룹도 완료 신호 없이 1로 종료됐다. 부모의 해당 상태 거부는 별도 실행기 검사에서 확인했다.
+
+### 9.3 실행기 진단과 정리
+
+[실행기](../../../tests/run_regression.py)의 단독 그룹 명령과 전체 명령 모두 동일한 감독 프로세스를 거친다. 작업 프로세스의 출력을 별도 스레드로 읽어 로그가 멈춰도 제한 시간이 적용된다. 초기화와 종료를 포함한 제한이며, 아래 값은 최초 실측 시간에 여유를 두었다.
+
+|그룹|제한|근거|
+|---|---:|---|
+|current|900초|기존 최대 약 232초에 화면·경합 및 서버 준비 지연 여유|
+|migration|300초|기존 약 45초와 독립 파이프·DDL 재실행|
+|history|240초|기존 약 24초와 Git 복원·Edge 시작|
+|edge|900초|스크립트별 180초 × 4와 서버 준비·정리|
+
+- MySQL 초기화와 기동 출력을 임시 파일에 모은다. 초기화 실패, 기동 중 종료 또는 준비 시간 초과 시 임시 비밀번호를 가리고 마지막 4,000자를 상위 로그에 남긴다. 서버에 메모리상 잘못된 옵션을 추가하자 `[MY-000067] unknown variable 'qa-invalid-start-probe=1'`을 확인했다. 비밀번호는 출력되지 않았다.
+- 별도 감독 실행에서 제한을 45초로 줄이고 격리 MySQL 및 120초 대기 자식을 실행했다. 시간 초과 시 실패 판정과 Windows taskkill /T /F 실행을 확인했다. 작업·서버·대기 PID 세 개가 사라졌고 임시 포트 재연결이 실패했으며 부모 소유 임시 디렉터리도 삭제됐다. 일반 회귀 제한은 변경하지 않았다. 실제 개인 서버나 개인 DB에는 접속하지 않았다.
+- 강제 종료 검증은 Windows에서 이 프로세스 트리와 별도의 대기 자식을 대상으로 했다. 운영체제가 강제 종료를 거부하는 경우나 전원 차단까지 검증한 것은 아니다.
+
+### 9.4 최종 회귀 및 대응 관계
+
+기존 원본 260개와 추가 비교·분리 9회(총 269회)에 국가·도시 보존 검사 2개를 추가했다. 한 환경에서 현행 237개와 이관 22개를 수집하고, 과거 소스에서 별도 12개를 실행한다. 현행 수집 259개, 실제 실행 271회이며 추가된 Y/N 하위 사례 4개는 메서드 수에 더하지 않는다. 별도 Edge 4종과 실행기 자체 검사 5건도 271회 밖이다.
+
+[설계 10절](02-test-transition-plan.md#expected), 5절 원본표, [실행 ID 목록](../../../tests/regression_ids.json)을 ID 단위로 대조했다. 원본 주 실행군 234/21/5 및 기존 추가 9회의 대응이 유지됐다. P는 국가 3·도시 2·대시보드 8·여행 방문 6·여행 3·실제 DB 4·삭제 1로 총 27건이다. 이 중 26건은 정책·저장·조회 계약, 1건은 여행 상세 문구다. Q1·Q2 재현 단언은 P로 추가하지 않았다.
+
+|Python|현행|이관|과거|실행 합계|독립 Edge|실패/오류/Skip/누락|
+|---|---:|---:|---:|---:|---:|---:|
+|3.12.14|237/237|22/22|12/12|271/271|4/4|0/0/0/0|
+|3.14.5|237/237|22/22|12/12|271/271|4/4|0/0/0/0|
+
+[실행기 자체 검사](../../../tests/check_regression_runner.py)는 두 Python에서 각각 5/5 통과했다. 의도적인 결함 주입 회차는 정상 회귀 수치와 분리했다. 아래는 최종 로그 발췌다.
+
+```text
+Python 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]
+v24.24.0 1.62.1
+START current timeout=900s
+Verified private MySQL 9.7.0, REPEATABLE-READ
+COLLECT current inventory=259 selected=237 mode=True
+Admin button styles passed in 159.0.4402.78
+Ran 237 tests in 553.405s
+OK
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited Y N
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited Y N
+COMPLETE current
+START migration timeout=300s
+Verified private MySQL 9.7.0, REPEATABLE-READ
+COLLECT migration inventory=259 selected=22 mode=True
+Ran 22 tests in 107.382s
+OK
+COMPLETE migration
+START history timeout=240s
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 12ecbf836a1d1b8d96d8e9bff78a72714e6a1c14f88536f77e280e07affe48f2
+Verified private MySQL 9.7.0, REPEATABLE-READ
+COLLECT history inventory=260 selected=12 mode=False
+Ran 12 tests in 33.994s
+OK
+COMPLETE history
+START edge timeout=900s
+Verified private MySQL 9.7.0, REPEATABLE-READ
+EDGE_OK 1280
+EDGE PASS city-period
+EDGE_OK 1440
+EDGE_OK 390
+EDGE_OK 320
+EDGE PASS detail-close
+EDGE_OK 1280
+EDGE_OK 375
+EDGE_OK 320
+EDGE PASS calendar-filters
+EDGE_OK 1280
+EDGE_OK 375
+EDGE_OK 320
+EDGE PASS travel-filters
+COMPLETE edge
+PASS originals=260 edge=4 skipped=0 missing=0
+```
+
+```text
+Python 3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]
+v24.24.0 1.62.1
+START current timeout=900s
+Verified private MySQL 9.7.0, REPEATABLE-READ
+COLLECT current inventory=259 selected=237 mode=True
+Admin button styles passed in 159.0.4402.78
+Ran 237 tests in 547.331s
+OK
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited Y N
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited Y N
+COMPLETE current
+START migration timeout=300s
+Verified private MySQL 9.7.0, REPEATABLE-READ
+COLLECT migration inventory=259 selected=22 mode=True
+Ran 22 tests in 107.772s
+OK
+COMPLETE migration
+START history timeout=240s
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 12ecbf836a1d1b8d96d8e9bff78a72714e6a1c14f88536f77e280e07affe48f2
+Verified private MySQL 9.7.0, REPEATABLE-READ
+COLLECT history inventory=260 selected=12 mode=False
+Ran 12 tests in 36.772s
+OK
+COMPLETE history
+START edge timeout=900s
+Verified private MySQL 9.7.0, REPEATABLE-READ
+EDGE_OK 1280
+EDGE PASS city-period
+EDGE_OK 1440
+EDGE_OK 390
+EDGE_OK 320
+EDGE PASS detail-close
+EDGE_OK 1280
+EDGE_OK 375
+EDGE_OK 320
+EDGE PASS calendar-filters
+EDGE_OK 1280
+EDGE_OK 375
+EDGE_OK 320
+EDGE PASS travel-filters
+COMPLETE edge
+PASS originals=260 edge=4 skipped=0 missing=0
+```
+
+변경 파일은 이 보고서와 tests 아래 test_dashboard.py, test_visit_mysql.py, regression_ids.json, run_regression.py, check_regression_runner.py, city-period-edge.cjs, detail-close-edge.cjs, calendar-filters-edge.cjs, travel-filters-edge.cjs다. 제품 코드·DB 정의 변경은 없다. 결함 주입은 별도 프로세스의 메모리와 임시 복사본에서만 수행했다. 이번 보완에서 커밋·푸시·병합 및 3단계 착수는 하지 않았다.

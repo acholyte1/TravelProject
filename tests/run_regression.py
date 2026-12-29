@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import traceback
+import threading
 import zipfile
 from contextlib import contextmanager
 import os
@@ -33,8 +34,18 @@ def private_mysql(directory, mysql_bin):
                       DB_NAME="travel_suite_placeholder", PYTHON_DOTENV_DISABLED="1")
     init.write_text(f"ALTER USER 'root'@'localhost' IDENTIFIED BY '{password}';\n", encoding="ascii")
     base = [str(mysql_bin / "mysqld.exe"), "--no-defaults", f"--datadir={data}", "--console"]
-    subprocess.run(base + ["--initialize-insecure"], check=True, timeout=90,
-                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+    log = directory / "mysql-startup.log"
+
+    def startup_error(reason):
+        tail = log.read_text(encoding="utf8", errors="replace").replace(password, "[redacted]")
+        return RuntimeError(f"{reason} (MySQL console tail)\n{tail[-4000:]}")
+
+    with log.open("wb") as output:
+        try:
+            subprocess.run(base + ["--initialize-insecure"], check=True, timeout=90,
+                           stdout=output, stderr=subprocess.STDOUT)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise startup_error("MySQL initialization failed") from exc
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         port = listener.getsockname()[1]
@@ -49,15 +60,16 @@ def private_mysql(directory, mysql_bin):
         return connect(**{**kwargs, "port": port})
 
     admin = dict(host="127.0.0.1", user="root", password=password, connect_timeout=2, autocommit=True)
-    process = subprocess.Popen(
-        base + ["--no-monitor", f"--port={port}", "--bind-address=127.0.0.1", "--mysqlx=OFF",
-                f"--init-file={init}", "--local-infile=0"],
-        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+    with log.open("ab") as output:
+        process = subprocess.Popen(
+            base + ["--no-monitor", f"--port={port}", "--bind-address=127.0.0.1", "--mysqlx=OFF",
+                    f"--init-file={init}", "--local-infile=0"],
+            stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
     verified = False
     try:
         for _ in range(120):
             if process.poll() is not None:
-                raise RuntimeError("Private MySQL exited during startup")
+                raise startup_error(f"Private MySQL exited during startup: {process.returncode}")
             try:
                 with isolated_connect(**admin) as db, db.cursor() as cur:
                     cur.execute("SELECT VERSION(), @@datadir, @@port, @@transaction_isolation")
@@ -73,7 +85,7 @@ def private_mysql(directory, mysql_bin):
             except pymysql.OperationalError:
                 time.sleep(0.25)
         else:
-            raise RuntimeError("Private MySQL did not become ready")
+            raise startup_error("Private MySQL did not become ready")
         with patch.object(pymysql, "connect", isolated_connect):
             yield
     finally:
@@ -92,6 +104,8 @@ def private_mysql(directory, mysql_bin):
 BASE = "c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499"
 IDS = json.loads((ROOT / "tests/regression_ids.json").read_text(encoding="utf8"))
 GROUPS = ("current", "migration", "history", "edge")
+# Includes MySQL initialization and shutdown. Edge has four 180-second cases.
+LIMITS = dict(current=900, migration=300, history=240, edge=900)
 
 
 def exact(expected, actual):
@@ -136,6 +150,8 @@ class RequiredResult(unittest.TextTestResult):
             params = subtest.params
             if "scenario" in params:
                 self.scenarios[test.id()].append(params["scenario"])
+            if "flag" in params and test.id().endswith("_edit_preserves_unlimited"):
+                self.scenarios[test.id()].append(params["flag"])
             if "view" in params and "purpose" in params:
                 self.scenarios[test.id()].append(params["view"] + "/" + params["purpose"])
 
@@ -226,33 +242,61 @@ def completed(group, code, markers):
     return code == 0 and markers == ["COMPLETE " + group]
 
 
+def supervise(group, mysql_bin, *, command=None, timeout=None):
+    limit = LIMITS[group] if timeout is None else timeout
+    cmd = command or [sys.executable, "-B", "-u", "-X", "utf8", str(Path(__file__).resolve()),
+                      "--worker", group, "--mysql-bin", str(mysql_bin)]
+    # The parent owns the scratch directory even if taskkill stops Python
+    # before the worker can run its own finally blocks.
+    with tempfile.TemporaryDirectory(prefix="travel-supervisor-") as scratch:
+        env = dict(os.environ, TEMP=scratch, TMP=scratch, TMPDIR=scratch)
+        print(f"START {group} timeout={limit}s", flush=True)
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              encoding="utf8", errors="replace", env=env) as proc:
+            markers = []
+
+            def drain():
+                for line in proc.stdout:
+                    print(line, end="", flush=True)
+                    if line.startswith("COMPLETE "):
+                        markers.append(line.strip())
+
+            reader = threading.Thread(target=drain, daemon=True)
+            reader.start()
+            try:
+                code = proc.wait(timeout=limit)
+            except subprocess.TimeoutExpired:
+                print(f"TIMEOUT {group} after {limit}s pid={proc.pid}", file=sys.stderr, flush=True)
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=True, timeout=30)
+                proc.wait(timeout=15)
+                return False
+            finally:
+                reader.join(timeout=10)
+            return not reader.is_alive() and completed(group, code, markers)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mode", choices=("018-full", *GROUPS), default="018-full")
     parser.add_argument("--mysql-bin", type=Path, default=Path("C:/Program Files/MySQL/MySQL Server 9.7/bin"))
+    parser.add_argument("--worker", choices=GROUPS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     mysql_bin = args.mysql_bin.resolve()
-    if args.mode in GROUPS:
-        worker(args.mode, mysql_bin)
+    if args.worker:
+        worker(args.worker, mysql_bin)
         return True
+    if args.mode in GROUPS:
+        return supervise(args.mode, mysql_bin)
     print("Python", sys.version, flush=True)
     counts = [len(IDS[k]) for k in (*GROUPS, "history_extra", "current_extra", "migration_extra", "scenarios")]
-    if counts != [234, 21, 5, 4, 7, 1, 1, 6]:
+    if counts != [234, 21, 5, 4, 7, 3, 1, 8]:
         raise RuntimeError("Unapproved inventory")
     subprocess.run(["node", "-e", "console.log(process.version,require('playwright/package.json').version)"],
                    cwd=ROOT, check=True)
     passed = []
     for group in GROUPS:
-        cmd = [sys.executable, "-B", "-u", "-X", "utf8", str(Path(__file__).resolve()),
-               "--mode", group, "--mysql-bin", str(mysql_bin)]
-        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf8") as proc:
-            completions = []
-            for line in proc.stdout:
-                print(line, end="", flush=True)
-                if line.startswith("COMPLETE "):
-                    completions.append(line.strip())
-            if completed(group, proc.wait(), completions):
-                passed.append(group)
+        if supervise(group, mysql_bin):
+            passed.append(group)
     exact(GROUPS, passed)
     print("PASS originals=260 edge=4 skipped=0 missing=0")
     return True

@@ -275,7 +275,9 @@
     "test_countries.CountryModalTest.test_add_modal_loads_form_and_duplicate_keeps_entered_values"
   ],
   "current_extra": [
-    "test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema"
+    "test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema",
+    "test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited",
+    "test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited"
   ],
   "migration_extra": [
     "test_trip_urls.ExpandedURLs.test_review_only_links"
@@ -312,6 +314,14 @@
     "test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard": [
       "legacyGuard",
       "reviewGate"
+    ],
+    "test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited": [
+      "Y",
+      "N"
+    ],
+    "test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited": [
+      "Y",
+      "N"
     ]
   }
 }

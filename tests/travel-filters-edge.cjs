@@ -9,6 +9,8 @@ const { chromium } = require('playwright');
     try {
         for (const width of [1280, 375, 320]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
             page.setDefaultTimeout(8000);
             await page.route('**/*', route => {
                 const req = route.request();
@@ -103,9 +105,10 @@ const { chromium } = require('playwright');
             assert(await page.isHidden('#aggregate'));
             assert.equal(await page.locator('#summary .tag').count(), 0);
             await page.close();
+            assert.deepEqual(errors, [], 'pageerror: ' + errors.join(' | '));
             console.log("EDGE_OK", width);
         }
     } finally {
         await browser.close();
     }
-})().catch(error => { console.error(error.name, error.stack.split('\n').filter(s => s.includes('travel-filters-edge.cjs:')).slice(-2)); process.exitCode = 1; });
+})().catch(error => { console.error(error.name, error.message, error.stack.split('\n').filter(s => s.includes('travel-filters-edge.cjs:')).slice(-2)); process.exitCode = 1; });

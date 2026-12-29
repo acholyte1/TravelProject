@@ -5,6 +5,8 @@ const {chromium} = require('playwright');
     const browser = await chromium.launch({channel: 'msedge'});
     try {
         const page = await browser.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
         page.setDefaultTimeout(3000);
         await page.setContent(`<form id="city"><select name="trip_country_id">
             <option value="1" data-start="2026-01-31" data-end="2026-02-01">1</option>
@@ -34,6 +36,8 @@ const {chromium} = require('playwright');
         assert.equal(await start.getAttribute('type'), 'date');
         assert.equal(await end.inputValue(), '2026-02-02');
         assert.deepEqual(page.viewportSize(), {width: 1280, height: 720});
+        await page.close();
+        assert.deepEqual(errors, [], 'pageerror: ' + errors.join(' | '));
         console.log("EDGE_OK 1280");
     } finally {
         await browser.close();

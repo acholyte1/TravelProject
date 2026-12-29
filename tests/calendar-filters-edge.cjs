@@ -9,6 +9,8 @@ const { chromium } = require('playwright');
     try {
         for (const width of [1280, 375, 320]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
             page.setDefaultTimeout(12000);
             await page.route('**/*', route => {
                 const req = route.request();
@@ -101,12 +103,13 @@ const { chromium } = require('playwright');
             await checkPanel(false);
             console.log(width, 'passed', data.trip.length, data.country.length, data.location.length);
             await page.close();
+            assert.deepEqual(errors, [], 'pageerror: ' + errors.join(' | '));
             console.log("EDGE_OK", width);
         }
     } finally {
         await browser.close();
     }
 })().catch(error => {
-    console.error(error.name, error.stack.split('\n').filter(line => line.includes('calendar-filters-edge.cjs:')));
+    console.error(error.name, error.message, error.stack.split('\n').filter(line => line.includes('calendar-filters-edge.cjs:')));
     process.exitCode = 1;
 });

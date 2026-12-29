@@ -158,12 +158,19 @@ class DashboardTests(unittest.TestCase):
                 self.assertEqual(confirmed["revisits"][kind]["count"], 0)
                 self.assertEqual(confirmed["ratings"][kind]["total"], 2)
         with self.subTest(scenario="dates"):
+            def events():
+                stats = build_dashboard(data, {})
+                return stats["rankings"]["city"]["unlimited"][0]["revisit_events"]
+
+            self.assertEqual(events(), 1)
             for i in (3, 4):
                 data["city_visits"].append(visit(i, 70, 21, 2, "2015-05-05", None, kind="LIFE"))
+                self.assertEqual(events(), 2)  # boundary day once, even with two rows
+            before = events()
             self.assertEqual(build_dashboard(data, {})["revisits"]["city"], dict(count=1,total=1,rate=100.0))
-            self.assertEqual(build_dashboard(data, {})["rankings"]["city"]["unlimited"][0]["revisit_events"], 2)
             data["city_visits"].append(visit(5, 70, 21, 2, "2015-05-06", None, kind="LIFE"))
-            self.assertEqual(build_dashboard(data, {})["revisits"]["city"]["count"], 1)
+            self.assertEqual(events(), before + 1)
+            self.assertEqual(events(), 3)
             self.assertEqual(build_dashboard(data, {"trip_id": [70]})["revisits"]["city"]["count"], 1)
 
     def test_sentinel_visit_dates_never_expand_years(self):
@@ -336,9 +343,11 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(result["unresolved_years"],{"country":1,"city":1})
         result=build_dashboard(data,{"year":2024})
         self.assertEqual((result["years"][0]["new_countries"],result["years"][0]["new_cities"]),(0,0))
-        self.assertEqual(result["unresolved_first"],{"country":1,"city":1})
-        # Annual uncertainty considers the eligible history. Limiting the
-        # scope to the March trip excludes the possible earlier arrival.
+        # Q1 알려진 제품 결함 재현. 날짜 미상 연말 여행 뒤 3월 재방문만 보이는
+        # 2024 요약에 국가·도시 불확실 표시가 남는다. 수정 시 선택 범위로 좁히고
+        # 정상 기대 0/0으로 복원한다. 아래 여행 선택별 정상 정책과 구분한다.
+        with self.subTest(known_defect="Q1"):
+            self.assertEqual(result["unresolved_first"], {"country": 1, "city": 1})
         later=build_dashboard(data,{"trip_id":[2]})
         self.assertEqual(later["unresolved_first"],{"country":0,"city":0})
         self.assertEqual((later["years"][0]["new_countries"],later["years"][0]["new_cities"]),(0,0))
@@ -415,8 +424,11 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual((result["trip_count"],result["country_count"],result["city_count"]),(2,1,0))
         self.assertEqual(result["unknown_destination_count"],1)
         result=build_dashboard(data,{"exclude_domestic":True,"country_id":[2]})
-        # The warning counts all candidate trips before the country filter.
-        self.assertEqual((result["trip_count"],result["unknown_destination_count"]),(1,1))
+        # Q2 알려진 제품 결함 재현. 국내 제외 + 국가 2 선택 시 제외된 미등록
+        # 여행까지 안내에 포함한다. 수정 시 필터 후 집계하여 안내 0을 검증한다.
+        self.assertEqual(result["trip_count"], 1)
+        with self.subTest(known_defect="Q2"):
+            self.assertEqual(result["unknown_destination_count"], 1)
         selected = build_dashboard(data, {"exclude_domestic": True, "country_id": [2], "trip_id": [2]})
         self.assertEqual((selected["trip_count"], selected["unknown_destination_count"]), (1, 0))
 

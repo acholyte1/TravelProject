@@ -70,7 +70,7 @@ class RunnerChecks(unittest.TestCase):
                                 (0, ["COMPLETE edge"] * 2), (0, ["COMPLETE edge"])):
             def fake_process(args, **kwargs):
                 proc = MagicMock()
-                group = args[args.index("--mode") + 1]
+                group = args[args.index("--worker") + 1]
                 proc.stdout = markers if group == "edge" else ["COMPLETE " + group]
                 proc.wait.return_value = status if group == "edge" else 0
                 proc.__enter__.return_value = proc
