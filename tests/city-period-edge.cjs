@@ -33,6 +33,8 @@ const {chromium} = require('playwright');
         await parent.selectOption('');
         assert.equal(await start.getAttribute('type'), 'date');
         assert.equal(await end.inputValue(), '2026-02-02');
+        assert.deepEqual(page.viewportSize(), {width: 1280, height: 720});
+        console.log("EDGE_OK 1280");
     } finally {
         await browser.close();
     }

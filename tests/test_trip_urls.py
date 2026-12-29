@@ -71,7 +71,7 @@ class TripURLs(unittest.TestCase):
     def setUp(self):
         self.f = mysql.VisitMySQLTest()
         self.addCleanup(self.f.doCleanups)
-        self.f.setUp()
+        self.f.setUp(expand=False)
         self.db = self.f.connect(self.f.schema, autocommit=True)
         self.addCleanup(self.db.close)
         if app.config["TRAVEL_018_ENABLED"]:
@@ -127,7 +127,7 @@ class TripURLs(unittest.TestCase):
                          (("InnoDB", "utf8mb4_0900_ai_ci"),))
 
     def test_diff_and_counts(self):
-        from dashboard import load_dashboard
+        from dashboard_018 import load_dashboard
         self.f.seed_order()
 
         def counts():
@@ -381,6 +381,12 @@ class ExpandedURLs(unittest.TestCase):
                     check_rejection("[" * depth + "]" * depth)
 
     def test_all_types_and_review_mode(self):
+        self.check_link_types(review=False)
+
+    def test_review_only_links(self):
+        self.check_link_types(review=True)
+
+    def check_link_types(self, *, review):
         from dashboard_018 import load_dashboard, build_dashboard
 
         fixture = expanded.Test018ExpandMySQL()
@@ -399,8 +405,11 @@ class ExpandedURLs(unittest.TestCase):
                 for table in ("trip_country_purpose_view", "trip_location_purpose_view"):
                     cur.execute(f"SELECT * FROM {table} ORDER BY 1")
                     before = cur.fetchall()
-                    for trip in range(1, 5):
-                        self.assertEqual(save([LINK, LINK], version(trip), trip), 200)
+                    for trip, kind in enumerate(("LIFE", "WORK", "TRIP", "PICK"), 1):
+                        with self.subTest(view=table, purpose=kind):
+                            cur.execute("SELECT trip_type FROM trip_list WHERE trip_id=%s", (trip,))
+                            self.assertEqual(cur.fetchone()[0], kind)
+                            self.assertEqual(save([LINK, LINK], version(trip), trip), 200)
                     cur.execute(f"SELECT * FROM {table} ORDER BY 1")
                     self.assertEqual(before, cur.fetchall())
                 with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
@@ -408,8 +417,9 @@ class ExpandedURLs(unittest.TestCase):
                 self.assertEqual(after["country_reviews"], baseline["country_reviews"])
                 self.assertEqual(build_dashboard(after, {}), build_dashboard(baseline, {}))
                 token = version()
-            with patch.dict(app.config, TRAVEL_018_ENABLED=False, TRAVEL_018_REVIEW_ONLY=True):
-                self.assertEqual(save([], token), 503)
-                self.assertEqual(app.test_client().get("/trips/1").status_code, 503)
+            if review:
+                with patch.dict(app.config, TRAVEL_018_ENABLED=False, TRAVEL_018_REVIEW_ONLY=True):
+                    self.assertEqual(save([], token), 503)
+                    self.assertEqual(app.test_client().get("/trips/1").status_code, 503)
             cur.execute("SELECT COUNT(*) FROM trip_url")
             self.assertEqual(cur.fetchone()[0], 8)

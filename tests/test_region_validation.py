@@ -18,16 +18,15 @@ class RegionValidationTest(unittest.TestCase):
 
     def cases(self):
         country_form = dict(country_name="Japan", country_name_ko="일본",
-                            visit_status="TRIP", visit_count="1")
+                            pick_yn="Y")
         location_form = dict(country_id="1", location_name="Tokyo",
-                             location_name_ko="도쿄", visit_status="TRIP",
-                             visit_count="1")
+                             location_name_ko="도쿄", pick_yn="Y")
         for modal in (False, True):
             for path, data, records, lists, index in (
-                ("/countries/add", country_form, [{"acquired": 1}, None], [[self.region]], 5),
-                ("/countries/1/edit", country_form, [{"acquired": 1}, self.country, None], [[self.region]], 5),
-                ("/locations/add", location_form, [{"country_id": 1}, None], [[self.country], [self.region]], 6),
-                ("/locations/1/edit", location_form, [self.location, {"country_id": 1}, None], [[self.country], [self.region]], 6),
+                ("/countries/add", country_form, [{"acquired": 1}, None], [[self.region]], 2),
+                ("/countries/1/edit", country_form, [{"acquired": 1}, self.country, None], [[self.region]], 2),
+                ("/locations/add", location_form, [{"country_id": 1}, None], [[self.country], [self.region]], 3),
+                ("/locations/1/edit", location_form, [self.location, {"country_id": 1}, None], [[self.country], [self.region]], 3),
             ):
                 url = path + ("?modal=" + ("add" if path.endswith("/add") else "edit") if modal else "")
                 yield url, data, records, lists, index, modal

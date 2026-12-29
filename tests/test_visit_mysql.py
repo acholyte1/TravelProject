@@ -38,7 +38,7 @@ class VisitMySQLTest(unittest.TestCase):
         with self.connect(autocommit=True) as conn, conn.cursor() as cursor:
             cursor.execute(f"DROP DATABASE `{schema}`")
 
-    def setUp(self):
+    def setUp(self, *, expand=True):
         # DDL commits implicitly. Discard the entire test schema even on setup or assertion failure.
         self.schema = f"travel_visit_test_{uuid4().hex}"
         with self.connect(autocommit=True) as conn, conn.cursor() as cursor:
@@ -60,6 +60,15 @@ class VisitMySQLTest(unittest.TestCase):
             cursor.execute("INSERT INTO location_list (location_id, country_id, location_name) VALUES (1, 1, 'Test city')")
             cursor.execute("INSERT INTO trip_list (trip_id, trip_name) VALUES (1, 'First trip'), (2, 'Second trip')")
 
+            # Keep migration tests on their original DDL until their API phase.
+            if expand and self._testMethodName not in {
+                "test_visit_details_migration", "test_calendar_migration_and_rollback",
+                "test_personal_calendar_transfer", "test_score_migration_rollback",
+                "test_score_partial_ddl_recovery",
+            }:
+                from test_trip_urls import expand_url_fixture
+                expand_url_fixture(conn)
+
         self.request_context = local()
         patcher = patch("app.get_connection", side_effect=self.route_connection)
         patcher.start()
@@ -77,7 +86,7 @@ class VisitMySQLTest(unittest.TestCase):
 
     def test_dashboard_open_ended_year_options(self):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
-            cursor.execute("UPDATE trip_list SET in_date='1988-01-01', out_date='9999-12-31', "
+            cursor.execute("UPDATE trip_list SET trip_type='LIFE', in_date='1988-01-01', out_date='9999-12-31', "
                            "calendar_visible_yn='N' WHERE trip_id=2")
             cursor.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
                            "VALUES (2,1,'2017-02-01','2017-02-03')")
@@ -92,8 +101,8 @@ class VisitMySQLTest(unittest.TestCase):
         self.assertNotIn('value="2017"', default.text)
         self.assertIn('data-year=""', default.text)
 
-    def test_dashboard_read_only_016_schema(self):
-        from dashboard import load_dashboard
+    def test_dashboard_read_only_018_schema(self):
+        from dashboard_018 import load_dashboard
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cursor:
             cursor.execute("UPDATE country_list SET visit_status='TRIP' WHERE country_id=1")
             cursor.execute("UPDATE location_list SET visit_status='TRIP' WHERE location_id=1")
@@ -112,7 +121,7 @@ class VisitMySQLTest(unittest.TestCase):
                            "(1,'https://example.org/1'),(1,'https://example.org/2')")
         with self.connect(self.schema) as conn, conn.cursor(pymysql.cursors.DictCursor) as cursor:
             before = load_dashboard(cursor)
-        from dashboard import build_dashboard
+        from dashboard_018 import build_dashboard
         stats = build_dashboard(before, {"year": 2024})
         self.assertEqual(stats["trip_count"],1)
         self.assertEqual(stats["total_days"],2)
@@ -365,7 +374,7 @@ class VisitMySQLTest(unittest.TestCase):
 
     def test_travel_detail_filters(self):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
-            cur.execute("UPDATE country_list SET visit_status='WANT'")
+            cur.execute("UPDATE country_list SET pick_yn='Y',visit_status=NULL")
             cur.execute("INSERT INTO country_list(country_id,country_name) VALUES (2,'Other')")
             cur.execute("INSERT INTO trip_country_list(trip_id,country_id) VALUES (1,1),(2,1),(2,2)")
             cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id) VALUES (2,1,1)")
@@ -383,7 +392,8 @@ class VisitMySQLTest(unittest.TestCase):
         self.assertEqual(set(search("location_id=1")), {country, city})
         self.assertEqual(set(search("location_id=1&kind=location")), {city})
         self.assertFalse(search("location_id=1&country_id=2"))
-        self.assertEqual(set(search("trip_id=1&status=WANT")), {country})
+        self.assertEqual(set(search("trip_id=1&status=TRIP")), {country})
+        self.assertFalse(search("trip_id=1&status=PICK"))
         self.assertEqual(search("trip_id=1")[country], search("")[country])
         self.assertEqual(set(search("trip_id=1,2&country_id=1&country_id=2")), {country, city, ("country", 2)})
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
@@ -585,6 +595,9 @@ class VisitMySQLTest(unittest.TestCase):
 
             def execute(query, params=None):
                 normalized = " ".join(query.split())
+                if not executed and normalized == "SET TRANSACTION ISOLATION LEVEL READ COMMITTED":
+                    # The synchronization hooks must observe the trip lock, not SET.
+                    return original_execute(query, params)
                 if not executed:
                     self.assertIn("FROM trip_list", normalized)
                     self.assertTrue(normalized.endswith("FOR UPDATE"), normalized)
@@ -610,7 +623,9 @@ class VisitMySQLTest(unittest.TestCase):
     def test_delete_only_empty_repeat(self):
         first = self.seed_visit("country", 1, "2026-06-01", "2026-06-05")
         second = self.seed_visit("country", 1, "2026-06-10", "2026-06-15")
-        self.seed_visit("city", 1, "2026-06-11", "2026-06-12")
+        city = self.seed_visit("city", 1, "2026-06-11", "2026-06-12")
+        with self.connect(self.schema, autocommit=True) as db, db.cursor() as cur:
+            cur.execute("UPDATE trip_location_list SET trip_country_id=%s WHERE trip_location_id=%s", (second, city))
         self.assertEqual(self.delete_visit(self.connect(self.schema), "country", second).status_code, 409)
         self.assertTrue(self.delete_visit(self.connect(self.schema), "country", first).json["deleted"])
         self.assertIsNone(self.visit_period("country", first))
@@ -707,7 +722,7 @@ class VisitMySQLTest(unittest.TestCase):
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
             for kind, plural, name in targets:
                 cur.execute(f"UPDATE {kind}_list SET visit_count=77")
-                data = {f"{kind}_name": name, "country_id": "1", "visit_status": "TRIP",
+                data = {f"{kind}_name": name, "country_id": "1",
                         "visit_count": "999"}
                 self.assertEqual(client.post(f"/{plural}/1/edit", data=data).status_code, 302)
                 cur.execute(f"SELECT visit_count FROM {kind}_list")
@@ -726,31 +741,34 @@ class VisitMySQLTest(unittest.TestCase):
                     if kind == "country":
                         self.assertIn(f"<td>{expected}</td>", detail)
 
-            check(0)
-            for visit in ("country", "city"):
-                for trip in (1, 1, 2):
-                    self.seed_visit(visit, trip, None, None)
-            check(2)
-            cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
-            check(1)
-            cur.execute("UPDATE trip_list SET is_deleted=0 WHERE trip_id=2")
-            check(2)
-            for kind, plural, name in targets:
-                url = f"/{plural}/1/edit"
-                data = {f"{kind}_name": name, "country_id": "1", "visit_status": "TRIP"}
-                self.assertEqual(client.post(url, data=dict(data, unlimited_visit_yn="Y")).status_code, 302)
-                self.assertIn("<dd>무제한</dd>", client.get(url + "?modal=detail").text)
-                self.assertNotIn(name, client.get(f"/{plural}?visit_count=0").text)
-                self.assertEqual(client.post(url, data=data).status_code, 302)
-                cur.execute(f"SELECT visit_count FROM {kind}_list")
-                self.assertEqual(cur.fetchone(), (0,))
-            check(2)
+            with self.subTest(scenario="live"):
+                check(0)
+                for visit in ("country", "city"):
+                    for trip in (1, 1, 2):
+                        self.seed_visit(visit, trip, None, None)
+                check(2)
+                cur.execute("UPDATE trip_list SET is_deleted=1 WHERE trip_id=2")
+                check(1)
+                cur.execute("UPDATE trip_list SET is_deleted=0 WHERE trip_id=2")
+                check(2)
+            with self.subTest(scenario="life"):
+                cur.execute("UPDATE trip_list SET trip_type='LIFE' WHERE trip_id=2")
+                for kind, plural, name in targets:
+                    url = f"/{plural}/1/edit"
+                    self.assertIn("<dd>∞</dd>", client.get(url + "?modal=detail").text)
+                    self.assertNotIn(name, client.get(f"/{plural}?visit_count=0").text)
+                    cur.execute(f"SELECT visit_count FROM {kind}_visit_count_view")
+                    self.assertEqual(cur.fetchone(), (None,))
+                    cur.execute(f"SELECT visit_count FROM {kind}_list")
+                    self.assertEqual(cur.fetchone(), (77,))
+                cur.execute("UPDATE trip_list SET trip_type='TRIP' WHERE trip_id=2")
+                check(2)
 
     def test_count_sort_ignores_reversed_legacy_order(self):
         client = app.test_client()
         for kind, visit, plural in (("country", "country", "countries"), ("location", "city", "locations")):
             self.seed_visit(visit, 1, None, None)
-            data = {f"{kind}_name": "Other target", "country_id": "1", "visit_status": "TRIP"}
+            data = {f"{kind}_name": "Other target", "country_id": "1"}
             self.assertEqual(client.post(f"/{plural}/add", data=data).status_code, 302)
             with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
                 cur.execute(f"UPDATE {kind}_list SET visit_count=99 WHERE {kind}_id=2")
@@ -911,7 +929,8 @@ class VisitMySQLTest(unittest.TestCase):
     def test_score_migration_rollback(self):
         migrations = Path(__file__).resolve().parents[1] / "migrations"
         key = self.seed_visit("country", 1, None, None)
-        self.rate("country", key, 6)
+        with self.connect(self.schema, autocommit=True) as db, db.cursor() as cur:
+            cur.execute("INSERT INTO trip_country_score(trip_country_id,country_score) VALUES (%s,6)", (key,))
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
             for prefix in ("rollback/", ""):
                 for sql in (migrations / prefix / "014_visit_scores.sql").read_text(encoding="utf8").split(";"):
@@ -965,7 +984,9 @@ class VisitMySQLTest(unittest.TestCase):
         up, down = statements(""), statements("rollback")
         self.assertEqual((len(up), len(down)), (6, 5))
         for kind, visit in (("country", "country"), ("location", "city")):
-            self.rate(kind, self.seed_visit(visit, 1, None, None), 7)
+            key = self.seed_visit(visit, 1, None, None)
+            with self.connect(self.schema, autocommit=True) as db, db.cursor() as cur:
+                cur.execute(f"INSERT INTO trip_{kind}_score(trip_{kind}_id,{kind}_score) VALUES (%s,7)", (key,))
         with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
             def run(commands):
                 for command in commands:
@@ -1299,6 +1320,7 @@ class VisitMySQLTest(unittest.TestCase):
                         "ORDER BY location_in IS NULL, location_in, trip_location_id")
             before = [row[0] for row in cur.fetchall()]
             cur.execute((migrations / "015_city_order.sql").read_text(encoding="utf8"))
+            cur.execute("UPDATE trip_location_list SET trip_country_id=1")
             return before
 
     def order_snapshot(self):
@@ -1324,17 +1346,24 @@ class VisitMySQLTest(unittest.TestCase):
             cur.execute("UPDATE trip_country_list SET in_date='2026-01-01', out_date='2026-01-01'")
             cur.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
                         "VALUES (1,1,'2026-01-04','2026-01-05')")
+            cur.execute("UPDATE trip_location_list SET trip_country_id=NULL WHERE location_id=5")
             # Visits 2 and 4 end outside the first period, so they start in the pending group.
-            cur.execute("UPDATE trip_location_list SET location_in='2026-01-01' WHERE location_id IN (2,4)")
-        self.post_order([[3, 1], [4, 2]])
-        self.assertEqual(self.order_snapshot()[1], [3, 1, 4, 2, 5])
-        response = app.test_client().post("/trips/1", data=dict(
-            action="edit", trip_country_id=1, country_id=1, in_date="2026-01-01", out_date="2026-01-02"))
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(self.ranks(), {1: 2, 2: 2, 3: 1, 4: 1, 5: None})
-        self.assertEqual(self.order_snapshot()[1], [3, 4, 1, 2, 5])
-        self.post_order([[4, 3, 1, 2]])
-        self.assertEqual(self.ranks(), {4: 1, 3: 2, 1: 3, 2: 4, 5: None})
+            cur.execute("UPDATE trip_location_list SET location_in='2026-01-01', trip_country_id=NULL WHERE location_id IN (2,4)")
+        with self.subTest(scenario="pending"):
+            self.post_order([[3, 1], [4, 2]])
+            self.assertEqual(self.order_snapshot()[1], [3, 1, 4, 2, 5])
+            response = app.test_client().post("/trips/1", data=dict(
+                action="edit", trip_country_id=1, country_id=1, in_date="2026-01-01", out_date="2026-01-02"))
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(self.ranks(), {1: 2, 2: 2, 3: 1, 4: 1, 5: None})
+            self.assertEqual(self.order_snapshot()[1], [3, 1, 4, 2, 5])
+        with self.subTest(scenario="linked"):
+            with self.connect(self.schema, autocommit=True) as conn, conn.cursor() as cur:
+                cur.execute("UPDATE trip_location_list SET trip_country_id=1 WHERE trip_country_id IS NULL AND location_id IN (2,4)")
+                self.assertEqual(cur.rowcount, 2)
+            self.assertEqual(self.order_snapshot()[1], [3, 4, 1, 2, 5])
+            self.post_order([[4, 3, 1, 2]])
+            self.assertEqual(self.ranks(), {4: 1, 3: 2, 1: 3, 2: 4, 5: None})
 
     def test_order_rollback_after_save(self):
         before = self.seed_order()

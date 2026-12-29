@@ -103,6 +103,7 @@ const { chromium } = require('playwright');
             assert(await page.isHidden('#aggregate'));
             assert.equal(await page.locator('#summary .tag').count(), 0);
             await page.close();
+            console.log("EDGE_OK", width);
         }
     } finally {
         await browser.close();

@@ -1,5 +1,12 @@
 """Windows regression runner with a disposable MySQL server and actual Edge."""
 import argparse
+from collections import Counter, defaultdict
+import contextlib
+import hashlib
+import io
+import json
+import traceback
+import zipfile
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -15,22 +22,6 @@ from unittest.mock import patch
 import pymysql
 
 ROOT = Path(__file__).resolve().parents[1]
-LEGACY = {
-    "test_countries", "test_dashboard", "test_dashboard_browser", "test_locations",
-    "test_region_validation", "test_trip_countries", "test_travel", "test_trips",
-    "test_visit_mysql", "test_visit_delete", "test_rating_browser",
-}
-
-
-class SplitResult(unittest.TextTestResult):
-    """Match the app mode to each fixture. Individual test overrides still apply."""
-
-    def startTest(self, test):
-        from app import app
-        module = type(test).__module__
-        if module in LEGACY and test.id() != "test_rating_browser.RatingBrowserTest.test_trip_urls_in_edge":
-            test.enterContext(patch.dict(app.config, TRAVEL_018_ENABLED=False))
-        super().startTest(test)
 
 
 @contextmanager
@@ -98,27 +89,173 @@ def private_mysql(directory, mysql_bin):
                     process.wait()
 
 
+BASE = "c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499"
+IDS = json.loads((ROOT / "tests/regression_ids.json").read_text(encoding="utf8"))
+GROUPS = ("current", "migration", "history", "edge")
+
+
+def exact(expected, actual):
+    expected, actual = Counter(expected), Counter(actual)
+    if expected != actual or any(n != 1 for n in expected.values()):
+        raise RuntimeError(f"Missing={expected-actual}, unexpected={actual-expected}, "
+                           f"duplicates={[k for k,v in expected.items() if v>1]}")
+
+
+def flatten(suite):
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from flatten(item)
+        else:
+            yield item
+
+
+class RequiredResult(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.started, self.stopped, self.passed = [], [], []
+        self.scenarios = defaultdict(list)
+
+    def startTest(self, test):
+        import app
+        if app.typed_018() != (os.environ["TRAVEL_018_ENABLED"] == "1") or app.app.config["TRAVEL_018_REVIEW_ONLY"]:
+            raise RuntimeError(f"Unexpected mode at {test.id()}")
+        self.started.append(test.id())
+        super().startTest(test)
+
+    def stopTest(self, test):
+        self.stopped.append(test.id())
+        super().stopTest(test)
+
+    def addSuccess(self, test):
+        self.passed.append(test.id())
+        super().addSuccess(test)
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        if err is None:
+            params = subtest.params
+            if "scenario" in params:
+                self.scenarios[test.id()].append(params["scenario"])
+            if "view" in params and "purpose" in params:
+                self.scenarios[test.id()].append(params["view"] + "/" + params["purpose"])
+
+    def verify(self, expected, history=False):
+        if not self.wasSuccessful() or self.skipped or self.expectedFailures or self.testsRun != len(expected):
+            raise RuntimeError(f"Regression failed: skip={len(self.skipped)}, expected failures={len(self.expectedFailures)}")
+        for actual in (self.started, self.stopped, self.passed):
+            exact(expected, actual)
+        if not history:
+            for name in expected:
+                wanted = IDS["scenarios"].get(name, [])
+                if name.endswith((".test_all_types_and_review_mode", ".test_review_only_links")):
+                    wanted = [f"trip_{kind}_purpose_view/{purpose}" for kind in ("country", "location")
+                              for purpose in ("LIFE", "WORK", "TRIP", "PICK")]
+                if wanted:
+                    exact(wanted, self.scenarios[name])
+                    print("SCENARIOS", name, *wanted)
+
+
+def run_methods(group, root):
+    history = group == "history"
+    tests = root / "tests"
+    sys.path[:2] = [str(tests), str(root)]
+    loader = unittest.TestLoader()
+    discovered = list(flatten(loader.discover(str(tests))))
+    if loader.errors:
+        raise RuntimeError(loader.errors)
+    import app
+    if Path(app.__file__).resolve() != root / "app.py" or app.typed_018() == history:
+        raise RuntimeError("Wrong application or mode")
+    for case in discovered:
+        if Path(sys.modules[type(case).__module__].__file__).resolve().parent != tests:
+            raise RuntimeError("Unexpected test source")
+    common = IDS["current"] + IDS["migration"]
+    inventory = common + (IDS["history"] if history else IDS["current_extra"] + IDS["migration_extra"])
+    exact(inventory, [case.id() for case in discovered])
+    expected = IDS[group] + IDS[group + "_extra"]
+    selected = [case for case in discovered if case.id() in expected]
+    exact(expected, [case.id() for case in selected])
+    print(f"COLLECT {group} inventory={len(inventory)} selected={len(selected)} mode={app.typed_018()}", flush=True)
+    result = unittest.TextTestRunner(verbosity=2, resultclass=RequiredResult).run(unittest.TestSuite(selected))
+    result.verify(expected, history)
+    if app.typed_018() == history:
+        raise RuntimeError("Mode not restored")
+
+
+def run_edge():
+    import edge_suite
+    exact(IDS["edge"], list(edge_suite.CASES))
+    passed = []
+    for case in IDS["edge"]:
+        try:
+            edge_suite.run_case(case)
+        except Exception:
+            traceback.print_exc()
+        else:
+            print("EDGE PASS", case, flush=True)
+            passed.append(case)
+    exact(IDS["edge"], passed)
+
+
+def worker(group, mysql_bin):
+    history = group == "history"
+    os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_TEST_EDGE="1", TRAVEL_TEST_DASHBOARD_BROWSER="1",
+                      TRAVEL_TEST_MYSQL_BIN=str(mysql_bin), TRAVEL_018_ENABLED="0" if history else "1",
+                      TRAVEL_018_REVIEW_ONLY="0", PYTHON_DOTENV_DISABLED="1")
+    os.environ.pop("CHROMIUM_EXECUTABLE", None)
+    with tempfile.TemporaryDirectory(prefix="travel-regression-") as tmp:
+        root = ROOT
+        if history:
+            archive = subprocess.check_output(["git", "archive", "--format=zip", BASE], cwd=ROOT)
+            root = Path(tmp).resolve() / "baseline"
+            with zipfile.ZipFile(io.BytesIO(archive)) as files:
+                if files.comment.decode() != BASE:
+                    raise RuntimeError("Archive commit mismatch")
+                files.extractall(root)
+            print("BASE", BASE, "archive sha256", hashlib.sha256(archive).hexdigest())
+        sys.path[:0] = [str(root / "tests"), str(root)]
+        with contextlib.chdir(root), private_mysql(Path(tmp), mysql_bin):
+            if group == "edge":
+                run_edge()
+            else:
+                run_methods(group, root)
+    print("COMPLETE", group, flush=True)
+
+
+def completed(group, code, markers):
+    return code == 0 and markers == ["COMPLETE " + group]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mode", choices=("default", "018-split"), required=True)
+    parser.add_argument("--mode", choices=("018-full", *GROUPS), default="018-full")
     parser.add_argument("--mysql-bin", type=Path, default=Path("C:/Program Files/MySQL/MySQL Server 9.7/bin"))
     args = parser.parse_args()
-    split = args.mode == "018-split"
-    sys.path.insert(0, str(ROOT))
-    os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_TEST_EDGE="1", TRAVEL_TEST_DASHBOARD_BROWSER="1",
-                      TRAVEL_TEST_MYSQL_BIN=str(args.mysql_bin.resolve()),
-                      TRAVEL_018_ENABLED="1" if split else "0", TRAVEL_018_REVIEW_ONLY="0")
-    with tempfile.TemporaryDirectory(prefix="travel-regression-") as tmp:
-        with private_mysql(Path(tmp), args.mysql_bin.resolve()):
-            suite = unittest.defaultTestLoader.discover(str(ROOT / "tests"))
-            count = suite.countTestCases()
-            print(f"{args.mode}: discovered {count} tests", flush=True)
-            if count < 260:
-                raise RuntimeError("Incomplete discovery: expected at least 260 tests")
-            result = unittest.TextTestRunner(
-                verbosity=2, resultclass=SplitResult if split else unittest.TextTestResult
-            ).run(suite)
-            return result.testsRun == count and result.wasSuccessful() and not result.skipped
+    mysql_bin = args.mysql_bin.resolve()
+    if args.mode in GROUPS:
+        worker(args.mode, mysql_bin)
+        return True
+    print("Python", sys.version, flush=True)
+    counts = [len(IDS[k]) for k in (*GROUPS, "history_extra", "current_extra", "migration_extra", "scenarios")]
+    if counts != [234, 21, 5, 4, 7, 1, 1, 6]:
+        raise RuntimeError("Unapproved inventory")
+    subprocess.run(["node", "-e", "console.log(process.version,require('playwright/package.json').version)"],
+                   cwd=ROOT, check=True)
+    passed = []
+    for group in GROUPS:
+        cmd = [sys.executable, "-B", "-u", "-X", "utf8", str(Path(__file__).resolve()),
+               "--mode", group, "--mysql-bin", str(mysql_bin)]
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf8") as proc:
+            completions = []
+            for line in proc.stdout:
+                print(line, end="", flush=True)
+                if line.startswith("COMPLETE "):
+                    completions.append(line.strip())
+            if completed(group, proc.wait(), completions):
+                passed.append(group)
+    exact(GROUPS, passed)
+    print("PASS originals=260 edge=4 skipped=0 missing=0")
+    return True
 
 
 if __name__ == "__main__":

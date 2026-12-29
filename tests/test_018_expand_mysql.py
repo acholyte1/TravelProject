@@ -180,18 +180,20 @@ class Test018ExpandMySQL(unittest.TestCase):
         from app import app
         from scripts.migrate_018 import gate
         self.prepare_review_fixture()
-        with patch.dict(os.environ,TRAVEL_018_ENABLED="0",TRAVEL_018_REVIEW_ONLY="0"), patch.object(db,"DB_NAME",self.schema):
-            with self.assertRaises(db.MigratedDatabaseError):
-                db.get_connection()
-        with patch.dict(app.config,TRAVEL_018_ENABLED=False,TRAVEL_018_REVIEW_ONLY=True), patch("app.get_connection",self.route_connection):
-            client=app.test_client()
-            self.assertFalse(gate(self.conn)["cutover_allowed"])
-            self.assertEqual(client.get("/dashboard/reviews").status_code,200)
-            self.assertEqual(client.get("/dashboard").status_code,503)
-            self.assertEqual(client.post("/countries/1/edit",data={"visit_status":"WANT"}).status_code,503)
-            self.assertEqual(client.post("/dashboard/reviews",data=dict(kind="country",life_visit_id=1,
-                 ordinary_visit_id=2,state="confirmed_duplicate")).status_code,303)
-            self.assertTrue(gate(self.conn)["cutover_allowed"])
+        with self.subTest(scenario="legacyGuard"):
+            with patch.dict(os.environ,TRAVEL_018_ENABLED="0",TRAVEL_018_REVIEW_ONLY="0"), patch.object(db,"DB_NAME",self.schema):
+                with self.assertRaises(db.MigratedDatabaseError):
+                    db.get_connection()
+        with self.subTest(scenario="reviewGate"):
+            with patch.dict(app.config,TRAVEL_018_ENABLED=False,TRAVEL_018_REVIEW_ONLY=True), patch("app.get_connection",self.route_connection):
+                client=app.test_client()
+                self.assertFalse(gate(self.conn)["cutover_allowed"])
+                self.assertEqual(client.get("/dashboard/reviews").status_code,200)
+                self.assertEqual(client.get("/dashboard").status_code,503)
+                self.assertEqual(client.post("/countries/1/edit",data={"visit_status":"WANT"}).status_code,503)
+                self.assertEqual(client.post("/dashboard/reviews",data=dict(kind="country",life_visit_id=1,
+                     ordinary_visit_id=2,state="confirmed_duplicate")).status_code,303)
+                self.assertTrue(gate(self.conn)["cutover_allowed"])
 
     def test_legacy_unlimited_loss_is_explicit_block_or_ack(self):
         from scripts.migrate_018 import gate

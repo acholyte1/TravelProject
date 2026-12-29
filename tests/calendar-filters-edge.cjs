@@ -101,6 +101,7 @@ const { chromium } = require('playwright');
             await checkPanel(false);
             console.log(width, 'passed', data.trip.length, data.country.length, data.location.length);
             await page.close();
+            console.log("EDGE_OK", width);
         }
     } finally {
         await browser.close();

@@ -26,7 +26,6 @@ class CountryModalTest(unittest.TestCase):
         self.form = {
             "country_name": " Japan ",
             "country_name_ko": " 일본 ",
-            "visit_status": "STAY",
             "visit_count": "3",
             "region_id": "2",
         }
@@ -81,7 +80,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_detail_lists_only_cities_belonging_to_country(self):
         connection = self.connection([self.country], locations=[
-            {"location_id": 6, "location_name": "Osaka", "visit_status": "WANT", "visit_count": 0},
+            {"location_id": 6, "location_name": "Osaka", "visit_status": "PICK", "visit_count": 0},
             {"location_id": 7, "location_name": "도쿄", "visit_status": "TRIP", "visit_count": 3},
         ])
         with patch("app.get_connection", return_value=connection):
@@ -183,7 +182,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
         connection = self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}])
-        updated = dict(self.country, visit_status="STAY", visit_count=3)
+        updated = dict(self.country, visit_status="WORK", visit_count=3)
         with patch("app.get_connection", side_effect=[connection, self.connection([updated], locations=[])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
 
@@ -192,26 +191,10 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(redirect.location).query), {"modal": ["detail"]})
         self.assertTrue(connection.committed)
         self.assertIn("UPDATE country_list", connection.test_cursor.executions[-1][0])
-        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", "STAY", "N", "N", 2, 1))
+        self.assertEqual(connection.test_cursor.executions[-1][1], ("Japan", "일본", 2, "N", None, 1))
         html = response.get_data(as_text=True)
-        self.assertIn("<dd>체류</dd>", html)
+        self.assertIn("<dd>출장</dd>", html)
         self.assertIn("<dd>3</dd>", html)
-
-    def test_unlimited_country_edit_preserves_null(self):
-        country = dict(self.country, visit_count=None, unlimited_visit_yn="Y")
-        with patch("app.get_connection", return_value=self.connection([country])):
-            html = self.client.get(self.edit_url).get_data(as_text=True)
-        self.assertIn('name="unlimited_visit_yn" value="Y" checked', html)
-        self.assertNotIn('name="visit_count"', html)
-        connection = self.connection([{"acquired": 1}, country, None, {"region_id": 2}])
-        data = dict(self.form, unlimited_visit_yn="Y")
-        del data["visit_count"]
-        with patch("app.get_connection", return_value=connection):
-            response = self.client.post(self.edit_url, data=data)
-        self.assertEqual(response.status_code, 303)
-        self.assertEqual(connection.test_cursor.executions[-1][1],
-                         ("Japan", "일본", "STAY", "Y", "Y", 2, 1))
-        self.assertTrue(connection.committed)
 
     def test_invalid_unlimited_flag_does_not_write(self):
         for value in ("-1", "-2", "abc", "1.5", "", "2147483648"):
@@ -219,46 +202,27 @@ class CountryModalTest(unittest.TestCase):
                 connection = self.connection([])
                 with patch("app.get_connection", return_value=connection):
                     response = self.client.post(self.add_url, data=dict(self.form, unlimited_visit_yn=value))
-                self.assertIn("무제한 방문 여부를 확인", response.get_data(as_text=True))
+                self.assertIn("018 방문 상태는 실제 방문 기록에서 자동 집계됩니다.", response.get_data(as_text=True))
                 self.assertFalse(connection.committed)
                 self.assertFalse(any("INSERT" in sql for sql, _ in connection.test_cursor.executions))
 
     def test_invalid_visit_status_rejected_on_add_and_edit(self):
         for url in (self.add_url, self.edit_url):
-            for status in ("TEST", "trip", "", None):
+            for status in ("TEST", "trip", "", "TRIP", "STAY", "WANT"):
                 with self.subTest(url=url, status=status):
                     data = dict(self.form)
-                    if status is None:
-                        del data["visit_status"]
-                    else:
-                        data["visit_status"] = status
+                    data["visit_status"] = status
                     records = [] if url == self.add_url else [{"acquired": 1}, self.country]
                     connection = self.connection(records)
                     with patch("app.get_connection", return_value=connection):
                         response = self.client.post(url, data=data)
                     self.assertEqual(response.status_code, 200)
-                    self.assertIn("방문 상태를 선택해 주세요.", response.get_data(as_text=True))
+                    self.assertIn("018 방문 상태는 실제 방문 기록에서 자동 집계됩니다.", response.get_data(as_text=True))
                     self.assertFalse(connection.committed)
                     self.assertFalse(any(
                         sql.startswith(("INSERT ", "UPDATE "))
                         for sql, _ in connection.test_cursor.executions
                     ))
-
-    def test_valid_visit_status_saved_on_add_and_edit(self):
-        for url in (self.add_url, self.edit_url):
-            for status in ("TRIP", "STAY", "WANT"):
-                with self.subTest(url=url, status=status):
-                    data = dict(self.form, visit_status=status, visit_count="0" if status == "WANT" else "3")
-                    records = [{"acquired": 1}, None, {"region_id": 2}] if url == self.add_url else [{"acquired": 1}, self.country, None, {"region_id": 2}]
-                    connection = self.connection(records)
-                    connection.test_cursor.lastrowid = 41
-                    with patch("app.get_connection", return_value=connection):
-                        response = self.client.post(url, data=data)
-                    self.assertEqual(response.status_code, 303)
-                    self.assertTrue(connection.committed)
-                    sql, params = connection.test_cursor.executions[-1]
-                    self.assertTrue(sql.startswith("INSERT " if url == self.add_url else "UPDATE "))
-                    self.assertEqual(params[2], status)
 
     def test_duplicate_keeps_modal_form_and_submitted_values(self):
         connection = self.connection([{"acquired": 1}, self.country, {"country_id": 3}])
@@ -320,7 +284,8 @@ class CountryModalTest(unittest.TestCase):
         self.assertIn('data-name-check="/countries/add/check-name"', form)
         self.assertLess(form.index("국가명 (한글)"), form.index("국가명 (영문)"))
         self.assertIn(f'action="{self.add_url}"', form)
-        self.assertIn('value="TRIP" selected', form)
+        self.assertIn('name="pick_yn"', form)
+        self.assertNotIn('name="visit_status"', form)
         self.assertNotIn("<html", form)
         self.assertEqual(response.status_code, 200)
         html = response.get_data(as_text=True)
@@ -335,7 +300,7 @@ class CountryModalTest(unittest.TestCase):
     def test_modal_add_redirects_to_new_country_detail(self):
         connection = self.connection([{"acquired": 1}, None, {"region_id": 2}])
         connection.test_cursor.lastrowid = 41
-        new_country = dict(self.country, country_id=41, visit_count=3, visit_status="STAY")
+        new_country = dict(self.country, country_id=41, visit_count=3, visit_status="WORK")
         with patch("app.get_connection", side_effect=[connection, self.connection([new_country], locations=[])]):
             response = self.client.post(self.add_url, data=self.form, follow_redirects=True)
 

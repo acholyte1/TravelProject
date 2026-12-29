@@ -96,7 +96,7 @@ Copy-Item .env.example .env
 
 ## 테스트
 
-전체 검증은 [격리 회귀 실행 절차](docs/020/reports/01-environment.md#격리-환경에서-재현)를 사용한다. Python 테스트 의존성은 `requirements-test.txt`, Node 브라우저 테스트 의존성은 `package.json`과 `pnpm-lock.yaml`에서 관리한다.
+전체 검증은 [격리 회귀 실행 절차](docs/020/06-testing.md#격리-회귀-실행)에 따라 `python -B tests/run_regression.py --mode 018-full`로 실행한다. 아래 개별 명령은 부분 검사이며 018 제품 경로는 앱을 불러오기 전에 `TRAVEL_018_ENABLED=1`로 설정한다. Python 테스트 의존성은 `requirements-test.txt`, Node 브라우저 테스트 의존성은 `package.json`과 `pnpm-lock.yaml`에서 관리한다.
 
 프로젝트 폴더에서 다음 명령으로 자동화 테스트를 실행한다.
 

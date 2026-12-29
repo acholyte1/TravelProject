@@ -6,12 +6,13 @@ from calendar_view import build_month
 
 
 def trip(start, end, ident=1):
-    return dict(trip_id=ident, trip_name='여행 <test>', trip_memo='', in_date=start, out_date=end)
+    return dict(trip_id=ident, trip_type="TRIP", calendar_visible_yn="Y", trip_name='여행 <test>', trip_memo='', in_date=start, out_date=end)
 
 
 class CalendarTests(unittest.TestCase):
     def test_life_record_is_excluded_from_calendar_only(self):
         life = trip(date(1988, 9, 26), date(2026, 10, 6))
+        life["trip_type"] = "LIFE"
         life["trip_name"] = "인생"
         life["calendar_visible_yn"] = "N"
         holiday = trip(date(2024, 10, 1), date(2024, 10, 2), 2)

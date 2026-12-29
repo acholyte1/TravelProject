@@ -18,8 +18,11 @@ class DashboardBrowserTests(unittest.TestCase):
         import pymysql
         from playwright.sync_api import sync_playwright, expect
         data = fixture()
-        data["trips"].append(trip(77, "1988-01-01", "9999-12-31", "N"))
-        data["city_visits"].append(visit(77, 77, 21, 2, "1989-02-03", None))
+        # The hidden trip must count as travel when included. LIFE is tested separately by 77.
+        data["trips"][4]["trip_type"] = "TRIP"
+        data["country_visits"][5]["purpose"] = "TRIP"
+        data["trips"].append(trip(77, "1988-01-01", "9999-12-31", "N", kind="LIFE"))
+        data["city_visits"].append(visit(77, 77, 21, 2, "1989-02-03", None, kind="LIFE"))
         options = {
             "trip": [{"id": t["id"],"name": t["name"] + (" (만년달력 숨김)" if t["visible"] == "N" else ""),"start_date": str(t["start"])} for t in data["trips"]],
             "country": [{"id": c["id"],"name": c["name"],"en": c["en"]} for c in data["countries"]],
@@ -43,7 +46,7 @@ class DashboardBrowserTests(unittest.TestCase):
             return (f'<p>기존 국가 상세</p><div class="record-dialog-actions">'
                     f'<button data-record-view="{edit_url}">수정</button></div>')
 
-        with patch("app.get_connection", return_value=MagicMock()), patch("dashboard.load_dashboard", return_value=data), \
+        with patch("app.get_connection", return_value=MagicMock()), patch("dashboard_018.load_dashboard", return_value=data), \
              patch.dict(app.view_functions, {"travel_options": lambda: jsonify(options),
                  "edit_country": edit_country_fixture}):
             server = make_server("127.0.0.1", 0, app, threaded=True)
@@ -60,9 +63,10 @@ class DashboardBrowserTests(unittest.TestCase):
                             errors = []
                             page.on("pageerror", lambda e: errors.append(str(e)))
                             url = f"http://127.0.0.1:{server.server_port}/dashboard"
-                            with patch("dashboard.load_dashboard", side_effect=pymysql.OperationalError("fixture")):
+                            with patch("dashboard_018.load_dashboard", side_effect=pymysql.OperationalError("fixture")) as failed:
                                 self.assertEqual(page.goto(url + "?year=2024").status, 503)
                                 expect(page.locator('select[name="year"]')).to_have_value("2024")
+                                failed.assert_called_once()
                                 self.assertIn("year=2024", page.url)
                             page.reload()
                             expect(page.locator('select[name="year"]')).to_have_value("2024")
@@ -73,10 +77,10 @@ class DashboardBrowserTests(unittest.TestCase):
                             expect(year.locator("option")).to_have_count(4)
                             hidden.check()
                             expect(year.locator('option[value="1989"]')).to_have_count(1)
-                            expect(page.get_by_text("랭킹은 여행 ID별", exact=False)).to_be_visible()
+                            expect(page.get_by_text("랭킹은 여행 ID 기준", exact=False)).to_be_visible()
                             expect(year.locator('option[value="1988"], option[value="9999"]')).to_have_count(0)
                             year.select_option("1989")
-                            expect(page.locator(".dashboard-kpis strong")).to_have_text(["0", "1", "0", "0"])
+                            expect(page.locator(".dashboard-kpis strong")).to_have_text(["1", "1", "0", "0"])
                             hidden.uncheck()
                             expect(year).to_have_value("")
                             expect(year.locator("option")).to_have_count(4)

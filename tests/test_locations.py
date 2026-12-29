@@ -88,7 +88,6 @@ class LocationRoutesTest(unittest.TestCase):
                     "country_id": "1",
                     "location_name": "Seoul",
                     "location_name_ko": "서울",
-                    "visit_status": "TRIP",
                     "visit_count": "2",
                     "region_id": "1",
                 },
@@ -97,7 +96,7 @@ class LocationRoutesTest(unittest.TestCase):
         query, params = cursor.executions[3]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", query)
-        self.assertEqual(params, (1, "Seoul", "서울", "TRIP", 0, "N", 1))
+        self.assertEqual(params, (1, "Seoul", "서울", 1, "N"))
         self.assertTrue(connection.committed)
 
     def test_edit_location_loads_and_updates_korean_name(self):
@@ -120,7 +119,6 @@ class LocationRoutesTest(unittest.TestCase):
                     "country_id": "1",
                     "location_name": "Busan",
                     "location_name_ko": "부산",
-                    "visit_status": "STAY",
                     "visit_count": "3",
                     "region_id": "1",
                 },
@@ -130,8 +128,8 @@ class LocationRoutesTest(unittest.TestCase):
         update_query, params = cursor.executions[4]
         self.assertEqual(response.status_code, 302)
         self.assertIn("location_name_ko", select_query)
-        self.assertIn("location_name_ko = %s", update_query)
-        self.assertEqual(params, (1, "Busan", "부산", "STAY", "N", "N", 1, 1))
+        self.assertIn("location_name_ko=%s", update_query.replace(" ", ""))
+        self.assertEqual(params, (1, "Busan", "부산", 1, "N", 1))
         self.assertTrue(connection.committed)
 
 
@@ -149,7 +147,7 @@ class LocationModalTest(unittest.TestCase):
         }
         self.form = dict(
             country_id="1", location_name="Busan", location_name_ko="부산",
-            visit_status="STAY", visit_count="3", region_id="2",
+            region_id="2",
         )
         self.detail_url = "/locations/1/edit?modal=detail"
         self.edit_url = "/locations/1/edit?modal=edit"
@@ -207,25 +205,6 @@ class LocationModalTest(unittest.TestCase):
         self.assertIn("JOIN trip_location_list tl ON tl.trip_id = t.trip_id", query)
         self.assertIn("WHERE t.is_deleted = 0 AND tl.location_id = %s", query)
         self.assertEqual(params, (1,))
-
-    def test_unlimited_location_edit_and_release(self):
-        location = dict(self.location, visit_count=None, unlimited_visit_yn="Y")
-        with patch("app.get_connection", return_value=self.connection([location])):
-            html = self.client.get(self.edit_url).get_data(as_text=True)
-        self.assertIn('name="unlimited_visit_yn" value="Y" checked', html)
-        self.assertNotIn('name="visit_count"', html)
-        for flag in ("Y", "N"):
-            with self.subTest(flag=flag):
-                save = self.connection([location, {"country_id": 1}, None, {"region_id": 2}])
-                data = dict(self.form, unlimited_visit_yn=flag)
-                if flag == "Y":
-                    del data["visit_count"]
-                with patch("app.get_connection", return_value=save):
-                    response = self.client.post(self.edit_url, data=data)
-                self.assertEqual(response.status_code, 303)
-                self.assertTrue(save.committed)
-                self.assertEqual(save.test_cursor.executions[-1][1],
-                                 (1, "Busan", "부산", "STAY", flag, flag, 2, 1))
 
     def test_modal_edit_returns_updated_detail(self):
         save = self.connection([self.location, {"country_id": 1}, None, {"region_id": 2}])

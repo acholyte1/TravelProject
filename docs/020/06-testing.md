@@ -14,17 +14,17 @@ Windows에서 Codex 내장 Python 3.12.14와 개인 개발 Python 3.14.5를 각�
 
 ```powershell
 $pythonExe = "$work\py\Scripts\python.exe"
-& $pythonExe -B tests/run_regression.py --mode default
-$defaultResult = $LASTEXITCODE
-& $pythonExe -B tests/run_regression.py --mode 018-split
-$splitResult = $LASTEXITCODE
-Write-Output "default=$defaultResult split=$splitResult"
+& $pythonExe -V
+& $pythonExe -B -u -X utf8 tests/run_regression.py --mode 018-full
+if ($LASTEXITCODE -ne 0) { throw "전체 회귀 실패" }
+& $pythonExe -B -X utf8 tests/check_regression_runner.py
+if ($LASTEXITCODE -ne 0) { throw "실행기 자체 검사 실패" }
 ```
 
-기본 MySQL 경로가 다르면 두 명령에 `--mysql-bin`과 설치된 bin 폴더 경로를 붙인다. 실행기 밖에서 개인 설정을 둔 채 통합 테스트 플래그를 켜지 않는다. default는 구 모드로 시작하고 018-split은 새 모드로 시작해 구 테스트에 맞춰 전환한다. 두 결과 모두 0이어야 한다. [상세 범위](15-tests.md)의 별도 브라우저 파일까지 자동 실행되는 것은 아니다.
+020 2단계부터 전체 실행에는 기준 커밋 `c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499`을 읽을 수 있는 Git 저장소가 필요하다. 기본 MySQL 경로가 다르면 run_regression.py에 `--mysql-bin`과 설치된 bin 폴더 경로를 붙인다. 실행기 밖에서 개인 설정을 둔 채 통합 테스트 플래그를 켜지 않는다. [2단계 보고서](reports/02-test-transition.md#logs)에 독립 브라우저 4종과 과거 재현을 포함한 전체 판정 기준이 있다.
 
 ## 실패 읽기
 
 - Verified private MySQL 이전에 종료되면 바이너리 경로와 임시 디렉터리 권한부터 확인한다. 개인 서버로 대체하지 않는다.
-- discovered 수, 실제 실행 수, FAIL(기대와 다름), ERROR(예외), skipped(조건 미충족)를 나눠 기록한다. Skip은 성공 근거가 아니다. 첫 실패의 파일·메서드와 마지막 예외를 읽는다.
-- 같은 SHA와 환경에서 두 모드를 비교한다. 기준과 변경본의 상태 코드, JSON 키·정렬, 저장 후 행 수, 실패 후 원상 유지, 화면 캡처를 대조한다. test_parallel_saves처럼 경합하는 검사는 여러 번 반복해 어느 요청이 이겼는지보다 최종 목록의 일관성을 본다.
+- COLLECT의 수집·선택 수, 실제 실행 수, FAIL(기대와 다름), ERROR(예외), skipped(조건 미충족)를 나눠 기록한다. Skip은 성공 근거가 아니다. 첫 실패의 파일·메서드와 마지막 예외를 읽는다.
+- 같은 실행 환경에서 [원본별 대응표](reports/02-test-transition.md#mapping)로 비교 대상을 찾는다. 기준과 변경본의 상태 코드, JSON 키·정렬, 저장 후 행 수, 실패 후 원상 유지, 화면 캡처를 대조한다. test_parallel_saves처럼 경합하는 검사는 여러 번 반복해 어느 요청이 이겼는지보다 최종 목록의 일관성을 본다.

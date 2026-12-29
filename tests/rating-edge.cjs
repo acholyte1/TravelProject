@@ -10,7 +10,7 @@ async function warnings(page, kind, key) {
         await open.click();
         if (edit) {
             if (city) await dialog.getByText('도시 수정').click();
-            await dialog.locator('select').selectOption(city ? '2' : '16');
+            await dialog.locator(city ? 'select[name=location_id]' : 'select[name=country_id]').selectOption(city ? '2' : '16');
         }
         const confirmation = page.waitForEvent('dialog').then(async prompt => {
             await prompt.dismiss();

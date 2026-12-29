@@ -6,7 +6,11 @@
 
 ## 읽는 순서
 
-020 단계별 작업 결과는 [reports/](reports/)에서 관리한다. 현재 실행 환경과 회귀 결과는 [01. 실행 환경 및 버전 관리](reports/01-environment.md)를 참조한다.
+020 단계별 작업 결과는 [reports/](reports/)에서 관리한다. 아래 현행 분석은 사전 조사 당시 기록이며, 변경된 실행 절차는 단계별 보고서를 참조한다.
+
+- [01. 실행 환경 및 버전 관리](reports/01-environment.md)
+- [02-1. 자동화 테스트 전환 설계 및 독립 리뷰](reports/02-test-transition-plan.md)
+- [02. 자동화 테스트 전환 구현 및 자체 검증](reports/02-test-transition.md)
 
 2026-12-29 원격 refs/heads/main을 git ls-remote로 조회해 로컬 HEAD 및 origin/main과 대조했다. 019 마지막 변경 6479ff4와 이후 templates/trips/_detail.html의 ‘여행 상세’ 명칭 변경을 포함한다. 아래는 해당 시점의 정적 분석이다. 소스에서 확인한 동작과 운영 환경에서의 실제 발생 여부를 구별한다.
 

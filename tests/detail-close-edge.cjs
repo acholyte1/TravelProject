@@ -71,6 +71,7 @@ const { chromium } = require('playwright');
             assert.deepEqual(errors, []);
             console.log(width, 'passed');
             await page.close();
+            console.log("EDGE_OK", width);
         }
     } finally {
         await browser.close();

@@ -17,10 +17,6 @@ class Dashboard018HTTP(unittest.TestCase):
                 self.assertEqual(response.status_code, 422)
             connect.assert_not_called()
 
-    def test_ac04_region_selection_distinguishes_db_error_from_nonexistent(self):
-        with patch.dict(app.config, TRAVEL_018_ENABLED=False):
-            self.check_region_recovery('dashboard', fixture())
-
     def test_ac04_typed_dashboard_recovery(self):
         rows = data([], [])
         rows["regions"].append(dict(id=2, name="Europe"))

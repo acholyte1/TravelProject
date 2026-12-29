@@ -96,7 +96,7 @@ class TripRoutesTest(unittest.TestCase):
                 date(2026, 6, 1),
                 date(2026, 6, 5),
                 4,
-                "Y",
+                "Y", "TRIP",
             ),
         )
         self.assertTrue(connection.committed)
@@ -160,14 +160,14 @@ class TripRoutesTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(
-            cursor.executions[1][1],
+            next(p for q,p in cursor.executions if q.startswith("UPDATE trip_list SET trip_name")),
             (
                 "New Name",
                 "Updated memo",
                 date(2026, 7, 10),
                 date(2026, 7, 13),
                 3,
-                "N",
+                "N", "TRIP",
                 7,
             ),
         )
@@ -180,7 +180,7 @@ class TripRoutesTest(unittest.TestCase):
         with patch("app.get_connection", return_value=connection):
             response = self.client.post("/trips/9/delete")
 
-        query, params = cursor.executions[0]
+        query, params = next(row for row in cursor.executions if row[0].startswith("UPDATE trip_list"))
         self.assertEqual(response.status_code, 302)
         self.assertIn("SET is_deleted = 1", query)
         self.assertEqual(params, (9,))
@@ -231,7 +231,7 @@ class TripModalTest(unittest.TestCase):
 
         self.assertIn("<dd>First memo</dd>", detail)
         self.assertIn(f'data-record-view="{self.edit_url}">수정</button>', detail)
-        self.assertIn('href="/trips/7">방문 국가 관리</a>', detail)
+        self.assertIn('href="/trips/7">여행 상세</a>', detail)
         self.assertIn('action="/trips/7/delete?modal=delete"', detail)
         self.assertIn('data-record-confirm="이 여행 기록을 삭제하시겠습니까?"', detail)
         self.assertNotIn("뒤로 가기", detail)
@@ -319,7 +319,7 @@ class TripModalTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 204)
         self.assertEqual(response.data, b"")
-        query, params = cursor.executions[0]
+        query, params = next(row for row in cursor.executions if row[0].startswith("UPDATE trip_list"))
         self.assertIn("SET is_deleted = 1", query)
         self.assertEqual(params, (7,))
         self.assertTrue(connection.committed)
