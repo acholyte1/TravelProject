@@ -16,6 +16,8 @@
 
 ## 개발 및 실행 환경
 
+Windows에서 검증한 Python은 개인 개발용 3.14.5와 Codex 내장 3.12.14다. [020 1단계 실행 환경 보고서](docs/020/reports/01-environment.md)에 설치 순서와 두 모드의 회귀 결과를 기록했다.
+
 - Python 3.11 이상 (MySQL 통합 테스트의 최소 요구 버전)
 - Flask: 웹 서버 및 화면 처리
 - MySQL: 여행 데이터 저장 (CHECK 강제 적용에 필요한 최소 버전 8.0.16, 전체 검증 버전은 9.7.0 및 8.0.46). MariaDB는 지원 대상이 아니다.
@@ -32,7 +34,9 @@
 ### 1. 라이브러리 설치
 
 ```powershell
-py -m pip install -r requirements.txt
+if (-not (Test-Path .\venv)) { py -3.14 -m venv venv }
+.\venv\Scripts\python.exe -V
+.\venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
 ### 2. 데이터베이스 준비
@@ -74,7 +78,7 @@ Copy-Item .env.example .env
 ### 4. 웹 서버 실행
 
 ```powershell
-py .\app.py
+.\venv\Scripts\python.exe .\app.py
 ```
 
 웹 브라우저에서 [http://127.0.0.1:5000](http://127.0.0.1:5000)에 접속한다. 서버를 종료할 때는 PowerShell에서 Ctrl+C를 누른다.
@@ -92,10 +96,12 @@ py .\app.py
 
 ## 테스트
 
+전체 검증은 [격리 회귀 실행 절차](docs/020/reports/01-environment.md#격리-환경에서-재현)를 사용한다. Python 테스트 의존성은 `requirements-test.txt`, Node 브라우저 테스트 의존성은 `package.json`과 `pnpm-lock.yaml`에서 관리한다.
+
 프로젝트 폴더에서 다음 명령으로 자동화 테스트를 실행한다.
 
 ```powershell
-py -m unittest discover -s tests -v
+.\venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
 테스트에서도 애플리케이션을 불러오므로 DB 환경변수 설정이 필요하다. 국가·도시·여행 관리, 검색, 달력 등을 검사하며, DB 연결을 모의 객체로 대체하는 테스트가 포함되어 있다. 실제 MySQL 연동 및 브라우저 화면 동작은 별도로 확인한다.
@@ -106,7 +112,7 @@ py -m unittest discover -s tests -v
 
 ```powershell
 $env:TRAVEL_TEST_MYSQL = '1'
-py -m unittest discover -s tests -p test_visit_mysql.py -v
+.\venv\Scripts\python.exe -m unittest discover -s tests -p test_visit_mysql.py -v
 Remove-Item Env:TRAVEL_TEST_MYSQL
 ```
 
@@ -117,7 +123,7 @@ Windows에서 Python 3.11 이상과 MySQL 서버 및 클라이언트 실행 파�
 ```powershell
 $env:TRAVEL_TEST_MYSQL_BIN = 'C:\Program Files\MySQL\MySQL Server 9.7\bin'
 try {
-    py tests/test_visit_count_views.py -v
+    .\venv\Scripts\python.exe tests/test_visit_count_views.py -v
 } finally {
     Remove-Item Env:TRAVEL_TEST_MYSQL_BIN
 }

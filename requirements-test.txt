@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# 대시보드 브라우저 테스트와 Playwright의 실행 의존성
+playwright==1.66.1
+greenlet==3.5.6
