@@ -1,0 +1,7 @@
+REJECT manifest delete Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED G05-lock AssertionError: 'FROM country_list' not found in 'SELECT location_id FROM location_list WHERE country_id = %s AND (location_name = %s OR location_name_ko = %s) AND location_id <> %s LIMIT 1  elapsed=9.33s group=False port closed scratch removed

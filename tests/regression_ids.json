@@ -277,7 +277,23 @@
   "current_extra": [
     "test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema",
     "test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited",
-    "test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited"
+    "test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited",
+    "test_visit_mysql.VisitMySQLTest.test_purpose_lineage",
+    "test_visit_mysql.VisitMySQLTest.test_status_ladder",
+    "test_visit_mysql.VisitMySQLTest.test_event_units",
+    "test_visit_mysql.VisitMySQLTest.test_scope_first_and_status",
+    "test_visit_mysql.VisitMySQLTest.test_visibility_and_pick",
+    "test_visit_mysql.VisitMySQLTest.test_country_name_race",
+    "test_visit_mysql.VisitMySQLTest.test_city_name_race",
+    "test_visit_mysql.VisitMySQLTest.test_city_name_by_country",
+    "test_visit_mysql.VisitMySQLTest.test_city_rename_race",
+    "test_visit_mysql.VisitMySQLTest.test_city_move_race",
+    "test_visit_mysql.VisitMySQLTest.test_country_global_lock",
+    "test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race",
+    "test_visit_mysql.VisitMySQLTest.test_review_delete_race",
+    "test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race",
+    "test_visit_mysql.VisitMySQLTest.test_lock_recovery",
+    "test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback"
   ],
   "migration_extra": [
     "test_trip_urls.ExpandedURLs.test_review_only_links"
@@ -289,6 +305,26 @@
     "travel-filters"
   ],
   "scenarios": {
+    "test_visit_mysql.VisitMySQLTest.test_purpose_lineage": ["original", "parent_changed"],
+    "test_visit_mysql.VisitMySQLTest.test_status_ladder": ["child_pick", "add_pick", "add_trip", "add_work", "add_life", "remove_life", "remove_work", "remove_trip", "remove_pick", "legacy_work"],
+    "test_visit_mysql.VisitMySQLTest.test_event_units": ["all_trips", "life_only"],
+    "test_visit_mysql.VisitMySQLTest.test_scope_first_and_status": ["all_years", "year_2022", "year_2023", "may_only"],
+    "test_visit_mysql.VisitMySQLTest.test_visibility_and_pick": ["all_active", "visible_only", "hidden_included", "hidden_excluded", "pick_only"],
+    "test_visit_mysql.VisitMySQLTest.test_country_name_race": ["g01_add_en", "g02_add_ko", "g02_edit_ko"],
+    "test_visit_mysql.VisitMySQLTest.test_city_name_race": ["same_en", "same_ko"],
+    "test_visit_mysql.VisitMySQLTest.test_city_name_by_country": ["different_countries"],
+    "test_visit_mysql.VisitMySQLTest.test_city_rename_race": ["rename_first", "add_first", "edit_pair"],
+    "test_visit_mysql.VisitMySQLTest.test_city_move_race": ["move_first", "add_first"],
+    "test_visit_mysql.VisitMySQLTest.test_country_global_lock": ["with_ko", "without_ko"],
+    "test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race": ["trip_first", "visit_first", "review_rollback"],
+    "test_visit_mysql.VisitMySQLTest.test_review_delete_race": ["country_after_lookup", "country_after_commit", "country_review_first", "location_after_lookup", "location_after_commit", "location_review_first"],
+    "test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race": ["order_first", "edit_first"],
+    "test_visit_mysql.VisitMySQLTest.test_lock_recovery": ["name_timeout_retry"],
+    "test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback": ["add_name", "add_map", "edit_name", "edit_map"],
+    "test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add": ["delete_first_keys"],
+    "test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete": ["add_first_keys"],
+    "test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input": ["country_timeout_retry", "city_timeout_retry"],
+    "test_visit_mysql.VisitMySQLTest.test_city_order": ["partial_rollback", "retry_pair"],
     "test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search": [
       "live",
       "life"

@@ -1,0 +1,18 @@
+REJECT manifest delete Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED G11-key AssertionError: Lists differ: [(1, 1, 999)] != [(1, 1, 1)] elapsed=9.22s group=False port closed scratch removed
+DETECTED G12-stale AssertionError: Lists differ: [200, 200] != [200, 409] elapsed=21.14s group=False port closed scratch removed
+DETECTED G13-skip RuntimeError: Regression failed: skip=1, expected failures=0 elapsed=10.77s group=False port closed scratch removed
+DETECTED G13-partial AssertionError: Lists differ: [3, 1, 6, 2, 4, 5] != [3, 1, 6, 4, 2, 5] elapsed=11.33s group=False port closed scratch removed
+DETECTED G14-message AssertionError: '이미 등록된 국가입니다.' not found in 'map-only' elapsed=13.09s group=False port closed scratch removed
+DETECTED worker-error RuntimeError: injected worker failure elapsed=12.27s group=False port closed scratch removed
+DETECTED worker-timeout TimeoutError: missing synchronization signal elapsed=10.77s group=False port closed scratch removed
+DETECTED instrumentation RuntimeError: Required MySQL lock instrumentation unavailable elapsed=7.39s group=False port closed scratch removed
+[taskkill exited with error; see fallback in fault1.log]
+
+DETECTED force TIMEOUT current pid=43352 elapsed=19.11s group=False port closed scratch removed
+descendant gone 37016

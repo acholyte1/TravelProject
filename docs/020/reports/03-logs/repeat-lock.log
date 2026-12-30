@@ -1,0 +1,31 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+OBSERVED row blocker=19 waiter=20 target=country_list
+OBSERVED row blocker=39 waiter=40 target=country_list
+OBSERVED row blocker=50 waiter=51 target=location_list
+OBSERVED row blocker=70 waiter=71 target=location_list
+test_review_delete_race (test_visit_mysql.VisitMySQLTest.test_review_delete_race) ... ok
+OBSERVED row blocker=81 waiter=80
+OBSERVED row blocker=89 waiter=88
+test_parent_lock_timeout_rolls_back_and_preserves_add_input (test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input) ... ok
+OBSERVED row blocker=104 waiter=105 target=country_list
+OBSERVED row blocker=124 waiter=125 target=country_list
+OBSERVED row blocker=135 waiter=136 target=location_list
+OBSERVED row blocker=155 waiter=156 target=location_list
+test_review_delete_race (test_visit_mysql.VisitMySQLTest.test_review_delete_race) ... ok
+OBSERVED row blocker=166 waiter=165
+OBSERVED row blocker=174 waiter=173
+test_parent_lock_timeout_rolls_back_and_preserves_add_input (test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input) ... ok
+OBSERVED row blocker=189 waiter=190 target=country_list
+OBSERVED row blocker=209 waiter=210 target=country_list
+OBSERVED row blocker=220 waiter=221 target=location_list
+OBSERVED row blocker=240 waiter=241 target=location_list
+test_review_delete_race (test_visit_mysql.VisitMySQLTest.test_review_delete_race) ... ok
+OBSERVED row blocker=251 waiter=250
+OBSERVED row blocker=259 waiter=258
+test_parent_lock_timeout_rolls_back_and_preserves_add_input (test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 22.883s
+
+OK

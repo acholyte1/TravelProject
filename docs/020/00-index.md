@@ -11,6 +11,8 @@
 - [01. 실행 환경 및 버전 관리](reports/01-environment.md)
 - [02-1. 자동화 테스트 전환 설계 및 독립 리뷰](reports/02-test-transition-plan.md)
 - [02. 자동화 테스트 전환 및 독립 QA 보완](reports/02-test-transition.md#independent-qa) — **최종 승인 완료**. Python 3.12.14와 3.14.5 각각 원본 260개에 대응하는 회귀 271회, 별도 Edge 4종, 실행기 자체 검사 5건이 통과했다. [Q1·Q2 제품 결함](16-debt.md#qa-defects)은 미해결 상태다.
+- [03-1. 집계 및 동시성 테스트 보강 설계](reports/03-coverage-plan.md) — G-01~G-14 대응 및 독립 리뷰 R1~R4 반영, 구현 승인.
+- [03. 집계 및 동시성 테스트 보강 결과](reports/03-coverage.md) — 신규 16개, 기존 4개 보강, 필수 하위 시나리오 58개와 결함 주입 검증. 독립 QA 및 최종 승인 대기.
 
 2026-12-29 원격 refs/heads/main을 git ls-remote로 조회해 로컬 HEAD 및 origin/main과 대조했다. 019 마지막 변경 6479ff4와 이후 templates/trips/_detail.html의 ‘여행 상세’ 명칭 변경을 포함한다. 아래는 해당 시점의 정적 분석이다. 소스에서 확인한 동작과 운영 환경에서의 실제 발생 여부를 구별한다.
 

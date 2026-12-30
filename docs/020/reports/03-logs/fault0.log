@@ -1,0 +1,14 @@
+REJECT manifest delete Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED E1-sql AssertionError: Lists differ: [(1, 'TRIP'), (2, 'LIFE'), (3, 'TRIP'), (4, 'WORK'), (5, 'PICK')] != [(1, 'TRIP'), (2, 'LIFE'), (3, 'TRIP'), (4, 'TRIP'), (5, 'PICK')] elapsed=9.23s group=False port closed scratch removed
+DETECTED E1-parent AssertionError: Lists differ: ['TRIP', 'TRIP', 'TRIP', 'TRIP', 'TRIP'] != ['TRIP', 'LIFE', 'TRIP', 'TRIP', 'PICK'] elapsed=20.95s group=False port closed scratch removed
+DETECTED E1-shared AssertionError: Lists differ: ['TRIP', 'LIFE', 'TRIP', 'WORK', 'PICK'] != ['TRIP', 'LIFE', 'TRIP', 'TRIP', 'PICK'] elapsed=9.62s group=False port closed scratch removed
+DETECTED E2-priority AssertionError: Lists differ: [('WORK', 1)] != [('LIFE', 1)] elapsed=13.83s group=False port closed scratch removed
+DETECTED E3-count AssertionError: Lists differ: [(1, 4, 1)] != [(1, 1, 1)] elapsed=13.08s group=False port closed scratch removed
+DETECTED E3-units AssertionError: Lists differ: [(1, 1, 1)] != [(1, 1, 2)] elapsed=13.80s group=False port closed scratch removed
+DETECTED E4-first AssertionError: 1 != 0 elapsed=9.62s group=False port closed scratch removed
+DETECTED E5-hidden AssertionError: 1 != 0 elapsed=9.44s group=False port closed scratch removed

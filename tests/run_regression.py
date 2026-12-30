@@ -6,7 +6,6 @@ import hashlib
 import io
 import json
 import traceback
-import threading
 import zipfile
 from contextlib import contextmanager
 import os
@@ -21,6 +20,8 @@ import unittest
 from unittest.mock import patch
 
 import pymysql
+from coverage_contract import check_contract
+from worker_guard import supervise_process
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,7 +60,10 @@ def private_mysql(directory, mysql_bin):
             raise RuntimeError("Connection outside the disposable MySQL instance")
         return connect(**{**kwargs, "port": port})
 
-    admin = dict(host="127.0.0.1", user="root", password=password, connect_timeout=2, autocommit=True)
+    isolated_connect.disposable_port = port
+
+    admin = dict(host="127.0.0.1", user="root", password=password, connect_timeout=2,
+                 read_timeout=3, write_timeout=3, autocommit=True)
     with log.open("ab") as output:
         process = subprocess.Popen(
             base + ["--no-monitor", f"--port={port}", "--bind-address=127.0.0.1", "--mysqlx=OFF",
@@ -98,11 +102,21 @@ def private_mysql(directory, mysql_bin):
             finally:
                 if process.poll() is None:
                     process.kill()
-                    process.wait()
+                    process.wait(timeout=5)
 
 
 BASE = "c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499"
-IDS = json.loads((ROOT / "tests/regression_ids.json").read_text(encoding="utf8"))
+def unique_keys(pairs):
+    result = {}
+    for name, values in pairs:
+        if name in result:
+            raise ValueError(f"Duplicate manifest key: {name}")
+        result[name] = values
+    return result
+
+
+IDS = json.loads((ROOT / "tests/regression_ids.json").read_text(encoding="utf8"),
+                 object_pairs_hook=unique_keys)
 GROUPS = ("current", "migration", "history", "edge")
 # Includes MySQL initialization and shutdown. Edge has four 180-second cases.
 LIMITS = dict(current=900, migration=300, history=240, edge=900)
@@ -214,6 +228,13 @@ def run_edge():
 
 
 def worker(group, mysql_bin):
+    gate = os.environ.pop("TRAVEL_JOB_READY", None)
+    if gate:
+        deadline = time.monotonic() + 10
+        while not Path(gate).is_file():
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Supervisor did not attach job")
+            time.sleep(.02)
     history = group == "history"
     os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_TEST_EDGE="1", TRAVEL_TEST_DASHBOARD_BROWSER="1",
                       TRAVEL_TEST_MYSQL_BIN=str(mysql_bin), TRAVEL_018_ENABLED="0" if history else "1",
@@ -231,6 +252,9 @@ def worker(group, mysql_bin):
             print("BASE", BASE, "archive sha256", hashlib.sha256(archive).hexdigest())
         sys.path[:0] = [str(root / "tests"), str(root)]
         with contextlib.chdir(root), private_mysql(Path(tmp), mysql_bin):
+            if group == "current":
+                from coverage_locks import preflight
+                preflight()
             if group == "edge":
                 run_edge()
             else:
@@ -246,33 +270,7 @@ def supervise(group, mysql_bin, *, command=None, timeout=None):
     limit = LIMITS[group] if timeout is None else timeout
     cmd = command or [sys.executable, "-B", "-u", "-X", "utf8", str(Path(__file__).resolve()),
                       "--worker", group, "--mysql-bin", str(mysql_bin)]
-    # The parent owns the scratch directory even if taskkill stops Python
-    # before the worker can run its own finally blocks.
-    with tempfile.TemporaryDirectory(prefix="travel-supervisor-") as scratch:
-        env = dict(os.environ, TEMP=scratch, TMP=scratch, TMPDIR=scratch)
-        print(f"START {group} timeout={limit}s", flush=True)
-        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              encoding="utf8", errors="replace", env=env) as proc:
-            markers = []
-
-            def drain():
-                for line in proc.stdout:
-                    print(line, end="", flush=True)
-                    if line.startswith("COMPLETE "):
-                        markers.append(line.strip())
-
-            reader = threading.Thread(target=drain, daemon=True)
-            reader.start()
-            try:
-                code = proc.wait(timeout=limit)
-            except subprocess.TimeoutExpired:
-                print(f"TIMEOUT {group} after {limit}s pid={proc.pid}", file=sys.stderr, flush=True)
-                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], check=True, timeout=30)
-                proc.wait(timeout=15)
-                return False
-            finally:
-                reader.join(timeout=10)
-            return not reader.is_alive() and completed(group, code, markers)
+    return supervise_process(cmd, group, limit, completed)
 
 
 def main():
@@ -282,15 +280,14 @@ def main():
     parser.add_argument("--worker", choices=GROUPS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     mysql_bin = args.mysql_bin.resolve()
+    if args.worker == "current" or (not args.worker and args.mode in ("018-full","current")):
+        check_contract(IDS, exact)
     if args.worker:
         worker(args.worker, mysql_bin)
         return True
     if args.mode in GROUPS:
         return supervise(args.mode, mysql_bin)
     print("Python", sys.version, flush=True)
-    counts = [len(IDS[k]) for k in (*GROUPS, "history_extra", "current_extra", "migration_extra", "scenarios")]
-    if counts != [234, 21, 5, 4, 7, 3, 1, 8]:
-        raise RuntimeError("Unapproved inventory")
     subprocess.run(["node", "-e", "console.log(process.version,require('playwright/package.json').version)"],
                    cwd=ROOT, check=True)
     passed = []

@@ -1,0 +1,17 @@
+REJECT manifest delete Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED G01-02-missing RuntimeError: Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[] elapsed=9.36s group=False port closed scratch removed
+DETECTED G02-bypass TimeoutError: name blocker=21 waiter=22 elapsed=13.88s group=False port closed scratch removed
+DETECTED G03-duplicate AssertionError: Lists differ: [302, 302] != [302, 200] elapsed=11.73s group=False port closed scratch removed
+DETECTED G04-scope AssertionError: Lists differ: [302, 200] != [302, 302] elapsed=8.33s group=False port closed scratch removed
+DETECTED G05-lock AssertionError: 'FROM country_list' not found in 'SELECT location_id FROM location_list WHERE country_id = %s AND (location_name = %s OR location_name_ko = %s) AND location_id <> %s LIMIT 1  elapsed=9.67s group=False port closed scratch removed
+DETECTED G09-order AssertionError: Lists differ: [('tr[26 chars]st', 2), ('country_list', 1), ('location_list'[22 chars], 2)] != [('tr[26 chars]st', 1), ('country_list', 2), ('location_list'[22 chars], 2)] elapsed=10.30s group=False port closed scratch removed
+DETECTED G10-lock TimeoutError: row blocker=22 waiter=23 target=country_list elapsed=20.62s group=False port closed scratch removed
+DETECTED G10-failure AssertionError: Lists differ: [200, 422] != [200, 409] elapsed=10.66s group=False port closed scratch removed
+taskkill exit 1 FORCED job terminated, active=0
+DETECTED force TIMEOUT current pid=21028 elapsed=19.12s group=False port closed scratch removed
+descendant gone 34580

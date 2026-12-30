@@ -1,0 +1,16 @@
+REJECT manifest delete Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED G01-02-missing RuntimeError: Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[] elapsed=9.27s group=False port closed scratch removed
+DETECTED G10-lock TimeoutError: row blocker=22 waiter=23 target=country_list elapsed=19.87s group=False port closed scratch removed
+DETECTED G10-failure AssertionError: Lists differ: [200, 422] != [200, 409] elapsed=13.50s group=False port closed scratch removed
+DETECTED G13-skip RuntimeError: Regression failed: skip=1, expected failures=0 elapsed=10.29s group=False port closed scratch removed
+DETECTED worker-error     raise RuntimeError('injected worker failure') elapsed=10.50s group=False port closed scratch removed
+DETECTED worker-timeout     until(done, "missing synchronization signal", limit) elapsed=11.59s group=False port closed scratch removed
+DETECTED instrumentation RuntimeError: Required MySQL lock instrumentation unavailable elapsed=8.07s group=False port closed scratch removed
+taskkill exit 1 FORCED job terminated, active=0
+DETECTED force TIMEOUT current pid=43744 elapsed=19.12s group=False port closed scratch removed
+descendant gone 37160

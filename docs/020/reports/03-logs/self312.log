@@ -1,0 +1,11 @@
+test_edge_completion (__main__.RunnerChecks.test_edge_completion) ... ok
+test_edge_errors_propagate (__main__.RunnerChecks.test_edge_errors_propagate) ... ok
+test_inventory (__main__.RunnerChecks.test_inventory) ... ok
+test_parent_rejects_incomplete_or_failed_worker (__main__.RunnerChecks.test_parent_rejects_incomplete_or_failed_worker) ... ok
+SCENARIOS __main__.RunnerChecks.test_unittest_results.<locals>.Probe.runTest required
+test_unittest_results (__main__.RunnerChecks.test_unittest_results) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.077s
+
+OK

@@ -15,11 +15,14 @@ from uuid import uuid4
 import pymysql
 
 import config
+from coverage_metrics import MetricCoverage
+from coverage_races import RaceCoverage
+from coverage_locks import background, control, observe
 from app import VISIT_LOCK_RETRY_MESSAGE, app
 
 
 @unittest.skipUnless(os.getenv("TRAVEL_TEST_MYSQL") == "1", "opt-in MySQL integration tests")
-class VisitMySQLTest(unittest.TestCase):
+class VisitMySQLTest(MetricCoverage, RaceCoverage, unittest.TestCase):
     @classmethod
     def connect(cls, database=None, **kwargs):
         return pymysql.connect(
@@ -1095,6 +1098,8 @@ class VisitMySQLTest(unittest.TestCase):
                 self.assertTrue(written.wait(5))
                 b = pool.submit(follower[0], second, *follower[1:])
                 self.assertTrue(attempted.wait(5))
+                with control() as observer:
+                    observe(observer, first.thread_id(), second.thread_id())
                 self.assertFalse(locked.wait(0.2))
             finally:
                 release.set()
@@ -1103,12 +1108,18 @@ class VisitMySQLTest(unittest.TestCase):
             self.assertTrue(locked.is_set())
         self.assertEqual(self.visit_count("country"), 0 if delete_first else 1)
         self.assertEqual(self.visit_count("city"), 0 if delete_first else 1)
+        self.assertEqual(self.sql("SELECT trip_id,country_id,trip_country_id FROM trip_location_list"),
+                         [] if delete_first else [(1,1,key)])
+        self.assertEqual(self.sql("SELECT trip_id,country_id,trip_country_id FROM trip_country_list"),
+                         [] if delete_first else [(1,1,key)])
 
     def test_country_delete_serializes_city_add(self):
-        self.race_delete_and_add(True)
+        with self.subTest(scenario="delete_first_keys"):
+            self.race_delete_and_add(True)
 
     def test_city_add_serializes_country_delete(self):
-        self.race_delete_and_add(False)
+        with self.subTest(scenario="add_first_keys"):
+            self.race_delete_and_add(False)
 
     def different_trips(self, kind, *, edit=False):
         if kind == "city":
@@ -1222,7 +1233,7 @@ class VisitMySQLTest(unittest.TestCase):
     def test_parent_lock_timeout_rolls_back_and_preserves_add_input(self):
         self.seed_country_visits()
         for kind, count in (("country", 2), ("city", 0)):
-            with self.subTest(kind=kind):
+            with self.subTest(kind=kind, scenario=kind+"_timeout_retry"):
                 conn = self.connect(self.schema)
                 with conn.cursor() as cursor:
                     cursor.execute("SET SESSION innodb_lock_wait_timeout = 1")
@@ -1236,10 +1247,18 @@ class VisitMySQLTest(unittest.TestCase):
                         rollback()
 
                     with patch.object(conn, "rollback", side_effect=record_rollback):
-                        response = self.post(conn, kind, 1)
+                        with control() as observer:
+                            job = background(lambda: self.post(conn, kind, 1))
+                            observe(observer, blocker.thread_id(), conn.thread_id(), timeout=2)
+                            response = job.result(5)
                     self.assertEqual(errors, [1205])
                 self.assert_retry_form(response)
                 self.assertEqual(self.visit_count(kind), count)
+                retry = self.post(self.connect(self.schema), kind, 1)
+                self.assertEqual(retry.status_code, 302)
+                self.assertEqual(self.visit_count(kind), count+1)
+                if kind == "country":
+                    self.sql("DELETE FROM trip_country_list WHERE in_date='2026-06-10'")
 
     def test_edit_lock_timeout_rolls_back_and_preserves_input(self):
         self.seed_country_visits()
@@ -1462,9 +1481,10 @@ class VisitMySQLTest(unittest.TestCase):
             self.assertEqual(cursor.rowcount, 1)
             raise pymysql.OperationalError(1205, "simulated lock timeout")
 
-        with patch.object(pymysql.cursors.DictCursor, "executemany", interrupted):
-            self.assertEqual(client.post(url, json=body).status_code, 409)
-        self.assertEqual(self.order_snapshot(), (version, before))
+        with self.subTest(scenario="partial_rollback"):
+            with patch.object(pymysql.cursors.DictCursor, "executemany", interrupted):
+                self.assertEqual(client.post(url, json=body).status_code, 409)
+            self.assertEqual(self.order_snapshot(), (version, before))
 
         barrier = Barrier(2)
 
@@ -1472,11 +1492,12 @@ class VisitMySQLTest(unittest.TestCase):
             barrier.wait(timeout=5)
             return app.test_client().post(url, json=body).status_code
 
-        with ThreadPoolExecutor(2) as pool:
-            self.assertEqual(sorted(pool.map(save, range(2))), [200, 409])
-        self.assertEqual(records(), original)
-        version, ids = self.order_snapshot()
-        self.assertEqual(ids, [3, 1, 4, 2, 5])
+        with self.subTest(scenario="retry_pair"):
+            with ThreadPoolExecutor(2) as pool:
+                self.assertEqual(sorted(pool.map(save, range(2))), [200, 409])
+            self.assertEqual(records(), original)
+            version, ids = self.order_snapshot()
+            self.assertEqual(ids, [3, 1, 4, 2, 5])
         path = "/trips/1/countries/1/locations"
         form = dict(action="add", location_id=6, location_in="2026-01-01", location_out="2026-01-01")
         self.assertEqual(client.post(path, data=form).status_code, 302)

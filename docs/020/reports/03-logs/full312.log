@@ -1,0 +1,1790 @@
+Python 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]
+v24.24.0 1.62.1
+START current timeout=900s
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+OBSERVED row blocker=10 waiter=11
+OBSERVED name blocker=10 waiter=11
+PREFLIGHT 9.7.0 row/name handoff and release OK
+COLLECT current inventory=275 selected=253 mode=True
+test_018_crud_auto_parent_pick_and_rating (test_018_expand_mysql.Test018ExpandMySQL.test_018_crud_auto_parent_pick_and_rating) ... ok
+test_018_regression_memo_urls_order_calendar_and_pick_score (test_018_expand_mysql.Test018ExpandMySQL.test_018_regression_memo_urls_order_calendar_and_pick_score)
+Existing 014–016 functionality checked with 018 views and routes. ... ok
+test_l1_different_trips_check_periods_concurrently_018 (test_018_expand_mysql.Test018ExpandMySQL.test_l1_different_trips_check_periods_concurrently_018) ... ok
+test_l1_same_destination_concurrent_life_and_work_cannot_skip_review (test_018_expand_mysql.Test018ExpandMySQL.test_l1_same_destination_concurrent_life_and_work_cannot_skip_review) ... ok
+test_m2_disjoint_date_edit_requires_reconsideration_and_rollback (test_018_expand_mysql.Test018ExpandMySQL.test_m2_disjoint_date_edit_requires_reconsideration_and_rollback) ... ok
+test_m3_trip_type_change_confirmation_and_retry (test_018_expand_mysql.Test018ExpandMySQL.test_m3_trip_type_change_confirmation_and_retry) ... ok
+test_c1_nonoverlap_keeps_life_history_and_first_year (test_018_independent_review.ReviewCounterexamples.test_c1_nonoverlap_keeps_life_history_and_first_year) ... ok
+test_c1_one_confirmed_pair_does_not_suppress_other_year (test_018_independent_review.ReviewCounterexamples.test_c1_one_confirmed_pair_does_not_suppress_other_year) ... ok
+test_h1_open_and_unknown_life_are_candidates_not_observed_years (test_018_independent_review.ReviewCounterexamples.test_h1_open_and_unknown_life_are_candidates_not_observed_years) ... ok
+test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip (test_018_independent_review.ReviewCounterexamples.test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip) ... ok
+test_n1_one_life_country_with_multiyear_city_is_one_visit (test_018_independent_review.ReviewCounterexamples.test_n1_one_life_country_with_multiyear_city_is_one_visit) ... ok
+test_open_life_confirmed_same_year_only_and_disjoint_same_year (test_018_independent_review.ReviewCounterexamples.test_open_life_confirmed_same_year_only_and_disjoint_same_year) ... ok
+test_r1_filtered_duplicate_representative_preserves_visible_visit (test_018_independent_review.ReviewCounterexamples.test_r1_filtered_duplicate_representative_preserves_visible_visit) ... ok
+test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope (test_018_independent_review.ReviewCounterexamples.test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope) ... ok
+test_calendar_filters_on_real_dates (test_calendar.CalendarTests.test_calendar_filters_on_real_dates) ... ok
+test_calendar_vary_full_and_partial (test_calendar.CalendarTests.test_calendar_vary_full_and_partial) ... ok
+test_calendar_vary_merges_existing_values (test_calendar.CalendarTests.test_calendar_vary_merges_existing_values) ... ok
+test_database_error_is_not_empty_calendar (test_calendar.CalendarTests.test_database_error_is_not_empty_calendar) ... [2026-12-30 13:06:32,133] ERROR in app: Calendar database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 356, in calendar_page
+    connection = get_connection()
+                 ^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: unavailable
+ok
+test_leap_day_and_missing_dates (test_calendar.CalendarTests.test_leap_day_and_missing_dates) ... ok
+test_life_record_is_excluded_from_calendar_only (test_calendar.CalendarTests.test_life_record_is_excluded_from_calendar_only) ... ok
+test_new_year_and_multiple_years (test_calendar.CalendarTests.test_new_year_and_multiple_years) ... ok
+test_panel_state_is_independent_of_calendar_filters (test_calendar.CalendarTests.test_panel_state_is_independent_of_calendar_filters) ... ok
+test_place_dates_are_not_inferred (test_calendar.CalendarTests.test_place_dates_are_not_inferred) ... ok
+test_route_and_validation (test_calendar.CalendarTests.test_route_and_validation) ... ok
+test_visibility_ignores_names_and_visit_limits (test_calendar.CalendarTests.test_visibility_ignores_names_and_visit_limits) ... ok
+test_add_modal_loads_form_and_duplicate_keeps_entered_values (test_countries.CountryModalTest.test_add_modal_loads_form_and_duplicate_keeps_entered_values) ... ok
+test_check_name_uses_each_language_and_ignores_whitespace (test_countries.CountryModalTest.test_check_name_uses_each_language_and_ignores_whitespace) ... ok
+test_country_add_wait_timeout_keeps_form_without_inserting (test_countries.CountryModalTest.test_country_add_wait_timeout_keeps_form_without_inserting) ... ok
+test_country_opened_from_city_shows_basic_information_and_back (test_countries.CountryModalTest.test_country_opened_from_city_shows_basic_information_and_back) ... ok
+test_detail_and_edit_fragments_link_back_to_each_other (test_countries.CountryModalTest.test_detail_and_edit_fragments_link_back_to_each_other) ... ok
+test_detail_keeps_search_when_no_cities_match (test_countries.CountryModalTest.test_detail_keeps_search_when_no_cities_match) ... ok
+test_detail_lists_only_cities_belonging_to_country (test_countries.CountryModalTest.test_detail_lists_only_cities_belonging_to_country) ... ok
+test_detail_searches_both_names_and_keeps_search_in_page_links (test_countries.CountryModalTest.test_detail_searches_both_names_and_keeps_search_in_page_links) ... ok
+test_direct_add_still_returns_to_list_after_save (test_countries.CountryModalTest.test_direct_add_still_returns_to_list_after_save) ... ok
+test_direct_edit_still_returns_to_list_after_save (test_countries.CountryModalTest.test_direct_edit_still_returns_to_list_after_save) ... ok
+test_duplicate_detected_by_database_rolls_back_modal_save (test_countries.CountryModalTest.test_duplicate_detected_by_database_rolls_back_modal_save) ... ok
+test_duplicate_keeps_modal_form_and_submitted_values (test_countries.CountryModalTest.test_duplicate_keeps_modal_form_and_submitted_values) ... ok
+test_edit_name_check_excludes_current_country (test_countries.CountryModalTest.test_edit_name_check_excludes_current_country) ... ok
+test_empty_name_check_skips_database (test_countries.CountryModalTest.test_empty_name_check_skips_database) ... ok
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) ... ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) ... ok
+test_list_opens_country_detail_and_keeps_search_and_sort (test_countries.CountryModalTest.test_list_opens_country_detail_and_keeps_search_and_sort) ... ok
+test_missing_country_returns_not_found (test_countries.CountryModalTest.test_missing_country_returns_not_found) ... ok
+test_modal_add_redirects_to_new_country_detail (test_countries.CountryModalTest.test_modal_add_redirects_to_new_country_detail) ... ok
+test_modal_save_commits_and_redirects_to_updated_detail (test_countries.CountryModalTest.test_modal_save_commits_and_redirects_to_updated_detail) ... ok
+test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state (test_countries.CountryModalTest.test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state) ... ok
+test_trips_tab_shows_empty_state (test_countries.CountryModalTest.test_trips_tab_shows_empty_state) ... ok
+test_ambiguous_cross_year_and_first_visit (test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit) ... ok
+test_continent_union_status_and_actual_visits (test_dashboard.DashboardTests.test_continent_union_status_and_actual_visits) ... ok
+test_counts_ratings_and_status_independent (test_dashboard.DashboardTests.test_counts_ratings_and_status_independent) ... ok
+test_domestic_and_wishlist (test_dashboard.DashboardTests.test_domestic_and_wishlist) ... ok
+test_domestic_only_vs_mixed_and_unknown (test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown) ... ok
+test_error_keeps_requested_year (test_dashboard.DashboardTests.test_error_keeps_requested_year) ... [2026-12-30 13:06:32,196] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 259, in dashboard_page
+    conn = get_connection()
+           ^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+ok
+test_first_visit_detailed_filter_same_year (test_dashboard.DashboardTests.test_first_visit_detailed_filter_same_year) ... ok
+test_gap_respects_departure_without_end_and_overlaps (test_dashboard.DashboardTests.test_gap_respects_departure_without_end_and_overlaps) ... ok
+test_gap_respects_return_without_start (test_dashboard.DashboardTests.test_gap_respects_return_without_start) ... ok
+test_hidden_scope_is_explicit (test_dashboard.DashboardTests.test_hidden_scope_is_explicit) ... ok
+test_hidden_selection_notice_and_scope_sql (test_dashboard.DashboardTests.test_hidden_selection_notice_and_scope_sql) ... ok
+test_master_country_change_preserves_recorded_parent (test_dashboard.DashboardTests.test_master_country_change_preserves_recorded_parent) ... ok
+test_missing_visit_dates_with_same_year_trip (test_dashboard.DashboardTests.test_missing_visit_dates_with_same_year_trip) ... ok
+test_multiple_open_ended_records_and_missing_dates (test_dashboard.DashboardTests.test_multiple_open_ended_records_and_missing_dates) ... ok
+test_no_data_and_missing_dates (test_dashboard.DashboardTests.test_no_data_and_missing_dates) ... ok
+test_open_end_only_is_not_an_exact_arrival (test_dashboard.DashboardTests.test_open_end_only_is_not_an_exact_arrival) ... ok
+test_open_ended_visits_preserve_normal_trip_metrics (test_dashboard.DashboardTests.test_open_ended_visits_preserve_normal_trip_metrics) ... ok
+test_overlap_affects_revisits_only (test_dashboard.DashboardTests.test_overlap_affects_revisits_only) ... ok
+test_percentage_half_up (test_dashboard.DashboardTests.test_percentage_half_up) ... ok
+test_read_queries_use_active_trips_and_no_link_fanout (test_dashboard.DashboardTests.test_read_queries_use_active_trips_and_no_link_fanout) ... ok
+test_route_validation_partial_error_and_escaping (test_dashboard.DashboardTests.test_route_validation_partial_error_and_escaping) ... [2026-12-30 13:06:32,219] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 259, in dashboard_page
+    conn = get_connection()
+           ^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+ok
+test_selected_city_and_trips_and_region (test_dashboard.DashboardTests.test_selected_city_and_trips_and_region) ... ok
+test_sentinel_visit_dates_never_expand_years (test_dashboard.DashboardTests.test_sentinel_visit_dates_never_expand_years) ... ok
+test_sort_and_highlights_overlap (test_dashboard.DashboardTests.test_sort_and_highlights_overlap) ... ok
+test_uncertain_order_within_same_year (test_dashboard.DashboardTests.test_uncertain_order_within_same_year) ... ok
+test_unknown_open_visit_can_precede_known_arrival (test_dashboard.DashboardTests.test_unknown_open_visit_can_precede_known_arrival) ... ok
+test_year_boundary_and_first_ever (test_dashboard.DashboardTests.test_year_boundary_and_first_ever) ... ok
+test_ac01 (test_dashboard_018.Dashboard018Tests.test_ac01) ... ok
+test_ac02 (test_dashboard_018.Dashboard018Tests.test_ac02) ... ok
+test_ac03 (test_dashboard_018.Dashboard018Tests.test_ac03) ... ok
+test_ac05_change_review (test_dashboard_018.Dashboard018Tests.test_ac05_change_review) ... ok
+test_country_filter_preserves_union_independent_of_city_status (test_dashboard_018.Dashboard018Tests.test_country_filter_preserves_union_independent_of_city_status) ... ok
+test_country_union_mixed_and_pick (test_dashboard_018.Dashboard018Tests.test_country_union_mixed_and_pick) ... ok
+test_life_day_inside_ordinary_range_is_priority_not_a_decision (test_dashboard_018.Dashboard018Tests.test_life_day_inside_ordinary_range_is_priority_not_a_decision) ... ok
+test_sentinel_and_life_calendar (test_dashboard_018.Dashboard018Tests.test_sentinel_and_life_calendar) ... ok
+test_ac04_typed_dashboard_recovery (test_dashboard_018_http.Dashboard018HTTP.test_ac04_typed_dashboard_recovery) ... [2026-12-30 13:06:32,234] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 259, in dashboard_page
+    conn = get_connection()
+           ^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: offline
+ok
+test_padded_sentinel_is_rejected_before_trip_write (test_dashboard_018_http.Dashboard018HTTP.test_padded_sentinel_is_rejected_before_trip_write) ... ok
+test_desktop_and_mobile_filters (test_dashboard_browser.DashboardBrowserTests.test_desktop_and_mobile_filters) ... [2026-12-30 13:06:33,383] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 264, in dashboard_page
+    data = load_dashboard(cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /dashboard?year=2024 HTTP/1.1" 503 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/dashboard-world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/dashboard.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/dashboard.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /dashboard?year=2024 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/maps/world-50m.geojson HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/maps/world-50m-keys.json HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/maps/world-50m.geojson HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/maps/world-50m-keys.json HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:33] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=1989&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=1989&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=2024&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=2024&sort=count&exclude_domestic=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:34] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2,3&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?sort=count&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?sort=count&calendar_only=0&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /countries/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "POST /countries/2/edit?modal=edit HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:35] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+[2026-12-30 13:06:36,024] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 264, in dashboard_page
+    data = load_dashboard(cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?year=2024 HTTP/1.1" 503 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/dashboard.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/dashboard-world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/dashboard.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?year=2024 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/maps/world-50m.geojson HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/maps/world-50m-keys.json HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/maps/world-50m.geojson HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/maps/world-50m-keys.json HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?year=1989&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?year=1989&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:36] "GET /dashboard?year=2024&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?year=2024&sort=count&exclude_domestic=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2,3&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?sort=count&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?sort=count&calendar_only=0&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:37] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "GET /countries/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "POST /countries/2/edit?modal=edit HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:38] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+ok
+test_add_rejects_name_conflict_within_selected_country (test_locations.LocationModalTest.test_add_rejects_name_conflict_within_selected_country) ... ok
+test_add_without_korean_name_checks_english_name_only (test_locations.LocationModalTest.test_add_without_korean_name_checks_english_name_only) ... ok
+test_check_name_requires_a_country (test_locations.LocationModalTest.test_check_name_requires_a_country) ... ok
+test_check_name_uses_selected_country (test_locations.LocationModalTest.test_check_name_uses_selected_country) ... ok
+test_city_detail_lists_trips_linked_to_that_city (test_locations.LocationModalTest.test_city_detail_lists_trips_linked_to_that_city) ... ok
+test_city_opened_from_country_keeps_return_path_through_edit_and_save (test_locations.LocationModalTest.test_city_opened_from_country_keeps_return_path_through_edit_and_save) ... ok
+test_database_duplicate_rolls_back_add_and_edit (test_locations.LocationModalTest.test_database_duplicate_rolls_back_add_and_edit) ... ok
+test_detail_and_edit_fragments_link_to_each_other (test_locations.LocationModalTest.test_detail_and_edit_fragments_link_to_each_other) ... ok
+test_edit_checks_name_in_destination_country_and_excludes_current_city (test_locations.LocationModalTest.test_edit_checks_name_in_destination_country_and_excludes_current_city) ... ok
+test_modal_add_and_edit_keep_values_when_country_does_not_exist (test_locations.LocationModalTest.test_modal_add_and_edit_keep_values_when_country_does_not_exist) ... ok
+test_modal_add_returns_created_detail (test_locations.LocationModalTest.test_modal_add_returns_created_detail) ... ok
+test_modal_edit_returns_updated_detail (test_locations.LocationModalTest.test_modal_edit_returns_updated_detail) ... ok
+test_unrelated_integrity_error_is_not_reported_as_duplicate (test_locations.LocationModalTest.test_unrelated_integrity_error_is_not_reported_as_duplicate) ... ok
+test_add_location_saves_optional_korean_name (test_locations.LocationRoutesTest.test_add_location_saves_optional_korean_name) ... ok
+test_edit_location_loads_and_updates_korean_name (test_locations.LocationRoutesTest.test_edit_location_loads_and_updates_korean_name) ... ok
+test_location_list_searches_both_names_and_displays_fallback_name (test_locations.LocationRoutesTest.test_location_list_searches_both_names_and_displays_fallback_name) ... ok
+test_ac01_global_duplicate_before_year (test_purpose_018.Purpose018Tests.test_ac01_global_duplicate_before_year) ... ok
+test_ac02_clamp_known_date_before_deduplication (test_purpose_018.Purpose018Tests.test_ac02_clamp_known_date_before_deduplication) ... ok
+test_ac03_upper_bound_of_other_visit (test_purpose_018.Purpose018Tests.test_ac03_upper_bound_of_other_visit) ... ok
+test_ac05_candidates_never_auto_suppress (test_purpose_018.Purpose018Tests.test_ac05_candidates_never_auto_suppress) ... ok
+test_parent_backfill_only_unique_within_same_trip_and_country (test_purpose_018.Purpose018Tests.test_parent_backfill_only_unique_within_same_trip_and_country) ... ok
+test_purpose_priority_and_pick (test_purpose_018.Purpose018Tests.test_purpose_priority_and_pick) ... ok
+test_sentinel_not_a_year_and_no_name_mapping (test_purpose_018.Purpose018Tests.test_sentinel_not_a_year_and_no_name_mapping) ... ok
+test_admin_button_styles_in_edge (test_rating_browser.RatingBrowserTest.test_admin_button_styles_in_edge) ... 127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /trips HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /trips/2?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:40] "GET /trips/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /trips/add?modal=add HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /trips/add HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /trips/1/edit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /countries HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /countries/1/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /countries/1/edit?modal=detail&country_tab=trips HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:41] "GET /trips/1?modal=detail&from_country=1 HTTP/1.1" 200 -
+Admin button styles passed in 159.0.4402.78
+ok
+test_city_order_in_edge (test_rating_browser.RatingBrowserTest.test_city_order_in_edge) ... 127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:43] "POST /trips/1/city-order HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+ok
+test_rating_in_edge (test_rating_browser.RatingBrowserTest.test_rating_in_edge) ... 127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:46] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:48] "POST /trips/1 HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/country/2/score HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/location/1/score HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:06:49] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+ok
+test_travel_sort_in_edge (test_rating_browser.RatingBrowserTest.test_travel_sort_in_edge) ... 127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=kind&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=kind&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=region&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=region&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:52] "GET /api/travel/search?sort=status&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?sort=status&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?sort=avg_score&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?sort=avg_score&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?sort=visit_count&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?sort=avg_score&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?min_score=7&sort=avg_score&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?min_score=7&sort=avg_score&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:53] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+ok
+test_trip_urls_in_edge (test_rating_browser.RatingBrowserTest.test_trip_urls_in_edge) ... 127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:56] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:58] "POST /trips/1/urls HTTP/1.1" 422 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "POST /trips/1/urls HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:06:59] "GET /static/TravelProject.png HTTP/1.1" 304 -
+Trip URLs passed in Edge 159.0.4402.78
+ok
+test_visit_details_in_edge (test_rating_browser.RatingBrowserTest.test_visit_details_in_edge) ... 127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "POST /trips/1/countries/1/locations HTTP/1.1" 422 -
+127.0.0.1 - - [30/Dec/2026 13:07:03] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:05] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:06] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:07:07] "GET /static/TravelProject.png HTTP/1.1" 304 -
+ok
+test_existing_region_is_saved_as_integer (test_region_validation.RegionValidationTest.test_existing_region_is_saved_as_integer) ... ok
+test_invalid_region_formats_do_not_write (test_region_validation.RegionValidationTest.test_invalid_region_formats_do_not_write) ... ok
+test_missing_or_empty_region_is_saved_as_null (test_region_validation.RegionValidationTest.test_missing_or_empty_region_is_saved_as_null) ... ok
+test_unknown_region_does_not_write (test_region_validation.RegionValidationTest.test_unknown_region_does_not_write) ... ok
+test_average_display_matches_existing_half_up_policy (test_travel.TravelSearchRoutesTest.test_average_display_matches_existing_half_up_policy) ... ok
+test_invalid_score_bounds_return_json_400_without_db (test_travel.TravelSearchRoutesTest.test_invalid_score_bounds_return_json_400_without_db) ... ok
+test_reject_invalid_detail_filters (test_travel.TravelSearchRoutesTest.test_reject_invalid_detail_filters) ... ok
+test_score_filters_bind_inclusive_bounds_and_combine (test_travel.TravelSearchRoutesTest.test_score_filters_bind_inclusive_bounds_and_combine) ... ok
+test_search_connection_failure_returns_json_503 (test_travel.TravelSearchRoutesTest.test_search_connection_failure_returns_json_503) ... [2026-12-30 13:07:08,210] ERROR in app: Travel search database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 580, in travel_search
+    conn = get_connection()
+           ^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: (2003, 'test DB details')
+ok
+test_search_empty_results_are_success (test_travel.TravelSearchRoutesTest.test_search_empty_results_are_success) ... ok
+test_search_query_or_fetch_failure_closes_connection (test_travel.TravelSearchRoutesTest.test_search_query_or_fetch_failure_closes_connection) ... [2026-12-30 13:07:08,214] ERROR in app: Travel search database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 582, in travel_search
+    cursor.execute(
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: (2013, 'test DB details')
+[2026-12-30 13:07:08,217] ERROR in app: Travel search database read failed
+Traceback (most recent call last):
+  File "<project>\app.py", line 645, in travel_search
+    items = cursor.fetchall()
+            ^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: (2013, 'test DB details')
+ok
+test_travel_page_loads (test_travel.TravelSearchRoutesTest.test_travel_page_loads) ... ok
+test_travel_search_returns_unified_items (test_travel.TravelSearchRoutesTest.test_travel_search_returns_unified_items) ... ok
+test_travel_sort_whitelist_and_directions (test_travel.TravelSearchRoutesTest.test_travel_sort_whitelist_and_directions) ... ok
+test_same_day_separates_visits_pending_and_warnings (test_trip_countries.TimelineOrderTest.test_same_day_separates_visits_pending_and_warnings) ... ok
+test_city_period_boundaries (test_trip_countries.TripCountryRoutesTest.test_city_period_boundaries) ... ok
+test_city_rejects_outside_explicit_or_automatic_visit (test_trip_countries.TripCountryRoutesTest.test_city_rejects_outside_explicit_or_automatic_visit) ... ok
+test_country_cannot_exclude_child_date (test_trip_countries.TripCountryRoutesTest.test_country_cannot_exclude_child_date) ... ok
+test_country_retry_retains_dates_and_selection (test_trip_countries.TripCountryRoutesTest.test_country_retry_retains_dates_and_selection) ... ok
+test_detail_adds_country_and_calculates_stayed_day (test_trip_countries.TripCountryRoutesTest.test_detail_adds_country_and_calculates_stayed_day) ... ok
+test_detail_edits_country_and_recalculates_stayed_day (test_trip_countries.TripCountryRoutesTest.test_detail_edits_country_and_recalculates_stayed_day) ... ok
+test_detail_rejects_reversed_country_dates (test_trip_countries.TripCountryRoutesTest.test_detail_rejects_reversed_country_dates) ... ok
+test_detail_shows_trip_and_joined_country_list (test_trip_countries.TripCountryRoutesTest.test_detail_shows_trip_and_joined_country_list) ... ok
+test_independent_trip_country_menu_is_removed (test_trip_countries.TripCountryRoutesTest.test_independent_trip_country_menu_is_removed) ... ok
+test_modal_city_rejects_mismatched_country (test_trip_countries.TripCountryRoutesTest.test_modal_city_rejects_mismatched_country) ... ok
+test_modal_country_commits_before_success (test_trip_countries.TripCountryRoutesTest.test_modal_country_commits_before_success) ... ok
+test_modal_trip_edit_keeps_calendar_opt_out (test_trip_countries.TripCountryRoutesTest.test_modal_trip_edit_keeps_calendar_opt_out) ... ok
+test_repeat_visits_group_by_dates_and_keep_unknown_cities_once (test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once) ... ok
+test_trip_locations_adds_location_for_trip_and_country (test_trip_countries.TripCountryRoutesTest.test_trip_locations_adds_location_for_trip_and_country) ... ok
+test_trip_locations_edits_location_for_trip_and_country (test_trip_countries.TripCountryRoutesTest.test_trip_locations_edits_location_for_trip_and_country) ... ok
+test_trip_locations_rejects_location_from_another_country (test_trip_countries.TripCountryRoutesTest.test_trip_locations_rejects_location_from_another_country) ... ok
+test_trip_locations_shows_country_locations_and_trip_location_list (test_trip_countries.TripCountryRoutesTest.test_trip_locations_shows_country_locations_and_trip_location_list) ... ok
+test_visit_add_and_edit_allow_boundary_and_revisit (test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_allow_boundary_and_revisit) ... ok
+test_visit_add_and_edit_reject_duplicate_and_overlap (test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_reject_duplicate_and_overlap) ... ok
+test_visit_conflict_policy (test_trip_countries.TripCountryRoutesTest.test_visit_conflict_policy) ... ok
+test_visit_query_is_scoped_to_same_trip_and_target (test_trip_countries.TripCountryRoutesTest.test_visit_query_is_scoped_to_same_trip_and_target) ... ok
+test_visit_unknown_dates_allowed_and_invalid_dates_rejected (test_trip_countries.TripCountryRoutesTest.test_visit_unknown_dates_allowed_and_invalid_dates_rejected) ... ok
+test_all_types_and_review_mode (test_trip_urls.ExpandedURLs.test_all_types_and_review_mode) ... ok
+test_deep_json_rejected_without_writes (test_trip_urls.ExpandedURLs.test_deep_json_rejected_without_writes) ... ok
+test_boundaries_and_defaults (test_trip_urls.LinkValidation.test_boundaries_and_defaults) ... ok
+test_invalid_rows (test_trip_urls.LinkValidation.test_invalid_rows) ... ok
+test_delete_wins_against_waiting_writer (test_trip_urls.TripURLs.test_delete_wins_against_waiting_writer) ... ok
+test_diff_and_counts (test_trip_urls.TripURLs.test_diff_and_counts) ... ok
+test_empty_lists_read_before_parallel_inserts (test_trip_urls.TripURLs.test_empty_lists_read_before_parallel_inserts) ... ok
+test_multipart_urls_field_limit (test_trip_urls.TripURLs.test_multipart_urls_field_limit) ... ok
+test_parallel_city_and_trip_links (test_trip_urls.TripURLs.test_parallel_city_and_trip_links) ... ok
+test_parallel_saves (test_trip_urls.TripURLs.test_parallel_saves) ... ok
+test_prior_snapshot_and_stale_edits (test_trip_urls.TripURLs.test_prior_snapshot_and_stale_edits) ... ok
+test_reject_malformed_and_foreign_ids (test_trip_urls.TripURLs.test_reject_malformed_and_foreign_ids) ... ok
+test_rollback_after_partial_write (test_trip_urls.TripURLs.test_rollback_after_partial_write) ... ok
+test_writer_wins_against_delete (test_trip_urls.TripURLs.test_writer_wins_against_delete) ... ok
+test_detail_links_to_edit_and_existing_itinerary_page (test_trips.TripModalTest.test_detail_links_to_edit_and_existing_itinerary_page) ... ok
+test_list_opens_detail_without_action_column (test_trips.TripModalTest.test_list_opens_detail_without_action_column) ... ok
+test_modal_add_and_edit_redirect_to_saved_detail (test_trips.TripModalTest.test_modal_add_and_edit_redirect_to_saved_detail) ... ok
+test_modal_delete_soft_deletes_and_returns_no_content (test_trips.TripModalTest.test_modal_delete_soft_deletes_and_returns_no_content) ... ok
+test_modal_validation_keeps_entered_values (test_trips.TripModalTest.test_modal_validation_keeps_entered_values) ... ok
+test_trip_back_link_returns_directly_to_city_detail (test_trips.TripModalTest.test_trip_back_link_returns_directly_to_city_detail) ... ok
+test_trip_opened_from_country_returns_to_trips_tab_through_edit (test_trips.TripModalTest.test_trip_opened_from_country_returns_to_trips_tab_through_edit) ... ok
+test_add_trip_calculates_stayed_day (test_trips.TripRoutesTest.test_add_trip_calculates_stayed_day) ... ok
+test_add_trip_rejects_reversed_dates (test_trips.TripRoutesTest.test_add_trip_rejects_reversed_dates) ... ok
+test_delete_trip_is_soft_delete (test_trips.TripRoutesTest.test_delete_trip_is_soft_delete) ... ok
+test_edit_trip_recalculates_stayed_day (test_trips.TripRoutesTest.test_edit_trip_recalculates_stayed_day) ... ok
+test_trip_list_filters_deleted_rows_and_overlapping_period (test_trips.TripRoutesTest.test_trip_list_filters_deleted_rows_and_overlapping_period) ... ok
+test_visibility_checkbox (test_trips.TripRoutesTest.test_visibility_checkbox) ... ok
+test_visibility_validation (test_trips.TripRoutesTest.test_visibility_validation) ... ok
+test_changed_master_country_warns_once_and_preserves_visit_ownership (test_visit_delete.VisitDeletionTest.test_changed_master_country_warns_once_and_preserves_visit_ownership) ... ok
+test_children_block_country (test_visit_delete.VisitDeletionTest.test_children_block_country) ... ok
+test_city_delete_preserves_repeat_and_blocks_duplicate (test_visit_delete.VisitDeletionTest.test_city_delete_preserves_repeat_and_blocks_duplicate) ... ok
+test_empty_states_and_masters (test_visit_delete.VisitDeletionTest.test_empty_states_and_masters) ... ok
+test_empty_visit_only_and_sequence (test_visit_delete.VisitDeletionTest.test_empty_visit_only_and_sequence) ... ok
+test_failed_commit_rolls_back (test_visit_delete.VisitDeletionTest.test_failed_commit_rolls_back) ... ok
+test_pending_mismatch_is_not_rendered_twice (test_visit_delete.VisitDeletionTest.test_pending_mismatch_is_not_rendered_twice) ... ok
+test_rating_warning_data_is_per_visit (test_visit_delete.VisitDeletionTest.test_rating_warning_data_is_per_visit) ... ok
+test_reject_ambiguous_or_unconfirmed_request (test_visit_delete.VisitDeletionTest.test_reject_ambiguous_or_unconfirmed_request) ... ok
+test_single_visit_owns_missing_and_out_of_range_dates (test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates) ... ok
+test_unassigned_city_blocks_empty_visit (test_visit_delete.VisitDeletionTest.test_unassigned_city_blocks_empty_visit) ... ok
+test_wrong_trip_invalid_and_deleted (test_visit_delete.VisitDeletionTest.test_wrong_trip_invalid_and_deleted) ... ok
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+test_calendar_detail_filters (test_visit_mysql.VisitMySQLTest.test_calendar_detail_filters) ... ok
+test_calendar_uses_country_recorded_on_city_visit (test_visit_mysql.VisitMySQLTest.test_calendar_uses_country_recorded_on_city_visit) ... ok
+test_calendar_visibility_round_trip (test_visit_mysql.VisitMySQLTest.test_calendar_visibility_round_trip) ... ok
+test_city_add_serializes_country_delete (test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete) ... OBSERVED row blocker=470 waiter=471
+ok
+test_city_change_warnings_and_title_validation (test_visit_mysql.VisitMySQLTest.test_city_change_warnings_and_title_validation) ... ok
+test_city_move_race (test_visit_mysql.VisitMySQLTest.test_city_move_race) ... OBSERVED row blocker=522 waiter=523
+OBSERVED row blocker=529 waiter=530
+ok
+test_city_name_by_country (test_visit_mysql.VisitMySQLTest.test_city_name_by_country) ... ok
+test_city_name_race (test_visit_mysql.VisitMySQLTest.test_city_name_race) ... OBSERVED row blocker=546 waiter=547
+OBSERVED row blocker=550 waiter=551
+ok
+test_city_order (test_visit_mysql.VisitMySQLTest.test_city_order) ... ok
+test_city_rename_race (test_visit_mysql.VisitMySQLTest.test_city_rename_race) ... OBSERVED row blocker=585 waiter=586
+OBSERVED row blocker=591 waiter=592
+OBSERVED row blocker=597 waiter=598
+ok
+test_count_sort_ignores_reversed_legacy_order (test_visit_mysql.VisitMySQLTest.test_count_sort_ignores_reversed_legacy_order) ... ok
+test_country_delete_serializes_city_add (test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add) ... OBSERVED row blocker=621 waiter=622
+ok
+test_country_duplicate_feedback (test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback) ... ok
+test_country_edit_preserves_unlimited (test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited) ... ok
+test_country_global_lock (test_visit_mysql.VisitMySQLTest.test_country_global_lock) ... OBSERVED name blocker=656 waiter=657
+ok
+test_country_name_race (test_visit_mysql.VisitMySQLTest.test_country_name_race) ... OBSERVED row blocker=668 waiter=669
+OBSERVED name blocker=672 waiter=673
+OBSERVED name blocker=677 waiter=678
+ok
+test_dashboard_open_ended_year_options (test_visit_mysql.VisitMySQLTest.test_dashboard_open_ended_year_options) ... ok
+test_dashboard_read_only_018_schema (test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema) ... ok
+test_delete_only_empty_repeat (test_visit_mysql.VisitMySQLTest.test_delete_only_empty_repeat) ... ok
+test_different_trips_can_edit_cities_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_cities_concurrently) ... ok
+test_different_trips_can_edit_countries_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_countries_concurrently) ... ok
+test_different_trips_can_save_cities_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_cities_concurrently) ... ok
+test_different_trips_can_save_countries_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_countries_concurrently) ... ok
+test_edit_deadlock_rolls_back_and_preserves_input (test_visit_mysql.VisitMySQLTest.test_edit_deadlock_rolls_back_and_preserves_input) ... ok
+test_edit_excludes_its_own_period (test_visit_mysql.VisitMySQLTest.test_edit_excludes_its_own_period) ... ok
+test_edit_lock_timeout_rolls_back_and_preserves_input (test_visit_mysql.VisitMySQLTest.test_edit_lock_timeout_rolls_back_and_preserves_input) ... ok
+test_edit_rejects_overlap_with_another_visit (test_visit_mysql.VisitMySQLTest.test_edit_rejects_overlap_with_another_visit) ... ok
+test_event_units (test_visit_mysql.VisitMySQLTest.test_event_units) ... ok
+test_link_dates (test_visit_mysql.VisitMySQLTest.test_link_dates) ... ok
+test_live_counts_across_lists_details_and_search (test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search) ... ok
+test_location_edit_preserves_unlimited (test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited) ... ok
+test_lock_recovery (test_visit_mysql.VisitMySQLTest.test_lock_recovery) ... OBSERVED name blocker=917 waiter=919
+ok
+test_null_dates_render_as_empty_inputs_and_missing_dates (test_visit_mysql.VisitMySQLTest.test_null_dates_render_as_empty_inputs_and_missing_dates) ... ok
+test_order_after_country_period_merge (test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge) ... ok
+test_order_excludes_same_day_country_mismatch (test_visit_mysql.VisitMySQLTest.test_order_excludes_same_day_country_mismatch) ... ok
+test_order_on_country_locations_page (test_visit_mysql.VisitMySQLTest.test_order_on_country_locations_page) ... ok
+test_order_visit_edit_race (test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race) ... OBSERVED row blocker=984 waiter=985
+OBSERVED row blocker=999 waiter=1000
+ok
+test_parent_lock_timeout_rolls_back_and_preserves_add_input (test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input) ... OBSERVED row blocker=1009 waiter=1008
+OBSERVED row blocker=1017 waiter=1016
+ok
+test_pending_city_blocks_both_repeats (test_visit_mysql.VisitMySQLTest.test_pending_city_blocks_both_repeats) ... ok
+test_purpose_lineage (test_visit_mysql.VisitMySQLTest.test_purpose_lineage) ... ok
+test_rating_lifecycle (test_visit_mysql.VisitMySQLTest.test_rating_lifecycle) ... ok
+test_review_delete_race (test_visit_mysql.VisitMySQLTest.test_review_delete_race) ... OBSERVED row blocker=1090 waiter=1091 target=country_list
+OBSERVED row blocker=1110 waiter=1111 target=country_list
+OBSERVED row blocker=1121 waiter=1122 target=location_list
+OBSERVED row blocker=1141 waiter=1142 target=location_list
+ok
+test_same_trip_rejects_simultaneous_duplicate (test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_duplicate) ... ok
+test_same_trip_rejects_simultaneous_overlap (test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_overlap) ... ok
+test_scope_first_and_status (test_visit_mysql.VisitMySQLTest.test_scope_first_and_status) ... ok
+test_score_cascade (test_visit_mysql.VisitMySQLTest.test_score_cascade) ... ok
+test_score_half_up_and_distinct_trips (test_visit_mysql.VisitMySQLTest.test_score_half_up_and_distinct_trips) ... ok
+test_score_lock_timeout_and_deadlock (test_visit_mysql.VisitMySQLTest.test_score_lock_timeout_and_deadlock) ... ok
+test_score_race (test_visit_mysql.VisitMySQLTest.test_score_race) ... ok
+test_score_sort_before_rounding (test_visit_mysql.VisitMySQLTest.test_score_sort_before_rounding) ... ok
+test_score_target_change_and_sort (test_visit_mysql.VisitMySQLTest.test_score_target_change_and_sort) ... ok
+test_status_ladder (test_visit_mysql.VisitMySQLTest.test_status_ladder) ... ok
+test_travel_detail_filters (test_visit_mysql.VisitMySQLTest.test_travel_detail_filters) ... ok
+test_travel_search_score_bounds_and_soft_delete (test_visit_mysql.VisitMySQLTest.test_travel_search_score_bounds_and_soft_delete) ... ok
+test_trip_and_visit_purpose_race (test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race) ... OBSERVED row blocker=1418 waiter=1419
+OBSERVED row blocker=1432 waiter=1433
+OBSERVED row blocker=1447 waiter=1448
+ok
+test_visibility_and_pick (test_visit_mysql.VisitMySQLTest.test_visibility_and_pick) ... ok
+test_visit_details (test_visit_mysql.VisitMySQLTest.test_visit_details) ... ok
+test_visit_details_race_and_rollback (test_visit_mysql.VisitMySQLTest.test_visit_details_race_and_rollback) ... ok
+test_csv_matches_json_for_manual_entry (test_world_map.WorldMapAssetTests.test_csv_matches_json_for_manual_entry) ... ok
+test_echarts_render_offline_and_marker_colors (test_world_map.WorldMapAssetTests.test_echarts_render_offline_and_marker_colors) ... ok
+test_independent_regions_and_microstates (test_world_map.WorldMapAssetTests.test_independent_regions_and_microstates) ... ok
+test_unique_exact_keys_and_geometry (test_world_map.WorldMapAssetTests.test_unique_exact_keys_and_geometry) ... ok
+
+----------------------------------------------------------------------
+Ran 253 tests in 165.970s
+
+OK
+SCENARIOS test_dashboard.DashboardTests.test_overlap_affects_revisits_only open confirmed dates
+SCENARIOS test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once candidate stored
+SCENARIOS test_trip_urls.ExpandedURLs.test_all_types_and_review_mode trip_country_purpose_view/LIFE trip_country_purpose_view/WORK trip_country_purpose_view/TRIP trip_country_purpose_view/PICK trip_location_purpose_view/LIFE trip_location_purpose_view/WORK trip_location_purpose_view/TRIP trip_location_purpose_view/PICK
+SCENARIOS test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates pending unique owned
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search live life
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add delete_first_keys
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete add_first_keys
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input country_timeout_retry city_timeout_retry
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge pending linked
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_city_order partial_rollback retry_pair
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited Y N
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited Y N
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_purpose_lineage original parent_changed
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_status_ladder child_pick add_pick add_trip add_work add_life remove_life remove_work remove_trip remove_pick legacy_work
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_event_units all_trips life_only
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_scope_first_and_status all_years year_2022 year_2023 may_only
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_visibility_and_pick all_active visible_only hidden_included hidden_excluded pick_only
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_name_race g01_add_en g02_add_ko g02_edit_ko
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_city_name_race same_en same_ko
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_city_name_by_country different_countries
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_city_rename_race rename_first add_first edit_pair
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_city_move_race move_first add_first
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_global_lock with_ko without_ko
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race trip_first visit_first review_rollback
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_review_delete_race country_after_lookup country_after_commit country_review_first location_after_lookup location_after_commit location_review_first
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race order_first edit_first
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_lock_recovery name_timeout_retry
+SCENARIOS test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback add_name add_map edit_name edit_map
+COMPLETE current
+CLEANUP scratch removed
+START migration timeout=300s
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+COLLECT migration inventory=275 selected=22 mode=True
+test_data_backfill_views_and_life_reversion (test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion) ... ok
+test_h1_gate_blocks_open_and_undated_life_on_real_mysql (test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql) ... ok
+test_interrupted_prepare_and_review_lifecycle (test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle) ... ok
+test_legacy_unlimited_loss_is_explicit_block_or_ack (test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack) ... ok
+test_n2_confirmed_open_life_without_common_observed_year_is_noop (test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop) ... ok
+test_nullable_link_immutable_trip_country_and_rerun (test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun) ... ok
+test_review_fk_cascade_and_same_destination (test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination) ... ok
+test_review_only_and_migrated_db_guard (test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard) ... ok
+test_h2_review_only_offline_mode_is_not_legacy_ui (test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui) ... ok
+test_review_only_links (test_trip_urls.ExpandedURLs.test_review_only_links) ... ok
+test_migration_and_missing_schema (test_trip_urls.TripURLs.test_migration_and_missing_schema) ... ok
+test_schema_matches_016 (test_trip_urls.TripURLs.test_schema_matches_016) ... ok
+test_cli_requires_success_and_final_marker (test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker) ... ok
+test_incomplete_or_wrong_counts_fail_without_retry (test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry) ... ok
+test_counts_and_review (test_visit_count_views.VisitCountViewsTest.test_counts_and_review) ... 2026-12-30T04:09:30.759012Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2026-12-30T04:09:30.766593Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 52484
+2026-12-30T04:09:30.781214Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T04:09:30.979447Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T04:09:31.838464Z 5 [Warning] [MY-010453] [Server] <isolated-account> is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2026-12-30T04:09:33.332670Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2026-12-30T04:09:33.384418Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-30T04:09:33.636838Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 48824
+2026-12-30T04:09:33.636848Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2026-12-30T04:09:33.636858Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2026-12-30T04:09:33.646549Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T04:09:33.882639Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T04:09:34.168402Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-30T04:09:34.168444Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-30T04:09:34.194036Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: <isolated> port: <isolated>  MySQL Community Server - GPL.
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2026-12-30T04:09:35.266558Z 26 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2026-12-30T04:09:35.266700Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2026-12-30T04:09:37.245111Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2026-12-30T04:09:37.245132Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+ok
+test_live_counts (test_visit_count_views.VisitCountViewsTest.test_live_counts) ... 2026-12-30T04:09:37.372495Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2026-12-30T04:09:37.383494Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 50636
+2026-12-30T04:09:37.397562Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T04:09:37.602243Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T04:09:38.553072Z 5 [Warning] [MY-010453] [Server] <isolated-account> is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2026-12-30T04:09:39.899969Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2026-12-30T04:09:39.954430Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-30T04:09:40.130797Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 23652
+2026-12-30T04:09:40.130806Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2026-12-30T04:09:40.130814Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2026-12-30T04:09:40.141083Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T04:09:40.362897Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T04:09:40.580453Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-30T04:09:40.580497Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-30T04:09:40.606450Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: <isolated> port: <isolated>  MySQL Community Server - GPL.
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2026-12-30T04:09:42.959772Z 47 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2026-12-30T04:09:42.959976Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2026-12-30T04:09:44.714142Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2026-12-30T04:09:44.714162Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+ok
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+test_calendar_migration_and_rollback (test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback) ... ok
+test_order_rollback_after_save (test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save) ... ok
+test_personal_calendar_transfer (test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer) ... ok
+test_score_migration_rollback (test_visit_mysql.VisitMySQLTest.test_score_migration_rollback) ... ok
+test_score_partial_ddl_recovery (test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery) ... ok
+test_visit_details_migration (test_visit_mysql.VisitMySQLTest.test_visit_details_migration) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 33.618s
+
+OK
+SCENARIOS test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard legacyGuard reviewGate
+SCENARIOS test_trip_urls.ExpandedURLs.test_review_only_links trip_country_purpose_view/LIFE trip_country_purpose_view/WORK trip_country_purpose_view/TRIP trip_country_purpose_view/PICK trip_location_purpose_view/LIFE trip_location_purpose_view/WORK trip_location_purpose_view/TRIP trip_location_purpose_view/PICK
+COMPLETE migration
+CLEANUP scratch removed
+START history timeout=240s
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 12ecbf836a1d1b8d96d8e9bff78a72714e6a1c14f88536f77e280e07affe48f2
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+COLLECT history inventory=260 selected=12 mode=False
+test_add_modal_loads_form_and_duplicate_keeps_entered_values (test_countries.CountryModalTest.test_add_modal_loads_form_and_duplicate_keeps_entered_values) ... ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) ... ok
+test_unlimited_country_edit_preserves_null (test_countries.CountryModalTest.test_unlimited_country_edit_preserves_null) ... ok
+test_valid_visit_status_saved_on_add_and_edit (test_countries.CountryModalTest.test_valid_visit_status_saved_on_add_and_edit) ... ok
+test_ambiguous_cross_year_and_first_visit (test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit) ... ok
+test_domestic_only_vs_mixed_and_unknown (test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown) ... ok
+test_ac04_region_selection_distinguishes_db_error_from_nonexistent (test_dashboard_018_http.Dashboard018HTTP.test_ac04_region_selection_distinguishes_db_error_from_nonexistent) ... [2026-12-30 13:09:59,526] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\travel-supervisor-noirket3\travel-regression-tsrwak10\baseline\app.py", line 259, in dashboard_page
+    conn = get_connection()
+           ^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: offline
+ok
+test_desktop_and_mobile_filters (test_dashboard_browser.DashboardBrowserTests.test_desktop_and_mobile_filters) ... [2026-12-30 13:10:00,621] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\travel-supervisor-noirket3\travel-regression-tsrwak10\baseline\app.py", line 264, in dashboard_page
+    data = load_dashboard(cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+127.0.0.1 - - [30/Dec/2026 13:10:00] "GET /dashboard?year=2024 HTTP/1.1" 503 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/dashboard.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/dashboard.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=2024 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=1989&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=1989&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=2024&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /dashboard?year=2024&sort=count&exclude_domestic=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:01] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2,3&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?sort=count&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?sort=count&calendar_only=0&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /countries/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "POST /countries/2/edit?modal=edit HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+[2026-12-30 13:10:02,900] ERROR in app: Dashboard database read failed
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\travel-supervisor-noirket3\travel-regression-tsrwak10\baseline\app.py", line 264, in dashboard_page
+    data = load_dashboard(cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /dashboard?year=2024 HTTP/1.1" 503 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/css/dashboard.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/js/dashboard.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=2024 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=1989&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=1989&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=2024&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=2024&sort=count&exclude_domestic=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2,3&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?sort=count&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?sort=count&calendar_only=0&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /countries/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "POST /countries/2/edit?modal=edit HTTP/1.1" 303 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:04] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+ok
+test_unlimited_location_edit_and_release (test_locations.LocationModalTest.test_unlimited_location_edit_and_release) ... ok
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+test_dashboard_read_only_016_schema (test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_016_schema) ... ok
+test_live_counts_across_lists_details_and_search (test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search) ... ok
+test_order_after_country_period_merge (test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 9.221s
+
+OK
+COMPLETE history
+CLEANUP scratch removed
+START edge timeout=900s
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+EDGE_OK 1280
+
+EDGE PASS city-period
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:18] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /calendar?month=12&day=30 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /calendar?month=12&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:19] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /calendar?month=12&day=30 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /calendar?month=12&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:20] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /calendar?month=12&day=30 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /calendar?month=12&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:21] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:22] "GET /static/TravelProject.png HTTP/1.1" 200 -
+1440 passed
+EDGE_OK 1440
+390 passed
+EDGE_OK 390
+320 passed
+EDGE_OK 320
+
+EDGE PASS detail-close
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /calendar?month=12&day=30&trip_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:25] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /calendar?month=12&day=30&trip_id=1&country_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /calendar?month=12&day=30&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /calendar?month=3&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:26] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /calendar?month=4&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /calendar?month=5&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /calendar?month=5&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:29] "GET /calendar?month=1&day=2&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /calendar?month=1&day=2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:30] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /calendar?month=12&day=30&trip_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /calendar?month=12&day=30&trip_id=1&country_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /calendar?month=12&day=30&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:31] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /calendar?month=3&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /calendar?month=4&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /calendar?month=5&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:32] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:33] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /calendar?month=5&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:35] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:37] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /calendar?month=1&day=2&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:38] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /calendar?month=1&day=2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /calendar?month=12&day=30&trip_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:39] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /calendar?month=12&day=30&trip_id=1&country_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /calendar?month=12&day=30&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /calendar?month=3&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:40] "GET /calendar?month=4&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /calendar?month=5&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /calendar?month=5&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:45] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /calendar?month=1&day=2&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:47] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /calendar?month=1&day=2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:48] "GET /static/TravelProject.png HTTP/1.1" 200 -
+1280 passed 2 4 4
+EDGE_OK 1280
+375 passed 2 4 4
+EDGE_OK 375
+320 passed 2 4 4
+EDGE_OK 320
+
+EDGE PASS calendar-filters
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:51] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&location_id=1,2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&trip_id=2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?kind=location&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?kind=location&region=대륙&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:52] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/search?q=no-match-123&kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/search?sort=name&direction=asc&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:53] "GET /api/travel/search?sort=name&direction=asc&location_id=1,2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc&trip_id=2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?kind=location&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?kind=location&region=대륙&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?q=no-match-123&kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:54] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc&location_id=1,2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc&trip_id=2 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:55] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?kind=location&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?kind=location&region=대륙&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?q=no-match-123&kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [30/Dec/2026 13:10:56] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+1280 trip 2 [ 72, 72 ]
+1280 country 4 [ 144, 144 ]
+1280 location 4 [ 144, 144 ]
+filtered countries 4
+filtered cities 4
+EDGE_OK 1280
+375 trip 2 [ 72, 72 ]
+375 country 4 [ 144, 144 ]
+375 location 4 [ 144, 144 ]
+filtered countries 4
+filtered cities 4
+EDGE_OK 375
+320 trip 2 [ 72, 72 ]
+320 country 4 [ 144, 144 ]
+320 location 4 [ 144, 144 ]
+filtered countries 4
+filtered cities 4
+EDGE_OK 320
+
+EDGE PASS travel-filters
+COMPLETE edge
+CLEANUP scratch removed
+PASS originals=260 edge=4 skipped=0 missing=0

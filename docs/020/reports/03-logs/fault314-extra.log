@@ -1,0 +1,23 @@
+REJECT manifest delete Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED E1-sql AssertionError: Lists differ: [(1, 'WORK'), (2, 'LIFE'), (3, 'TRIP'), (4, 'WORK'), (5, 'PICK')] != [(1, 'WORK'), (2, 'LIFE'), (3, 'TRIP'), (4, 'TRIP'), (5, 'PICK')] elapsed=9.39s group=False port closed scratch removed
+DETECTED E1-parent AssertionError: Lists differ: ['WORK', 'WORK', 'TRIP', 'TRIP', 'WORK'] != ['WORK', 'LIFE', 'TRIP', 'TRIP', 'PICK'] elapsed=10.82s group=False port closed scratch removed
+DETECTED E1-shared AssertionError: Lists differ: ['WORK', 'LIFE', 'TRIP', 'WORK', 'PICK'] != ['WORK', 'LIFE', 'TRIP', 'TRIP', 'PICK'] elapsed=12.94s group=False port closed scratch removed
+DETECTED E2-priority AssertionError: Lists differ: [('WORK', 1)] != [('LIFE', 1)] elapsed=13.11s group=False port closed scratch removed
+DETECTED E3-count AssertionError: Lists differ: [(1, 4, 2)] != [(1, 2, 2)] elapsed=9.39s group=False port closed scratch removed
+DETECTED E3-units AssertionError: Lists differ: [(1, 2, 2)] != [(1, 2, 3)] elapsed=9.33s group=False port closed scratch removed
+DETECTED E4-first AssertionError: 1 != 0 elapsed=9.60s group=False port closed scratch removed
+DETECTED E5-hidden AssertionError: Lists differ: [('WORK', 1)] != [('TRIP', 1)] elapsed=9.37s group=False port closed scratch removed
+DETECTED G02-bypass TimeoutError: name blocker=21 waiter=22 elapsed=13.44s group=False port closed scratch removed
+DETECTED G03-duplicate AssertionError: Lists differ: [302, 302] != [302, 200] elapsed=10.50s group=False port closed scratch removed
+DETECTED G04-scope AssertionError: Lists differ: [302, 200] != [302, 302] elapsed=10.82s group=False port closed scratch removed
+DETECTED G05-lock AssertionError: 'FROM country_list' not found in 'SELECT location_id FROM location_list WHERE country_id = %s AND (location_name = %s OR location_name_ko = %s) AND location_id <> %s LIMIT 1  elapsed=11.98s group=False port closed scratch removed
+DETECTED G09-order AssertionError: Lists differ: [('tr[26 chars]st', 2), ('country_list', 1), ('location_list'[22 chars], 2)] != [('tr[26 chars]st', 1), ('country_list', 2), ('location_list'[22 chars], 2)] elapsed=12.30s group=False port closed scratch removed
+DETECTED G11-key AssertionError: Lists differ: [(1, 1, 999)] != [(1, 1, 1)] elapsed=10.44s group=False port closed scratch removed
+DETECTED G12-stale AssertionError: Lists differ: [200, 200] != [200, 409] elapsed=10.37s group=False port closed scratch removed
+DETECTED G13-partial AssertionError: Tuples differ: ('67365feb45e35d71bb58f9241712a96d5070a768b[37 chars], 5]) != ('2e34fca96001b85acd7080572384333be8a8498d5[37 chars], 5]) elapsed=9.33s group=False port closed scratch removed
+DETECTED G14-message AssertionError: '이미 등록된 국가입니다.' not found in 'map-only' elapsed=10.57s group=False port closed scratch removed

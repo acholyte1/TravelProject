@@ -1,0 +1,37 @@
+"""Approved §7.3, kept independent of the editable discovery manifest."""
+PREFIX = "test_visit_mysql.VisitMySQLTest.test_"
+NEW = {
+    PREFIX + "purpose_lineage": "original parent_changed".split(),
+    PREFIX + "status_ladder": "child_pick add_pick add_trip add_work add_life remove_life remove_work remove_trip remove_pick legacy_work".split(),
+    PREFIX + "event_units": "all_trips life_only".split(),
+    PREFIX + "scope_first_and_status": "all_years year_2022 year_2023 may_only".split(),
+    PREFIX + "visibility_and_pick": "all_active visible_only hidden_included hidden_excluded pick_only".split(),
+    PREFIX + "country_name_race": "g01_add_en g02_add_ko g02_edit_ko".split(),
+    PREFIX + "city_name_race": "same_en same_ko".split(),
+    PREFIX + "city_name_by_country": "different_countries".split(),
+    PREFIX + "city_rename_race": "rename_first add_first edit_pair".split(),
+    PREFIX + "city_move_race": "move_first add_first".split(),
+    PREFIX + "country_global_lock": "with_ko without_ko".split(),
+    PREFIX + "trip_and_visit_purpose_race": "trip_first visit_first review_rollback".split(),
+    PREFIX + "review_delete_race": "country_after_lookup country_after_commit country_review_first location_after_lookup location_after_commit location_review_first".split(),
+    PREFIX + "order_visit_edit_race": "order_first edit_first".split(),
+    PREFIX + "lock_recovery": "name_timeout_retry".split(),
+    PREFIX + "country_duplicate_feedback": "add_name add_map edit_name edit_map".split(),
+}
+EXISTING = {
+    PREFIX + "country_delete_serializes_city_add": "delete_first_keys".split(),
+    PREFIX + "city_add_serializes_country_delete": "add_first_keys".split(),
+    PREFIX + "parent_lock_timeout_rolls_back_and_preserves_add_input": "country_timeout_retry city_timeout_retry".split(),
+    PREFIX + "city_order": "partial_rollback retry_pair".split(),
+}
+
+
+def check_contract(ids, exact):
+    checks = NEW | EXISTING
+    for group, subset in (("current_extra", NEW), ("current", EXISTING)):
+        exact(subset.keys(), [name for name in ids[group] if name in checks])
+    for name, values in checks.items():
+        exact(values, ids["scenarios"].get(name, []))
+    if [len(ids[k]) for k in ("current", "migration", "history", "edge", "history_extra",
+                              "current_extra", "migration_extra", "scenarios")] != [234,21,5,4,7,19,1,28]:
+        raise RuntimeError("Unapproved inventory")

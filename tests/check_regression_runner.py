@@ -1,5 +1,6 @@
 """Offline negative checks for the regression runner. No browser or DB is opened."""
 from contextlib import redirect_stderr, redirect_stdout
+from copy import deepcopy
 import io
 import os
 import subprocess
@@ -16,6 +17,19 @@ class RunnerChecks(unittest.TestCase):
         for ids in ([], ["a", "a"], ["b"], ["a", "b"]):
             with self.subTest(ids=ids), self.assertRaises(RuntimeError):
                 runner.exact(["a"], ids)
+        key = "test_visit_mysql.VisitMySQLTest.test_country_name_race"
+        runner.check_contract(runner.IDS, runner.exact)
+        with self.assertRaises(ValueError):
+            runner.unique_keys([(key, []), (key, [])])
+        for bad in (None, [], ["g01_add_en"], ["g01_add_en"] * 3,
+                    ["g01_add_en","g02_add_ko","unknown"]):
+            ids = deepcopy(runner.IDS)
+            if bad is None:
+                del ids["scenarios"][key]
+            else:
+                ids["scenarios"][key] = bad
+            with self.subTest(registration=bad), self.assertRaises(RuntimeError):
+                runner.check_contract(ids, runner.exact)
 
     def test_unittest_results(self):
         # Use real unittest events with a disposable dummy module, no product imports.
@@ -66,6 +80,16 @@ class RunnerChecks(unittest.TestCase):
                     self.assertEqual(run.call_count, 4)
 
     def test_parent_rejects_incomplete_or_failed_worker(self):
+        # A current worker failing verify() cannot be compensated by other groups.
+        for args in (["runner"], ["runner", "--mode", "current"]):
+            with patch.object(sys, "argv", args), patch.object(subprocess, "run"), \
+                    patch.object(runner, "supervise", side_effect=lambda group, _: group != "current"), \
+                    redirect_stdout(io.StringIO()):
+                if len(args) == 1:
+                    with self.assertRaises(RuntimeError):
+                        runner.main()
+                else:
+                    self.assertFalse(runner.main())
         for status, markers in ((1, ["COMPLETE edge"]), (0, []), (0, ["COMPLETE current"]),
                                 (0, ["COMPLETE edge"] * 2), (0, ["COMPLETE edge"])):
             def fake_process(args, **kwargs):
