@@ -8,7 +8,7 @@ from test_dashboard_018 import data
 
 class Dashboard018HTTP(unittest.TestCase):
     def test_padded_sentinel_is_rejected_before_trip_write(self):
-        with patch.dict(app.config, TRAVEL_018_ENABLED=True), patch("app.get_connection") as connect:
+        with patch("app.get_connection") as connect:
             for path in ("/trips/add", "/trips/1/edit"):
                 response = app.test_client().post(path, data={
                     "trip_name": "test", "trip_type": "LIFE",
@@ -20,8 +20,7 @@ class Dashboard018HTTP(unittest.TestCase):
     def test_ac04_typed_dashboard_recovery(self):
         rows = data([], [])
         rows["regions"].append(dict(id=2, name="Europe"))
-        with patch.dict(app.config, TRAVEL_018_ENABLED=True):
-            self.check_region_recovery('dashboard_018', rows)
+        self.check_region_recovery('dashboard_018', rows)
 
     def check_region_recovery(self, module, rows):
         client=app.test_client()

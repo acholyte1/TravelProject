@@ -74,8 +74,7 @@ class TripURLs(unittest.TestCase):
         self.f.setUp(expand=False)
         self.db = self.f.connect(self.f.schema, autocommit=True)
         self.addCleanup(self.db.close)
-        if app.config["TRAVEL_018_ENABLED"]:
-            expand_url_fixture(self.db)
+        expand_url_fixture(self.db)
 
     def sql(self, statement):
         with self.db.cursor() as cur:
@@ -356,8 +355,7 @@ class ExpandedURLs(unittest.TestCase):
             cur.execute("SELECT * FROM trip_url")
             before = cur.fetchall()
         fixture.prepare_review_fixture()
-        with fixture.conn.cursor() as cur, patch("app.get_connection", fixture.route_connection), \
-                patch.dict(app.config, TRAVEL_018_ENABLED=True):
+        with fixture.conn.cursor() as cur, patch("app.get_connection", fixture.route_connection):
             token = version()
             cur.execute("SELECT * FROM trip_url")
             self.assertEqual(cur.fetchall(), before)
@@ -398,27 +396,26 @@ class ExpandedURLs(unittest.TestCase):
             cur.execute("INSERT INTO trip_list(trip_name,trip_type) VALUES('Trip','TRIP'),('Pick','PICK')")
             cur.execute("INSERT INTO trip_country_review(life_visit_id,ordinary_visit_id,life_trip_id,"
                         "ordinary_trip_id,country_id,state) VALUES(1,2,1,2,1,'confirmed_duplicate')")
-            with patch.dict(app.config, TRAVEL_018_ENABLED=True):
-                with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
-                    baseline = load_dashboard(reader)
-                self.assertEqual(baseline["country_reviews"][0]["state"], "confirmed_duplicate")
-                for table in ("trip_country_purpose_view", "trip_location_purpose_view"):
-                    cur.execute(f"SELECT * FROM {table} ORDER BY 1")
-                    before = cur.fetchall()
-                    for trip, kind in enumerate(("LIFE", "WORK", "TRIP", "PICK"), 1):
-                        with self.subTest(view=table, purpose=kind):
-                            cur.execute("SELECT trip_type FROM trip_list WHERE trip_id=%s", (trip,))
-                            self.assertEqual(cur.fetchone()[0], kind)
-                            self.assertEqual(save([LINK, LINK], version(trip), trip), 200)
-                    cur.execute(f"SELECT * FROM {table} ORDER BY 1")
-                    self.assertEqual(before, cur.fetchall())
-                with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
-                    after = load_dashboard(reader)
-                self.assertEqual(after["country_reviews"], baseline["country_reviews"])
-                self.assertEqual(build_dashboard(after, {}), build_dashboard(baseline, {}))
-                token = version()
+            with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
+                baseline = load_dashboard(reader)
+            self.assertEqual(baseline["country_reviews"][0]["state"], "confirmed_duplicate")
+            for table in ("trip_country_purpose_view", "trip_location_purpose_view"):
+                cur.execute(f"SELECT * FROM {table} ORDER BY 1")
+                before = cur.fetchall()
+                for trip, kind in enumerate(("LIFE", "WORK", "TRIP", "PICK"), 1):
+                    with self.subTest(view=table, purpose=kind):
+                        cur.execute("SELECT trip_type FROM trip_list WHERE trip_id=%s", (trip,))
+                        self.assertEqual(cur.fetchone()[0], kind)
+                        self.assertEqual(save([LINK, LINK], version(trip), trip), 200)
+                cur.execute(f"SELECT * FROM {table} ORDER BY 1")
+                self.assertEqual(before, cur.fetchall())
+            with fixture.conn.cursor(pymysql.cursors.DictCursor) as reader:
+                after = load_dashboard(reader)
+            self.assertEqual(after["country_reviews"], baseline["country_reviews"])
+            self.assertEqual(build_dashboard(after, {}), build_dashboard(baseline, {}))
+            token = version()
             if review:
-                with patch.dict(app.config, TRAVEL_018_ENABLED=False, TRAVEL_018_REVIEW_ONLY=True):
+                with patch.dict(app.config, TRAVEL_018_REVIEW_ONLY=True):
                     self.assertEqual(save([], token), 503)
                     self.assertEqual(app.test_client().get("/trips/1").status_code, 503)
             cur.execute("SELECT COUNT(*) FROM trip_url")

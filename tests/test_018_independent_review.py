@@ -64,7 +64,7 @@ class ReviewCounterexamples(unittest.TestCase):
             self.assertEqual(next(c for c in candidates if c["ordinary_id"]==2)["stale"],stale)
 
     def test_h2_review_only_offline_mode_is_not_legacy_ui(self):
-        with patch.dict(app.config,TRAVEL_018_ENABLED=False,TRAVEL_018_REVIEW_ONLY=True):
+        with patch.dict(app.config,TRAVEL_018_REVIEW_ONLY=True):
             with patch("app.get_connection") as connect, patch("review_018.load_reviews",return_value=({}, {}, [])):
                 r=app.test_client().get("/dashboard/reviews")
                 self.assertEqual(r.status_code,200)

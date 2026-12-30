@@ -97,7 +97,6 @@ class TripCountryRoutesTest(unittest.TestCase):
         self.assertTrue(outside_country_period(last, None, None, first))
         self.assertTrue(outside_country_period(None, first, last, None))
 
-    @patch.dict(app.config, TRAVEL_018_ENABLED=True)
     def test_city_rejects_outside_explicit_or_automatic_visit(self):
         parent = dict(visit_id=4, trip_id=7, country_id=3,
                       start=date(2026, 6, 2), end=date(2026, 6, 4))
@@ -111,7 +110,6 @@ class TripCountryRoutesTest(unittest.TestCase):
             self.assertIn("국가 방문 기간", result.json["error"])
             self.assertFalse(conn.committed)
 
-    @patch.dict(app.config, TRAVEL_018_ENABLED=True)
     @patch("app.lock_018_destinations")
     def test_country_cannot_exclude_child_date(self, lock):
         original = dict(target_id=3, visit_purpose=None, in_date=date(2026, 6, 1),

@@ -50,7 +50,7 @@ def run_case(index):
         target.parent.mkdir(exist_ok=True)
         target.write_text(source.replace(old,new),encoding="utf8")
         sys.path[:0] = [str(root),str(root/"tests"),str(runner.ROOT)]
-        os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_018_ENABLED="1", TRAVEL_018_REVIEW_ONLY="0")
+        os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_018_REVIEW_ONLY="0")
         with runner.private_mysql(root,Path("C:/Program Files/MySQL/MySQL Server 9.7/bin")):
             from test_visit_mysql import VisitMySQLTest
             if path==VIEW:

@@ -27,28 +27,9 @@
                   data-name-check-message="선택한 국가에 이미 등록된 도시입니다."></span>
         </p>
 
-        {% if typed_018 %}
+
         <p><label><input type="checkbox" name="pick_yn" value="Y" {% if form_data.get('pick_yn') == 'Y' %}checked{% endif %}> 방문 희망</label><br><small>실제 방문 및 방문 횟수는 기록으로 자동 집계합니다.</small></p>
-        {% else %}
-        <p>
-            <label for="location_form_visit_status">방문 상태</label><br>
-            <select id="location_form_visit_status" name="visit_status" required>
-                <option value="TRIP" {% if form_data.get('visit_status', 'TRIP') == 'TRIP' %}selected{% endif %}>여행</option>
-                <option value="STAY" {% if form_data.get('visit_status') == 'STAY' %}selected{% endif %}>체류</option>
-                <option value="WANT" {% if form_data.get('visit_status') == 'WANT' %}selected{% endif %}>방문 희망</option>
-            </select>
-        </p>
 
-        <p>
-            <span>방문 횟수</span><br>
-            {% set unlimited = form_data.get('unlimited_visit_yn', 'N') == 'Y' %}
-            <span class="visit-count-controls">
-                <span>여행 기록에서 자동 집계</span>
-                <label class="unlimited-visit-check"><input type="checkbox" name="unlimited_visit_yn" value="Y" {% if unlimited %}checked{% endif %}> 무제한</label>
-            </span>
-        </p>
-
-        {% endif %}
         <p>
             <label for="location_form_region_id">대륙</label><br>
             <select id="location_form_region_id" name="region_id" required>

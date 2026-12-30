@@ -95,7 +95,7 @@ def child(case):
         temp = root / (module+".py")
         temp.write_text(source.replace(before,after),encoding="utf8")
         sys.path[:0]=[folder,str(runner.ROOT)]
-        os.environ.update(TRAVEL_TEST_MYSQL="1",TRAVEL_018_ENABLED="1",TRAVEL_018_REVIEW_ONLY="0")
+        os.environ.update(TRAVEL_TEST_MYSQL="1",TRAVEL_018_REVIEW_ONLY="0")
         # test_visit_mysql locates migration files relative to its own file.
         if module=="test_visit_mysql":
             temp.write_text(temp.read_text(encoding="utf8").replace(
@@ -168,6 +168,26 @@ def hung():
         time.sleep(180)
 
 
+def terminated(pid):
+    import ctypes
+    from ctypes import wintypes as win
+    from worker_guard import api, checked
+    # A retained handle can keep a terminated process object accessible.
+    handle = api("OpenProcess", win.HANDLE, win.DWORD, win.BOOL, win.DWORD)(0x100000, False, pid)
+    if not handle:
+        error = ctypes.get_last_error()
+        if error == 87:  # ERROR_INVALID_PARAMETER: PID no longer exists
+            return True
+        raise ctypes.WinError(error)
+    try:
+        state = api("WaitForSingleObject", win.DWORD, win.HANDLE, win.DWORD)(handle, 0)
+        if state == 0xFFFFFFFF:
+            raise ctypes.WinError(ctypes.get_last_error())
+        return state == 0
+    finally:
+        checked(api("CloseHandle", win.BOOL, win.HANDLE)(handle))
+
+
 def main():
     if len(sys.argv)>1 and sys.argv[1]=="--inject":
         child(FAULTS[int(sys.argv[2])])
@@ -187,8 +207,9 @@ def main():
     if len(sys.argv)==1 or "force" in sys.argv[1:]:
         log = probe("force",base+["--hung"],"TIMEOUT current",timeout=18)
         pid = int(re.search(r"DESCENDANT (\d+)",log)[1])
-        import ctypes
-        if ctypes.windll.kernel32.OpenProcess(0x1000,False,pid):
+        if terminated(os.getpid()):
+            raise AssertionError("live process classified as terminated")
+        if not terminated(pid):
             raise AssertionError("child remained")
         print("descendant gone",pid)
     if failures:

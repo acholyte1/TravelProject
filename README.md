@@ -96,7 +96,7 @@ Copy-Item .env.example .env
 
 ## 테스트
 
-전체 검증은 [격리 회귀 실행 절차](docs/020/06-testing.md#격리-회귀-실행)에 따라 `python -B tests/run_regression.py --mode 018-full`로 실행한다. 아래 개별 명령은 부분 검사이며 018 제품 경로는 앱을 불러오기 전에 `TRAVEL_018_ENABLED=1`로 설정한다. Python 테스트 의존성은 `requirements-test.txt`, Node 브라우저 테스트 의존성은 `package.json`과 `pnpm-lock.yaml`에서 관리한다.
+전체 검증은 [격리 회귀 실행 절차](docs/020/06-testing.md#격리-회귀-실행)에 따라 `python -B tests/run_regression.py --mode 018-full`로 실행한다. 아래 개별 명령은 부분 검사다. 현행 앱은 018 단일 경로로 실행하며 [DB 호환 조건과 검토 전용 절차](docs/020/07-operations.md)를 먼저 확인한다. Python 테스트 의존성은 `requirements-test.txt`, Node 브라우저 테스트 의존성은 `package.json`과 `pnpm-lock.yaml`에서 관리한다.
 
 프로젝트 폴더에서 다음 명령으로 자동화 테스트를 실행한다.
 
@@ -164,6 +164,6 @@ Windows의 mysql.exe가 성공 코드와 빈 표준 출력을 반환한 사례�
 - 현재 Flask 개발 서버 및 디버그 모드를 사용하므로 외부에 공개하는 운영 환경에는 그대로 배포하지 않는다.
 - DB 변경 작업은 백업 및 실제 적용 상태 확인 후 진행한다.
 
-### 018 구현 후보
+### 018 전환 이력
 
-지도 키와 격리 마이그레이션, 전환 게이트, 독립 검증 절차: [018 구현 인계](docs/018-implementation.md). 운영 DB에는 독립 검증 승인 전 적용하지 마세요.
+지도 키와 격리 마이그레이션, 전환 게이트, 독립 검증 절차: [018 구현 인계](docs/018-implementation.md). 이 문서의 구형 실행 플래그는 과거 절차다. 현행 앱은 미전환 DB를 자동 변환하지 않는다.

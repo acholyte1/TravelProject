@@ -10,6 +10,8 @@
 
 ## 격리 회귀 실행
 
+020 4단계부터 현행 253회·전환 34회·고정 재현 12회와 독립 Edge 4종을 검사한다. migration과 history 모두 로컬 Git에 c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 객체가 필요하다. tests/legacy_guard.py는 임시 MySQL에서 과거 연결 거부를 단독 확인한다. tests/check_legacy_cleanup.py는 기준 4fab209f와 현재의 화면 및 응답을 비교한다. 각각 아래와 동일한 Python으로 실행한다.
+
 Windows에서 Codex 내장 Python 3.12.14와 개인 개발 Python 3.14.5를 각각 별도 가상환경으로 검증했다. [1단계 보고서](reports/01-environment.md#격리-환경에서-재현)에 따라 requirements-test.txt, Node용 Playwright, Edge, MySQL 도구를 준비한다. 아래 명령은 해당 절차에서 지정한 가상환경과 Node 모듈 경로를 사용한다.
 
 ```powershell

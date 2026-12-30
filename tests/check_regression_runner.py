@@ -1,8 +1,9 @@
 """Offline negative checks for the regression runner. No browser or DB is opened."""
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
+import ast
 import io
-import os
+import re
 import subprocess
 import sys
 import unittest
@@ -10,18 +11,37 @@ from unittest.mock import MagicMock, patch
 
 import edge_suite
 import run_regression as runner
-from coverage_contract import BASELINE
+from coverage_contract import BASELINE, GUARD
+import legacy_guard
+import tempfile
+from pathlib import Path
+import zipfile
 from worker_guard import is_abort
 
 
 class RunnerChecks(unittest.TestCase):
     def test_inventory(self):
+        # Historical code lives only in the pinned archive. Check entry points
+        # without importing the app or evaluating personal DB configuration.
+        files = [*runner.ROOT.glob("*.py"), *(runner.ROOT / "templates").rglob("*.html"),
+                 *(runner.ROOT / "static/js").glob("*.js")]
+        forbidden = re.compile(r"TRAVEL_018_ENABLED|typed_018|parse_unlimited_visit")
+        for path in files:
+            source = path.read_text(encoding="utf8")
+            match = forbidden.search(source)
+            if match:
+                self.fail(f"Legacy reference in {path.name}: {match[0]}")
+        tree = ast.parse((runner.ROOT / "dashboard.py").read_text(encoding="utf8"))
+        symbols = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+        self.assertFalse(symbols & {"load_dashboard", "build_dashboard", "first_visit_groups"})
+        self.assertTrue({"duration", "percent", "days_in_year", "highlight", "valid_range",
+                         "overlap_year", "mean", "date_years"} <= symbols)
         for ids in ([], ["a", "a"], ["b"], ["a", "b"]):
             with self.subTest(ids=ids), self.assertRaises(RuntimeError):
                 runner.exact(["a"], ids)
         key = "test_visit_mysql.VisitMySQLTest.test_country_name_race"
         runner.check_contract(runner.IDS, runner.exact)
-        for name, values in BASELINE.items():
+        for name, values in (BASELINE | GUARD).items():
             for bad in ([], values[:-1]):
                 ids = deepcopy(runner.IDS)
                 ids["scenarios"][name] = bad
@@ -40,12 +60,35 @@ class RunnerChecks(unittest.TestCase):
             with self.subTest(registration=bad), self.assertRaises(RuntimeError):
                 runner.check_contract(ids, runner.exact)
 
+        for case in ("missing","git","damaged","sha","duplicate","blob"):
+            with self.subTest(archive=case), tempfile.TemporaryDirectory() as tmp:
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf,"w") as z:
+                    z.comment = b"wrong" if case=="sha" else legacy_guard.BASE.encode()
+                    z.writestr("db.py", b"changed")
+                    if case=="duplicate":
+                        z.writestr("DB.py", b"changed")
+                responses = [b"unknown" if case=="missing" else legacy_guard.BASE.encode(),
+                             subprocess.CalledProcessError(1, "archive") if case=="git" else
+                             b"broken" if case=="damaged" else buf.getvalue(), b"original"]
+                with patch.object(subprocess,"check_output",side_effect=responses):
+                    with self.assertRaisesRegex(RuntimeError,"ENV_ERROR"):
+                        legacy_guard.archive_to(Path(tmp))
+                print("REJECT archive",case)
+        for key in GUARD:
+            ids = deepcopy(runner.IDS)
+            ids["migration_extra"].remove(key)
+            with self.assertRaises(RuntimeError):
+                runner.check_contract(ids,runner.exact)
+
     def test_unittest_results(self):
         # Use real unittest events with a disposable dummy module, no product imports.
         module = MagicMock()
-        module.typed_018.return_value = True
         module.app.config = {"TRAVEL_018_REVIEW_ONLY": False}
-        with patch.dict(sys.modules, app=module), patch.dict(os.environ, TRAVEL_018_ENABLED="1"):
+        self.assertTrue(runner.correct_mode(module, False))
+        with patch.dict(module.app.config,TRAVEL_018_ENABLED=True):
+            self.assertFalse(runner.correct_mode(module, False))
+        with patch.dict(sys.modules, app=module):
             for fault in ("skip", "subskip", "failure", "error", "missing", "ok"):
                 class Probe(unittest.TestCase):
                     def runTest(self):

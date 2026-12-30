@@ -1,0 +1,46 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:1775
+DETECTED marker_only partial_prepare AssertionError: DatabaseCompatibilityError not raised
+DETECTED cache_mix cache_scope AssertionError: DatabaseCompatibilityError not raised
+[2026-12-30 20:15:48,853] ERROR in app: Exception on /dashboard [GET]
+Traceback (most recent call last):
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\Desktop\TravelProject\app.py", line 244, in dashboard_page
+    conn = get_connection()
+           ^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tmpgjbx6tv3\db_mutant.py", line 132, in get_connection
+    _verify(conn)
+  File "<HOME>\AppData\Local\Temp\tmpgjbx6tv3\db_mutant.py", line 116, in _verify
+    gate(conn)
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+AssertionError
+DETECTED runtime_gate post_cutover_unreviewed AssertionError: 500 != 200
+DETECTED sentinel review_only AssertionError: 303 != 422
+DETECTED review_write review_only AssertionError: 422 != 503
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+DETECTED config ENV_ERROR
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+DETECTED port ENV_ERROR
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+DETECTED missing_signal RUNNER_ERROR
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+DETECTED duplicate_signal RUNNER_ERROR
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+DETECTED false_success REGRESSION_FAILURE

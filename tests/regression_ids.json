@@ -296,7 +296,19 @@
     "test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback"
   ],
   "migration_extra": [
-    "test_trip_urls.ExpandedURLs.test_review_only_links"
+    "test_trip_urls.ExpandedURLs.test_review_only_links",
+    "test_018_access_guard.AccessGuardTests.test_unconverted",
+    "test_018_access_guard.AccessGuardTests.test_partial_prepare",
+    "test_018_access_guard.AccessGuardTests.test_column_contract",
+    "test_018_access_guard.AccessGuardTests.test_view_contract",
+    "test_018_access_guard.AccessGuardTests.test_relation_contract",
+    "test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed",
+    "test_018_access_guard.AccessGuardTests.test_review_only",
+    "test_018_access_guard.AccessGuardTests.test_restart_compatibility",
+    "test_018_access_guard.AccessGuardTests.test_ready",
+    "test_018_access_guard.AccessGuardTests.test_failure_classes",
+    "test_018_access_guard.AccessGuardTests.test_cache_scope",
+    "test_018_access_guard.AccessGuardTests.test_transaction_boundary"
   ],
   "edge": [
     "city-period",
@@ -305,6 +317,19 @@
     "travel-filters"
   ],
   "scenarios": {
+    "test_018_access_guard.AccessGuardTests.test_unconverted": ["original", "links"],
+    "test_018_access_guard.AccessGuardTests.test_partial_prepare": ["marker_only", "expand", "before_views", "empty_state"],
+    "test_018_access_guard.AccessGuardTests.test_column_contract": ["country_list", "location_list", "trip_country_list", "trip_location_list", "trip_country_review", "trip_location_review", "migration_018_state", "trip_list", "trip_country_id", "map_code", "trip_type", "country_purpose", "location_purpose", "country_pick", "location_pick", "default", "type"],
+    "test_018_access_guard.AccessGuardTests.test_view_contract": ["trip_country_purpose_view", "trip_location_purpose_view", "country_visit_purpose_union_view", "country_visit_summary_view", "location_visit_summary_view", "country_visit_count_view", "location_visit_count_view", "country_region_view", "wrong_kind", "output"],
+    "test_018_access_guard.AccessGuardTests.test_relation_contract": ["uq_018_map_code", "uq_018_country_parent", "uq_018_location_review_parent", "country_pk", "fk_018_country_life_review", "fk_018_country_ordinary_review", "location_pk", "fk_018_location_life_review", "fk_018_location_ordinary_review", "parent"],
+    "test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed": ["before", "after"],
+    "test_018_access_guard.AccessGuardTests.test_review_only": ["general", "blocked", "dates"],
+    "test_018_access_guard.AccessGuardTests.test_restart_compatibility": ["normal", "unreviewed", "legacy"],
+    "test_018_access_guard.AccessGuardTests.test_ready": ["links", "nullable", "final_status"],
+    "test_018_access_guard.AccessGuardTests.test_failure_classes": ["offline", "denied", "disconnect", "recovered"],
+    "test_018_access_guard.AccessGuardTests.test_cache_scope": ["concurrent", "other_schema", "return", "server", "account", "target"],
+    "test_018_access_guard.AccessGuardTests.test_transaction_boundary": ["cli", "isolation"],
+
     "test_visit_mysql.VisitMySQLTest.test_purpose_lineage": ["original", "parent_changed"],
     "test_visit_mysql.VisitMySQLTest.test_status_ladder": ["child_pick", "add_pick", "add_trip", "add_work", "add_life", "remove_life", "remove_work", "remove_trip", "remove_pick", "legacy_work"],
     "test_visit_mysql.VisitMySQLTest.test_event_units": ["all_trips", "life_only", "distinct_destinations"],

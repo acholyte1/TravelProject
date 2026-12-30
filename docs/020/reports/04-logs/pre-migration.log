@@ -1,0 +1,565 @@
+START migration timeout=300s
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:5296
+COLLECT migration inventory=275 selected=22 mode=True
+test_data_backfill_views_and_life_reversion (test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion) ... ERROR
+test_h1_gate_blocks_open_and_undated_life_on_real_mysql (test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql) ... ERROR
+test_interrupted_prepare_and_review_lifecycle (test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle) ... ERROR
+test_legacy_unlimited_loss_is_explicit_block_or_ack (test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack) ... ERROR
+test_n2_confirmed_open_life_without_common_observed_year_is_noop (test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop) ... ERROR
+test_nullable_link_immutable_trip_country_and_rerun (test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun) ... ERROR
+test_review_fk_cascade_and_same_destination (test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination) ... ERROR
+test_review_only_and_migrated_db_guard (test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard) ... ERROR
+test_h2_review_only_offline_mode_is_not_legacy_ui (test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui) ... ok
+test_review_only_links (test_trip_urls.ExpandedURLs.test_review_only_links) ... ERROR
+test_migration_and_missing_schema (test_trip_urls.TripURLs.test_migration_and_missing_schema) ... ERROR
+test_schema_matches_016 (test_trip_urls.TripURLs.test_schema_matches_016) ... ERROR
+test_cli_requires_success_and_final_marker (test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker) ... ok
+test_incomplete_or_wrong_counts_fail_without_retry (test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry) ... ok
+test_counts_and_review (test_visit_count_views.VisitCountViewsTest.test_counts_and_review) ... 2026-12-30T10:53:52.178086Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2026-12-30T10:53:52.199510Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 56904
+2026-12-30T10:53:52.277325Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T10:53:53.211367Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T10:53:59.322142Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2026-12-30T10:54:06.342516Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2026-12-30T10:54:06.827521Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-30T10:54:07.800578Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 22648
+2026-12-30T10:54:07.800645Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2026-12-30T10:54:07.800709Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2026-12-30T10:54:07.900471Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T10:54:11.050137Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T10:54:12.481200Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-30T10:54:12.481595Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-30T10:54:12.678499Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+FAIL
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+mysqladmin: connect to server at 'localhost' failed
+error: 'Can't open named pipe to host: .  pipe: travel_8184286567964770ab6a3f5a (5)'
+test_live_counts (test_visit_count_views.VisitCountViewsTest.test_live_counts) ... 2026-12-30T10:54:39.641615Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2026-12-30T10:54:39.654903Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 49564
+2026-12-30T10:54:39.693079Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T10:54:40.229939Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T10:54:42.819185Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2026-12-30T10:54:48.499742Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2026-12-30T10:54:48.982294Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2026-12-30T10:54:49.975859Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 11628
+2026-12-30T10:54:49.975926Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2026-12-30T10:54:49.975994Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2026-12-30T10:54:50.064868Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-30T10:54:53.759971Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-30T10:54:55.557701Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2026-12-30T10:54:55.558010Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2026-12-30T10:54:55.753830Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+FAIL
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+mysqladmin: connect to server at 'localhost' failed
+error: 'Can't open named pipe to host: .  pipe: travel_8ee9a0ee81814a03b5f33284 (5)'
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+test_calendar_migration_and_rollback (test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback) ... ERROR
+test_order_rollback_after_save (test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save) ... ERROR
+test_personal_calendar_transfer (test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer) ... ERROR
+test_score_migration_rollback (test_visit_mysql.VisitMySQLTest.test_score_migration_rollback) ... ERROR
+test_score_partial_ddl_recovery (test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery) ... ERROR
+test_visit_details_migration (test_visit_mysql.VisitMySQLTest.test_visit_details_migration) ... ERROR
+
+======================================================================
+ERROR: test_data_backfill_views_and_life_reversion (test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_h1_gate_blocks_open_and_undated_life_on_real_mysql (test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_interrupted_prepare_and_review_lifecycle (test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_legacy_unlimited_loss_is_explicit_block_or_ack (test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_n2_confirmed_open_life_without_common_observed_year_is_noop (test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_nullable_link_immutable_trip_country_and_rerun (test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_review_fk_cascade_and_same_destination (test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_review_only_and_migrated_db_guard (test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_review_only_links (test_trip_urls.ExpandedURLs.test_review_only_links)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_trip_urls.py", line 387, in test_review_only_links
+    self.check_link_types(review=True)
+  File "<HOME>\Desktop\TravelProject\tests\test_trip_urls.py", line 394, in check_link_types
+    fixture.setUp()
+  File "<HOME>\Desktop\TravelProject\tests\test_018_expand_mysql.py", line 32, in setUp
+    cur.execute(stmt)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1030, "Got error 68 - 'InnoDB error' from storage engine")
+
+======================================================================
+ERROR: test_migration_and_missing_schema (test_trip_urls.TripURLs.test_migration_and_missing_schema)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_trip_urls.py", line 74, in setUp
+    self.f.setUp(expand=False)
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_schema_matches_016 (test_trip_urls.TripURLs.test_schema_matches_016)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_trip_urls.py", line 74, in setUp
+    self.f.setUp(expand=False)
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_calendar_migration_and_rollback (test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_order_rollback_after_save (test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_personal_calendar_transfer (test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_score_migration_rollback (test_visit_mysql.VisitMySQLTest.test_score_migration_rollback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_score_partial_ddl_recovery (test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+ERROR: test_visit_details_migration (test_visit_mysql.VisitMySQLTest.test_visit_details_migration)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 61, in setUp
+    cursor.execute(statement)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (3913, "Long database name and identifier for object resulted in a path length too long for table 'trip_location_score'. Please check the path limit for your OS.")
+
+======================================================================
+FAIL: test_counts_and_review (test_visit_count_views.VisitCountViewsTest.test_counts_and_review)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_count_views.py", line 49, in setUp
+    self.fail("Temporary MySQL startup timed out")
+AssertionError: Temporary MySQL startup timed out
+
+======================================================================
+FAIL: test_live_counts (test_visit_count_views.VisitCountViewsTest.test_live_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_count_views.py", line 49, in setUp
+    self.fail("Temporary MySQL startup timed out")
+AssertionError: Temporary MySQL startup timed out
+
+----------------------------------------------------------------------
+Ran 22 tests in 139.044s
+
+FAILED (failures=2, errors=17)
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 289, in <module>
+    raise SystemExit(0 if main() else 1)
+                          ^^^^^^
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 272, in main
+    worker(args.worker, mysql_bin)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 247, in worker
+    run_methods(group, root)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 208, in run_methods
+    result.verify(expected, history)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 172, in verify
+    raise RuntimeError(f"Regression failed: skip={len(self.skipped)}, expected failures={len(self.expectedFailures)}")
+RuntimeError: Regression failed: skip=0, expected failures=0
+WORKER migration exit=1 abort=False
+CLEANUP scratch removed

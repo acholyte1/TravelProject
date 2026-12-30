@@ -2,11 +2,8 @@
 import argparse
 from collections import Counter, defaultdict
 import contextlib
-import hashlib
-import io
 import json
 import traceback
-import zipfile
 from contextlib import contextmanager
 import os
 from pathlib import Path
@@ -21,6 +18,7 @@ from unittest.mock import patch
 
 import pymysql
 from coverage_contract import check_contract
+from legacy_guard import archive_to
 from worker_guard import supervise_process
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +103,7 @@ def private_mysql(directory, mysql_bin):
                     process.wait(timeout=5)
 
 
-BASE = "c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499"
+
 def unique_keys(pairs):
     result = {}
     for name, values in pairs:
@@ -137,15 +135,25 @@ def flatten(suite):
             yield item
 
 
+def correct_mode(app, history):
+    if app.app.config["TRAVEL_018_REVIEW_ONLY"]:
+        return False
+    if history:
+        return os.environ.get("TRAVEL_018_ENABLED") == "0" and not app.typed_018()
+    return "typed_018" not in vars(app) and "TRAVEL_018_ENABLED" not in app.app.config
+
+
 class RequiredResult(unittest.TextTestResult):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.started, self.stopped, self.passed = [], [], []
         self.scenarios = defaultdict(list)
 
+    history = False
+
     def startTest(self, test):
         import app
-        if app.typed_018() != (os.environ["TRAVEL_018_ENABLED"] == "1") or app.app.config["TRAVEL_018_REVIEW_ONLY"]:
+        if not correct_mode(app, self.history):
             raise RuntimeError(f"Unexpected mode at {test.id()}")
         self.started.append(test.id())
         super().startTest(test)
@@ -194,7 +202,7 @@ def run_methods(group, root):
     if loader.errors:
         raise RuntimeError(loader.errors)
     import app
-    if Path(app.__file__).resolve() != root / "app.py" or app.typed_018() == history:
+    if Path(app.__file__).resolve() != root / "app.py" or not correct_mode(app, history):
         raise RuntimeError("Wrong application or mode")
     for case in discovered:
         if Path(sys.modules[type(case).__module__].__file__).resolve().parent != tests:
@@ -205,10 +213,14 @@ def run_methods(group, root):
     expected = IDS[group] + IDS[group + "_extra"]
     selected = [case for case in discovered if case.id() in expected]
     exact(expected, [case.id() for case in selected])
-    print(f"COLLECT {group} inventory={len(inventory)} selected={len(selected)} mode={app.typed_018()}", flush=True)
-    result = unittest.TextTestRunner(verbosity=2, resultclass=RequiredResult).run(unittest.TestSuite(selected))
+    print(f"COLLECT {group} inventory={len(inventory)} selected={len(selected)} history={history}", flush=True)
+    def make_result(*args, **kwargs):
+        result = RequiredResult(*args, **kwargs)
+        result.history = history
+        return result
+    result = unittest.TextTestRunner(verbosity=2, resultclass=make_result).run(unittest.TestSuite(selected))
     result.verify(expected, history)
-    if app.typed_018() == history:
+    if not correct_mode(app, history):
         raise RuntimeError("Mode not restored")
 
 
@@ -230,19 +242,17 @@ def run_edge():
 def worker(group, mysql_bin):
     history = group == "history"
     os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_TEST_EDGE="1", TRAVEL_TEST_DASHBOARD_BROWSER="1",
-                      TRAVEL_TEST_MYSQL_BIN=str(mysql_bin), TRAVEL_018_ENABLED="0" if history else "1",
+                      TRAVEL_TEST_MYSQL_BIN=str(mysql_bin),
                       TRAVEL_018_REVIEW_ONLY="0", PYTHON_DOTENV_DISABLED="1")
+    os.environ.pop("TRAVEL_018_ENABLED", None)
+    if history:
+        os.environ["TRAVEL_018_ENABLED"] = "0"
     os.environ.pop("CHROMIUM_EXECUTABLE", None)
     with tempfile.TemporaryDirectory(prefix="travel-regression-") as tmp:
         root = ROOT
         if history:
-            archive = subprocess.check_output(["git", "archive", "--format=zip", BASE], cwd=ROOT)
             root = Path(tmp).resolve() / "baseline"
-            with zipfile.ZipFile(io.BytesIO(archive)) as files:
-                if files.comment.decode() != BASE:
-                    raise RuntimeError("Archive commit mismatch")
-                files.extractall(root)
-            print("BASE", BASE, "archive sha256", hashlib.sha256(archive).hexdigest())
+            archive_to(root)
         sys.path[:0] = [str(root / "tests"), str(root)]
         with contextlib.chdir(root), private_mysql(Path(tmp), mysql_bin):
             if group == "current":

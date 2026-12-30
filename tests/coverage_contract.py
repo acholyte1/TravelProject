@@ -38,13 +38,31 @@ BASELINE = {
 }
 
 
+GUARD_PREFIX = "test_018_access_guard.AccessGuardTests.test_"
+GUARD = {
+    GUARD_PREFIX + "unconverted": "original links".split(),
+    GUARD_PREFIX + "partial_prepare": "marker_only expand before_views empty_state".split(),
+    GUARD_PREFIX + "column_contract": "country_list location_list trip_country_list trip_location_list trip_country_review trip_location_review migration_018_state trip_list trip_country_id map_code trip_type country_purpose location_purpose country_pick location_pick default type".split(),
+    GUARD_PREFIX + "view_contract": "trip_country_purpose_view trip_location_purpose_view country_visit_purpose_union_view country_visit_summary_view location_visit_summary_view country_visit_count_view location_visit_count_view country_region_view wrong_kind output".split(),
+    GUARD_PREFIX + "relation_contract": "uq_018_map_code uq_018_country_parent uq_018_location_review_parent country_pk fk_018_country_life_review fk_018_country_ordinary_review location_pk fk_018_location_life_review fk_018_location_ordinary_review parent".split(),
+    GUARD_PREFIX + "post_cutover_unreviewed": "before after".split(),
+    GUARD_PREFIX + "review_only": "general blocked dates".split(),
+    GUARD_PREFIX + "restart_compatibility": "normal unreviewed legacy".split(),
+    GUARD_PREFIX + "ready": "links nullable final_status".split(),
+    GUARD_PREFIX + "failure_classes": "offline denied disconnect recovered".split(),
+    GUARD_PREFIX + "cache_scope": "concurrent other_schema return server account target".split(),
+    GUARD_PREFIX + "transaction_boundary": "cli isolation".split(),
+}
+
+
 def check_contract(ids, exact):
-    checks = NEW | EXISTING | BASELINE
+    checks = NEW | EXISTING | BASELINE | GUARD
+    exact(GUARD.keys(), [k for k in ids["migration_extra"] if k.startswith(GUARD_PREFIX)])
     exact(checks.keys(),ids["scenarios"].keys())
     for group, subset in (("current_extra", NEW), ("current", EXISTING)):
         exact(subset.keys(), [name for name in ids[group] if name in NEW or name in EXISTING])
     for name, values in checks.items():
         exact(values, ids["scenarios"].get(name, []))
     if [len(ids[k]) for k in ("current", "migration", "history", "edge", "history_extra",
-                              "current_extra", "migration_extra", "scenarios")] != [234,21,5,4,7,19,1,28]:
+                              "current_extra", "migration_extra", "scenarios")] != [234,21,5,4,7,19,13,40]:
         raise RuntimeError("Unapproved inventory")

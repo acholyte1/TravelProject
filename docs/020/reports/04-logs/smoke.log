@@ -1,0 +1,7 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:1457
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 1fedb7765a2c817a7917dbe841d4fec56b094a15d31f18c2dcbdc2ff20830f9d
+legacyGuard original accepted
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 1fedb7765a2c817a7917dbe841d4fec56b094a15d31f18c2dcbdc2ff20830f9d
+legacyGuard converted rejected 1644
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 1fedb7765a2c817a7917dbe841d4fec56b094a15d31f18c2dcbdc2ff20830f9d
+legacyGuard converted rejected 1644

@@ -80,7 +80,7 @@ def exercise():
 if __name__ == "__main__":
     print(sys.version,flush=True)
     sys.path.insert(1,str(runner.ROOT))
-    os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_018_ENABLED="1", TRAVEL_018_REVIEW_ONLY="0")
+    os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_018_REVIEW_ONLY="0")
     with tempfile.TemporaryDirectory() as tmp, runner.private_mysql(Path(tmp),MYSQL):
         exercise()
     print("QA R5/R7 COMPLETE")
