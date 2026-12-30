@@ -1,0 +1,33 @@
+REJECT manifest delete Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+DETECTED E1-sql AssertionError: Lists differ: [(1, 'WORK'), (2, 'LIFE'), (3, 'TRIP'), (4, 'WORK'), (5, 'PICK')] != [(1, 'WORK'), (2, 'LIFE'), (3, 'TRIP'), (4, 'TRIP'), (5, 'PICK')] elapsed=9.48s group=False port closed scratch removed
+DETECTED E1-parent AssertionError: Lists differ: ['WORK', 'WORK', 'TRIP', 'TRIP', 'WORK'] != ['WORK', 'LIFE', 'TRIP', 'TRIP', 'PICK'] elapsed=9.68s group=False port closed scratch removed
+DETECTED E1-shared AssertionError: Lists differ: ['WORK', 'LIFE', 'TRIP', 'WORK', 'PICK'] != ['WORK', 'LIFE', 'TRIP', 'TRIP', 'PICK'] elapsed=9.27s group=False port closed scratch removed
+DETECTED E2-priority AssertionError: Lists differ: [('WORK', 1)] != [('LIFE', 1)] elapsed=11.22s group=False port closed scratch removed
+DETECTED E3-count AssertionError: Lists differ: [(1, 4, 2)] != [(1, 2, 2)] elapsed=9.16s group=False port closed scratch removed
+DETECTED E3-units AssertionError: Lists differ: [(1, 2, 2)] != [(1, 2, 3)] elapsed=9.21s group=False port closed scratch removed
+DETECTED E4-first AssertionError: 1 != 0 elapsed=9.04s group=False port closed scratch removed
+DETECTED E5-hidden AssertionError: Lists differ: [('WORK', 1)] != [('TRIP', 1)] elapsed=9.16s group=False port closed scratch removed
+DETECTED G01-02-missing RuntimeError: Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[] elapsed=9.28s group=False port closed scratch removed
+DETECTED G02-bypass TimeoutError: name blocker=21 waiter=22 elapsed=13.12s group=False port closed scratch removed
+DETECTED G03-duplicate AssertionError: Lists differ: [302, 302] != [302, 200] elapsed=9.02s group=False port closed scratch removed
+DETECTED G04-scope AssertionError: Lists differ: [302, 200] != [302, 302] elapsed=9.15s group=False port closed scratch removed
+DETECTED G05-lock AssertionError: 'FROM country_list' not found in 'SELECT location_id FROM location_list WHERE country_id = %s AND (location_name = %s OR location_name_ko = %s) AND location_id <> %s LIMIT 1  elapsed=9.12s group=False port closed scratch removed
+DETECTED G09-order AssertionError: Lists differ: [('tr[26 chars]st', 2), ('country_list', 1), ('location_list'[22 chars], 2)] != [('tr[26 chars]st', 1), ('country_list', 2), ('location_list'[22 chars], 2)] elapsed=10.14s group=False port closed scratch removed
+DETECTED G10-lock TimeoutError: row blocker=22 waiter=23 target=country_list elapsed=18.26s group=False port closed scratch removed
+DETECTED G10-failure AssertionError: Lists differ: [200, 422] != [200, 409] elapsed=10.96s group=False port closed scratch removed
+DETECTED G11-key AssertionError: Lists differ: [(1, 1, 999)] != [(1, 1, 1)] elapsed=9.03s group=False port closed scratch removed
+DETECTED G12-stale AssertionError: Lists differ: [200, 200] != [200, 409] elapsed=10.09s group=False port closed scratch removed
+DETECTED G13-skip RuntimeError: Regression failed: skip=1, expected failures=0 elapsed=9.94s group=False port closed scratch removed
+DETECTED G13-partial AssertionError: Tuples differ: ('67365feb45e35d71bb58f9241712a96d5070a768b[37 chars], 5]) != ('2e34fca96001b85acd7080572384333be8a8498d5[37 chars], 5]) elapsed=9.55s group=False port closed scratch removed
+DETECTED G14-message AssertionError: '이미 등록된 국가입니다.' not found in 'map-only' elapsed=12.27s group=False port closed scratch removed
+DETECTED worker-error     raise RuntimeError('injected worker failure') elapsed=13.26s group=False port closed scratch removed
+DETECTED worker-timeout     until(done, "missing synchronization signal", limit) elapsed=11.91s group=False port closed scratch removed
+DETECTED instrumentation RuntimeError: Required MySQL lock instrumentation unavailable elapsed=10.60s group=False port closed scratch removed
+taskkill exit 1 FORCED job terminated, active=0
+DETECTED force TIMEOUT current pid=48184 elapsed=19.16s group=False port closed scratch removed
+descendant gone 6732

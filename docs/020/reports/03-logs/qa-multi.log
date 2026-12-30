@@ -1,0 +1,52 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+test_event_units (test_visit_mysql.VisitMySQLTest.test_event_units) ... ok
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+INSERT gate both ready ((52, 'fk_location_country', 'X', 'supremum pseudo-record'), (51, 'fk_location_country', 'X', 'supremum pseudo-record'))
+test_city_name_by_country (test_visit_mysql.VisitMySQLTest.test_city_name_by_country) ... [2026-12-30 14:24:56,903] ERROR in app: Exception on /locations/add [POST]
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>\app.py", line 1277, in add_location
+    cursor.execute("INSERT INTO location_list(country_id,location_name,location_name_ko,region_id,pick_yn) VALUES(%s,%s,%s,%s,%s)",
+  File "<project>\tests\coverage_locks.py", line 168, in run
+    n = execute(statement, params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1213, 'Deadlock found when trying to get lock; try restarting transaction')
+G04 empty Q3-1213 HTTP [302, 500] committed [(10,)] rolled_back 1
+INSERT gate both ready ((62, 'fk_location_country', 'X', 'supremum pseudo-record'), (62, 'fk_location_country', 'X', '21, 8'), (61, 'fk_location_country', 'X,GAP', '21, 8'), (61, 'fk_location_country', 'X', '20, 7'), (62, 'PRIMARY', 'X,REC_NOT_GAP', '8'), (61, 'PRIMARY', 'X,REC_NOT_GAP', '7'))
+G04 populated policy-ok HTTP [302, 302] committed [(20,), (21,)] rolled_back 0
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 3.417s
+
+OK

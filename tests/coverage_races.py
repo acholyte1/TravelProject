@@ -87,6 +87,49 @@ class RaceCoverage:
             self.second_country()
             self.codes(self.pair(city("X"),city("X",cid=2),"parallel"),302,302)
             self.assertEqual(self.sql("SELECT country_id FROM location_list WHERE location_name='X' ORDER BY 1"),[(1,),(2,)])
+        for key, populated in (("insert_empty",False),("insert_populated",True)):
+            with self.subTest(scenario=key):
+                self.concurrent_inserts(populated)
+
+    def concurrent_inserts(self, populated, iteration=0):
+        # Empty countries share the gap after the last city. Populated ones
+        # have their own index ranges. Both requests stop just before INSERT.
+        left = 10 + 2*iteration + 10*int(populated)
+        ids = (left,left+1)
+        for cid in ids:
+            self.sql("INSERT INTO country_list(country_id,country_name) VALUES(%s,%s)",(cid,f"C{cid}"))
+            if populated:
+                self.sql("INSERT INTO location_list(country_id,location_name) VALUES(%s,'Seed')",(cid,))
+        before = self.sql("SELECT * FROM location_list ORDER BY location_id")
+        target = f"Shared-{left}"
+        # Exercise the real production HTTP exception boundary, not TESTING's re-raise.
+        with patch.dict(app.config, PROPAGATE_EXCEPTIONS=False):
+            responses = self.pair(city(target,cid=left),city(target,cid=left+1),"insert")
+        saved = []
+        deadlocks = 0
+        for cid, response, trace in zip(ids,responses,self.last_trace):
+            errors = [value for stmt,value in trace if stmt=="error"]
+            locks = [stmt for stmt,_ in trace if stmt.endswith("FOR UPDATE")]
+            self.assertIn("FROM country_list",locks[0])
+            self.assertIn("FROM location_list",locks[1])
+            if errors:
+                # Q3 known defect only: no other exception may explain a 500.
+                self.assertFalse(populated, "unexpected deadlock in populated ranges")
+                self.assertEqual(errors,[1213])
+                self.assertEqual(response.status_code,500)
+                self.assertNotIn(("commit",None),trace)
+                deadlocks += 1
+            else:
+                self.assertEqual(response.status_code,302)
+                self.assertEqual(response.location,"/locations")
+                self.assertEqual(trace.count(("commit",None)),1)
+                saved.append((cid,))
+        self.assertLessEqual(deadlocks,1)
+        rows = self.sql("SELECT country_id FROM location_list WHERE location_name=%s ORDER BY 1",(target,))
+        self.assertEqual(rows,saved)
+        self.assertEqual(self.sql("SELECT * FROM location_list WHERE location_name<>%s ORDER BY location_id",(target,)),before)
+        print("G04", "populated" if populated else "empty", "Q3-1213" if deadlocks else "policy-ok",
+              "HTTP", [r.status_code for r in responses], "committed",rows,"rolled_back",deadlocks,flush=True)
 
     def test_city_rename_race(self):
         for key in ("rename_first","add_first","edit_pair"):

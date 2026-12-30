@@ -3,12 +3,12 @@ PREFIX = "test_visit_mysql.VisitMySQLTest.test_"
 NEW = {
     PREFIX + "purpose_lineage": "original parent_changed".split(),
     PREFIX + "status_ladder": "child_pick add_pick add_trip add_work add_life remove_life remove_work remove_trip remove_pick legacy_work".split(),
-    PREFIX + "event_units": "all_trips life_only".split(),
+    PREFIX + "event_units": "all_trips life_only distinct_destinations".split(),
     PREFIX + "scope_first_and_status": "all_years year_2022 year_2023 may_only".split(),
     PREFIX + "visibility_and_pick": "all_active visible_only hidden_included hidden_excluded pick_only".split(),
     PREFIX + "country_name_race": "g01_add_en g02_add_ko g02_edit_ko".split(),
     PREFIX + "city_name_race": "same_en same_ko".split(),
-    PREFIX + "city_name_by_country": "different_countries".split(),
+    PREFIX + "city_name_by_country": "different_countries insert_empty insert_populated".split(),
     PREFIX + "city_rename_race": "rename_first add_first edit_pair".split(),
     PREFIX + "city_move_race": "move_first add_first".split(),
     PREFIX + "country_global_lock": "with_ko without_ko".split(),
@@ -26,10 +26,23 @@ EXISTING = {
 }
 
 
+BASELINE = {
+    PREFIX+"live_counts_across_lists_details_and_search": ["live","life"],
+    PREFIX+"order_after_country_period_merge": ["pending","linked"],
+    "test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates": ["pending","unique","owned"],
+    "test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once": ["candidate","stored"],
+    "test_dashboard.DashboardTests.test_overlap_affects_revisits_only": ["open","confirmed","dates"],
+    "test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard": ["legacyGuard","reviewGate"],
+    PREFIX+"country_edit_preserves_unlimited": ["Y","N"],
+    PREFIX+"location_edit_preserves_unlimited": ["Y","N"],
+}
+
+
 def check_contract(ids, exact):
-    checks = NEW | EXISTING
+    checks = NEW | EXISTING | BASELINE
+    exact(checks.keys(),ids["scenarios"].keys())
     for group, subset in (("current_extra", NEW), ("current", EXISTING)):
-        exact(subset.keys(), [name for name in ids[group] if name in checks])
+        exact(subset.keys(), [name for name in ids[group] if name in NEW or name in EXISTING])
     for name, values in checks.items():
         exact(values, ids["scenarios"].get(name, []))
     if [len(ids[k]) for k in ("current", "migration", "history", "edge", "history_extra",

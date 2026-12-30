@@ -2,6 +2,8 @@
 import ctypes
 from ctypes import wintypes as win
 import os
+import re
+import sys
 import shutil
 import subprocess
 import threading
@@ -55,7 +57,7 @@ def job(proc):
         checked(configure(handle, 9, ctypes.byref(limits), ctypes.sizeof(limits)))
         checked(assign(handle, int(proc._handle)))
         try:
-            yield
+            yield handle
         finally:
             info = Accounting()
             def active():
@@ -95,13 +97,35 @@ def scratch_directory():
         print("CLEANUP scratch removed", flush=True)
 
 
+_ABORT = re.compile(r"(?:test_\w+ \([\w.]+\) \.\.\. )?ABORT-WORKER pair failed")
+
+
+def is_abort(line):
+    return _ABORT.fullmatch(line.rstrip("\r\n")) is not None
+
+
+# Windows venv launchers can create their interpreter before Popen returns.
+# Start the base interpreter without site hooks and gate the *launch* of the venv.
+_BOOT = """
+import os, subprocess, sys, time
+gate = os.environ.pop("TRAVEL_JOB_READY")
+deadline = time.monotonic()+10
+while not os.path.isfile(gate):
+    if time.monotonic() >= deadline:
+        raise TimeoutError("Supervisor did not attach job")
+    time.sleep(.02)
+raise SystemExit(subprocess.call(sys.argv[1:]))
+"""
+
+
 def supervise_process(cmd, group, limit, completed):
     with scratch_directory() as scratch:
         gate = Path(scratch) / "job-ready"
         env = dict(os.environ, TEMP=scratch, TMP=scratch, TMPDIR=scratch,
                    TRAVEL_JOB_READY=str(gate))
         print(f"START {group} timeout={limit}s", flush=True)
-        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        proc = subprocess.Popen([sys._base_executable, "-I", "-S", "-c", _BOOT, *cmd],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                 encoding="utf8", errors="replace", env=env)
         markers = []
         failing = threading.Event()
@@ -110,7 +134,7 @@ def supervise_process(cmd, group, limit, completed):
                 print(line,end="",flush=True)
                 if line.startswith("COMPLETE "):
                     markers.append(line.strip())
-                if line.startswith("ABORT-WORKER "):
+                if is_abort(line):
                     failing.set()
 
         reader = threading.Thread(target=drain,daemon=True)
@@ -146,4 +170,5 @@ def supervise_process(cmd, group, limit, completed):
                 reader.join(10)
             if not reader.is_alive() and isinstance(proc.pid,int):
                 proc.stdout.close()
+        print(f"WORKER {group} exit={proc.returncode} abort={failing.is_set()}",flush=True)
         return not reader.is_alive() and not failing.is_set() and completed(group,code,markers)

@@ -1,0 +1,26 @@
+3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+OBSERVED row blocker=10 waiter=11
+OBSERVED name blocker=10 waiter=11
+PREFLIGHT 9.7.0 row/name handoff and release OK
+t=0.000 owners=16/17 wait=() trx=((2145, 16),)
+t=0.047 owners=16/17 wait=() trx=((2145, 16),)
+t=0.078 owners=16/17 wait=() trx=((2145, 16),)
+t=0.125 owners=16/17 wait=() trx=((2145, 16),)
+t=0.156 owners=16/17 wait=() trx=((2145, 16),)
+t=0.203 owners=16/17 wait=() trx=((2145, 16),)
+t=0.250 owners=16/17 wait=() trx=((2145, 16),)
+t=0.281 owners=16/17 wait=() trx=((2145, 16),)
+t=0.328 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.375 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.406 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.453 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.500 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.531 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.578 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.625 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.656 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.703 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+t=0.750 owners=16/17 wait=((2145, 2146, 93, 93),) trx=((2145, 16),)
+after 150ms ((2145, 2146, 16, 17),)
+QA R5/R7 COMPLETE

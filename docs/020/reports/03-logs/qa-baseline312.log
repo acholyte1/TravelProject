@@ -1,0 +1,8 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+Python 3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]
+before job assignment: launcher 34688 interpreter 36648 distinct True
+elapsed 0.109 ('threads', ())
+elapsed 0.109 ('cache', ())
+elapsed 0.453 ('threads', ((14, 14),))
+ABORT-WORKER pair failed
+40ms expected baseline timeout row blocker=13 waiter=14

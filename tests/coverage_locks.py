@@ -16,12 +16,12 @@ def query(db, sql, args=None):
         return cur.fetchall()
 
 
-def until(probe, label, timeout=4):
+def until(probe, label, timeout=4, interval=.04):
     end = time.monotonic() + timeout
     while not probe():
         if time.monotonic() >= end:
             raise TimeoutError(label)
-        time.sleep(.04)
+        time.sleep(interval)
 
 
 def observe(db, a, b, named=False, timeout=4, table=None):
@@ -52,7 +52,9 @@ def observe(db, a, b, named=False, timeout=4, table=None):
     label = f"{'name' if named else 'row'} blocker={a} waiter={b}"
     if table:
         label += f" target={table}"
-    until(visible, label, timeout)
+    # Rapid reads of INNODB_TRX can keep returning the pre-wait snapshot.
+    # Only the transaction-owner fallback needs this cadence.
+    until(visible, label, timeout, .15 if not (named or table) else .04)
     print("OBSERVED", label, flush=True)
 
 
@@ -139,7 +141,7 @@ class Pair:
         cursor, commit, rollback = db.cursor, db.commit, db.rollback
 
         def write():
-            if index == 0 and self.mode not in ("parallel", "rollback", "free"):
+            if index == 0 and self.mode not in ("parallel", "rollback", "free", "insert"):
                 self.pause(self.ready, self.release)
             if self.cancel.is_set():
                 raise RuntimeError("cancelled before commit")
@@ -160,6 +162,8 @@ class Pair:
                 sql = " ".join(statement.split())
                 if self.cancel.is_set():
                     raise RuntimeError("cancelled before SQL")
+                if self.mode == "insert" and sql.startswith("INSERT INTO location_list"):
+                    self.pause(self.ready if index == 0 else self.after, self.release)
                 try:
                     n = execute(statement, params)
                 except pymysql.MySQLError as err:
@@ -216,7 +220,15 @@ class Pair:
                 self.start(second)
                 ids = [db.thread_id() for db in self.connections]
                 self.case.assertEqual(len(set(ids+[c.thread_id()])),3)
-                if self.mode == "parallel":
+                if self.mode == "insert":
+                    self.wait(self.after)
+                    locks = query(c, """SELECT t.PROCESSLIST_ID,l.INDEX_NAME,l.LOCK_MODE,l.LOCK_DATA
+                        FROM performance_schema.data_locks l JOIN performance_schema.threads t
+                        ON t.THREAD_ID=l.THREAD_ID WHERE l.OBJECT_SCHEMA=%s AND l.OBJECT_NAME='location_list'
+                        AND l.LOCK_TYPE='RECORD' AND l.LOCK_STATUS='GRANTED'""", (self.case.schema,))
+                    self.case.assertEqual({row[0] for row in locks},set(ids))
+                    print("INSERT gate both ready",locks,flush=True)
+                elif self.mode == "parallel":
                     self.wait(self.after)
                     # Both country locks held. Finish one insert before the other gap scan.
                     self.resume.set()

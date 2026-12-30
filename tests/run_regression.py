@@ -228,13 +228,6 @@ def run_edge():
 
 
 def worker(group, mysql_bin):
-    gate = os.environ.pop("TRAVEL_JOB_READY", None)
-    if gate:
-        deadline = time.monotonic() + 10
-        while not Path(gate).is_file():
-            if time.monotonic() >= deadline:
-                raise TimeoutError("Supervisor did not attach job")
-            time.sleep(.02)
     history = group == "history"
     os.environ.update(TRAVEL_TEST_MYSQL="1", TRAVEL_TEST_EDGE="1", TRAVEL_TEST_DASHBOARD_BROWSER="1",
                       TRAVEL_TEST_MYSQL_BIN=str(mysql_bin), TRAVEL_018_ENABLED="0" if history else "1",
@@ -280,7 +273,7 @@ def main():
     parser.add_argument("--worker", choices=GROUPS, help=argparse.SUPPRESS)
     args = parser.parse_args()
     mysql_bin = args.mysql_bin.resolve()
-    if args.worker == "current" or (not args.worker and args.mode in ("018-full","current")):
+    if args.worker in ("current","migration") or (not args.worker and args.mode in ("018-full","current","migration")):
         check_contract(IDS, exact)
     if args.worker:
         worker(args.worker, mysql_bin)

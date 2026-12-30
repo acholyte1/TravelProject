@@ -10,6 +10,8 @@ from unittest.mock import MagicMock, patch
 
 import edge_suite
 import run_regression as runner
+from coverage_contract import BASELINE
+from worker_guard import is_abort
 
 
 class RunnerChecks(unittest.TestCase):
@@ -19,6 +21,13 @@ class RunnerChecks(unittest.TestCase):
                 runner.exact(["a"], ids)
         key = "test_visit_mysql.VisitMySQLTest.test_country_name_race"
         runner.check_contract(runner.IDS, runner.exact)
+        for name, values in BASELINE.items():
+            for bad in ([], values[:-1]):
+                ids = deepcopy(runner.IDS)
+                ids["scenarios"][name] = bad
+                with self.subTest(key=name, bad=bad), self.assertRaises(RuntimeError):
+                    runner.check_contract(ids,runner.exact)
+                print("REJECT baseline",name,"short" if bad else "empty")
         with self.assertRaises(ValueError):
             runner.unique_keys([(key, []), (key, [])])
         for bad in (None, [], ["g01_add_en"], ["g01_add_en"] * 3,
@@ -80,6 +89,11 @@ class RunnerChecks(unittest.TestCase):
                     self.assertEqual(run.call_count, 4)
 
     def test_parent_rejects_incomplete_or_failed_worker(self):
+        signal = "ABORT-WORKER pair failed"
+        self.assertTrue(is_abort(signal+"\n"))
+        self.assertTrue(is_abort("test_case (module.Class.test_case) ... "+signal+"\r\n"))
+        for text in ("debug "+signal, signal+" mentioned", "ABORT-WORKER status", "test_case ... "+signal):
+            self.assertFalse(is_abort(text))
         # A current worker failing verify() cannot be compensated by other groups.
         for args in (["runner"], ["runner", "--mode", "current"]):
             with patch.object(sys, "argv", args), patch.object(subprocess, "run"), \

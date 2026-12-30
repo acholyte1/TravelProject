@@ -155,6 +155,44 @@ class MetricCoverage:
         with self.subTest(scenario="life_only"):
             self.metrics(src,{"trip_id":[2]}, "LIFE",1,(1,2))
             self.summaries("LIFE",2,None,"Y")
+        with self.subTest(scenario="distinct_destinations"):
+            # Keep A/X above. B/Y has one WORK trip; A/Z shares T1 only.
+            self.sql("INSERT INTO country_list(country_id,country_name) VALUES(2,'B')")
+            self.sql("INSERT INTO location_list(location_id,country_id,location_name) VALUES(2,2,'Y'),(3,1,'Z')")
+            self.sql("""INSERT INTO trip_list(trip_id,trip_name,in_date,out_date,trip_type)
+                        VALUES(3,'T3','2025-01-01','2025-01-02','WORK')""")
+            self.sql("""INSERT INTO trip_location_list(trip_location_id,trip_id,country_id,location_id,location_in,location_out)
+                        VALUES(5,3,2,2,'2025-01-01','2025-01-01'),(6,1,1,3,'2024-01-02','2024-01-02')""")
+            expected = [(1,"LIFE",2,None),(2,"WORK",1,1)]
+            for kind, rows in (("country",expected),("location",expected+[(3,"TRIP",1,1)])):
+                self.assertEqual(self.sql(f"SELECT {kind}_id,representative_status,actual_visit_count,visit_count "
+                                          f"FROM {kind}_visit_count_view ORDER BY 1"),rows)
+            manual = deepcopy(src[0])
+            manual["countries"].append(dict(manual["countries"][0],id=2,name="B",en="B"))
+            manual["cities"].extend([dict(manual["cities"][0],id=2,country_id=2,name="Y"),
+                                     dict(manual["cities"][0],id=3,name="Z")])
+            manual["trips"].append(dict(id=3,name="T3",start=date(2025,1,1),end=date(2025,1,2),
+                                        trip_type="WORK",visible="Y"))
+            for vid,tid,cid,lid,d,p in [(5,3,2,2,date(2025,1,1),"WORK"),(6,1,1,3,date(2024,1,2),"TRIP")]:
+                manual["city_visits"].append(dict(visit_id=vid,trip_id=tid,country_id=cid,id=lid,
+                                                   start=d,end=d,purpose=p,score=None,memo=None,has_link=False))
+            with self.connect(self.schema) as db, db.cursor(pymysql.cursors.DictCursor) as cur:
+                loaded = load_dashboard(cur)
+            for data in (manual,loaded):
+                result = build_dashboard(data,{})
+                for kind, targets in (("country",[(1,2,2,True),(2,1,1,False)]),
+                                      ("city",[(1,2,3,True),(2,1,1,False),(3,1,1,False)])):
+                    rank = result["rankings"][kind]
+                    self.assertCountEqual([(r["id"],r["count"],r["revisit_events"],r["unlimited"])
+                                           for r in rank["finite"]+rank["unlimited"]],targets)
+                    rv = result["revisits"][kind]
+                    self.assertEqual((rv["count"],rv["total"]),(1,len(targets)))
+                self.assertEqual([(r["year"],r["new_countries"],r["new_cities"]) for r in result["years"]],
+                                 [(2024,1,2),(2025,1,1)])
+                only_b = build_dashboard(data,{"country_id":[2]})
+                for kind in ("country","city"):
+                    self.assertEqual([r["id"] for r in only_b["rankings"][kind]["finite"]],[2])
+                    self.assertEqual(only_b["rankings"][kind]["unlimited"],[])
 
     def test_scope_first_and_status(self):
         visits = [(1,1,"2022-01-01","TRIP"),(2,2,"2023-03-01","WORK"),(3,3,"2023-05-01","TRIP")]

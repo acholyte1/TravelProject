@@ -1,0 +1,3 @@
+3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]
+DETECTED R7-wrong-error tests/coverage_races.py city_name_by_country exit 1 AssertionError: Lists differ: [1205] != [1213]
+DETECTED R7-extra-row tests/coverage_races.py city_name_by_country exit 1 AssertionError: Lists differ: [(10,), (999,)] != [(10,)]

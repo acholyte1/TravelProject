@@ -1,0 +1,255 @@
+3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:<isolated>
+OBSERVED row blocker=10 waiter=11
+OBSERVED name blocker=10 waiter=11
+PREFLIGHT 9.7.0 row/name handoff and release OK
+OBSERVED row blocker=16 waiter=17
+G01 OK delay=0 iteration=1 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=20 waiter=21
+G01 OK delay=0 iteration=2 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=24 waiter=25
+G01 OK delay=0 iteration=3 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=28 waiter=29
+G01 OK delay=0 iteration=4 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=32 waiter=33
+G01 OK delay=0 iteration=5 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=36 waiter=37
+G01 OK delay=0 iteration=6 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=40 waiter=41
+G01 OK delay=0 iteration=7 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=44 waiter=45
+G01 OK delay=0 iteration=8 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=48 waiter=49
+G01 OK delay=0 iteration=9 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=52 waiter=53
+G01 OK delay=0 iteration=10 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=56 waiter=57
+G01 OK delay=0 iteration=11 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=60 waiter=61
+G01 OK delay=0 iteration=12 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=64 waiter=65
+G01 OK delay=0 iteration=13 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=68 waiter=69
+G01 OK delay=0 iteration=14 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=72 waiter=73
+G01 OK delay=0 iteration=15 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=76 waiter=77
+G01 OK delay=0 iteration=16 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=80 waiter=81
+G01 OK delay=0 iteration=17 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=84 waiter=85
+G01 OK delay=0 iteration=18 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=88 waiter=89
+G01 OK delay=0 iteration=19 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=92 waiter=93
+G01 OK delay=0 iteration=20 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=96 waiter=97
+G01 OK delay=0 iteration=21 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=100 waiter=101
+G01 OK delay=0 iteration=22 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=104 waiter=105
+G01 OK delay=0 iteration=23 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=108 waiter=109
+G01 OK delay=0 iteration=24 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=112 waiter=113
+G01 OK delay=0 iteration=25 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=116 waiter=117
+G01 OK delay=0 iteration=26 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=120 waiter=121
+G01 OK delay=0 iteration=27 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=124 waiter=125
+G01 OK delay=0 iteration=28 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=128 waiter=129
+G01 OK delay=0 iteration=29 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=132 waiter=133
+G01 OK delay=0 iteration=30 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=136 waiter=137
+G01 OK delay=0.3 iteration=1 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=140 waiter=141
+G01 OK delay=0.3 iteration=2 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=144 waiter=145
+G01 OK delay=0.3 iteration=3 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=148 waiter=149
+G01 OK delay=0.3 iteration=4 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=152 waiter=153
+G01 OK delay=0.3 iteration=5 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=156 waiter=157
+G01 OK delay=0.3 iteration=6 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=160 waiter=161
+G01 OK delay=0.3 iteration=7 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=164 waiter=165
+G01 OK delay=0.3 iteration=8 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=168 waiter=169
+G01 OK delay=0.3 iteration=9 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=172 waiter=173
+G01 OK delay=0.3 iteration=10 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=176 waiter=177
+G01 OK delay=0.3 iteration=11 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=180 waiter=181
+G01 OK delay=0.3 iteration=12 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=184 waiter=185
+G01 OK delay=0.3 iteration=13 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=188 waiter=189
+G01 OK delay=0.3 iteration=14 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=192 waiter=193
+G01 OK delay=0.3 iteration=15 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=196 waiter=197
+G01 OK delay=0.3 iteration=16 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=200 waiter=201
+G01 OK delay=0.3 iteration=17 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=204 waiter=205
+G01 OK delay=0.3 iteration=18 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=208 waiter=209
+G01 OK delay=0.3 iteration=19 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=212 waiter=213
+G01 OK delay=0.3 iteration=20 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=216 waiter=217
+G01 OK delay=0.3 iteration=21 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=220 waiter=221
+G01 OK delay=0.3 iteration=22 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=224 waiter=225
+G01 OK delay=0.3 iteration=23 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=228 waiter=229
+G01 OK delay=0.3 iteration=24 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=232 waiter=233
+G01 OK delay=0.3 iteration=25 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=236 waiter=237
+G01 OK delay=0.3 iteration=26 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=240 waiter=241
+G01 OK delay=0.3 iteration=27 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=244 waiter=245
+G01 OK delay=0.3 iteration=28 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=248 waiter=249
+G01 OK delay=0.3 iteration=29 HTTP=302/200 error=1062 rows=1
+OBSERVED row blocker=252 waiter=253
+G01 OK delay=0.3 iteration=30 HTTP=302/200 error=1062 rows=1
+INSERT gate both ready ((263, 'fk_location_country', 'X', 'supremum pseudo-record'), (262, 'fk_location_country', 'X', 'supremum pseudo-record'))
+[2026-12-30 14:24:15,355] ERROR in app: Exception on /locations/add [POST]
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>\app.py", line 1277, in add_location
+    cursor.execute("INSERT INTO location_list(country_id,location_name,location_name_ko,region_id,pick_yn) VALUES(%s,%s,%s,%s,%s)",
+  File "<project>\tests\coverage_locks.py", line 168, in run
+    n = execute(statement, params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1213, 'Deadlock found when trying to get lock; try restarting transaction')
+G04 empty Q3-1213 HTTP [302, 500] committed [(10,)] rolled_back 1
+INSERT gate both ready ((271, 'fk_location_country', 'X', 'supremum pseudo-record'), (270, 'fk_location_country', 'X', 'supremum pseudo-record'))
+[2026-12-30 14:24:15,690] ERROR in app: Exception on /locations/add [POST]
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>\app.py", line 1277, in add_location
+    cursor.execute("INSERT INTO location_list(country_id,location_name,location_name_ko,region_id,pick_yn) VALUES(%s,%s,%s,%s,%s)",
+  File "<project>\tests\coverage_locks.py", line 168, in run
+    n = execute(statement, params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1213, 'Deadlock found when trying to get lock; try restarting transaction')
+G04 empty Q3-1213 HTTP [302, 500] committed [(12,)] rolled_back 1
+INSERT gate both ready ((279, 'fk_location_country', 'X', 'supremum pseudo-record'), (278, 'fk_location_country', 'X', 'supremum pseudo-record'))
+[2026-12-30 14:24:16,020] ERROR in app: Exception on /locations/add [POST]
+Traceback (most recent call last):
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<project>\app.py", line 1277, in add_location
+    cursor.execute("INSERT INTO location_list(country_id,location_name,location_name_ko,region_id,pick_yn) VALUES(%s,%s,%s,%s,%s)",
+  File "<project>\tests\coverage_locks.py", line 168, in run
+    n = execute(statement, params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<home>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1213, 'Deadlock found when trying to get lock; try restarting transaction')
+G04 empty Q3-1213 HTTP [500, 302] committed [(15,)] rolled_back 1
+INSERT gate both ready ((289, 'fk_location_country', 'X', 'supremum pseudo-record'), (289, 'fk_location_country', 'X', '21, 10'), (288, 'fk_location_country', 'X,GAP', '21, 10'), (288, 'fk_location_country', 'X', '20, 9'), (289, 'PRIMARY', 'X,REC_NOT_GAP', '10'), (288, 'PRIMARY', 'X,REC_NOT_GAP', '9'))
+G04 populated policy-ok HTTP [302, 302] committed [(20,), (21,)] rolled_back 0
+INSERT gate both ready ((299, 'fk_location_country', 'X', 'supremum pseudo-record'), (299, 'fk_location_country', 'X', '23, 14'), (298, 'fk_location_country', 'X,GAP', '23, 14'), (298, 'fk_location_country', 'X', '22, 13'), (299, 'PRIMARY', 'X,REC_NOT_GAP', '14'), (298, 'PRIMARY', 'X,REC_NOT_GAP', '13'))
+G04 populated policy-ok HTTP [302, 302] committed [(22,), (23,)] rolled_back 0
+INSERT gate both ready ((309, 'fk_location_country', 'X', 'supremum pseudo-record'), (309, 'fk_location_country', 'X', '25, 18'), (308, 'fk_location_country', 'X,GAP', '25, 18'), (308, 'fk_location_country', 'X', '24, 17'), (309, 'PRIMARY', 'X,REC_NOT_GAP', '18'), (308, 'PRIMARY', 'X,REC_NOT_GAP', '17'))
+G04 populated policy-ok HTTP [302, 302] committed [(24,), (25,)] rolled_back 0
+QA R5/R7 COMPLETE

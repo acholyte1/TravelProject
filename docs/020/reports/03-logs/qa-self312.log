@@ -1,0 +1,27 @@
+test_edge_completion (__main__.RunnerChecks.test_edge_completion) ... ok
+test_edge_errors_propagate (__main__.RunnerChecks.test_edge_errors_propagate) ... ok
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search empty
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search short
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge empty
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge short
+REJECT baseline test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates empty
+REJECT baseline test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates short
+REJECT baseline test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once empty
+REJECT baseline test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once short
+REJECT baseline test_dashboard.DashboardTests.test_overlap_affects_revisits_only empty
+REJECT baseline test_dashboard.DashboardTests.test_overlap_affects_revisits_only short
+REJECT baseline test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard empty
+REJECT baseline test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard short
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited empty
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited short
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited empty
+REJECT baseline test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited short
+test_inventory (__main__.RunnerChecks.test_inventory) ... ok
+test_parent_rejects_incomplete_or_failed_worker (__main__.RunnerChecks.test_parent_rejects_incomplete_or_failed_worker) ... ok
+SCENARIOS __main__.RunnerChecks.test_unittest_results.<locals>.Probe.runTest required
+test_unittest_results (__main__.RunnerChecks.test_unittest_results) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.165s
+
+OK
