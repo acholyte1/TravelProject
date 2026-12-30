@@ -73,3 +73,10 @@
 - **G-04와 Q3** — 덱스의 [3.12.14](reports/03-logs/qa-full312.log)와 [3.14.5](reports/03-logs/qa-full314.log) 회귀는 각 287회 통과했으며 양쪽에서 Q3도 재현됐다. 빈 국가 조건에서 1213·500과 피해 거래 취소를 확인하는 분기가 있다. 현재 국가 행 잠금과 도시명 검사 뒤 INSERT 직전에 두 연결의 RECORD 잠금을 확인하므로 Q3 수정 시 동기화와 잠금 관측도 함께 재설계한다. 결함 허용 분기를 제거하고 두 요청 모두 302, 각 국가에 한 행씩 저장, 기존 행 보존을 요구한다.
 - **명단 관리** — 실행기가 `test_all_types_and_review_mode`와 `test_review_only_links`에 대해 각각 8개 조합을 자동 생성해 검사한다. 총 16개는 고정 필수 시나리오 명단 밖에 있어 이름이나 생성 규칙 변경 시 축소를 놓칠 수 있다. 후속 검토에서 별도 고정 등록을 고려한다.
 - **환경 검증** — 클로의 Windows·Edge 직접 검증에는 제한이 있었다. 실제 Edge 4종은 위 덱스의 환경별 로그, Windows 작업 객체 강제 종료 후 정리는 [3.12.14](reports/03-logs/qa-qa_guard-312.log)와 [3.14.5](reports/03-logs/qa-qa_guard-314.log) 로그를 근거로 한다.
+
+
+### Q4. 과도하게 긴 한글 이름 입력 시 MySQL 1406과 HTTP 500 발생
+
+**미해결 · 4단계 이전부터 존재한 입력 검증 문제.** 클로가 기준 커밋 `cb81c6d831176a0be03130534d8cda773fc69108`에서도 긴 `name_ko` 입력으로 MySQL DataError 1406과 HTTP 500을 확인했다. 사용자가 입력을 정정할 수 있는 안내가 전달되지 않는다. 정확한 요청 전문, 경계 길이와 저장 결과는 제공된 QA 요약만으로 확정할 수 없다.
+
+조사 시작점은 [app.py](../../app.py)의 check_country_name·check_location_name(중복 조회의 name_ko)과 add_country·edit_country·add_location·edit_location(저장의 country_name_ko·location_name_ko)이다. 조회와 저장의 필드가 달라 모든 경로에서 같은 오류가 발생한다고 단정하지 않는다. 후속 작업에서 격리 DB의 실제 허용 길이를 확인하고 한글 입력의 경계 전·경계·초과를 등록/수정별로 재현한다. 서버 검증, 화면 안내 및 거부 시 원본 보존을 함께 검토한다. [4단계 보완](reports/04-legacy-cleanup.md#qa4)에서는 등록만 했다. Q1~Q3도 미해결이다.

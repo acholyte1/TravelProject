@@ -1,0 +1,3 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:5946
+baseline HTTP, checks ['503', '1']
+working HTTP, checks ['200', '2']

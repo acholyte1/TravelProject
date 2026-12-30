@@ -1,0 +1,33 @@
+3.14.5 (tags/v3.14.5:5607950, May 10 2026, 10:43:50) [MSC v.1944 64 bit (AMD64)]
+late attach launcher 48716 child 36364 member False
+line START current timeout=35s
+PIDS 2192 43028 19132
+ABORT-WORKER pair failed
+TIMEOUT current pid=9640
+taskkill exit 0
+FORCED job terminated, active=0
+WORKER current exit=1 abort=True
+CLEANUP scratch removed
+ elapsed=11.30s passed=False
+verified interpreter, nested launcher and child gone
+inline START current timeout=35s
+PIDS 17048 8304 16132
+test_example (test_visit_mysql.VisitMySQLTest.test_example) ... ABORT-WORKER pair failed
+TIMEOUT current pid=31128
+taskkill exit 0
+WORKER current exit=1 abort=True
+CLEANUP scratch removed
+ elapsed=11.85s passed=False
+verified interpreter, nested launcher and child gone
+ordinary START current timeout=35s
+diagnostic: ABORT-WORKER pair failed
+ABORT-WORKER pair failed is a sample
+COMPLETE current
+WORKER current exit=0 abort=False
+CLEANUP scratch removed
+ elapsed=0.51s passed=True
+exit START current timeout=35s
+COMPLETE current
+WORKER current exit=17 abort=False
+CLEANUP scratch removed
+ elapsed=0.61s passed=False

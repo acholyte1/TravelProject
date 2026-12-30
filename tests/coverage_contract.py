@@ -40,6 +40,11 @@ BASELINE = {
 
 GUARD_PREFIX = "test_018_access_guard.AccessGuardTests.test_"
 GUARD = {
+    GUARD_PREFIX + "schema_case": "exact windows sensitive preserving unknown different".split(),
+    GUARD_PREFIX + "invalidation": "1054 1146 1356 2003 2006 2013 1062".split(),
+    GUARD_PREFIX + "probe_timeouts": "cold cached".split(),
+    GUARD_PREFIX + "review_metadata": "country_life country_ordinary country_state country_status location_life location_ordinary location_state location_status".split(),
+    GUARD_PREFIX + "cache_race": "cold cached".split(),
     GUARD_PREFIX + "unconverted": "original links".split(),
     GUARD_PREFIX + "partial_prepare": "marker_only expand before_views empty_state".split(),
     GUARD_PREFIX + "column_contract": "country_list location_list trip_country_list trip_location_list trip_country_review trip_location_review migration_018_state trip_list trip_country_id map_code trip_type country_purpose location_purpose country_pick location_pick default type".split(),
@@ -64,5 +69,5 @@ def check_contract(ids, exact):
     for name, values in checks.items():
         exact(values, ids["scenarios"].get(name, []))
     if [len(ids[k]) for k in ("current", "migration", "history", "edge", "history_extra",
-                              "current_extra", "migration_extra", "scenarios")] != [234,21,5,4,7,19,13,40]:
+                              "current_extra", "migration_extra", "scenarios")] != [234,21,5,4,7,19,18,45]:
         raise RuntimeError("Unapproved inventory")

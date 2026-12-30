@@ -297,6 +297,11 @@
   ],
   "migration_extra": [
     "test_trip_urls.ExpandedURLs.test_review_only_links",
+    "test_018_access_guard.AccessGuardTests.test_schema_case",
+    "test_018_access_guard.AccessGuardTests.test_invalidation",
+    "test_018_access_guard.AccessGuardTests.test_probe_timeouts",
+    "test_018_access_guard.AccessGuardTests.test_review_metadata",
+    "test_018_access_guard.AccessGuardTests.test_cache_race",
     "test_018_access_guard.AccessGuardTests.test_unconverted",
     "test_018_access_guard.AccessGuardTests.test_partial_prepare",
     "test_018_access_guard.AccessGuardTests.test_column_contract",
@@ -317,6 +322,11 @@
     "travel-filters"
   ],
   "scenarios": {
+    "test_018_access_guard.AccessGuardTests.test_schema_case": ["exact", "windows", "sensitive", "preserving", "unknown", "different"],
+    "test_018_access_guard.AccessGuardTests.test_invalidation": ["1054", "1146", "1356", "2003", "2006", "2013", "1062"],
+    "test_018_access_guard.AccessGuardTests.test_probe_timeouts": ["cold", "cached"],
+    "test_018_access_guard.AccessGuardTests.test_review_metadata": ["country_life", "country_ordinary", "country_state", "country_status", "location_life", "location_ordinary", "location_state", "location_status"],
+    "test_018_access_guard.AccessGuardTests.test_cache_race": ["cold", "cached"],
     "test_018_access_guard.AccessGuardTests.test_unconverted": ["original", "links"],
     "test_018_access_guard.AccessGuardTests.test_partial_prepare": ["marker_only", "expand", "before_views", "empty_state"],
     "test_018_access_guard.AccessGuardTests.test_column_contract": ["country_list", "location_list", "trip_country_list", "trip_location_list", "trip_country_review", "trip_location_review", "migration_018_state", "trip_list", "trip_country_id", "map_code", "trip_type", "country_purpose", "location_purpose", "country_pick", "location_pick", "default", "type"],

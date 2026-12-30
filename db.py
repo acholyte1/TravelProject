@@ -30,10 +30,12 @@ _lock = Lock()
 
 
 def invalidate_on_error(error):
+    global _verified
     if isinstance(error, pymysql.MySQLError) and error.args and error.args[0] in (
         1054, 1146, 1356, 2003, 2006, 2013
     ):
-        _verified.clear()
+        # In-flight probes can only publish to their own generation.
+        _verified = set()
 
 
 def _require(ok):
@@ -104,17 +106,25 @@ def _verify(conn):
     with conn.cursor() as cur:
         cur.execute("SELECT @@server_uuid, DATABASE(), CURRENT_USER(), @@port")
         uuid, schema, user, port = cur.fetchone()
-        if not uuid or not user or schema != DB_NAME or port != conn.port:
+        if not uuid or not user or not schema or port != conn.port:
             raise DatabaseCompatibilityError("target")
+        if schema != DB_NAME:
+            if not DB_NAME or schema.lower() != DB_NAME.lower():
+                raise DatabaseCompatibilityError("target")
+            cur.execute("SELECT @@lower_case_table_names")
+            if cur.fetchone() not in ((1,), (2,)):
+                raise DatabaseCompatibilityError("target")
+        # Always key by the server's actual database, after checking the target.
         key = (os.getpid(), DB_HOST, port, uuid, schema, user, DB_USER, "018")
         if not _lock.acquire(timeout=10):
             raise DatabaseCompatibilityError("unavailable")
         try:
-            if key not in _verified:
+            cache = _verified
+            if key not in cache:
                 _check_schema(cur)
             # The caller may set transaction isolation before its first read.
             conn.rollback()
-            _verified.add(key)
+            cache.add(key)
         finally:
             _lock.release()
 

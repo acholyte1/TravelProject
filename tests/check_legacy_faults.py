@@ -37,6 +37,16 @@ def main():
         import test_018_access_guard as guards
         tmp = Path(tmp)
         cases = [
+            ("case_sensitive", "schema_case", "db", "((1,), (2,))", "((0,), (1,), (2,))"),
+            ("case_strict", "schema_case", "db", "if not DB_NAME or schema.lower()", "if True or schema.lower()"),
+            ("no_invalidation", "invalidation", "db", "        _verified = set()", "        pass"),
+            ("timeout_restore", "probe_timeouts", "db", "conn._read_timeout = conn._write_timeout = None", "pass"),
+            ("connect_bound", "probe_timeouts", "db", "connect_timeout=10", "connect_timeout=30"),
+            ("io_bound", "probe_timeouts", "db", "read_timeout=10, write_timeout=10", "read_timeout=30, write_timeout=30"),
+            ("mapping", "review_metadata", "db", "_require([row[:3]", "_require(True or [row[:3]"),
+            ("review_enum", "review_metadata", "db", "_require(cur.fetchone() == (", "_require(True or cur.fetchone() == ("),
+            ("status_enum", "review_metadata", "db", "_require(cur.fetchone() in (", "_require(True or cur.fetchone() in ("),
+            ("late_publish", "cache_race", "db", "cache.add(key)", "_verified.add(key)"),
             ("marker_only","partial_prepare","db","    objects = dict(cur.fetchall())",
              """    objects = dict(cur.fetchall())
     if "migration_018_state" in objects:

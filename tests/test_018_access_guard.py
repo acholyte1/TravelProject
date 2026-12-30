@@ -104,6 +104,134 @@ class AccessGuardTests(unittest.TestCase):
             self.assertEqual(self.client.post("/dashboard/reviews",data=REVIEW).status_code,503)
         self.assertEqual(before,self.sql("SELECT * FROM trip_list ORDER BY trip_id"))
 
+    def test_schema_case(self):
+        policy = "SELECT @@lower_case_table_names"
+        mode = self.sql(policy)[0][0]
+        print("isolated lower_case_table_names", mode)
+        original = pymysql.cursors.Cursor.execute
+        calls = []
+
+        def observe(cur, query, *args, **kwargs):
+            if query == policy:
+                calls.append(query)
+            return original(cur, query, *args, **kwargs)
+
+        with patch.object(pymysql.cursors.Cursor, "execute", observe):
+            with self.subTest(scenario="exact"):
+                self.access()
+                self.assertFalse(calls)
+            with self.subTest(scenario="windows"), patch.object(db, "DB_NAME", self.f.schema.upper()):
+                self.assertEqual(mode, 1)
+                self.assertEqual(self.client.get("/dashboard").status_code, 200)
+                self.assertEqual(calls, [policy])
+                self.assertEqual(len(db._verified), 1)
+        # Keep the real connection and cached identity. Simulate other server policies.
+        with self.f.conn.cursor() as c:
+            c.execute("SELECT @@server_uuid, DATABASE(), CURRENT_USER(), @@port")
+            identity = c.fetchone()
+        for key, value in (("sensitive", 0), ("preserving", 2), ("unknown", 3), ("different", 1)):
+            target = self.f.schema.upper() if key != "different" else self.f.schema + "_other"
+            with self.subTest(scenario=key), patch.object(db, "DB_NAME", target), patch.object(
+                    pymysql.cursors.Cursor, "fetchone", side_effect=[identity, (value,)]) as fetch:
+                if value == 2:
+                    db._verify(self.f.conn)
+                else:
+                    with self.assertRaisesRegex(db.DatabaseCompatibilityError, "target"):
+                        db._verify(self.f.conn)
+                self.assertEqual(fetch.call_count, 1 if key == "different" else 2)
+
+    def test_invalidation(self):
+        with patch.object(db, "_check_schema", wraps=db._check_schema) as check:
+            self.access()
+            for code in (1054, 1146, 1356, 2003, 2006, 2013, 1062):
+                with self.subTest(scenario=str(code)):
+                    prior = check.call_count
+                    db.invalidate_on_error(pymysql.OperationalError(code, "probe"))
+                    self.assertEqual(bool(db._verified), code == 1062)
+                    self.access()
+                    self.assertEqual(check.call_count, prior + int(code != 1062))
+
+    def test_probe_timeouts(self):
+        connect = pymysql.connect
+        for key in ("cold", "cached"):
+            with self.subTest(scenario=key), patch.object(pymysql, "connect", wraps=connect) as start, patch.object(
+                    db, "_verify", wraps=db._verify) as probe:
+                from unittest.mock import DEFAULT
+
+                def before(conn):
+                    self.assertEqual((conn._read_timeout, conn._write_timeout), (10, 10))
+                    return DEFAULT
+                probe.side_effect = before
+                with db.get_connection() as conn:
+                    probe.assert_called_once_with(conn)
+                    self.assertEqual(start.call_args.kwargs["connect_timeout"], 10)
+                    self.assertIsNone(conn._read_timeout)
+                    self.assertIsNone(conn._write_timeout)
+
+    def test_review_metadata(self):
+        # Alter only the metadata returned to the guard, never the underlying schema.
+        one = pymysql.cursors.Cursor.fetchone
+        many = pymysql.cursors.Cursor.fetchall
+        for kind in ("country", "location"):
+            for variant in ("life", "ordinary", "state", "status"):
+                key = kind + "_" + variant
+                changed = []
+
+                def alter_one(cur):
+                    row = one(cur)
+                    sql = cur._executed
+                    if "COLUMN_TYPE" in sql and (
+                        (variant == "state" and f"'trip_{kind}_review'" in sql and "'state'" in sql) or
+                        (variant == "status" and f"'{kind}_list'" in sql and "'visit_status'" in sql)
+                    ):
+                        changed.append(key)
+                        return ("enum('unreviewed')",) + row[1:]
+                    return row
+
+                def alter_many(cur):
+                    rows = many(cur)
+                    if f"'fk_018_{kind}_{variant}_review'" in cur._executed:
+                        changed.append(key)
+                        return (("wrong_visit_id",) + rows[0][1:],) + rows[1:]
+                    return rows
+
+                with self.subTest(scenario=key), patch.object(pymysql.cursors.Cursor, "fetchone", alter_one), patch.object(
+                        pymysql.cursors.Cursor, "fetchall", alter_many):
+                    with self.assertRaisesRegex(db.DatabaseCompatibilityError, "incomplete"):
+                        with db.get_connection():
+                            pass
+                    self.assertEqual(changed, [key])
+                    self.assertFalse(db._verified)
+
+    def test_cache_race(self):
+        from threading import Event
+        rollback = pymysql.connections.Connection.rollback
+        for key in ("cold", "cached"):
+            db._verified.clear()
+            if key == "cached":
+                self.access()
+            reached, resume = Event(), Event()
+
+            def paused(conn):
+                rollback(conn)
+                reached.set()
+                if not resume.wait(10):
+                    raise TimeoutError("cache publication barrier")
+
+            with self.subTest(scenario=key), patch.object(db, "_check_schema", wraps=db._check_schema) as check:
+                with ThreadPoolExecutor(1) as pool, patch.object(pymysql.connections.Connection, "rollback", paused):
+                    first = pool.submit(self.access)
+                    try:
+                        self.assertTrue(reached.wait(10))
+                        db.invalidate_on_error(pymysql.OperationalError(1146, "probe"))
+                    finally:
+                        resume.set()
+                    first.result(timeout=15)
+                self.assertFalse(db._verified)
+                self.assertEqual(check.call_count, int(key == "cold"))
+                self.access()
+                self.assertEqual(check.call_count, 1 + int(key == "cold"))
+
     def test_unconverted(self):
         with self.subTest(scenario="original"):
             self.blocked("unconverted")
