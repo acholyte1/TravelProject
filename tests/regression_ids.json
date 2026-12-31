@@ -337,7 +337,7 @@
     "test_018_access_guard.AccessGuardTests.test_restart_compatibility": ["normal", "unreviewed", "legacy"],
     "test_018_access_guard.AccessGuardTests.test_ready": ["links", "nullable", "final_status"],
     "test_018_access_guard.AccessGuardTests.test_failure_classes": ["offline", "denied", "disconnect", "recovered"],
-    "test_018_access_guard.AccessGuardTests.test_cache_scope": ["concurrent", "other_schema", "return", "server", "account", "target"],
+    "test_018_access_guard.AccessGuardTests.test_cache_scope": ["concurrent", "other_schema", "return", "server", "account", "target", "port"],
     "test_018_access_guard.AccessGuardTests.test_transaction_boundary": ["cli", "isolation"],
 
     "test_visit_mysql.VisitMySQLTest.test_purpose_lineage": ["original", "parent_changed"],

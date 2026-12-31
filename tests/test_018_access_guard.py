@@ -432,17 +432,22 @@ class AccessGuardTests(unittest.TestCase):
                 self.access()
                 self.assertEqual(check.call_count,3)
             original = pymysql.cursors.Cursor.fetchone
-            for key,index in (("server",0),("account",2),("target",1)):
+            for key,index in (("server",0),("account",2),("target",1),("port",3)):
                 def identity(cur):
                     row = original(cur)
                     if row and len(row)==4 and row[1]==self.f.schema:
-                        return row[:index]+("different",)+row[index+1:]
+                        replacement = row[3] + 1 if key == "port" else "different"
+                        return row[:index]+(replacement,)+row[index+1:]
                     return row
                 with self.subTest(scenario=key), patch.object(pymysql.cursors.Cursor,"fetchone",identity):
                     count = check.call_count
-                    if key == "target":
+                    if key in ("target", "port"):
+                        before = db._verified.copy()
                         with self.assertRaisesRegex(db.DatabaseCompatibilityError,"target"):
-                            db.get_connection()
+                            with db.get_connection():
+                                pass
+                        self.assertEqual(check.call_count, count)
+                        self.assertEqual(db._verified, before)
                     else:
                         self.access()
                         self.assertEqual(check.call_count,count+1)

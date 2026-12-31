@@ -55,7 +55,7 @@ GUARD = {
     GUARD_PREFIX + "restart_compatibility": "normal unreviewed legacy".split(),
     GUARD_PREFIX + "ready": "links nullable final_status".split(),
     GUARD_PREFIX + "failure_classes": "offline denied disconnect recovered".split(),
-    GUARD_PREFIX + "cache_scope": "concurrent other_schema return server account target".split(),
+    GUARD_PREFIX + "cache_scope": "concurrent other_schema return server account target port".split(),
     GUARD_PREFIX + "transaction_boundary": "cli isolation".split(),
 }
 

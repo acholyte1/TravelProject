@@ -6,6 +6,7 @@ const { chromium } = require('playwright');
     const url = new URL(process.argv[2]);
     assert.equal(url.hostname, '127.0.0.1');
     const browser = await chromium.launch({channel: 'msedge'});
+    let failed = false;
     try {
         for (const width of [1280, 375, 320]) {
             const page = await browser.newPage({viewport: {width, height: 850}});
@@ -27,9 +28,12 @@ const { chromium } = require('playwright');
                 assert(Math.abs(left.y + left.height / 2 - right.y - right.height / 2) < 2);
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
             };
-            const options = page.waitForResponse(r => r.url().includes('/api/travel/options?scope=calendar'));
-            await page.goto(url.href);
-            const data = await (await options).json();
+            // Observe both promises immediately, including rejection during teardown.
+            const [options] = await Promise.all([
+                page.waitForResponse(r => r.url().includes('/api/travel/options?scope=calendar')),
+                page.goto(url.href),
+            ]);
+            const data = await options.json();
             await ready();
             const checkPanel = async expanded => {
                 assert.equal(await page.isVisible('#panel'), expanded);
@@ -106,8 +110,16 @@ const { chromium } = require('playwright');
             assert.deepEqual(errors, [], 'pageerror: ' + errors.join(' | '));
             console.log("EDGE_OK", width);
         }
+    } catch (error) {
+        failed = true;
+        throw error;
     } finally {
-        await browser.close();
+        try {
+            await browser.close();
+        } catch (cleanupError) {
+            if (!failed) throw cleanupError;
+            console.error('Secondary browser cleanup error:', cleanupError.message);
+        }
     }
 })().catch(error => {
     console.error(error.name, error.message, error.stack.split('\n').filter(line => line.includes('calendar-filters-edge.cjs:')));

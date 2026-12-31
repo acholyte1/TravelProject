@@ -37,6 +37,7 @@ def main():
         import test_018_access_guard as guards
         tmp = Path(tmp)
         cases = [
+            ("port_mismatch", "cache_scope", "db", " or port != conn.port", ""),
             ("case_sensitive", "schema_case", "db", "((1,), (2,))", "((0,), (1,), (2,))"),
             ("case_strict", "schema_case", "db", "if not DB_NAME or schema.lower()", "if True or schema.lower()"),
             ("no_invalidation", "invalidation", "db", "        _verified = set()", "        pass"),
@@ -72,6 +73,8 @@ def main():
                     AccessGuardTests("test_"+method).run(result)
                 if not result.failures or result.errors or result.skipped:
                     raise AssertionError((label,[e[-250:] for _,e in result.errors]))
+                if label == "port_mismatch" and "scenario='port'" not in str(result.failures[0][0]):
+                    raise AssertionError("Port mutation must fail the port scenario")
                 print("DETECTED",label,method,result.failures[0][1].splitlines()[-1][:120],flush=True)
         f = guards.fixtures.Test018ExpandMySQL()
         try:
