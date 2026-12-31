@@ -14,7 +14,7 @@
 - [03-1. 집계 및 동시성 테스트 보강 설계](reports/03-coverage-plan.md) — G-01~G-14 대응 및 독립 리뷰 R1~R4 반영, 구현 승인.
 - [03. 집계 및 동시성 테스트 보강 결과](reports/03-coverage.md#final-approval) — 2차 독립 QA 수용, 3단계 최종 승인·종료. 환경별 회귀 287회, 3단계 필수 하위 시나리오 61개. [Q1·Q2·Q3 미해결 및 잔여 위험](16-debt.md#stage3-close).
 - [04-1. 017 호환 코드 제거 설계](reports/04-legacy-cleanup-plan.md) — R1 범위 조정 및 R1~R5 최종 승인, 독립 설계 리뷰 종료.
-- [04. 018 단일 실행 전환 최종 보고서](reports/04-legacy-cleanup.md) — 자체 검증 승인. 환경별 회귀 299회·독립 Edge 4종·실행기 자체 검사 5건 통과. 독립 QA 대상 고정, 4단계 최종 승인 보류.
+- [04. 018 단일 실행 전환 최종 보고서](reports/04-legacy-cleanup.md#phase4-close) — 클로 조건부 승인 해제 및 챗 최종 승인으로 4단계 종료. 환경별 회귀 304회·독립 Edge 4종·실행기 자체 검사 5건 통과. [Edge 오류 진단 기술 부채](16-debt.md#edge-diagnostics)와 Q1~Q4는 계속 추적한다.
 
 2026-12-29 원격 refs/heads/main을 git ls-remote로 조회해 로컬 HEAD 및 origin/main과 대조했다. 019 마지막 변경 6479ff4와 이후 templates/trips/_detail.html의 ‘여행 상세’ 명칭 변경을 포함한다. 아래는 해당 시점의 정적 분석이다. 소스에서 확인한 동작과 운영 환경에서의 실제 발생 여부를 구별한다.
 

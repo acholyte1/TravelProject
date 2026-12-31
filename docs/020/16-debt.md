@@ -80,3 +80,20 @@
 **미해결 · 4단계 이전부터 존재한 입력 검증 문제.** 클로가 기준 커밋 `cb81c6d831176a0be03130534d8cda773fc69108`에서도 긴 `name_ko` 입력으로 MySQL DataError 1406과 HTTP 500을 확인했다. 사용자가 입력을 정정할 수 있는 안내가 전달되지 않는다. 정확한 요청 전문, 경계 길이와 저장 결과는 제공된 QA 요약만으로 확정할 수 없다.
 
 조사 시작점은 [app.py](../../app.py)의 check_country_name·check_location_name(중복 조회의 name_ko)과 add_country·edit_country·add_location·edit_location(저장의 country_name_ko·location_name_ko)이다. 조회와 저장의 필드가 달라 모든 경로에서 같은 오류가 발생한다고 단정하지 않는다. 후속 작업에서 격리 DB의 실제 허용 길이를 확인하고 한글 입력의 경계 전·경계·초과를 등록/수정별로 재현한다. 서버 검증, 화면 안내 및 거부 시 원본 보존을 함께 검토한다. [4단계 보완](reports/04-legacy-cleanup.md#qa4)에서는 등록만 했다. Q1~Q3도 미해결이다.
+
+
+<a id="edge-diagnostics"></a>
+## 020 4단계 종료 후 추적 항목
+
+### 독립 Edge 테스트 두 곳에서 최초 오류가 가려질 위험
+
+**미해결 · 테스트 진단 · 영향도 중간.** [최종 QA 기준](reports/04-legacy-cleanup.md#phase4-close) `702ef484aba60c442537f2285eb3a9becc6b00b3`에서 아래 경로를 확인했다.
+
+|파일과 위치|응답을 기다리는 도중 실패할 수 있는 동작|
+|---|---|
+|[travel-filters-edge.cjs](../../tests/travel-filters-edge.cjs) 24~26, 91~93, 111~114행|검색 요청을 유발하는 action()과 검색어 입력. pending·queryResponse를 나중에 기다린다.|
+|[detail-close-edge.cjs](../../tests/detail-close-edge.cjs) 35~37, 57~59, 77~80행|여행 이름 정렬과 달력 필터 초기화 클릭. sorted·refreshed를 나중에 기다린다.|
+
+두 스크립트 모두 waitForResponse를 먼저 시작한다. 다음 화면 조작이 실패하면 응답 대기의 오류를 처리하기 전에 finally에서 브라우저를 닫는다. 이때 처리되지 않은 대기 오류 또는 종료 오류가 최초 조작 오류를 가릴 수 있다. 실패 원인 진단이 어려워지는 위험이며, 두 스크립트에서 실제 은폐가 발생했는지는 별도 재현이 필요하다.
+
+후속 작업에서는 [달력 검사](../../tests/calendar-filters-edge.cjs)처럼 대기와 조작의 실패를 함께 처리하고 정리 오류를 구분한다. 네 경로에서 조작 실패·정리 동시 실패·응답 시간 초과를 주입해 최초 오류 보존, 성공 신호 부재, 비정상 종료 및 전체 실행기 실패 전파를 확인한다. 이번 종료 시점에는 등록만 했다.
