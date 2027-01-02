@@ -1,0 +1,53 @@
+REJECT manifest delete Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest empty Missing=Counter({'g01_add_en': 1, 'g02_add_ko': 1, 'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest shrink Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+REJECT manifest duplicate Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'g01_add_en': 1}), duplicates=[]
+REJECT manifest replace Missing=Counter({'g02_add_ko': 1}), unexpected=Counter({'wrong': 1}), duplicates=[]
+REJECT manifest method Missing=Counter({'test_visit_mysql.VisitMySQLTest.test_country_name_race': 1}), unexpected=Counter(), duplicates=[]
+TIMING 2027-01-02T07:06:11.956+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:13824
+TIMING 2027-01-02T07:06:19.188+00:00 END mysql-main-startup elapsed=7.233661s
+DETECTED product M01-life AssertionError: Lists differ: [(1, 'WORK', 3)] != [(1, 'LIFE', 3)]
+DETECTED product M02-parent AssertionError: Lists differ: [(1, 'TRIP'), (2, 'LIFE'), (3, 'TRIP'), (4, 'TRIP'), (5, 'PICK')] != [(1, 'WORK'), (2, 'LIFE'), (3,
+DETECTED product M03-pick AssertionError: Lists differ: [(1, None, 0)] != [(1, 'PICK', 0)]
+DETECTED product M04-delete AssertionError: Element counts were not equal:
+DETECTED product M05-first AssertionError: 1 != 0
+DETECTED product M06-name TimeoutError: name blocker=222 waiter=223
+DETECTED product M07-country AssertionError: 'FROM country_list' not found in 'SELECT location_id FROM location_list WHERE country_id = %s AND (location_name =
+DETECTED product M08-review TimeoutError: row blocker=290 waiter=291 target=location_list
+DETECTED product M09-delete TimeoutError: row blocker=344 waiter=345 target=location_list
+DETECTED product M10-order AssertionError: Lists differ: [('tr[26 chars]st', 2), ('country_list', 1), ('location_list'[22 chars], 1)] != [('tr[26 chars]st',
+DETECTED product M11-version AssertionError: Lists differ: [200, 400] != [200, 409]
+DETECTED product M12-isolation pymysql.err.IntegrityError: (1452, 'Cannot add or update a child row: a foreign key constraint fails (`travel_visit_test_d570dc57e
+DETECTED product R10-view-mix AssertionError: Lists differ: [(1, 'LIFE', 2, None), (2, 'LIFE', 2, None), (3, 'LIFE', 2, None)] != [(1, 'LIFE', 2, None), (2, 'WO
+DETECTED product R10-python-mix AssertionError: Element counts were not equal:
+DETECTED product R9-omit RuntimeError: Missing=Counter({'N': 1}), unexpected=Counter(), duplicates=[]
+DETECTED product R7-wrong-error AssertionError: Lists differ: [1205] != [1213]
+DETECTED product R7-extra-row AssertionError: Lists differ: [(20,), (21,), (999,)] != [(20,), (21,)]
+DETECTED observation E1-sql AssertionError: Lists differ: [(1, 'TRIP'), (2, 'LIFE'), (3, 'TRIP'), (4, 'WORK'), (5, 'PICK')] != [(1, 'TRIP'), (2, 'LIFE'), (3,
+DETECTED observation E1-parent AssertionError: Lists differ: ['TRIP', 'TRIP', 'TRIP', 'TRIP', 'TRIP'] != ['TRIP', 'LIFE', 'TRIP', 'TRIP', 'PICK']
+DETECTED observation E1-shared AssertionError: Lists differ: ['TRIP', 'LIFE', 'TRIP', 'WORK', 'PICK'] != ['TRIP', 'LIFE', 'TRIP', 'TRIP', 'PICK']
+DETECTED observation E2-priority AssertionError: Lists differ: [('WORK', 1)] != [('LIFE', 1)]
+DETECTED observation E3-count AssertionError: Lists differ: [(1, 4, 1)] != [(1, 1, 1)]
+DETECTED observation E3-units AssertionError: Lists differ: [(1, 1, 1)] != [(1, 1, 2)]
+DETECTED observation E4-first AssertionError: 1 != 0
+DETECTED observation E5-hidden AssertionError: 1 != 0
+DETECTED observation G01-02-missing RuntimeError: Missing=Counter({'g02_edit_ko': 1}), unexpected=Counter(), duplicates=[]
+DETECTED observation G02-bypass TimeoutError: name blocker=887 waiter=888
+DETECTED observation G03-duplicate AssertionError: Lists differ: [302, 302] != [302, 200]
+DETECTED observation G04-scope AssertionError: Lists differ: [302, 200] != [302, 302]
+DETECTED observation G05-lock AssertionError: 'FROM country_list' not found in 'SELECT location_id FROM location_list WHERE country_id = %s AND (location_name =
+DETECTED observation G09-order AssertionError: Lists differ: [('tr[26 chars]st', 2), ('country_list', 1), ('location_list'[22 chars], 2)] != [('tr[26 chars]st',
+DETECTED observation G10-lock TimeoutError: row blocker=1039 waiter=1040 target=location_list
+DETECTED observation G10-failure AssertionError: Lists differ: [200, 422] != [200, 409]
+DETECTED observation G11-key AssertionError: Lists differ: [(1, 1, 999)] != [(1, 1, 1)]
+DETECTED observation G12-stale AssertionError: Lists differ: [200, 200] != [200, 409]
+DETECTED observation G13-skip RuntimeError: Regression failed: skip=1, expected failures=0
+DETECTED observation G13-partial AssertionError: Lists differ: [3, 1, 6, 2, 4, 5] != [3, 1, 6, 4, 2, 5]
+DETECTED observation G14-message AssertionError: '이미 등록된 국가입니다.' not found in 'map-only'
+DETECTED observation worker-error RuntimeError: injected worker failure
+DETECTED observation worker-timeout TimeoutError: missing synchronization signal
+DETECTED observation instrumentation RuntimeError: Required MySQL lock instrumentation unavailable
+TIMING 2027-01-02T07:11:22.195+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T07:11:22.717+00:00 END mysql-main-cleanup elapsed=0.521998s
+COMPLETE mutations

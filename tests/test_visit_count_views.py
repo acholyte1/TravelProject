@@ -8,6 +8,7 @@ import time
 import unittest
 from unittest.mock import patch
 from uuid import uuid4
+from regression_timing import mark
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = os.getenv("TRAVEL_TEST_MYSQL_BIN")
@@ -21,6 +22,7 @@ class VisitCountViewsTest(unittest.TestCase):
         pipe = "travel_" + uuid4().hex[:24]
         server = [str(Path(BIN) / "mysqld.exe"), "--no-defaults",
                   "--datadir=" + tmp.name, "--console"]
+        startup = mark("START", "mysql-pipe-startup")
         subprocess.run(server + ["--initialize-insecure"], check=True)
         process = subprocess.Popen(server + ["--no-monitor", "--skip-networking", "--mysqlx=OFF",
                                              "--named-pipe", "--socket=" + pipe])
@@ -29,6 +31,7 @@ class VisitCountViewsTest(unittest.TestCase):
         admin = [str(Path(BIN) / "mysqladmin.exe"), *options]
 
         def stop():
+            cleanup = mark("START", "mysql-pipe-cleanup")
             try:
                 if process.poll() is None:
                     if subprocess.run(admin + ["shutdown"], timeout=20).returncode == 0:
@@ -37,6 +40,7 @@ class VisitCountViewsTest(unittest.TestCase):
                 if process.poll() is None:
                     process.kill()
                     process.wait()
+            mark("END", "mysql-pipe-cleanup", cleanup)
 
         self.addCleanup(stop)
         for _ in range(100):
@@ -47,6 +51,7 @@ class VisitCountViewsTest(unittest.TestCase):
             time.sleep(0.2)
         else:
             self.fail("Temporary MySQL startup timed out")
+        mark("END", "mysql-pipe-startup", startup)
         self.client = [str(Path(BIN) / "mysql.exe"), *options, "--default-character-set=utf8mb4", "--batch", "--skip-column-names", "--unbuffered"]
         self.sql("CREATE DATABASE travel_test")
         self.client.append("travel_test")

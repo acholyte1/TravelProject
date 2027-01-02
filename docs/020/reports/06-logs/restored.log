@@ -1,0 +1,5 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:9546
+MATCH baseline review 0 flag None rules 28 SQL/transaction events 228 entries 25 extra dates 303 303 422
+MATCH current review 0 flag None rules 28 SQL/transaction events 228 entries 25 extra dates 303 303 422
+MATCH baseline review 1 flag None rules 28 SQL/transaction events 86 entries 10 extra dates 303 303 422
+MATCH current review 1 flag None rules 28 SQL/transaction events 86 entries 10 extra dates 303 303 422

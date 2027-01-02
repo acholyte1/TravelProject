@@ -18,7 +18,8 @@ import config
 from coverage_metrics import MetricCoverage
 from coverage_races import RaceCoverage
 from coverage_locks import background, control, observe
-from app import VISIT_LOCK_RETRY_MESSAGE, app
+from app import app
+from controllers.inputs import VISIT_LOCK_RETRY_MESSAGE
 
 
 @unittest.skipUnless(os.getenv("TRAVEL_TEST_MYSQL") == "1", "opt-in MySQL integration tests")
@@ -73,9 +74,7 @@ class VisitMySQLTest(MetricCoverage, RaceCoverage, unittest.TestCase):
                 expand_url_fixture(conn)
 
         self.request_context = local()
-        patcher = patch("app.get_connection", side_effect=self.route_connection)
-        patcher.start()
-        self.addCleanup(patcher.stop)
+        self.enterContext(patch("db.get_connection", self.route_connection))
         previous_testing = app.config["TESTING"]
         app.config["TESTING"] = True
         self.addCleanup(app.config.__setitem__, "TESTING", previous_testing)

@@ -272,3 +272,7 @@ def visit_events(rows, suppressed, year=None, *, country=False):
         else:
             events.add(("TRIP",row["trip_id"]))
     return events
+
+
+def valid_visit_statuses():
+    return {"TRIP","WORK","LIFE","PICK"}

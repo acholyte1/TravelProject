@@ -1,0 +1,9 @@
+TIMING 2027-01-02T06:51:50.992+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:3145
+TIMING 2027-01-02T06:51:54.702+00:00 END mysql-main-startup elapsed=3.710524s
+MATCH baseline review 0 flag None rules 28 SQL/transaction events 576 entries 74 extra dates 303 303 422
+MATCH current review 0 flag None rules 28 SQL/transaction events 576 entries 74 extra dates 303 303 422
+MATCH baseline review 1 flag None rules 28 SQL/transaction events 86 entries 11 extra dates 303 303 422
+MATCH current review 1 flag None rules 28 SQL/transaction events 86 entries 11 extra dates 303 303 422
+TIMING 2027-01-02T06:52:04.535+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T06:52:05.624+00:00 END mysql-main-cleanup elapsed=1.089916s

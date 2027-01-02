@@ -1,0 +1,1527 @@
+START current timeout=900s
+TIMING 2027-01-02T06:34:50.291+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:3504
+TIMING 2027-01-02T06:34:53.970+00:00 END mysql-main-startup elapsed=3.677983s
+OBSERVED row blocker=10 waiter=11
+OBSERVED name blocker=10 waiter=11
+PREFLIGHT 9.7.0 row/name handoff and release OK
+COLLECT current inventory=292 selected=253 history=False
+TIMING 2027-01-02T06:34:54.470+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_018_crud_auto_parent_pick_and_rating
+test_018_crud_auto_parent_pick_and_rating (test_018_expand_mysql.Test018ExpandMySQL.test_018_crud_auto_parent_pick_and_rating) ... ok
+TIMING 2027-01-02T06:34:55.540+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_018_crud_auto_parent_pick_and_rating elapsed=1.069653s
+TIMING 2027-01-02T06:34:55.540+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_018_regression_memo_urls_order_calendar_and_pick_score
+test_018_regression_memo_urls_order_calendar_and_pick_score (test_018_expand_mysql.Test018ExpandMySQL.test_018_regression_memo_urls_order_calendar_and_pick_score)
+Existing 014–016 functionality checked with 018 views and routes. ... ok
+TIMING 2027-01-02T06:34:56.570+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_018_regression_memo_urls_order_calendar_and_pick_score elapsed=1.030037s
+TIMING 2027-01-02T06:34:56.570+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_l1_different_trips_check_periods_concurrently_018
+test_l1_different_trips_check_periods_concurrently_018 (test_018_expand_mysql.Test018ExpandMySQL.test_l1_different_trips_check_periods_concurrently_018) ... ok
+TIMING 2027-01-02T06:34:57.546+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_l1_different_trips_check_periods_concurrently_018 elapsed=0.975857s
+TIMING 2027-01-02T06:34:57.546+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_l1_same_destination_concurrent_life_and_work_cannot_skip_review
+test_l1_same_destination_concurrent_life_and_work_cannot_skip_review (test_018_expand_mysql.Test018ExpandMySQL.test_l1_same_destination_concurrent_life_and_work_cannot_skip_review) ... ok
+TIMING 2027-01-02T06:34:58.677+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_l1_same_destination_concurrent_life_and_work_cannot_skip_review elapsed=1.131196s
+TIMING 2027-01-02T06:34:58.677+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_m2_disjoint_date_edit_requires_reconsideration_and_rollback
+test_m2_disjoint_date_edit_requires_reconsideration_and_rollback (test_018_expand_mysql.Test018ExpandMySQL.test_m2_disjoint_date_edit_requires_reconsideration_and_rollback) ... ok
+TIMING 2027-01-02T06:34:59.781+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_m2_disjoint_date_edit_requires_reconsideration_and_rollback elapsed=1.103849s
+TIMING 2027-01-02T06:34:59.781+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_m3_trip_type_change_confirmation_and_retry
+test_m3_trip_type_change_confirmation_and_retry (test_018_expand_mysql.Test018ExpandMySQL.test_m3_trip_type_change_confirmation_and_retry) ... ok
+TIMING 2027-01-02T06:35:00.709+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_m3_trip_type_change_confirmation_and_retry elapsed=0.927565s
+TIMING 2027-01-02T06:35:00.709+00:00 START test_018_independent_review.ReviewCounterexamples.test_c1_nonoverlap_keeps_life_history_and_first_year
+test_c1_nonoverlap_keeps_life_history_and_first_year (test_018_independent_review.ReviewCounterexamples.test_c1_nonoverlap_keeps_life_history_and_first_year) ... ok
+TIMING 2027-01-02T06:35:00.710+00:00 END test_018_independent_review.ReviewCounterexamples.test_c1_nonoverlap_keeps_life_history_and_first_year elapsed=0.001473s
+TIMING 2027-01-02T06:35:00.710+00:00 START test_018_independent_review.ReviewCounterexamples.test_c1_one_confirmed_pair_does_not_suppress_other_year
+test_c1_one_confirmed_pair_does_not_suppress_other_year (test_018_independent_review.ReviewCounterexamples.test_c1_one_confirmed_pair_does_not_suppress_other_year) ... ok
+TIMING 2027-01-02T06:35:00.711+00:00 END test_018_independent_review.ReviewCounterexamples.test_c1_one_confirmed_pair_does_not_suppress_other_year elapsed=0.000890s
+TIMING 2027-01-02T06:35:00.711+00:00 START test_018_independent_review.ReviewCounterexamples.test_h1_open_and_unknown_life_are_candidates_not_observed_years
+test_h1_open_and_unknown_life_are_candidates_not_observed_years (test_018_independent_review.ReviewCounterexamples.test_h1_open_and_unknown_life_are_candidates_not_observed_years) ... ok
+TIMING 2027-01-02T06:35:00.712+00:00 END test_018_independent_review.ReviewCounterexamples.test_h1_open_and_unknown_life_are_candidates_not_observed_years elapsed=0.000948s
+TIMING 2027-01-02T06:35:00.712+00:00 START test_018_independent_review.ReviewCounterexamples.test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip
+test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip (test_018_independent_review.ReviewCounterexamples.test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip) ... ok
+TIMING 2027-01-02T06:35:00.715+00:00 END test_018_independent_review.ReviewCounterexamples.test_n1_country_life_cities_and_mixed_purposes_dedup_by_trip elapsed=0.003576s
+TIMING 2027-01-02T06:35:00.715+00:00 START test_018_independent_review.ReviewCounterexamples.test_n1_one_life_country_with_multiyear_city_is_one_visit
+test_n1_one_life_country_with_multiyear_city_is_one_visit (test_018_independent_review.ReviewCounterexamples.test_n1_one_life_country_with_multiyear_city_is_one_visit) ... ok
+TIMING 2027-01-02T06:35:00.716+00:00 END test_018_independent_review.ReviewCounterexamples.test_n1_one_life_country_with_multiyear_city_is_one_visit elapsed=0.000810s
+TIMING 2027-01-02T06:35:00.716+00:00 START test_018_independent_review.ReviewCounterexamples.test_open_life_confirmed_same_year_only_and_disjoint_same_year
+test_open_life_confirmed_same_year_only_and_disjoint_same_year (test_018_independent_review.ReviewCounterexamples.test_open_life_confirmed_same_year_only_and_disjoint_same_year) ... ok
+TIMING 2027-01-02T06:35:00.717+00:00 END test_018_independent_review.ReviewCounterexamples.test_open_life_confirmed_same_year_only_and_disjoint_same_year elapsed=0.001038s
+TIMING 2027-01-02T06:35:00.717+00:00 START test_018_independent_review.ReviewCounterexamples.test_r1_filtered_duplicate_representative_preserves_visible_visit
+test_r1_filtered_duplicate_representative_preserves_visible_visit (test_018_independent_review.ReviewCounterexamples.test_r1_filtered_duplicate_representative_preserves_visible_visit) ... ok
+TIMING 2027-01-02T06:35:00.722+00:00 END test_018_independent_review.ReviewCounterexamples.test_r1_filtered_duplicate_representative_preserves_visible_visit elapsed=0.004674s
+TIMING 2027-01-02T06:35:00.722+00:00 START test_018_independent_review.ReviewCounterexamples.test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope
+test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope (test_018_independent_review.ReviewCounterexamples.test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope) ... ok
+TIMING 2027-01-02T06:35:00.727+00:00 END test_018_independent_review.ReviewCounterexamples.test_r2_country_city_year_evidence_is_identical_in_full_and_annual_scope elapsed=0.004602s
+TIMING 2027-01-02T06:35:00.727+00:00 START test_calendar.CalendarTests.test_calendar_filters_on_real_dates
+test_calendar_filters_on_real_dates (test_calendar.CalendarTests.test_calendar_filters_on_real_dates) ... ok
+TIMING 2027-01-02T06:35:00.727+00:00 END test_calendar.CalendarTests.test_calendar_filters_on_real_dates elapsed=0.000129s
+TIMING 2027-01-02T06:35:00.727+00:00 START test_calendar.CalendarTests.test_calendar_vary_full_and_partial
+test_calendar_vary_full_and_partial (test_calendar.CalendarTests.test_calendar_vary_full_and_partial) ... ok
+TIMING 2027-01-02T06:35:00.742+00:00 END test_calendar.CalendarTests.test_calendar_vary_full_and_partial elapsed=0.015436s
+TIMING 2027-01-02T06:35:00.742+00:00 START test_calendar.CalendarTests.test_calendar_vary_merges_existing_values
+test_calendar_vary_merges_existing_values (test_calendar.CalendarTests.test_calendar_vary_merges_existing_values) ... ok
+TIMING 2027-01-02T06:35:00.747+00:00 END test_calendar.CalendarTests.test_calendar_vary_merges_existing_values elapsed=0.004171s
+TIMING 2027-01-02T06:35:00.747+00:00 START test_calendar.CalendarTests.test_database_error_is_not_empty_calendar
+test_database_error_is_not_empty_calendar (test_calendar.CalendarTests.test_database_error_is_not_empty_calendar) ... Calendar database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\explore.py", line 17, in month
+    connection = db.get_connection()
+                 ^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: unavailable
+ok
+TIMING 2027-01-02T06:35:00.749+00:00 END test_calendar.CalendarTests.test_database_error_is_not_empty_calendar elapsed=0.002650s
+TIMING 2027-01-02T06:35:00.749+00:00 START test_calendar.CalendarTests.test_leap_day_and_missing_dates
+test_leap_day_and_missing_dates (test_calendar.CalendarTests.test_leap_day_and_missing_dates) ... ok
+TIMING 2027-01-02T06:35:00.749+00:00 END test_calendar.CalendarTests.test_leap_day_and_missing_dates elapsed=0.000103s
+TIMING 2027-01-02T06:35:00.749+00:00 START test_calendar.CalendarTests.test_life_record_is_excluded_from_calendar_only
+test_life_record_is_excluded_from_calendar_only (test_calendar.CalendarTests.test_life_record_is_excluded_from_calendar_only) ... ok
+TIMING 2027-01-02T06:35:00.749+00:00 END test_calendar.CalendarTests.test_life_record_is_excluded_from_calendar_only elapsed=0.000073s
+TIMING 2027-01-02T06:35:00.749+00:00 START test_calendar.CalendarTests.test_new_year_and_multiple_years
+test_new_year_and_multiple_years (test_calendar.CalendarTests.test_new_year_and_multiple_years) ... ok
+TIMING 2027-01-02T06:35:00.750+00:00 END test_calendar.CalendarTests.test_new_year_and_multiple_years elapsed=0.000108s
+TIMING 2027-01-02T06:35:00.750+00:00 START test_calendar.CalendarTests.test_panel_state_is_independent_of_calendar_filters
+test_panel_state_is_independent_of_calendar_filters (test_calendar.CalendarTests.test_panel_state_is_independent_of_calendar_filters) ... ok
+TIMING 2027-01-02T06:35:00.758+00:00 END test_calendar.CalendarTests.test_panel_state_is_independent_of_calendar_filters elapsed=0.008769s
+TIMING 2027-01-02T06:35:00.758+00:00 START test_calendar.CalendarTests.test_place_dates_are_not_inferred
+test_place_dates_are_not_inferred (test_calendar.CalendarTests.test_place_dates_are_not_inferred) ... ok
+TIMING 2027-01-02T06:35:00.759+00:00 END test_calendar.CalendarTests.test_place_dates_are_not_inferred elapsed=0.000101s
+TIMING 2027-01-02T06:35:00.759+00:00 START test_calendar.CalendarTests.test_route_and_validation
+test_route_and_validation (test_calendar.CalendarTests.test_route_and_validation) ... ok
+TIMING 2027-01-02T06:35:00.768+00:00 END test_calendar.CalendarTests.test_route_and_validation elapsed=0.009067s
+TIMING 2027-01-02T06:35:00.768+00:00 START test_calendar.CalendarTests.test_visibility_ignores_names_and_visit_limits
+test_visibility_ignores_names_and_visit_limits (test_calendar.CalendarTests.test_visibility_ignores_names_and_visit_limits) ... ok
+TIMING 2027-01-02T06:35:00.768+00:00 END test_calendar.CalendarTests.test_visibility_ignores_names_and_visit_limits elapsed=0.000376s
+TIMING 2027-01-02T06:35:00.768+00:00 START test_countries.CountryModalTest.test_add_modal_loads_form_and_duplicate_keeps_entered_values
+test_add_modal_loads_form_and_duplicate_keeps_entered_values (test_countries.CountryModalTest.test_add_modal_loads_form_and_duplicate_keeps_entered_values) ... ok
+TIMING 2027-01-02T06:35:00.777+00:00 END test_countries.CountryModalTest.test_add_modal_loads_form_and_duplicate_keeps_entered_values elapsed=0.009182s
+TIMING 2027-01-02T06:35:00.777+00:00 START test_countries.CountryModalTest.test_check_name_uses_each_language_and_ignores_whitespace
+test_check_name_uses_each_language_and_ignores_whitespace (test_countries.CountryModalTest.test_check_name_uses_each_language_and_ignores_whitespace) ... ok
+TIMING 2027-01-02T06:35:00.779+00:00 END test_countries.CountryModalTest.test_check_name_uses_each_language_and_ignores_whitespace elapsed=0.002044s
+TIMING 2027-01-02T06:35:00.779+00:00 START test_countries.CountryModalTest.test_country_add_wait_timeout_keeps_form_without_inserting
+test_country_add_wait_timeout_keeps_form_without_inserting (test_countries.CountryModalTest.test_country_add_wait_timeout_keeps_form_without_inserting) ... ok
+TIMING 2027-01-02T06:35:00.780+00:00 END test_countries.CountryModalTest.test_country_add_wait_timeout_keeps_form_without_inserting elapsed=0.001327s
+TIMING 2027-01-02T06:35:00.780+00:00 START test_countries.CountryModalTest.test_country_opened_from_city_shows_basic_information_and_back
+test_country_opened_from_city_shows_basic_information_and_back (test_countries.CountryModalTest.test_country_opened_from_city_shows_basic_information_and_back) ... ok
+TIMING 2027-01-02T06:35:00.792+00:00 END test_countries.CountryModalTest.test_country_opened_from_city_shows_basic_information_and_back elapsed=0.011623s
+TIMING 2027-01-02T06:35:00.792+00:00 START test_countries.CountryModalTest.test_detail_and_edit_fragments_link_back_to_each_other
+test_detail_and_edit_fragments_link_back_to_each_other (test_countries.CountryModalTest.test_detail_and_edit_fragments_link_back_to_each_other) ... ok
+TIMING 2027-01-02T06:35:00.801+00:00 END test_countries.CountryModalTest.test_detail_and_edit_fragments_link_back_to_each_other elapsed=0.008612s
+TIMING 2027-01-02T06:35:00.801+00:00 START test_countries.CountryModalTest.test_detail_keeps_search_when_no_cities_match
+test_detail_keeps_search_when_no_cities_match (test_countries.CountryModalTest.test_detail_keeps_search_when_no_cities_match) ... ok
+TIMING 2027-01-02T06:35:00.802+00:00 END test_countries.CountryModalTest.test_detail_keeps_search_when_no_cities_match elapsed=0.001386s
+TIMING 2027-01-02T06:35:00.802+00:00 START test_countries.CountryModalTest.test_detail_lists_only_cities_belonging_to_country
+test_detail_lists_only_cities_belonging_to_country (test_countries.CountryModalTest.test_detail_lists_only_cities_belonging_to_country) ... ok
+TIMING 2027-01-02T06:35:00.804+00:00 END test_countries.CountryModalTest.test_detail_lists_only_cities_belonging_to_country elapsed=0.001273s
+TIMING 2027-01-02T06:35:00.804+00:00 START test_countries.CountryModalTest.test_detail_searches_both_names_and_keeps_search_in_page_links
+test_detail_searches_both_names_and_keeps_search_in_page_links (test_countries.CountryModalTest.test_detail_searches_both_names_and_keeps_search_in_page_links) ... ok
+TIMING 2027-01-02T06:35:00.805+00:00 END test_countries.CountryModalTest.test_detail_searches_both_names_and_keeps_search_in_page_links elapsed=0.001284s
+TIMING 2027-01-02T06:35:00.805+00:00 START test_countries.CountryModalTest.test_direct_add_still_returns_to_list_after_save
+test_direct_add_still_returns_to_list_after_save (test_countries.CountryModalTest.test_direct_add_still_returns_to_list_after_save) ... ok
+TIMING 2027-01-02T06:35:00.809+00:00 END test_countries.CountryModalTest.test_direct_add_still_returns_to_list_after_save elapsed=0.003666s
+TIMING 2027-01-02T06:35:00.809+00:00 START test_countries.CountryModalTest.test_direct_edit_still_returns_to_list_after_save
+test_direct_edit_still_returns_to_list_after_save (test_countries.CountryModalTest.test_direct_edit_still_returns_to_list_after_save) ... ok
+TIMING 2027-01-02T06:35:00.812+00:00 END test_countries.CountryModalTest.test_direct_edit_still_returns_to_list_after_save elapsed=0.003634s
+TIMING 2027-01-02T06:35:00.812+00:00 START test_countries.CountryModalTest.test_duplicate_detected_by_database_rolls_back_modal_save
+test_duplicate_detected_by_database_rolls_back_modal_save (test_countries.CountryModalTest.test_duplicate_detected_by_database_rolls_back_modal_save) ... ok
+TIMING 2027-01-02T06:35:00.814+00:00 END test_countries.CountryModalTest.test_duplicate_detected_by_database_rolls_back_modal_save elapsed=0.001742s
+TIMING 2027-01-02T06:35:00.814+00:00 START test_countries.CountryModalTest.test_duplicate_keeps_modal_form_and_submitted_values
+test_duplicate_keeps_modal_form_and_submitted_values (test_countries.CountryModalTest.test_duplicate_keeps_modal_form_and_submitted_values) ... ok
+TIMING 2027-01-02T06:35:00.815+00:00 END test_countries.CountryModalTest.test_duplicate_keeps_modal_form_and_submitted_values elapsed=0.001333s
+TIMING 2027-01-02T06:35:00.815+00:00 START test_countries.CountryModalTest.test_edit_name_check_excludes_current_country
+test_edit_name_check_excludes_current_country (test_countries.CountryModalTest.test_edit_name_check_excludes_current_country) ... ok
+TIMING 2027-01-02T06:35:00.815+00:00 END test_countries.CountryModalTest.test_edit_name_check_excludes_current_country elapsed=0.000946s
+TIMING 2027-01-02T06:35:00.815+00:00 START test_countries.CountryModalTest.test_empty_name_check_skips_database
+test_empty_name_check_skips_database (test_countries.CountryModalTest.test_empty_name_check_skips_database) ... ok
+TIMING 2027-01-02T06:35:00.817+00:00 END test_countries.CountryModalTest.test_empty_name_check_skips_database elapsed=0.000845s
+TIMING 2027-01-02T06:35:00.817+00:00 START test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) ... ok
+TIMING 2027-01-02T06:35:00.824+00:00 END test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write elapsed=0.006932s
+TIMING 2027-01-02T06:35:00.824+00:00 START test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) ... ok
+TIMING 2027-01-02T06:35:00.836+00:00 END test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit elapsed=0.012030s
+TIMING 2027-01-02T06:35:00.836+00:00 START test_countries.CountryModalTest.test_list_opens_country_detail_and_keeps_search_and_sort
+test_list_opens_country_detail_and_keeps_search_and_sort (test_countries.CountryModalTest.test_list_opens_country_detail_and_keeps_search_and_sort) ... ok
+TIMING 2027-01-02T06:35:00.847+00:00 END test_countries.CountryModalTest.test_list_opens_country_detail_and_keeps_search_and_sort elapsed=0.011211s
+TIMING 2027-01-02T06:35:00.847+00:00 START test_countries.CountryModalTest.test_missing_country_returns_not_found
+test_missing_country_returns_not_found (test_countries.CountryModalTest.test_missing_country_returns_not_found) ... ok
+TIMING 2027-01-02T06:35:00.848+00:00 END test_countries.CountryModalTest.test_missing_country_returns_not_found elapsed=0.001086s
+TIMING 2027-01-02T06:35:00.848+00:00 START test_countries.CountryModalTest.test_modal_add_redirects_to_new_country_detail
+test_modal_add_redirects_to_new_country_detail (test_countries.CountryModalTest.test_modal_add_redirects_to_new_country_detail) ... ok
+TIMING 2027-01-02T06:35:00.850+00:00 END test_countries.CountryModalTest.test_modal_add_redirects_to_new_country_detail elapsed=0.001924s
+TIMING 2027-01-02T06:35:00.850+00:00 START test_countries.CountryModalTest.test_modal_save_commits_and_redirects_to_updated_detail
+test_modal_save_commits_and_redirects_to_updated_detail (test_countries.CountryModalTest.test_modal_save_commits_and_redirects_to_updated_detail) ... ok
+TIMING 2027-01-02T06:35:00.852+00:00 END test_countries.CountryModalTest.test_modal_save_commits_and_redirects_to_updated_detail elapsed=0.001650s
+TIMING 2027-01-02T06:35:00.852+00:00 START test_countries.CountryModalTest.test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state
+test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state (test_countries.CountryModalTest.test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state) ... ok
+TIMING 2027-01-02T06:35:00.857+00:00 END test_countries.CountryModalTest.test_trips_tab_loads_active_trips_linked_to_country_and_keeps_city_state elapsed=0.004514s
+TIMING 2027-01-02T06:35:00.857+00:00 START test_countries.CountryModalTest.test_trips_tab_shows_empty_state
+test_trips_tab_shows_empty_state (test_countries.CountryModalTest.test_trips_tab_shows_empty_state) ... ok
+TIMING 2027-01-02T06:35:00.858+00:00 END test_countries.CountryModalTest.test_trips_tab_shows_empty_state elapsed=0.001104s
+TIMING 2027-01-02T06:35:00.858+00:00 START test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit
+test_ambiguous_cross_year_and_first_visit (test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit) ... ok
+TIMING 2027-01-02T06:35:00.859+00:00 END test_dashboard.DashboardTests.test_ambiguous_cross_year_and_first_visit elapsed=0.001554s
+TIMING 2027-01-02T06:35:00.859+00:00 START test_dashboard.DashboardTests.test_continent_union_status_and_actual_visits
+test_continent_union_status_and_actual_visits (test_dashboard.DashboardTests.test_continent_union_status_and_actual_visits) ... ok
+TIMING 2027-01-02T06:35:00.861+00:00 END test_dashboard.DashboardTests.test_continent_union_status_and_actual_visits elapsed=0.001388s
+TIMING 2027-01-02T06:35:00.861+00:00 START test_dashboard.DashboardTests.test_counts_ratings_and_status_independent
+test_counts_ratings_and_status_independent (test_dashboard.DashboardTests.test_counts_ratings_and_status_independent) ... ok
+TIMING 2027-01-02T06:35:00.862+00:00 END test_dashboard.DashboardTests.test_counts_ratings_and_status_independent elapsed=0.000558s
+TIMING 2027-01-02T06:35:00.862+00:00 START test_dashboard.DashboardTests.test_domestic_and_wishlist
+test_domestic_and_wishlist (test_dashboard.DashboardTests.test_domestic_and_wishlist) ... ok
+TIMING 2027-01-02T06:35:00.863+00:00 END test_dashboard.DashboardTests.test_domestic_and_wishlist elapsed=0.000778s
+TIMING 2027-01-02T06:35:00.863+00:00 START test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown
+test_domestic_only_vs_mixed_and_unknown (test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown) ... ok
+TIMING 2027-01-02T06:35:00.863+00:00 END test_dashboard.DashboardTests.test_domestic_only_vs_mixed_and_unknown elapsed=0.000751s
+TIMING 2027-01-02T06:35:00.863+00:00 START test_dashboard.DashboardTests.test_error_keeps_requested_year
+test_error_keeps_requested_year (test_dashboard.DashboardTests.test_error_keeps_requested_year) ... Dashboard database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\stats.py", line 17, in dashboard
+    conn = db.get_connection()
+           ^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+ok
+TIMING 2027-01-02T06:35:00.865+00:00 END test_dashboard.DashboardTests.test_error_keeps_requested_year elapsed=0.002519s
+TIMING 2027-01-02T06:35:00.865+00:00 START test_dashboard.DashboardTests.test_first_visit_detailed_filter_same_year
+test_first_visit_detailed_filter_same_year (test_dashboard.DashboardTests.test_first_visit_detailed_filter_same_year) ... ok
+TIMING 2027-01-02T06:35:00.867+00:00 END test_dashboard.DashboardTests.test_first_visit_detailed_filter_same_year elapsed=0.001537s
+TIMING 2027-01-02T06:35:00.867+00:00 START test_dashboard.DashboardTests.test_gap_respects_departure_without_end_and_overlaps
+test_gap_respects_departure_without_end_and_overlaps (test_dashboard.DashboardTests.test_gap_respects_departure_without_end_and_overlaps) ... ok
+TIMING 2027-01-02T06:35:00.867+00:00 END test_dashboard.DashboardTests.test_gap_respects_departure_without_end_and_overlaps elapsed=0.000179s
+TIMING 2027-01-02T06:35:00.867+00:00 START test_dashboard.DashboardTests.test_gap_respects_return_without_start
+test_gap_respects_return_without_start (test_dashboard.DashboardTests.test_gap_respects_return_without_start) ... ok
+TIMING 2027-01-02T06:35:00.867+00:00 END test_dashboard.DashboardTests.test_gap_respects_return_without_start elapsed=0.000293s
+TIMING 2027-01-02T06:35:00.867+00:00 START test_dashboard.DashboardTests.test_hidden_scope_is_explicit
+test_hidden_scope_is_explicit (test_dashboard.DashboardTests.test_hidden_scope_is_explicit) ... ok
+TIMING 2027-01-02T06:35:00.869+00:00 END test_dashboard.DashboardTests.test_hidden_scope_is_explicit elapsed=0.000563s
+TIMING 2027-01-02T06:35:00.869+00:00 START test_dashboard.DashboardTests.test_hidden_selection_notice_and_scope_sql
+test_hidden_selection_notice_and_scope_sql (test_dashboard.DashboardTests.test_hidden_selection_notice_and_scope_sql) ... ok
+TIMING 2027-01-02T06:35:00.889+00:00 END test_dashboard.DashboardTests.test_hidden_selection_notice_and_scope_sql elapsed=0.020551s
+TIMING 2027-01-02T06:35:00.889+00:00 START test_dashboard.DashboardTests.test_master_country_change_preserves_recorded_parent
+test_master_country_change_preserves_recorded_parent (test_dashboard.DashboardTests.test_master_country_change_preserves_recorded_parent) ... ok
+TIMING 2027-01-02T06:35:00.890+00:00 END test_dashboard.DashboardTests.test_master_country_change_preserves_recorded_parent elapsed=0.000514s
+TIMING 2027-01-02T06:35:00.890+00:00 START test_dashboard.DashboardTests.test_missing_visit_dates_with_same_year_trip
+test_missing_visit_dates_with_same_year_trip (test_dashboard.DashboardTests.test_missing_visit_dates_with_same_year_trip) ... ok
+TIMING 2027-01-02T06:35:00.890+00:00 END test_dashboard.DashboardTests.test_missing_visit_dates_with_same_year_trip elapsed=0.000628s
+TIMING 2027-01-02T06:35:00.890+00:00 START test_dashboard.DashboardTests.test_multiple_open_ended_records_and_missing_dates
+test_multiple_open_ended_records_and_missing_dates (test_dashboard.DashboardTests.test_multiple_open_ended_records_and_missing_dates) ... ok
+TIMING 2027-01-02T06:35:00.891+00:00 END test_dashboard.DashboardTests.test_multiple_open_ended_records_and_missing_dates elapsed=0.001033s
+TIMING 2027-01-02T06:35:00.891+00:00 START test_dashboard.DashboardTests.test_no_data_and_missing_dates
+test_no_data_and_missing_dates (test_dashboard.DashboardTests.test_no_data_and_missing_dates) ... ok
+TIMING 2027-01-02T06:35:00.892+00:00 END test_dashboard.DashboardTests.test_no_data_and_missing_dates elapsed=0.000186s
+TIMING 2027-01-02T06:35:00.892+00:00 START test_dashboard.DashboardTests.test_open_end_only_is_not_an_exact_arrival
+test_open_end_only_is_not_an_exact_arrival (test_dashboard.DashboardTests.test_open_end_only_is_not_an_exact_arrival) ... ok
+TIMING 2027-01-02T06:35:00.892+00:00 END test_dashboard.DashboardTests.test_open_end_only_is_not_an_exact_arrival elapsed=0.000477s
+TIMING 2027-01-02T06:35:00.892+00:00 START test_dashboard.DashboardTests.test_open_ended_visits_preserve_normal_trip_metrics
+test_open_ended_visits_preserve_normal_trip_metrics (test_dashboard.DashboardTests.test_open_ended_visits_preserve_normal_trip_metrics) ... ok
+TIMING 2027-01-02T06:35:00.894+00:00 END test_dashboard.DashboardTests.test_open_ended_visits_preserve_normal_trip_metrics elapsed=0.001953s
+TIMING 2027-01-02T06:35:00.894+00:00 START test_dashboard.DashboardTests.test_overlap_affects_revisits_only
+test_overlap_affects_revisits_only (test_dashboard.DashboardTests.test_overlap_affects_revisits_only) ... ok
+TIMING 2027-01-02T06:35:00.897+00:00 END test_dashboard.DashboardTests.test_overlap_affects_revisits_only elapsed=0.003359s
+TIMING 2027-01-02T06:35:00.897+00:00 START test_dashboard.DashboardTests.test_percentage_half_up
+test_percentage_half_up (test_dashboard.DashboardTests.test_percentage_half_up) ... ok
+TIMING 2027-01-02T06:35:00.897+00:00 END test_dashboard.DashboardTests.test_percentage_half_up elapsed=0.000060s
+TIMING 2027-01-02T06:35:00.897+00:00 START test_dashboard.DashboardTests.test_read_queries_use_active_trips_and_no_link_fanout
+test_read_queries_use_active_trips_and_no_link_fanout (test_dashboard.DashboardTests.test_read_queries_use_active_trips_and_no_link_fanout) ... ok
+TIMING 2027-01-02T06:35:00.898+00:00 END test_dashboard.DashboardTests.test_read_queries_use_active_trips_and_no_link_fanout elapsed=0.001143s
+TIMING 2027-01-02T06:35:00.898+00:00 START test_dashboard.DashboardTests.test_route_validation_partial_error_and_escaping
+test_route_validation_partial_error_and_escaping (test_dashboard.DashboardTests.test_route_validation_partial_error_and_escaping) ... Dashboard database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\stats.py", line 17, in dashboard
+    conn = db.get_connection()
+           ^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+ok
+TIMING 2027-01-02T06:35:00.912+00:00 END test_dashboard.DashboardTests.test_route_validation_partial_error_and_escaping elapsed=0.013927s
+TIMING 2027-01-02T06:35:00.913+00:00 START test_dashboard.DashboardTests.test_selected_city_and_trips_and_region
+test_selected_city_and_trips_and_region (test_dashboard.DashboardTests.test_selected_city_and_trips_and_region) ... ok
+TIMING 2027-01-02T06:35:00.914+00:00 END test_dashboard.DashboardTests.test_selected_city_and_trips_and_region elapsed=0.001022s
+TIMING 2027-01-02T06:35:00.914+00:00 START test_dashboard.DashboardTests.test_sentinel_visit_dates_never_expand_years
+test_sentinel_visit_dates_never_expand_years (test_dashboard.DashboardTests.test_sentinel_visit_dates_never_expand_years) ... ok
+TIMING 2027-01-02T06:35:00.914+00:00 END test_dashboard.DashboardTests.test_sentinel_visit_dates_never_expand_years elapsed=0.000717s
+TIMING 2027-01-02T06:35:00.914+00:00 START test_dashboard.DashboardTests.test_sort_and_highlights_overlap
+test_sort_and_highlights_overlap (test_dashboard.DashboardTests.test_sort_and_highlights_overlap) ... ok
+TIMING 2027-01-02T06:35:00.915+00:00 END test_dashboard.DashboardTests.test_sort_and_highlights_overlap elapsed=0.001073s
+TIMING 2027-01-02T06:35:00.915+00:00 START test_dashboard.DashboardTests.test_uncertain_order_within_same_year
+test_uncertain_order_within_same_year (test_dashboard.DashboardTests.test_uncertain_order_within_same_year) ... ok
+TIMING 2027-01-02T06:35:00.916+00:00 END test_dashboard.DashboardTests.test_uncertain_order_within_same_year elapsed=0.000607s
+TIMING 2027-01-02T06:35:00.916+00:00 START test_dashboard.DashboardTests.test_unknown_open_visit_can_precede_known_arrival
+test_unknown_open_visit_can_precede_known_arrival (test_dashboard.DashboardTests.test_unknown_open_visit_can_precede_known_arrival) ... ok
+TIMING 2027-01-02T06:35:00.918+00:00 END test_dashboard.DashboardTests.test_unknown_open_visit_can_precede_known_arrival elapsed=0.001561s
+TIMING 2027-01-02T06:35:00.918+00:00 START test_dashboard.DashboardTests.test_year_boundary_and_first_ever
+test_year_boundary_and_first_ever (test_dashboard.DashboardTests.test_year_boundary_and_first_ever) ... ok
+TIMING 2027-01-02T06:35:00.919+00:00 END test_dashboard.DashboardTests.test_year_boundary_and_first_ever elapsed=0.000948s
+TIMING 2027-01-02T06:35:00.919+00:00 START test_dashboard_018.Dashboard018Tests.test_ac01
+test_ac01 (test_dashboard_018.Dashboard018Tests.test_ac01) ... ok
+TIMING 2027-01-02T06:35:00.920+00:00 END test_dashboard_018.Dashboard018Tests.test_ac01 elapsed=0.000451s
+TIMING 2027-01-02T06:35:00.920+00:00 START test_dashboard_018.Dashboard018Tests.test_ac02
+test_ac02 (test_dashboard_018.Dashboard018Tests.test_ac02) ... ok
+TIMING 2027-01-02T06:35:00.920+00:00 END test_dashboard_018.Dashboard018Tests.test_ac02 elapsed=0.000372s
+TIMING 2027-01-02T06:35:00.920+00:00 START test_dashboard_018.Dashboard018Tests.test_ac03
+test_ac03 (test_dashboard_018.Dashboard018Tests.test_ac03) ... ok
+TIMING 2027-01-02T06:35:00.920+00:00 END test_dashboard_018.Dashboard018Tests.test_ac03 elapsed=0.000336s
+TIMING 2027-01-02T06:35:00.920+00:00 START test_dashboard_018.Dashboard018Tests.test_ac05_change_review
+test_ac05_change_review (test_dashboard_018.Dashboard018Tests.test_ac05_change_review) ... ok
+TIMING 2027-01-02T06:35:00.922+00:00 END test_dashboard_018.Dashboard018Tests.test_ac05_change_review elapsed=0.001416s
+TIMING 2027-01-02T06:35:00.922+00:00 START test_dashboard_018.Dashboard018Tests.test_country_filter_preserves_union_independent_of_city_status
+test_country_filter_preserves_union_independent_of_city_status (test_dashboard_018.Dashboard018Tests.test_country_filter_preserves_union_independent_of_city_status) ... ok
+TIMING 2027-01-02T06:35:00.922+00:00 END test_dashboard_018.Dashboard018Tests.test_country_filter_preserves_union_independent_of_city_status elapsed=0.000567s
+TIMING 2027-01-02T06:35:00.922+00:00 START test_dashboard_018.Dashboard018Tests.test_country_union_mixed_and_pick
+test_country_union_mixed_and_pick (test_dashboard_018.Dashboard018Tests.test_country_union_mixed_and_pick) ... ok
+TIMING 2027-01-02T06:35:00.923+00:00 END test_dashboard_018.Dashboard018Tests.test_country_union_mixed_and_pick elapsed=0.000443s
+TIMING 2027-01-02T06:35:00.923+00:00 START test_dashboard_018.Dashboard018Tests.test_life_day_inside_ordinary_range_is_priority_not_a_decision
+test_life_day_inside_ordinary_range_is_priority_not_a_decision (test_dashboard_018.Dashboard018Tests.test_life_day_inside_ordinary_range_is_priority_not_a_decision) ... ok
+TIMING 2027-01-02T06:35:00.923+00:00 END test_dashboard_018.Dashboard018Tests.test_life_day_inside_ordinary_range_is_priority_not_a_decision elapsed=0.000374s
+TIMING 2027-01-02T06:35:00.923+00:00 START test_dashboard_018.Dashboard018Tests.test_sentinel_and_life_calendar
+test_sentinel_and_life_calendar (test_dashboard_018.Dashboard018Tests.test_sentinel_and_life_calendar) ... ok
+TIMING 2027-01-02T06:35:00.924+00:00 END test_dashboard_018.Dashboard018Tests.test_sentinel_and_life_calendar elapsed=0.000335s
+TIMING 2027-01-02T06:35:00.924+00:00 START test_dashboard_018_http.Dashboard018HTTP.test_ac04_typed_dashboard_recovery
+test_ac04_typed_dashboard_recovery (test_dashboard_018_http.Dashboard018HTTP.test_ac04_typed_dashboard_recovery) ... Dashboard database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\stats.py", line 17, in dashboard
+    conn = db.get_connection()
+           ^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: offline
+ok
+TIMING 2027-01-02T06:35:00.932+00:00 END test_dashboard_018_http.Dashboard018HTTP.test_ac04_typed_dashboard_recovery elapsed=0.008265s
+TIMING 2027-01-02T06:35:00.932+00:00 START test_dashboard_018_http.Dashboard018HTTP.test_padded_sentinel_is_rejected_before_trip_write
+test_padded_sentinel_is_rejected_before_trip_write (test_dashboard_018_http.Dashboard018HTTP.test_padded_sentinel_is_rejected_before_trip_write) ... ok
+TIMING 2027-01-02T06:35:00.934+00:00 END test_dashboard_018_http.Dashboard018HTTP.test_padded_sentinel_is_rejected_before_trip_write elapsed=0.001588s
+TIMING 2027-01-02T06:35:00.934+00:00 START test_dashboard_browser.DashboardBrowserTests.test_desktop_and_mobile_filters
+test_desktop_and_mobile_filters (test_dashboard_browser.DashboardBrowserTests.test_desktop_and_mobile_filters) ... Dashboard database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\stats.py", line 20, in dashboard
+    data = queries.load_dashboard(cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /dashboard?year=2024 HTTP/1.1" 503 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/js/world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/css/dashboard.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/js/dashboard-world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/js/dashboard.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /dashboard?year=2024 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/maps/world-50m.geojson HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/maps/world-50m-keys.json HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/maps/world-50m.geojson HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/maps/world-50m-keys.json HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /dashboard?sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:03] "GET /dashboard?year=1989&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /dashboard?year=1989&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /dashboard?year=2024&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /dashboard?sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:04] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /dashboard?year=2024&sort=count&exclude_domestic=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2,3&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:05] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /dashboard?sort=count&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /dashboard?sort=count&calendar_only=0&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:06] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /countries/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "POST /countries/2/edit?modal=edit HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+Dashboard database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\stats.py", line 20, in dashboard
+    data = queries.load_dashboard(cursor)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: fixture
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /dashboard?year=2024 HTTP/1.1" 503 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/css/dashboard.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/js/world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/js/dashboard.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/js/dashboard-world-map.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:07] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:09] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:09] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:09] "GET /dashboard?year=2024 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/maps/world-50m.geojson HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/maps/world-50m-keys.json HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/travel-filters.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/css/dashboard.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/travel-filters.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/vendor/echarts-5.6.0/echarts.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/dashboard-world-map.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/dashboard.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/js/name-check.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/maps/world-50m.geojson HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/maps/world-50m-keys.json HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /dashboard?sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:10] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /dashboard?year=1989&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /dashboard?year=1989&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /dashboard?year=2024&sort=count&calendar_only=0 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:11] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:12] "GET /dashboard?sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:12] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?year=2024&sort=count HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?year=2024&sort=count&exclude_domestic=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?year=2024&sort=count&exclude_domestic=1&country_id=2,3&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?sort=count&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:13] "GET /dashboard?sort=count&calendar_only=0&trip_id=5&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /dashboard?sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /countries/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "POST /countries/2/edit?modal=edit HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /countries/2/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /api/travel/options?scope=dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:14] "GET /dashboard?year=2024&sort=count&filters_open=1 HTTP/1.1" 200 -
+ok
+TIMING 2027-01-02T06:35:14.928+00:00 END test_dashboard_browser.DashboardBrowserTests.test_desktop_and_mobile_filters elapsed=13.994860s
+TIMING 2027-01-02T06:35:14.928+00:00 START test_locations.LocationModalTest.test_add_rejects_name_conflict_within_selected_country
+test_add_rejects_name_conflict_within_selected_country (test_locations.LocationModalTest.test_add_rejects_name_conflict_within_selected_country) ... ok
+TIMING 2027-01-02T06:35:14.929+00:00 END test_locations.LocationModalTest.test_add_rejects_name_conflict_within_selected_country elapsed=0.001278s
+TIMING 2027-01-02T06:35:14.929+00:00 START test_locations.LocationModalTest.test_add_without_korean_name_checks_english_name_only
+test_add_without_korean_name_checks_english_name_only (test_locations.LocationModalTest.test_add_without_korean_name_checks_english_name_only) ... ok
+TIMING 2027-01-02T06:35:14.932+00:00 END test_locations.LocationModalTest.test_add_without_korean_name_checks_english_name_only elapsed=0.002220s
+TIMING 2027-01-02T06:35:14.932+00:00 START test_locations.LocationModalTest.test_check_name_requires_a_country
+test_check_name_requires_a_country (test_locations.LocationModalTest.test_check_name_requires_a_country) ... ok
+TIMING 2027-01-02T06:35:14.933+00:00 END test_locations.LocationModalTest.test_check_name_requires_a_country elapsed=0.001205s
+TIMING 2027-01-02T06:35:14.933+00:00 START test_locations.LocationModalTest.test_check_name_uses_selected_country
+test_check_name_uses_selected_country (test_locations.LocationModalTest.test_check_name_uses_selected_country) ... ok
+TIMING 2027-01-02T06:35:14.935+00:00 END test_locations.LocationModalTest.test_check_name_uses_selected_country elapsed=0.002353s
+TIMING 2027-01-02T06:35:14.935+00:00 START test_locations.LocationModalTest.test_city_detail_lists_trips_linked_to_that_city
+test_city_detail_lists_trips_linked_to_that_city (test_locations.LocationModalTest.test_city_detail_lists_trips_linked_to_that_city) ... ok
+TIMING 2027-01-02T06:35:14.942+00:00 END test_locations.LocationModalTest.test_city_detail_lists_trips_linked_to_that_city elapsed=0.007229s
+TIMING 2027-01-02T06:35:14.942+00:00 START test_locations.LocationModalTest.test_city_opened_from_country_keeps_return_path_through_edit_and_save
+test_city_opened_from_country_keeps_return_path_through_edit_and_save (test_locations.LocationModalTest.test_city_opened_from_country_keeps_return_path_through_edit_and_save) ... ok
+TIMING 2027-01-02T06:35:14.944+00:00 END test_locations.LocationModalTest.test_city_opened_from_country_keeps_return_path_through_edit_and_save elapsed=0.002280s
+TIMING 2027-01-02T06:35:14.944+00:00 START test_locations.LocationModalTest.test_database_duplicate_rolls_back_add_and_edit
+test_database_duplicate_rolls_back_add_and_edit (test_locations.LocationModalTest.test_database_duplicate_rolls_back_add_and_edit) ... ok
+TIMING 2027-01-02T06:35:14.950+00:00 END test_locations.LocationModalTest.test_database_duplicate_rolls_back_add_and_edit elapsed=0.005890s
+TIMING 2027-01-02T06:35:14.950+00:00 START test_locations.LocationModalTest.test_detail_and_edit_fragments_link_to_each_other
+test_detail_and_edit_fragments_link_to_each_other (test_locations.LocationModalTest.test_detail_and_edit_fragments_link_to_each_other) ... ok
+TIMING 2027-01-02T06:35:14.952+00:00 END test_locations.LocationModalTest.test_detail_and_edit_fragments_link_to_each_other elapsed=0.001112s
+TIMING 2027-01-02T06:35:14.952+00:00 START test_locations.LocationModalTest.test_edit_checks_name_in_destination_country_and_excludes_current_city
+test_edit_checks_name_in_destination_country_and_excludes_current_city (test_locations.LocationModalTest.test_edit_checks_name_in_destination_country_and_excludes_current_city) ... ok
+TIMING 2027-01-02T06:35:14.953+00:00 END test_locations.LocationModalTest.test_edit_checks_name_in_destination_country_and_excludes_current_city elapsed=0.001207s
+TIMING 2027-01-02T06:35:14.953+00:00 START test_locations.LocationModalTest.test_modal_add_and_edit_keep_values_when_country_does_not_exist
+test_modal_add_and_edit_keep_values_when_country_does_not_exist (test_locations.LocationModalTest.test_modal_add_and_edit_keep_values_when_country_does_not_exist) ... ok
+TIMING 2027-01-02T06:35:14.954+00:00 END test_locations.LocationModalTest.test_modal_add_and_edit_keep_values_when_country_does_not_exist elapsed=0.001484s
+TIMING 2027-01-02T06:35:14.954+00:00 START test_locations.LocationModalTest.test_modal_add_returns_created_detail
+test_modal_add_returns_created_detail (test_locations.LocationModalTest.test_modal_add_returns_created_detail) ... ok
+TIMING 2027-01-02T06:35:14.956+00:00 END test_locations.LocationModalTest.test_modal_add_returns_created_detail elapsed=0.001563s
+TIMING 2027-01-02T06:35:14.956+00:00 START test_locations.LocationModalTest.test_modal_edit_returns_updated_detail
+test_modal_edit_returns_updated_detail (test_locations.LocationModalTest.test_modal_edit_returns_updated_detail) ... ok
+TIMING 2027-01-02T06:35:14.957+00:00 END test_locations.LocationModalTest.test_modal_edit_returns_updated_detail elapsed=0.001177s
+TIMING 2027-01-02T06:35:14.957+00:00 START test_locations.LocationModalTest.test_unrelated_integrity_error_is_not_reported_as_duplicate
+test_unrelated_integrity_error_is_not_reported_as_duplicate (test_locations.LocationModalTest.test_unrelated_integrity_error_is_not_reported_as_duplicate) ... ok
+TIMING 2027-01-02T06:35:14.958+00:00 END test_locations.LocationModalTest.test_unrelated_integrity_error_is_not_reported_as_duplicate elapsed=0.001459s
+TIMING 2027-01-02T06:35:14.958+00:00 START test_locations.LocationRoutesTest.test_add_location_saves_optional_korean_name
+test_add_location_saves_optional_korean_name (test_locations.LocationRoutesTest.test_add_location_saves_optional_korean_name) ... ok
+TIMING 2027-01-02T06:35:14.960+00:00 END test_locations.LocationRoutesTest.test_add_location_saves_optional_korean_name elapsed=0.000784s
+TIMING 2027-01-02T06:35:14.960+00:00 START test_locations.LocationRoutesTest.test_edit_location_loads_and_updates_korean_name
+test_edit_location_loads_and_updates_korean_name (test_locations.LocationRoutesTest.test_edit_location_loads_and_updates_korean_name) ... ok
+TIMING 2027-01-02T06:35:14.961+00:00 END test_locations.LocationRoutesTest.test_edit_location_loads_and_updates_korean_name elapsed=0.000757s
+TIMING 2027-01-02T06:35:14.961+00:00 START test_locations.LocationRoutesTest.test_location_list_searches_both_names_and_displays_fallback_name
+test_location_list_searches_both_names_and_displays_fallback_name (test_locations.LocationRoutesTest.test_location_list_searches_both_names_and_displays_fallback_name) ... ok
+TIMING 2027-01-02T06:35:14.970+00:00 END test_locations.LocationRoutesTest.test_location_list_searches_both_names_and_displays_fallback_name elapsed=0.010120s
+TIMING 2027-01-02T06:35:14.970+00:00 START test_purpose_018.Purpose018Tests.test_ac01_global_duplicate_before_year
+test_ac01_global_duplicate_before_year (test_purpose_018.Purpose018Tests.test_ac01_global_duplicate_before_year) ... ok
+TIMING 2027-01-02T06:35:14.971+00:00 END test_purpose_018.Purpose018Tests.test_ac01_global_duplicate_before_year elapsed=0.000127s
+TIMING 2027-01-02T06:35:14.971+00:00 START test_purpose_018.Purpose018Tests.test_ac02_clamp_known_date_before_deduplication
+test_ac02_clamp_known_date_before_deduplication (test_purpose_018.Purpose018Tests.test_ac02_clamp_known_date_before_deduplication) ... ok
+TIMING 2027-01-02T06:35:14.971+00:00 END test_purpose_018.Purpose018Tests.test_ac02_clamp_known_date_before_deduplication elapsed=0.000074s
+TIMING 2027-01-02T06:35:14.971+00:00 START test_purpose_018.Purpose018Tests.test_ac03_upper_bound_of_other_visit
+test_ac03_upper_bound_of_other_visit (test_purpose_018.Purpose018Tests.test_ac03_upper_bound_of_other_visit) ... ok
+TIMING 2027-01-02T06:35:14.971+00:00 END test_purpose_018.Purpose018Tests.test_ac03_upper_bound_of_other_visit elapsed=0.000074s
+TIMING 2027-01-02T06:35:14.971+00:00 START test_purpose_018.Purpose018Tests.test_ac05_candidates_never_auto_suppress
+test_ac05_candidates_never_auto_suppress (test_purpose_018.Purpose018Tests.test_ac05_candidates_never_auto_suppress) ... ok
+TIMING 2027-01-02T06:35:14.971+00:00 END test_purpose_018.Purpose018Tests.test_ac05_candidates_never_auto_suppress elapsed=0.000163s
+TIMING 2027-01-02T06:35:14.971+00:00 START test_purpose_018.Purpose018Tests.test_parent_backfill_only_unique_within_same_trip_and_country
+test_parent_backfill_only_unique_within_same_trip_and_country (test_purpose_018.Purpose018Tests.test_parent_backfill_only_unique_within_same_trip_and_country) ... ok
+TIMING 2027-01-02T06:35:14.971+00:00 END test_purpose_018.Purpose018Tests.test_parent_backfill_only_unique_within_same_trip_and_country elapsed=0.000054s
+TIMING 2027-01-02T06:35:14.971+00:00 START test_purpose_018.Purpose018Tests.test_purpose_priority_and_pick
+test_purpose_priority_and_pick (test_purpose_018.Purpose018Tests.test_purpose_priority_and_pick) ... ok
+TIMING 2027-01-02T06:35:14.971+00:00 END test_purpose_018.Purpose018Tests.test_purpose_priority_and_pick elapsed=0.000044s
+TIMING 2027-01-02T06:35:14.971+00:00 START test_purpose_018.Purpose018Tests.test_sentinel_not_a_year_and_no_name_mapping
+test_sentinel_not_a_year_and_no_name_mapping (test_purpose_018.Purpose018Tests.test_sentinel_not_a_year_and_no_name_mapping) ... ok
+TIMING 2027-01-02T06:35:14.972+00:00 END test_purpose_018.Purpose018Tests.test_sentinel_not_a_year_and_no_name_mapping elapsed=0.001175s
+TIMING 2027-01-02T06:35:14.972+00:00 START test_rating_browser.RatingBrowserTest.test_admin_button_styles_in_edge
+test_admin_button_styles_in_edge (test_rating_browser.RatingBrowserTest.test_admin_button_styles_in_edge) ... 127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /trips HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/js/record-dialog.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:17] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /trips/2?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /trips/2/edit?modal=edit HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /trips/add?modal=add HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /trips/add HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /trips/1/edit HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:18] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /countries HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /static/js/name-check.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /static/js/record-dialog.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /countries/1/edit?modal=detail HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /countries/1/edit?modal=detail&country_tab=trips HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:19] "GET /trips/1?modal=detail&from_country=1 HTTP/1.1" 200 -
+Admin button styles passed in 159.0.4402.78
+ok
+TIMING 2027-01-02T06:35:20.223+00:00 END test_rating_browser.RatingBrowserTest.test_admin_button_styles_in_edge elapsed=5.250887s
+TIMING 2027-01-02T06:35:20.223+00:00 START test_rating_browser.RatingBrowserTest.test_city_order_in_edge
+test_city_order_in_edge (test_rating_browser.RatingBrowserTest.test_city_order_in_edge) ... 127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:24] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "POST /trips/1/city-order HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:25] "GET /static/TravelProject.png HTTP/1.1" 304 -
+ok
+TIMING 2027-01-02T06:35:25.882+00:00 END test_rating_browser.RatingBrowserTest.test_city_order_in_edge elapsed=5.658499s
+TIMING 2027-01-02T06:35:25.882+00:00 START test_rating_browser.RatingBrowserTest.test_rating_in_edge
+test_rating_in_edge (test_rating_browser.RatingBrowserTest.test_rating_in_edge) ... 127.0.0.1 - - [02/Jan/2027 15:35:27] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:27] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:27] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:27] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:27] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:28] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "POST /trips/1/visits/country/2/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:29] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "POST /trips/1/visits/location/1/score HTTP/1.1" 303 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:30] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:31] "POST /trips/1 HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/country/2/score HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/country/2/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/location/1/score HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:32] "POST /trips/1/visits/location/1/score HTTP/1.1" 200 -
+ok
+TIMING 2027-01-02T06:35:33.573+00:00 END test_rating_browser.RatingBrowserTest.test_rating_in_edge elapsed=7.690928s
+TIMING 2027-01-02T06:35:33.573+00:00 START test_rating_browser.RatingBrowserTest.test_travel_sort_in_edge
+test_travel_sort_in_edge (test_rating_browser.RatingBrowserTest.test_travel_sort_in_edge) ... 127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:36] "GET /api/travel/search?sort=kind&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=kind&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=region&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=region&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=status&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=status&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=avg_score&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=avg_score&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=visit_count&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=avg_score&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?min_score=7&sort=avg_score&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?min_score=7&sort=avg_score&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:37] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+ok
+TIMING 2027-01-02T06:35:38.659+00:00 END test_rating_browser.RatingBrowserTest.test_travel_sort_in_edge elapsed=5.085492s
+TIMING 2027-01-02T06:35:38.659+00:00 START test_rating_browser.RatingBrowserTest.test_trip_urls_in_edge
+test_trip_urls_in_edge (test_rating_browser.RatingBrowserTest.test_trip_urls_in_edge) ... 127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:42] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:43] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:44] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:45] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "POST /trips/1/urls HTTP/1.1" 422 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:46] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "POST /trips/1/urls HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "POST /trips/1/urls HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:47] "GET /static/TravelProject.png HTTP/1.1" 304 -
+Trip URLs passed in Edge 159.0.4402.78
+ok
+TIMING 2027-01-02T06:35:48.606+00:00 END test_rating_browser.RatingBrowserTest.test_trip_urls_in_edge elapsed=9.947278s
+TIMING 2027-01-02T06:35:48.606+00:00 START test_rating_browser.RatingBrowserTest.test_visit_details_in_edge
+test_visit_details_in_edge (test_rating_browser.RatingBrowserTest.test_visit_details_in_edge) ... 127.0.0.1 - - [02/Jan/2027 15:35:52] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:52] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:52] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:52] "GET /static/css/trip-detail.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:52] "GET /static/js/city-period.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:52] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:53] "GET /static/js/trip-detail.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:53] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:56] "POST /trips/1/countries/1/locations HTTP/1.1" 422 -
+127.0.0.1 - - [02/Jan/2027 15:35:56] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:57] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:58] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:35:59] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:00] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:01] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:02] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "POST /trips/1/countries/1/locations HTTP/1.1" 409 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:03] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "POST /trips/1/countries/1/locations HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /trips/1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/css/travel.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/css/archive.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/css/trip-detail.css HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/js/city-period.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/js/trip-detail.js HTTP/1.1" 304 -
+127.0.0.1 - - [02/Jan/2027 15:36:04] "GET /static/TravelProject.png HTTP/1.1" 304 -
+ok
+TIMING 2027-01-02T06:36:05.547+00:00 END test_rating_browser.RatingBrowserTest.test_visit_details_in_edge elapsed=16.940872s
+TIMING 2027-01-02T06:36:05.547+00:00 START test_region_validation.RegionValidationTest.test_existing_region_is_saved_as_integer
+test_existing_region_is_saved_as_integer (test_region_validation.RegionValidationTest.test_existing_region_is_saved_as_integer) ... ok
+TIMING 2027-01-02T06:36:05.568+00:00 END test_region_validation.RegionValidationTest.test_existing_region_is_saved_as_integer elapsed=0.020825s
+TIMING 2027-01-02T06:36:05.568+00:00 START test_region_validation.RegionValidationTest.test_invalid_region_formats_do_not_write
+test_invalid_region_formats_do_not_write (test_region_validation.RegionValidationTest.test_invalid_region_formats_do_not_write) ... ok
+TIMING 2027-01-02T06:36:05.727+00:00 END test_region_validation.RegionValidationTest.test_invalid_region_formats_do_not_write elapsed=0.159307s
+TIMING 2027-01-02T06:36:05.727+00:00 START test_region_validation.RegionValidationTest.test_missing_or_empty_region_is_saved_as_null
+test_missing_or_empty_region_is_saved_as_null (test_region_validation.RegionValidationTest.test_missing_or_empty_region_is_saved_as_null) ... ok
+TIMING 2027-01-02T06:36:05.744+00:00 END test_region_validation.RegionValidationTest.test_missing_or_empty_region_is_saved_as_null elapsed=0.017352s
+TIMING 2027-01-02T06:36:05.744+00:00 START test_region_validation.RegionValidationTest.test_unknown_region_does_not_write
+test_unknown_region_does_not_write (test_region_validation.RegionValidationTest.test_unknown_region_does_not_write) ... ok
+TIMING 2027-01-02T06:36:05.752+00:00 END test_region_validation.RegionValidationTest.test_unknown_region_does_not_write elapsed=0.007303s
+TIMING 2027-01-02T06:36:05.752+00:00 START test_travel.TravelSearchRoutesTest.test_average_display_matches_existing_half_up_policy
+test_average_display_matches_existing_half_up_policy (test_travel.TravelSearchRoutesTest.test_average_display_matches_existing_half_up_policy) ... ok
+TIMING 2027-01-02T06:36:05.753+00:00 END test_travel.TravelSearchRoutesTest.test_average_display_matches_existing_half_up_policy elapsed=0.000975s
+TIMING 2027-01-02T06:36:05.753+00:00 START test_travel.TravelSearchRoutesTest.test_invalid_score_bounds_return_json_400_without_db
+test_invalid_score_bounds_return_json_400_without_db (test_travel.TravelSearchRoutesTest.test_invalid_score_bounds_return_json_400_without_db) ... ok
+TIMING 2027-01-02T06:36:05.760+00:00 END test_travel.TravelSearchRoutesTest.test_invalid_score_bounds_return_json_400_without_db elapsed=0.007403s
+TIMING 2027-01-02T06:36:05.760+00:00 START test_travel.TravelSearchRoutesTest.test_reject_invalid_detail_filters
+test_reject_invalid_detail_filters (test_travel.TravelSearchRoutesTest.test_reject_invalid_detail_filters) ... ok
+TIMING 2027-01-02T06:36:05.763+00:00 END test_travel.TravelSearchRoutesTest.test_reject_invalid_detail_filters elapsed=0.002309s
+TIMING 2027-01-02T06:36:05.763+00:00 START test_travel.TravelSearchRoutesTest.test_score_filters_bind_inclusive_bounds_and_combine
+test_score_filters_bind_inclusive_bounds_and_combine (test_travel.TravelSearchRoutesTest.test_score_filters_bind_inclusive_bounds_and_combine) ... ok
+TIMING 2027-01-02T06:36:05.768+00:00 END test_travel.TravelSearchRoutesTest.test_score_filters_bind_inclusive_bounds_and_combine elapsed=0.006083s
+TIMING 2027-01-02T06:36:05.769+00:00 START test_travel.TravelSearchRoutesTest.test_search_connection_failure_returns_json_503
+test_search_connection_failure_returns_json_503 (test_travel.TravelSearchRoutesTest.test_search_connection_failure_returns_json_503) ... Travel search database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\explore.py", line 61, in search
+    conn = db.get_connection()
+           ^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: (2003, 'test DB details')
+ok
+TIMING 2027-01-02T06:36:05.772+00:00 END test_travel.TravelSearchRoutesTest.test_search_connection_failure_returns_json_503 elapsed=0.002287s
+TIMING 2027-01-02T06:36:05.772+00:00 START test_travel.TravelSearchRoutesTest.test_search_empty_results_are_success
+test_search_empty_results_are_success (test_travel.TravelSearchRoutesTest.test_search_empty_results_are_success) ... ok
+TIMING 2027-01-02T06:36:05.773+00:00 END test_travel.TravelSearchRoutesTest.test_search_empty_results_are_success elapsed=0.001681s
+TIMING 2027-01-02T06:36:05.773+00:00 START test_travel.TravelSearchRoutesTest.test_search_query_or_fetch_failure_closes_connection
+test_search_query_or_fetch_failure_closes_connection (test_travel.TravelSearchRoutesTest.test_search_query_or_fetch_failure_closes_connection) ... Travel search database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\explore.py", line 63, in search
+    return queries.search_records(cursor, query, kind, region, status, sort, direction,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\Desktop\TravelProject\repositories\explore.py", line 145, in search_records
+    cursor.execute(
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: (2013, 'test DB details')
+Travel search database read failed
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\services\explore.py", line 63, in search
+    return queries.search_records(cursor, query, kind, region, status, sort, direction,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\Desktop\TravelProject\repositories\explore.py", line 208, in search_records
+    items = cursor.fetchall()
+            ^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1139, in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1143, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\unittest\mock.py", line 1198, in _execute_mock_call
+    raise effect
+pymysql.err.OperationalError: (2013, 'test DB details')
+ok
+TIMING 2027-01-02T06:36:05.775+00:00 END test_travel.TravelSearchRoutesTest.test_search_query_or_fetch_failure_closes_connection elapsed=0.002551s
+TIMING 2027-01-02T06:36:05.775+00:00 START test_travel.TravelSearchRoutesTest.test_travel_page_loads
+test_travel_page_loads (test_travel.TravelSearchRoutesTest.test_travel_page_loads) ... ok
+TIMING 2027-01-02T06:36:05.776+00:00 END test_travel.TravelSearchRoutesTest.test_travel_page_loads elapsed=0.000667s
+TIMING 2027-01-02T06:36:05.776+00:00 START test_travel.TravelSearchRoutesTest.test_travel_search_returns_unified_items
+test_travel_search_returns_unified_items (test_travel.TravelSearchRoutesTest.test_travel_search_returns_unified_items) ... ok
+TIMING 2027-01-02T06:36:05.777+00:00 END test_travel.TravelSearchRoutesTest.test_travel_search_returns_unified_items elapsed=0.001069s
+TIMING 2027-01-02T06:36:05.777+00:00 START test_travel.TravelSearchRoutesTest.test_travel_sort_whitelist_and_directions
+test_travel_sort_whitelist_and_directions (test_travel.TravelSearchRoutesTest.test_travel_sort_whitelist_and_directions) ... ok
+TIMING 2027-01-02T06:36:05.791+00:00 END test_travel.TravelSearchRoutesTest.test_travel_sort_whitelist_and_directions elapsed=0.013903s
+TIMING 2027-01-02T06:36:05.791+00:00 START test_trip_countries.TimelineOrderTest.test_same_day_separates_visits_pending_and_warnings
+test_same_day_separates_visits_pending_and_warnings (test_trip_countries.TimelineOrderTest.test_same_day_separates_visits_pending_and_warnings) ... ok
+TIMING 2027-01-02T06:36:05.791+00:00 END test_trip_countries.TimelineOrderTest.test_same_day_separates_visits_pending_and_warnings elapsed=0.000123s
+TIMING 2027-01-02T06:36:05.791+00:00 START test_trip_countries.TripCountryRoutesTest.test_city_period_boundaries
+test_city_period_boundaries (test_trip_countries.TripCountryRoutesTest.test_city_period_boundaries) ... ok
+TIMING 2027-01-02T06:36:05.791+00:00 END test_trip_countries.TripCountryRoutesTest.test_city_period_boundaries elapsed=0.000078s
+TIMING 2027-01-02T06:36:05.791+00:00 START test_trip_countries.TripCountryRoutesTest.test_city_rejects_outside_explicit_or_automatic_visit
+test_city_rejects_outside_explicit_or_automatic_visit (test_trip_countries.TripCountryRoutesTest.test_city_rejects_outside_explicit_or_automatic_visit) ... ok
+TIMING 2027-01-02T06:36:05.794+00:00 END test_trip_countries.TripCountryRoutesTest.test_city_rejects_outside_explicit_or_automatic_visit elapsed=0.001552s
+TIMING 2027-01-02T06:36:05.794+00:00 START test_trip_countries.TripCountryRoutesTest.test_country_cannot_exclude_child_date
+test_country_cannot_exclude_child_date (test_trip_countries.TripCountryRoutesTest.test_country_cannot_exclude_child_date) ... ok
+TIMING 2027-01-02T06:36:05.794+00:00 END test_trip_countries.TripCountryRoutesTest.test_country_cannot_exclude_child_date elapsed=0.000933s
+TIMING 2027-01-02T06:36:05.794+00:00 START test_trip_countries.TripCountryRoutesTest.test_country_retry_retains_dates_and_selection
+test_country_retry_retains_dates_and_selection (test_trip_countries.TripCountryRoutesTest.test_country_retry_retains_dates_and_selection) ... ok
+TIMING 2027-01-02T06:36:05.795+00:00 END test_trip_countries.TripCountryRoutesTest.test_country_retry_retains_dates_and_selection elapsed=0.001313s
+TIMING 2027-01-02T06:36:05.795+00:00 START test_trip_countries.TripCountryRoutesTest.test_detail_adds_country_and_calculates_stayed_day
+test_detail_adds_country_and_calculates_stayed_day (test_trip_countries.TripCountryRoutesTest.test_detail_adds_country_and_calculates_stayed_day) ... ok
+TIMING 2027-01-02T06:36:05.796+00:00 END test_trip_countries.TripCountryRoutesTest.test_detail_adds_country_and_calculates_stayed_day elapsed=0.000934s
+TIMING 2027-01-02T06:36:05.796+00:00 START test_trip_countries.TripCountryRoutesTest.test_detail_edits_country_and_recalculates_stayed_day
+test_detail_edits_country_and_recalculates_stayed_day (test_trip_countries.TripCountryRoutesTest.test_detail_edits_country_and_recalculates_stayed_day) ... ok
+TIMING 2027-01-02T06:36:05.797+00:00 END test_trip_countries.TripCountryRoutesTest.test_detail_edits_country_and_recalculates_stayed_day elapsed=0.001116s
+TIMING 2027-01-02T06:36:05.797+00:00 START test_trip_countries.TripCountryRoutesTest.test_detail_rejects_reversed_country_dates
+test_detail_rejects_reversed_country_dates (test_trip_countries.TripCountryRoutesTest.test_detail_rejects_reversed_country_dates) ... ok
+TIMING 2027-01-02T06:36:05.799+00:00 END test_trip_countries.TripCountryRoutesTest.test_detail_rejects_reversed_country_dates elapsed=0.001452s
+TIMING 2027-01-02T06:36:05.799+00:00 START test_trip_countries.TripCountryRoutesTest.test_detail_shows_trip_and_joined_country_list
+test_detail_shows_trip_and_joined_country_list (test_trip_countries.TripCountryRoutesTest.test_detail_shows_trip_and_joined_country_list) ... ok
+TIMING 2027-01-02T06:36:05.804+00:00 END test_trip_countries.TripCountryRoutesTest.test_detail_shows_trip_and_joined_country_list elapsed=0.004978s
+TIMING 2027-01-02T06:36:05.804+00:00 START test_trip_countries.TripCountryRoutesTest.test_independent_trip_country_menu_is_removed
+test_independent_trip_country_menu_is_removed (test_trip_countries.TripCountryRoutesTest.test_independent_trip_country_menu_is_removed) ... ok
+TIMING 2027-01-02T06:36:05.804+00:00 END test_trip_countries.TripCountryRoutesTest.test_independent_trip_country_menu_is_removed elapsed=0.000567s
+TIMING 2027-01-02T06:36:05.804+00:00 START test_trip_countries.TripCountryRoutesTest.test_modal_city_rejects_mismatched_country
+test_modal_city_rejects_mismatched_country (test_trip_countries.TripCountryRoutesTest.test_modal_city_rejects_mismatched_country) ... ok
+TIMING 2027-01-02T06:36:05.805+00:00 END test_trip_countries.TripCountryRoutesTest.test_modal_city_rejects_mismatched_country elapsed=0.000934s
+TIMING 2027-01-02T06:36:05.805+00:00 START test_trip_countries.TripCountryRoutesTest.test_modal_country_commits_before_success
+test_modal_country_commits_before_success (test_trip_countries.TripCountryRoutesTest.test_modal_country_commits_before_success) ... ok
+TIMING 2027-01-02T06:36:05.807+00:00 END test_trip_countries.TripCountryRoutesTest.test_modal_country_commits_before_success elapsed=0.001303s
+TIMING 2027-01-02T06:36:05.807+00:00 START test_trip_countries.TripCountryRoutesTest.test_modal_trip_edit_keeps_calendar_opt_out
+test_modal_trip_edit_keeps_calendar_opt_out (test_trip_countries.TripCountryRoutesTest.test_modal_trip_edit_keeps_calendar_opt_out) ... ok
+TIMING 2027-01-02T06:36:05.809+00:00 END test_trip_countries.TripCountryRoutesTest.test_modal_trip_edit_keeps_calendar_opt_out elapsed=0.002171s
+TIMING 2027-01-02T06:36:05.809+00:00 START test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once
+test_repeat_visits_group_by_dates_and_keep_unknown_cities_once (test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once) ... ok
+TIMING 2027-01-02T06:36:05.819+00:00 END test_trip_countries.TripCountryRoutesTest.test_repeat_visits_group_by_dates_and_keep_unknown_cities_once elapsed=0.009880s
+TIMING 2027-01-02T06:36:05.819+00:00 START test_trip_countries.TripCountryRoutesTest.test_trip_locations_adds_location_for_trip_and_country
+test_trip_locations_adds_location_for_trip_and_country (test_trip_countries.TripCountryRoutesTest.test_trip_locations_adds_location_for_trip_and_country) ... ok
+TIMING 2027-01-02T06:36:05.820+00:00 END test_trip_countries.TripCountryRoutesTest.test_trip_locations_adds_location_for_trip_and_country elapsed=0.000964s
+TIMING 2027-01-02T06:36:05.820+00:00 START test_trip_countries.TripCountryRoutesTest.test_trip_locations_edits_location_for_trip_and_country
+test_trip_locations_edits_location_for_trip_and_country (test_trip_countries.TripCountryRoutesTest.test_trip_locations_edits_location_for_trip_and_country) ... ok
+TIMING 2027-01-02T06:36:05.821+00:00 END test_trip_countries.TripCountryRoutesTest.test_trip_locations_edits_location_for_trip_and_country elapsed=0.000880s
+TIMING 2027-01-02T06:36:05.821+00:00 START test_trip_countries.TripCountryRoutesTest.test_trip_locations_rejects_location_from_another_country
+test_trip_locations_rejects_location_from_another_country (test_trip_countries.TripCountryRoutesTest.test_trip_locations_rejects_location_from_another_country) ... ok
+TIMING 2027-01-02T06:36:05.822+00:00 END test_trip_countries.TripCountryRoutesTest.test_trip_locations_rejects_location_from_another_country elapsed=0.001120s
+TIMING 2027-01-02T06:36:05.822+00:00 START test_trip_countries.TripCountryRoutesTest.test_trip_locations_shows_country_locations_and_trip_location_list
+test_trip_locations_shows_country_locations_and_trip_location_list (test_trip_countries.TripCountryRoutesTest.test_trip_locations_shows_country_locations_and_trip_location_list) ... ok
+TIMING 2027-01-02T06:36:05.822+00:00 END test_trip_countries.TripCountryRoutesTest.test_trip_locations_shows_country_locations_and_trip_location_list elapsed=0.000930s
+TIMING 2027-01-02T06:36:05.822+00:00 START test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_allow_boundary_and_revisit
+test_visit_add_and_edit_allow_boundary_and_revisit (test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_allow_boundary_and_revisit) ... ok
+TIMING 2027-01-02T06:36:05.840+00:00 END test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_allow_boundary_and_revisit elapsed=0.016649s
+TIMING 2027-01-02T06:36:05.840+00:00 START test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_reject_duplicate_and_overlap
+test_visit_add_and_edit_reject_duplicate_and_overlap (test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_reject_duplicate_and_overlap) ... ok
+TIMING 2027-01-02T06:36:05.854+00:00 END test_trip_countries.TripCountryRoutesTest.test_visit_add_and_edit_reject_duplicate_and_overlap elapsed=0.014659s
+TIMING 2027-01-02T06:36:05.854+00:00 START test_trip_countries.TripCountryRoutesTest.test_visit_conflict_policy
+test_visit_conflict_policy (test_trip_countries.TripCountryRoutesTest.test_visit_conflict_policy) ... ok
+TIMING 2027-01-02T06:36:05.854+00:00 END test_trip_countries.TripCountryRoutesTest.test_visit_conflict_policy elapsed=0.000360s
+TIMING 2027-01-02T06:36:05.854+00:00 START test_trip_countries.TripCountryRoutesTest.test_visit_query_is_scoped_to_same_trip_and_target
+test_visit_query_is_scoped_to_same_trip_and_target (test_trip_countries.TripCountryRoutesTest.test_visit_query_is_scoped_to_same_trip_and_target) ... ok
+TIMING 2027-01-02T06:36:05.858+00:00 END test_trip_countries.TripCountryRoutesTest.test_visit_query_is_scoped_to_same_trip_and_target elapsed=0.003530s
+TIMING 2027-01-02T06:36:05.858+00:00 START test_trip_countries.TripCountryRoutesTest.test_visit_unknown_dates_allowed_and_invalid_dates_rejected
+test_visit_unknown_dates_allowed_and_invalid_dates_rejected (test_trip_countries.TripCountryRoutesTest.test_visit_unknown_dates_allowed_and_invalid_dates_rejected) ... ok
+TIMING 2027-01-02T06:36:05.884+00:00 END test_trip_countries.TripCountryRoutesTest.test_visit_unknown_dates_allowed_and_invalid_dates_rejected elapsed=0.025419s
+TIMING 2027-01-02T06:36:05.884+00:00 START test_trip_urls.ExpandedURLs.test_all_types_and_review_mode
+test_all_types_and_review_mode (test_trip_urls.ExpandedURLs.test_all_types_and_review_mode) ... ok
+TIMING 2027-01-02T06:36:08.338+00:00 END test_trip_urls.ExpandedURLs.test_all_types_and_review_mode elapsed=2.454576s
+TIMING 2027-01-02T06:36:08.338+00:00 START test_trip_urls.ExpandedURLs.test_deep_json_rejected_without_writes
+test_deep_json_rejected_without_writes (test_trip_urls.ExpandedURLs.test_deep_json_rejected_without_writes) ... ok
+TIMING 2027-01-02T06:36:10.246+00:00 END test_trip_urls.ExpandedURLs.test_deep_json_rejected_without_writes elapsed=1.907832s
+TIMING 2027-01-02T06:36:10.246+00:00 START test_trip_urls.LinkValidation.test_boundaries_and_defaults
+test_boundaries_and_defaults (test_trip_urls.LinkValidation.test_boundaries_and_defaults) ... ok
+TIMING 2027-01-02T06:36:10.247+00:00 END test_trip_urls.LinkValidation.test_boundaries_and_defaults elapsed=0.000481s
+TIMING 2027-01-02T06:36:10.247+00:00 START test_trip_urls.LinkValidation.test_invalid_rows
+test_invalid_rows (test_trip_urls.LinkValidation.test_invalid_rows) ... ok
+TIMING 2027-01-02T06:36:10.247+00:00 END test_trip_urls.LinkValidation.test_invalid_rows elapsed=0.000513s
+TIMING 2027-01-02T06:36:10.247+00:00 START test_trip_urls.TripURLs.test_delete_wins_against_waiting_writer
+test_delete_wins_against_waiting_writer (test_trip_urls.TripURLs.test_delete_wins_against_waiting_writer) ... ok
+TIMING 2027-01-02T06:36:11.937+00:00 END test_trip_urls.TripURLs.test_delete_wins_against_waiting_writer elapsed=1.689517s
+TIMING 2027-01-02T06:36:11.937+00:00 START test_trip_urls.TripURLs.test_diff_and_counts
+test_diff_and_counts (test_trip_urls.TripURLs.test_diff_and_counts) ... ok
+TIMING 2027-01-02T06:36:14.025+00:00 END test_trip_urls.TripURLs.test_diff_and_counts elapsed=2.088326s
+TIMING 2027-01-02T06:36:14.025+00:00 START test_trip_urls.TripURLs.test_empty_lists_read_before_parallel_inserts
+test_empty_lists_read_before_parallel_inserts (test_trip_urls.TripURLs.test_empty_lists_read_before_parallel_inserts) ... ok
+TIMING 2027-01-02T06:36:16.038+00:00 END test_trip_urls.TripURLs.test_empty_lists_read_before_parallel_inserts elapsed=2.012025s
+TIMING 2027-01-02T06:36:16.038+00:00 START test_trip_urls.TripURLs.test_multipart_urls_field_limit
+test_multipart_urls_field_limit (test_trip_urls.TripURLs.test_multipart_urls_field_limit) ... ok
+TIMING 2027-01-02T06:36:17.596+00:00 END test_trip_urls.TripURLs.test_multipart_urls_field_limit elapsed=1.558079s
+TIMING 2027-01-02T06:36:17.596+00:00 START test_trip_urls.TripURLs.test_parallel_city_and_trip_links
+test_parallel_city_and_trip_links (test_trip_urls.TripURLs.test_parallel_city_and_trip_links) ... ok
+TIMING 2027-01-02T06:36:19.368+00:00 END test_trip_urls.TripURLs.test_parallel_city_and_trip_links elapsed=1.772642s
+TIMING 2027-01-02T06:36:19.369+00:00 START test_trip_urls.TripURLs.test_parallel_saves
+test_parallel_saves (test_trip_urls.TripURLs.test_parallel_saves) ... ok
+TIMING 2027-01-02T06:36:21.502+00:00 END test_trip_urls.TripURLs.test_parallel_saves elapsed=2.133629s
+TIMING 2027-01-02T06:36:21.502+00:00 START test_trip_urls.TripURLs.test_prior_snapshot_and_stale_edits
+test_prior_snapshot_and_stale_edits (test_trip_urls.TripURLs.test_prior_snapshot_and_stale_edits) ... ok
+TIMING 2027-01-02T06:36:23.138+00:00 END test_trip_urls.TripURLs.test_prior_snapshot_and_stale_edits elapsed=1.636057s
+TIMING 2027-01-02T06:36:23.138+00:00 START test_trip_urls.TripURLs.test_reject_malformed_and_foreign_ids
+test_reject_malformed_and_foreign_ids (test_trip_urls.TripURLs.test_reject_malformed_and_foreign_ids) ... ok
+TIMING 2027-01-02T06:36:24.904+00:00 END test_trip_urls.TripURLs.test_reject_malformed_and_foreign_ids elapsed=1.765627s
+TIMING 2027-01-02T06:36:24.904+00:00 START test_trip_urls.TripURLs.test_rollback_after_partial_write
+test_rollback_after_partial_write (test_trip_urls.TripURLs.test_rollback_after_partial_write) ... ok
+TIMING 2027-01-02T06:36:26.154+00:00 END test_trip_urls.TripURLs.test_rollback_after_partial_write elapsed=1.250103s
+TIMING 2027-01-02T06:36:26.155+00:00 START test_trip_urls.TripURLs.test_writer_wins_against_delete
+test_writer_wins_against_delete (test_trip_urls.TripURLs.test_writer_wins_against_delete) ... ok
+TIMING 2027-01-02T06:36:27.374+00:00 END test_trip_urls.TripURLs.test_writer_wins_against_delete elapsed=1.219570s
+TIMING 2027-01-02T06:36:27.374+00:00 START test_trips.TripModalTest.test_detail_links_to_edit_and_existing_itinerary_page
+test_detail_links_to_edit_and_existing_itinerary_page (test_trips.TripModalTest.test_detail_links_to_edit_and_existing_itinerary_page) ... ok
+TIMING 2027-01-02T06:36:27.376+00:00 END test_trips.TripModalTest.test_detail_links_to_edit_and_existing_itinerary_page elapsed=0.002423s
+TIMING 2027-01-02T06:36:27.376+00:00 START test_trips.TripModalTest.test_list_opens_detail_without_action_column
+test_list_opens_detail_without_action_column (test_trips.TripModalTest.test_list_opens_detail_without_action_column) ... ok
+TIMING 2027-01-02T06:36:27.379+00:00 END test_trips.TripModalTest.test_list_opens_detail_without_action_column elapsed=0.002597s
+TIMING 2027-01-02T06:36:27.379+00:00 START test_trips.TripModalTest.test_modal_add_and_edit_redirect_to_saved_detail
+test_modal_add_and_edit_redirect_to_saved_detail (test_trips.TripModalTest.test_modal_add_and_edit_redirect_to_saved_detail) ... ok
+TIMING 2027-01-02T06:36:27.383+00:00 END test_trips.TripModalTest.test_modal_add_and_edit_redirect_to_saved_detail elapsed=0.004534s
+TIMING 2027-01-02T06:36:27.383+00:00 START test_trips.TripModalTest.test_modal_delete_soft_deletes_and_returns_no_content
+test_modal_delete_soft_deletes_and_returns_no_content (test_trips.TripModalTest.test_modal_delete_soft_deletes_and_returns_no_content) ... ok
+TIMING 2027-01-02T06:36:27.384+00:00 END test_trips.TripModalTest.test_modal_delete_soft_deletes_and_returns_no_content elapsed=0.001004s
+TIMING 2027-01-02T06:36:27.385+00:00 START test_trips.TripModalTest.test_modal_validation_keeps_entered_values
+test_modal_validation_keeps_entered_values (test_trips.TripModalTest.test_modal_validation_keeps_entered_values) ... ok
+TIMING 2027-01-02T06:36:27.388+00:00 END test_trips.TripModalTest.test_modal_validation_keeps_entered_values elapsed=0.003049s
+TIMING 2027-01-02T06:36:27.388+00:00 START test_trips.TripModalTest.test_trip_back_link_returns_directly_to_city_detail
+test_trip_back_link_returns_directly_to_city_detail (test_trips.TripModalTest.test_trip_back_link_returns_directly_to_city_detail) ... ok
+TIMING 2027-01-02T06:36:27.388+00:00 END test_trips.TripModalTest.test_trip_back_link_returns_directly_to_city_detail elapsed=0.001221s
+TIMING 2027-01-02T06:36:27.388+00:00 START test_trips.TripModalTest.test_trip_opened_from_country_returns_to_trips_tab_through_edit
+test_trip_opened_from_country_returns_to_trips_tab_through_edit (test_trips.TripModalTest.test_trip_opened_from_country_returns_to_trips_tab_through_edit) ... ok
+TIMING 2027-01-02T06:36:27.395+00:00 END test_trips.TripModalTest.test_trip_opened_from_country_returns_to_trips_tab_through_edit elapsed=0.005965s
+TIMING 2027-01-02T06:36:27.395+00:00 START test_trips.TripRoutesTest.test_add_trip_calculates_stayed_day
+test_add_trip_calculates_stayed_day (test_trips.TripRoutesTest.test_add_trip_calculates_stayed_day) ... ok
+TIMING 2027-01-02T06:36:27.396+00:00 END test_trips.TripRoutesTest.test_add_trip_calculates_stayed_day elapsed=0.001511s
+TIMING 2027-01-02T06:36:27.396+00:00 START test_trips.TripRoutesTest.test_add_trip_rejects_reversed_dates
+test_add_trip_rejects_reversed_dates (test_trips.TripRoutesTest.test_add_trip_rejects_reversed_dates) ... ok
+TIMING 2027-01-02T06:36:27.398+00:00 END test_trips.TripRoutesTest.test_add_trip_rejects_reversed_dates elapsed=0.001553s
+TIMING 2027-01-02T06:36:27.398+00:00 START test_trips.TripRoutesTest.test_delete_trip_is_soft_delete
+test_delete_trip_is_soft_delete (test_trips.TripRoutesTest.test_delete_trip_is_soft_delete) ... ok
+TIMING 2027-01-02T06:36:27.399+00:00 END test_trips.TripRoutesTest.test_delete_trip_is_soft_delete elapsed=0.000965s
+TIMING 2027-01-02T06:36:27.399+00:00 START test_trips.TripRoutesTest.test_edit_trip_recalculates_stayed_day
+test_edit_trip_recalculates_stayed_day (test_trips.TripRoutesTest.test_edit_trip_recalculates_stayed_day) ... ok
+TIMING 2027-01-02T06:36:27.400+00:00 END test_trips.TripRoutesTest.test_edit_trip_recalculates_stayed_day elapsed=0.001146s
+TIMING 2027-01-02T06:36:27.400+00:00 START test_trips.TripRoutesTest.test_trip_list_filters_deleted_rows_and_overlapping_period
+test_trip_list_filters_deleted_rows_and_overlapping_period (test_trips.TripRoutesTest.test_trip_list_filters_deleted_rows_and_overlapping_period) ... ok
+TIMING 2027-01-02T06:36:27.402+00:00 END test_trips.TripRoutesTest.test_trip_list_filters_deleted_rows_and_overlapping_period elapsed=0.001682s
+TIMING 2027-01-02T06:36:27.402+00:00 START test_trips.TripRoutesTest.test_visibility_checkbox
+test_visibility_checkbox (test_trips.TripRoutesTest.test_visibility_checkbox) ... ok
+TIMING 2027-01-02T06:36:27.406+00:00 END test_trips.TripRoutesTest.test_visibility_checkbox elapsed=0.003809s
+TIMING 2027-01-02T06:36:27.406+00:00 START test_trips.TripRoutesTest.test_visibility_validation
+test_visibility_validation (test_trips.TripRoutesTest.test_visibility_validation) ... ok
+TIMING 2027-01-02T06:36:27.421+00:00 END test_trips.TripRoutesTest.test_visibility_validation elapsed=0.015058s
+TIMING 2027-01-02T06:36:27.421+00:00 START test_visit_delete.VisitDeletionTest.test_changed_master_country_warns_once_and_preserves_visit_ownership
+test_changed_master_country_warns_once_and_preserves_visit_ownership (test_visit_delete.VisitDeletionTest.test_changed_master_country_warns_once_and_preserves_visit_ownership) ... ok
+TIMING 2027-01-02T06:36:28.825+00:00 END test_visit_delete.VisitDeletionTest.test_changed_master_country_warns_once_and_preserves_visit_ownership elapsed=1.403379s
+TIMING 2027-01-02T06:36:28.825+00:00 START test_visit_delete.VisitDeletionTest.test_children_block_country
+test_children_block_country (test_visit_delete.VisitDeletionTest.test_children_block_country) ... ok
+TIMING 2027-01-02T06:36:29.843+00:00 END test_visit_delete.VisitDeletionTest.test_children_block_country elapsed=1.019389s
+TIMING 2027-01-02T06:36:29.843+00:00 START test_visit_delete.VisitDeletionTest.test_city_delete_preserves_repeat_and_blocks_duplicate
+test_city_delete_preserves_repeat_and_blocks_duplicate (test_visit_delete.VisitDeletionTest.test_city_delete_preserves_repeat_and_blocks_duplicate) ... ok
+TIMING 2027-01-02T06:36:30.989+00:00 END test_visit_delete.VisitDeletionTest.test_city_delete_preserves_repeat_and_blocks_duplicate elapsed=1.145104s
+TIMING 2027-01-02T06:36:30.989+00:00 START test_visit_delete.VisitDeletionTest.test_empty_states_and_masters
+test_empty_states_and_masters (test_visit_delete.VisitDeletionTest.test_empty_states_and_masters) ... ok
+TIMING 2027-01-02T06:36:32.308+00:00 END test_visit_delete.VisitDeletionTest.test_empty_states_and_masters elapsed=1.319570s
+TIMING 2027-01-02T06:36:32.308+00:00 START test_visit_delete.VisitDeletionTest.test_empty_visit_only_and_sequence
+test_empty_visit_only_and_sequence (test_visit_delete.VisitDeletionTest.test_empty_visit_only_and_sequence) ... ok
+TIMING 2027-01-02T06:36:33.576+00:00 END test_visit_delete.VisitDeletionTest.test_empty_visit_only_and_sequence elapsed=1.267115s
+TIMING 2027-01-02T06:36:33.576+00:00 START test_visit_delete.VisitDeletionTest.test_failed_commit_rolls_back
+test_failed_commit_rolls_back (test_visit_delete.VisitDeletionTest.test_failed_commit_rolls_back) ... ok
+TIMING 2027-01-02T06:36:34.745+00:00 END test_visit_delete.VisitDeletionTest.test_failed_commit_rolls_back elapsed=1.168644s
+TIMING 2027-01-02T06:36:34.745+00:00 START test_visit_delete.VisitDeletionTest.test_pending_mismatch_is_not_rendered_twice
+test_pending_mismatch_is_not_rendered_twice (test_visit_delete.VisitDeletionTest.test_pending_mismatch_is_not_rendered_twice) ... ok
+TIMING 2027-01-02T06:36:39.027+00:00 END test_visit_delete.VisitDeletionTest.test_pending_mismatch_is_not_rendered_twice elapsed=4.282763s
+TIMING 2027-01-02T06:36:39.027+00:00 START test_visit_delete.VisitDeletionTest.test_rating_warning_data_is_per_visit
+test_rating_warning_data_is_per_visit (test_visit_delete.VisitDeletionTest.test_rating_warning_data_is_per_visit) ... ok
+TIMING 2027-01-02T06:36:40.026+00:00 END test_visit_delete.VisitDeletionTest.test_rating_warning_data_is_per_visit elapsed=0.998375s
+TIMING 2027-01-02T06:36:40.026+00:00 START test_visit_delete.VisitDeletionTest.test_reject_ambiguous_or_unconfirmed_request
+test_reject_ambiguous_or_unconfirmed_request (test_visit_delete.VisitDeletionTest.test_reject_ambiguous_or_unconfirmed_request) ... ok
+TIMING 2027-01-02T06:36:40.917+00:00 END test_visit_delete.VisitDeletionTest.test_reject_ambiguous_or_unconfirmed_request elapsed=0.891301s
+TIMING 2027-01-02T06:36:40.917+00:00 START test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates
+test_single_visit_owns_missing_and_out_of_range_dates (test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates) ... ok
+TIMING 2027-01-02T06:36:41.996+00:00 END test_visit_delete.VisitDeletionTest.test_single_visit_owns_missing_and_out_of_range_dates elapsed=1.079985s
+TIMING 2027-01-02T06:36:41.996+00:00 START test_visit_delete.VisitDeletionTest.test_unassigned_city_blocks_empty_visit
+test_unassigned_city_blocks_empty_visit (test_visit_delete.VisitDeletionTest.test_unassigned_city_blocks_empty_visit) ... ok
+TIMING 2027-01-02T06:36:43.024+00:00 END test_visit_delete.VisitDeletionTest.test_unassigned_city_blocks_empty_visit elapsed=1.027072s
+TIMING 2027-01-02T06:36:43.024+00:00 START test_visit_delete.VisitDeletionTest.test_wrong_trip_invalid_and_deleted
+test_wrong_trip_invalid_and_deleted (test_visit_delete.VisitDeletionTest.test_wrong_trip_invalid_and_deleted) ... ok
+TIMING 2027-01-02T06:36:44.179+00:00 END test_visit_delete.VisitDeletionTest.test_wrong_trip_invalid_and_deleted elapsed=1.154250s
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+TIMING 2027-01-02T06:36:44.223+00:00 START test_visit_mysql.VisitMySQLTest.test_calendar_detail_filters
+test_calendar_detail_filters (test_visit_mysql.VisitMySQLTest.test_calendar_detail_filters) ... ok
+TIMING 2027-01-02T06:36:45.711+00:00 END test_visit_mysql.VisitMySQLTest.test_calendar_detail_filters elapsed=1.488222s
+TIMING 2027-01-02T06:36:45.711+00:00 START test_visit_mysql.VisitMySQLTest.test_calendar_uses_country_recorded_on_city_visit
+test_calendar_uses_country_recorded_on_city_visit (test_visit_mysql.VisitMySQLTest.test_calendar_uses_country_recorded_on_city_visit) ... ok
+TIMING 2027-01-02T06:36:46.820+00:00 END test_visit_mysql.VisitMySQLTest.test_calendar_uses_country_recorded_on_city_visit elapsed=1.108430s
+TIMING 2027-01-02T06:36:46.820+00:00 START test_visit_mysql.VisitMySQLTest.test_calendar_visibility_round_trip
+test_calendar_visibility_round_trip (test_visit_mysql.VisitMySQLTest.test_calendar_visibility_round_trip) ... ok
+TIMING 2027-01-02T06:36:48.038+00:00 END test_visit_mysql.VisitMySQLTest.test_calendar_visibility_round_trip elapsed=1.218638s
+TIMING 2027-01-02T06:36:48.038+00:00 START test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete
+test_city_add_serializes_country_delete (test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete) ... OBSERVED row blocker=470 waiter=471
+ok
+TIMING 2027-01-02T06:36:49.560+00:00 END test_visit_mysql.VisitMySQLTest.test_city_add_serializes_country_delete elapsed=1.521355s
+TIMING 2027-01-02T06:36:49.560+00:00 START test_visit_mysql.VisitMySQLTest.test_city_change_warnings_and_title_validation
+test_city_change_warnings_and_title_validation (test_visit_mysql.VisitMySQLTest.test_city_change_warnings_and_title_validation) ... ok
+TIMING 2027-01-02T06:36:51.950+00:00 END test_visit_mysql.VisitMySQLTest.test_city_change_warnings_and_title_validation elapsed=2.390203s
+TIMING 2027-01-02T06:36:51.950+00:00 START test_visit_mysql.VisitMySQLTest.test_city_move_race
+test_city_move_race (test_visit_mysql.VisitMySQLTest.test_city_move_race) ... OBSERVED row blocker=522 waiter=523
+OBSERVED row blocker=529 waiter=530
+ok
+TIMING 2027-01-02T06:36:53.633+00:00 END test_visit_mysql.VisitMySQLTest.test_city_move_race elapsed=1.682338s
+TIMING 2027-01-02T06:36:53.633+00:00 START test_visit_mysql.VisitMySQLTest.test_city_name_by_country
+test_city_name_by_country (test_visit_mysql.VisitMySQLTest.test_city_name_by_country) ... INSERT gate both ready ((547, 'fk_location_country', 'X', 'supremum pseudo-record'), (546, 'fk_location_country', 'X', 'supremum pseudo-record'))
+[2027-01-02 15:36:55,120] ERROR in app: Exception on /locations/add [POST]
+Traceback (most recent call last):
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\Desktop\TravelProject\controllers\masters.py", line 86, in add_location
+    result = masters.location_form(request.method == "POST", request.form, modal, detail_url=detail_url)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\Desktop\TravelProject\services\masters.py", line 160, in location_form
+    return save_location(conn, cursor, post, form, modal, location_id, detail_url)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\Desktop\TravelProject\services\masters.py", line 201, in save_location
+    store.insert_location(cursor, country_id, location_name, location_name_ko, region_id, pick_yn)
+  File "<HOME>\Desktop\TravelProject\repositories\masters.py", line 142, in insert_location
+    cursor.execute("INSERT INTO location_list(country_id,location_name,location_name_ko,region_id,pick_yn) VALUES(%s,%s,%s,%s,%s)",
+  File "<HOME>\Desktop\TravelProject\tests\coverage_locks.py", line 168, in run
+    n = execute(statement, params)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 170, in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\cursors.py", line 335, in _query
+    conn.query(q)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 591, in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 867, in _read_query_result
+    result.read()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 1300, in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\connections.py", line 820, in _read_packet
+    packet.raise_for_error()
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\protocol.py", line 219, in raise_for_error
+    err.raise_mysql_exception(self._data)
+  File "<HOME>\AppData\Local\Temp\tp020-6da83ff-01\py\Lib\site-packages\pymysql\err.py", line 154, in raise_mysql_exception
+    raise errorclass(errno, errval, sqlstate=sqlstate)
+pymysql.err.OperationalError: (1213, 'Deadlock found when trying to get lock; try restarting transaction')
+G04 empty Q3-1213 HTTP [302, 500] committed [(10,)] rolled_back 1
+INSERT gate both ready ((557, 'fk_location_country', 'X', 'supremum pseudo-record'), (557, 'fk_location_country', 'X', '21, 8'), (556, 'fk_location_country', 'X,GAP', '21, 8'), (556, 'fk_location_country', 'X', '20, 7'), (557, 'PRIMARY', 'X,REC_NOT_GAP', '8'), (556, 'PRIMARY', 'X,REC_NOT_GAP', '7'))
+G04 populated policy-ok HTTP [302, 302] committed [(20,), (21,)] rolled_back 0
+ok
+TIMING 2027-01-02T06:36:55.743+00:00 END test_visit_mysql.VisitMySQLTest.test_city_name_by_country elapsed=2.110634s
+TIMING 2027-01-02T06:36:55.743+00:00 START test_visit_mysql.VisitMySQLTest.test_city_name_race
+test_city_name_race (test_visit_mysql.VisitMySQLTest.test_city_name_race) ... OBSERVED row blocker=564 waiter=565
+OBSERVED row blocker=568 waiter=569
+ok
+TIMING 2027-01-02T06:36:56.932+00:00 END test_visit_mysql.VisitMySQLTest.test_city_name_race elapsed=1.188513s
+TIMING 2027-01-02T06:36:56.932+00:00 START test_visit_mysql.VisitMySQLTest.test_city_order
+test_city_order (test_visit_mysql.VisitMySQLTest.test_city_order) ... ok
+TIMING 2027-01-02T06:36:58.910+00:00 END test_visit_mysql.VisitMySQLTest.test_city_order elapsed=1.978016s
+TIMING 2027-01-02T06:36:58.910+00:00 START test_visit_mysql.VisitMySQLTest.test_city_rename_race
+test_city_rename_race (test_visit_mysql.VisitMySQLTest.test_city_rename_race) ... OBSERVED row blocker=603 waiter=604
+OBSERVED row blocker=609 waiter=610
+OBSERVED row blocker=615 waiter=616
+ok
+TIMING 2027-01-02T06:37:00.858+00:00 END test_visit_mysql.VisitMySQLTest.test_city_rename_race elapsed=1.948134s
+TIMING 2027-01-02T06:37:00.859+00:00 START test_visit_mysql.VisitMySQLTest.test_count_sort_ignores_reversed_legacy_order
+test_count_sort_ignores_reversed_legacy_order (test_visit_mysql.VisitMySQLTest.test_count_sort_ignores_reversed_legacy_order) ... ok
+TIMING 2027-01-02T06:37:02.387+00:00 END test_visit_mysql.VisitMySQLTest.test_count_sort_ignores_reversed_legacy_order elapsed=1.529415s
+TIMING 2027-01-02T06:37:02.387+00:00 START test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add
+test_country_delete_serializes_city_add (test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add) ... OBSERVED row blocker=639 waiter=640
+ok
+TIMING 2027-01-02T06:37:03.807+00:00 END test_visit_mysql.VisitMySQLTest.test_country_delete_serializes_city_add elapsed=1.419853s
+TIMING 2027-01-02T06:37:03.807+00:00 START test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback
+test_country_duplicate_feedback (test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback) ... ok
+TIMING 2027-01-02T06:37:04.991+00:00 END test_visit_mysql.VisitMySQLTest.test_country_duplicate_feedback elapsed=1.184326s
+TIMING 2027-01-02T06:37:04.991+00:00 START test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited
+test_country_edit_preserves_unlimited (test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited) ... ok
+TIMING 2027-01-02T06:37:06.132+00:00 END test_visit_mysql.VisitMySQLTest.test_country_edit_preserves_unlimited elapsed=1.139745s
+TIMING 2027-01-02T06:37:06.132+00:00 START test_visit_mysql.VisitMySQLTest.test_country_global_lock
+test_country_global_lock (test_visit_mysql.VisitMySQLTest.test_country_global_lock) ... OBSERVED name blocker=674 waiter=675
+ok
+TIMING 2027-01-02T06:37:07.478+00:00 END test_visit_mysql.VisitMySQLTest.test_country_global_lock elapsed=1.346259s
+TIMING 2027-01-02T06:37:07.478+00:00 START test_visit_mysql.VisitMySQLTest.test_country_name_race
+test_country_name_race (test_visit_mysql.VisitMySQLTest.test_country_name_race) ... OBSERVED row blocker=686 waiter=687
+OBSERVED name blocker=690 waiter=691
+OBSERVED name blocker=695 waiter=696
+ok
+TIMING 2027-01-02T06:37:08.965+00:00 END test_visit_mysql.VisitMySQLTest.test_country_name_race elapsed=1.486760s
+TIMING 2027-01-02T06:37:08.965+00:00 START test_visit_mysql.VisitMySQLTest.test_dashboard_open_ended_year_options
+test_dashboard_open_ended_year_options (test_visit_mysql.VisitMySQLTest.test_dashboard_open_ended_year_options) ... ok
+TIMING 2027-01-02T06:37:09.968+00:00 END test_visit_mysql.VisitMySQLTest.test_dashboard_open_ended_year_options elapsed=1.003258s
+TIMING 2027-01-02T06:37:09.968+00:00 START test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema
+test_dashboard_read_only_018_schema (test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema) ... ok
+TIMING 2027-01-02T06:37:11.037+00:00 END test_visit_mysql.VisitMySQLTest.test_dashboard_read_only_018_schema elapsed=1.068140s
+TIMING 2027-01-02T06:37:11.037+00:00 START test_visit_mysql.VisitMySQLTest.test_delete_only_empty_repeat
+test_delete_only_empty_repeat (test_visit_mysql.VisitMySQLTest.test_delete_only_empty_repeat) ... ok
+TIMING 2027-01-02T06:37:12.328+00:00 END test_visit_mysql.VisitMySQLTest.test_delete_only_empty_repeat elapsed=1.291707s
+TIMING 2027-01-02T06:37:12.328+00:00 START test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_cities_concurrently
+test_different_trips_can_edit_cities_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_cities_concurrently) ... ok
+TIMING 2027-01-02T06:37:13.554+00:00 END test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_cities_concurrently elapsed=1.226246s
+TIMING 2027-01-02T06:37:13.554+00:00 START test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_countries_concurrently
+test_different_trips_can_edit_countries_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_countries_concurrently) ... ok
+TIMING 2027-01-02T06:37:14.733+00:00 END test_visit_mysql.VisitMySQLTest.test_different_trips_can_edit_countries_concurrently elapsed=1.178372s
+TIMING 2027-01-02T06:37:14.733+00:00 START test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_cities_concurrently
+test_different_trips_can_save_cities_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_cities_concurrently) ... ok
+TIMING 2027-01-02T06:37:15.799+00:00 END test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_cities_concurrently elapsed=1.066062s
+TIMING 2027-01-02T06:37:15.799+00:00 START test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_countries_concurrently
+test_different_trips_can_save_countries_concurrently (test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_countries_concurrently) ... ok
+TIMING 2027-01-02T06:37:16.884+00:00 END test_visit_mysql.VisitMySQLTest.test_different_trips_can_save_countries_concurrently elapsed=1.085369s
+TIMING 2027-01-02T06:37:16.884+00:00 START test_visit_mysql.VisitMySQLTest.test_edit_deadlock_rolls_back_and_preserves_input
+test_edit_deadlock_rolls_back_and_preserves_input (test_visit_mysql.VisitMySQLTest.test_edit_deadlock_rolls_back_and_preserves_input) ... ok
+TIMING 2027-01-02T06:37:18.250+00:00 END test_visit_mysql.VisitMySQLTest.test_edit_deadlock_rolls_back_and_preserves_input elapsed=1.365218s
+TIMING 2027-01-02T06:37:18.250+00:00 START test_visit_mysql.VisitMySQLTest.test_edit_excludes_its_own_period
+test_edit_excludes_its_own_period (test_visit_mysql.VisitMySQLTest.test_edit_excludes_its_own_period) ... ok
+TIMING 2027-01-02T06:37:19.605+00:00 END test_visit_mysql.VisitMySQLTest.test_edit_excludes_its_own_period elapsed=1.355151s
+TIMING 2027-01-02T06:37:19.605+00:00 START test_visit_mysql.VisitMySQLTest.test_edit_lock_timeout_rolls_back_and_preserves_input
+test_edit_lock_timeout_rolls_back_and_preserves_input (test_visit_mysql.VisitMySQLTest.test_edit_lock_timeout_rolls_back_and_preserves_input) ... ok
+TIMING 2027-01-02T06:37:22.879+00:00 END test_visit_mysql.VisitMySQLTest.test_edit_lock_timeout_rolls_back_and_preserves_input elapsed=3.273862s
+TIMING 2027-01-02T06:37:22.879+00:00 START test_visit_mysql.VisitMySQLTest.test_edit_rejects_overlap_with_another_visit
+test_edit_rejects_overlap_with_another_visit (test_visit_mysql.VisitMySQLTest.test_edit_rejects_overlap_with_another_visit) ... ok
+TIMING 2027-01-02T06:37:23.995+00:00 END test_visit_mysql.VisitMySQLTest.test_edit_rejects_overlap_with_another_visit elapsed=1.116169s
+TIMING 2027-01-02T06:37:23.995+00:00 START test_visit_mysql.VisitMySQLTest.test_event_units
+test_event_units (test_visit_mysql.VisitMySQLTest.test_event_units) ... ok
+TIMING 2027-01-02T06:37:25.474+00:00 END test_visit_mysql.VisitMySQLTest.test_event_units elapsed=1.478736s
+TIMING 2027-01-02T06:37:25.474+00:00 START test_visit_mysql.VisitMySQLTest.test_link_dates
+test_link_dates (test_visit_mysql.VisitMySQLTest.test_link_dates) ... FAIL
+TIMING 2027-01-02T06:37:27.116+00:00 END test_visit_mysql.VisitMySQLTest.test_link_dates elapsed=1.641570s
+TIMING 2027-01-02T06:37:27.116+00:00 START test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search
+test_live_counts_across_lists_details_and_search (test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search) ... ok
+TIMING 2027-01-02T06:37:29.649+00:00 END test_visit_mysql.VisitMySQLTest.test_live_counts_across_lists_details_and_search elapsed=2.533791s
+TIMING 2027-01-02T06:37:29.649+00:00 START test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited
+test_location_edit_preserves_unlimited (test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited) ... ok
+TIMING 2027-01-02T06:37:30.860+00:00 END test_visit_mysql.VisitMySQLTest.test_location_edit_preserves_unlimited elapsed=1.209675s
+TIMING 2027-01-02T06:37:30.860+00:00 START test_visit_mysql.VisitMySQLTest.test_lock_recovery
+test_lock_recovery (test_visit_mysql.VisitMySQLTest.test_lock_recovery) ... OBSERVED name blocker=930 waiter=932
+ok
+TIMING 2027-01-02T06:37:37.024+00:00 END test_visit_mysql.VisitMySQLTest.test_lock_recovery elapsed=6.164288s
+TIMING 2027-01-02T06:37:37.024+00:00 START test_visit_mysql.VisitMySQLTest.test_null_dates_render_as_empty_inputs_and_missing_dates
+test_null_dates_render_as_empty_inputs_and_missing_dates (test_visit_mysql.VisitMySQLTest.test_null_dates_render_as_empty_inputs_and_missing_dates) ... ok
+TIMING 2027-01-02T06:37:37.918+00:00 END test_visit_mysql.VisitMySQLTest.test_null_dates_render_as_empty_inputs_and_missing_dates elapsed=0.894619s
+TIMING 2027-01-02T06:37:37.918+00:00 START test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge
+test_order_after_country_period_merge (test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge) ... ok
+TIMING 2027-01-02T06:37:39.194+00:00 END test_visit_mysql.VisitMySQLTest.test_order_after_country_period_merge elapsed=1.276084s
+TIMING 2027-01-02T06:37:39.194+00:00 START test_visit_mysql.VisitMySQLTest.test_order_excludes_same_day_country_mismatch
+test_order_excludes_same_day_country_mismatch (test_visit_mysql.VisitMySQLTest.test_order_excludes_same_day_country_mismatch) ... ok
+TIMING 2027-01-02T06:37:40.404+00:00 END test_visit_mysql.VisitMySQLTest.test_order_excludes_same_day_country_mismatch elapsed=1.209116s
+TIMING 2027-01-02T06:37:40.404+00:00 START test_visit_mysql.VisitMySQLTest.test_order_on_country_locations_page
+test_order_on_country_locations_page (test_visit_mysql.VisitMySQLTest.test_order_on_country_locations_page) ... ok
+TIMING 2027-01-02T06:37:41.409+00:00 END test_visit_mysql.VisitMySQLTest.test_order_on_country_locations_page elapsed=1.004974s
+TIMING 2027-01-02T06:37:41.409+00:00 START test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race
+test_order_visit_edit_race (test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race) ... OBSERVED row blocker=997 waiter=998
+OBSERVED row blocker=1012 waiter=1013
+ok
+TIMING 2027-01-02T06:37:43.588+00:00 END test_visit_mysql.VisitMySQLTest.test_order_visit_edit_race elapsed=2.178881s
+TIMING 2027-01-02T06:37:43.588+00:00 START test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input
+test_parent_lock_timeout_rolls_back_and_preserves_add_input (test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input) ... OBSERVED row blocker=1022 waiter=1021
+OBSERVED row blocker=1030 waiter=1029
+ok
+TIMING 2027-01-02T06:37:47.199+00:00 END test_visit_mysql.VisitMySQLTest.test_parent_lock_timeout_rolls_back_and_preserves_add_input elapsed=3.611835s
+TIMING 2027-01-02T06:37:47.199+00:00 START test_visit_mysql.VisitMySQLTest.test_pending_city_blocks_both_repeats
+test_pending_city_blocks_both_repeats (test_visit_mysql.VisitMySQLTest.test_pending_city_blocks_both_repeats) ... ok
+TIMING 2027-01-02T06:37:48.223+00:00 END test_visit_mysql.VisitMySQLTest.test_pending_city_blocks_both_repeats elapsed=1.023359s
+TIMING 2027-01-02T06:37:48.223+00:00 START test_visit_mysql.VisitMySQLTest.test_purpose_lineage
+test_purpose_lineage (test_visit_mysql.VisitMySQLTest.test_purpose_lineage) ... ok
+TIMING 2027-01-02T06:37:49.683+00:00 END test_visit_mysql.VisitMySQLTest.test_purpose_lineage elapsed=1.461358s
+TIMING 2027-01-02T06:37:49.683+00:00 START test_visit_mysql.VisitMySQLTest.test_rating_lifecycle
+test_rating_lifecycle (test_visit_mysql.VisitMySQLTest.test_rating_lifecycle) ... ok
+TIMING 2027-01-02T06:37:51.276+00:00 END test_visit_mysql.VisitMySQLTest.test_rating_lifecycle elapsed=1.591394s
+TIMING 2027-01-02T06:37:51.276+00:00 START test_visit_mysql.VisitMySQLTest.test_review_delete_race
+test_review_delete_race (test_visit_mysql.VisitMySQLTest.test_review_delete_race) ... OBSERVED row blocker=1103 waiter=1104 target=country_list
+OBSERVED row blocker=1123 waiter=1124 target=country_list
+OBSERVED row blocker=1134 waiter=1135 target=location_list
+OBSERVED row blocker=1154 waiter=1155 target=location_list
+ok
+TIMING 2027-01-02T06:37:54.353+00:00 END test_visit_mysql.VisitMySQLTest.test_review_delete_race elapsed=3.077274s
+TIMING 2027-01-02T06:37:54.353+00:00 START test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_duplicate
+test_same_trip_rejects_simultaneous_duplicate (test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_duplicate) ... ok
+TIMING 2027-01-02T06:37:55.960+00:00 END test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_duplicate elapsed=1.607105s
+TIMING 2027-01-02T06:37:55.960+00:00 START test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_overlap
+test_same_trip_rejects_simultaneous_overlap (test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_overlap) ... ok
+TIMING 2027-01-02T06:37:57.580+00:00 END test_visit_mysql.VisitMySQLTest.test_same_trip_rejects_simultaneous_overlap elapsed=1.619018s
+TIMING 2027-01-02T06:37:57.580+00:00 START test_visit_mysql.VisitMySQLTest.test_scope_first_and_status
+test_scope_first_and_status (test_visit_mysql.VisitMySQLTest.test_scope_first_and_status) ... ok
+TIMING 2027-01-02T06:37:58.840+00:00 END test_visit_mysql.VisitMySQLTest.test_scope_first_and_status elapsed=1.260466s
+TIMING 2027-01-02T06:37:58.840+00:00 START test_visit_mysql.VisitMySQLTest.test_score_cascade
+test_score_cascade (test_visit_mysql.VisitMySQLTest.test_score_cascade) ... ok
+TIMING 2027-01-02T06:38:00.073+00:00 END test_visit_mysql.VisitMySQLTest.test_score_cascade elapsed=1.232959s
+TIMING 2027-01-02T06:38:00.073+00:00 START test_visit_mysql.VisitMySQLTest.test_score_half_up_and_distinct_trips
+test_score_half_up_and_distinct_trips (test_visit_mysql.VisitMySQLTest.test_score_half_up_and_distinct_trips) ... ok
+TIMING 2027-01-02T06:38:01.869+00:00 END test_visit_mysql.VisitMySQLTest.test_score_half_up_and_distinct_trips elapsed=1.796251s
+TIMING 2027-01-02T06:38:01.869+00:00 START test_visit_mysql.VisitMySQLTest.test_score_lock_timeout_and_deadlock
+test_score_lock_timeout_and_deadlock (test_visit_mysql.VisitMySQLTest.test_score_lock_timeout_and_deadlock) ... ok
+TIMING 2027-01-02T06:38:03.304+00:00 END test_visit_mysql.VisitMySQLTest.test_score_lock_timeout_and_deadlock elapsed=1.434992s
+TIMING 2027-01-02T06:38:03.304+00:00 START test_visit_mysql.VisitMySQLTest.test_score_race
+test_score_race (test_visit_mysql.VisitMySQLTest.test_score_race) ... ok
+TIMING 2027-01-02T06:38:04.377+00:00 END test_visit_mysql.VisitMySQLTest.test_score_race elapsed=1.072243s
+TIMING 2027-01-02T06:38:04.377+00:00 START test_visit_mysql.VisitMySQLTest.test_score_sort_before_rounding
+test_score_sort_before_rounding (test_visit_mysql.VisitMySQLTest.test_score_sort_before_rounding) ... ok
+TIMING 2027-01-02T06:38:05.784+00:00 END test_visit_mysql.VisitMySQLTest.test_score_sort_before_rounding elapsed=1.407275s
+TIMING 2027-01-02T06:38:05.785+00:00 START test_visit_mysql.VisitMySQLTest.test_score_target_change_and_sort
+test_score_target_change_and_sort (test_visit_mysql.VisitMySQLTest.test_score_target_change_and_sort) ... ok
+TIMING 2027-01-02T06:38:07.969+00:00 END test_visit_mysql.VisitMySQLTest.test_score_target_change_and_sort elapsed=2.185372s
+TIMING 2027-01-02T06:38:07.969+00:00 START test_visit_mysql.VisitMySQLTest.test_status_ladder
+test_status_ladder (test_visit_mysql.VisitMySQLTest.test_status_ladder) ... ok
+TIMING 2027-01-02T06:38:11.128+00:00 END test_visit_mysql.VisitMySQLTest.test_status_ladder elapsed=3.158058s
+TIMING 2027-01-02T06:38:11.128+00:00 START test_visit_mysql.VisitMySQLTest.test_travel_detail_filters
+test_travel_detail_filters (test_visit_mysql.VisitMySQLTest.test_travel_detail_filters) ... ok
+TIMING 2027-01-02T06:38:12.334+00:00 END test_visit_mysql.VisitMySQLTest.test_travel_detail_filters elapsed=1.206006s
+TIMING 2027-01-02T06:38:12.334+00:00 START test_visit_mysql.VisitMySQLTest.test_travel_search_score_bounds_and_soft_delete
+test_travel_search_score_bounds_and_soft_delete (test_visit_mysql.VisitMySQLTest.test_travel_search_score_bounds_and_soft_delete) ... ok
+TIMING 2027-01-02T06:38:13.964+00:00 END test_visit_mysql.VisitMySQLTest.test_travel_search_score_bounds_and_soft_delete elapsed=1.631070s
+TIMING 2027-01-02T06:38:13.964+00:00 START test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race
+test_trip_and_visit_purpose_race (test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race) ... OBSERVED row blocker=1431 waiter=1432
+OBSERVED row blocker=1445 waiter=1446
+OBSERVED row blocker=1460 waiter=1461
+ok
+TIMING 2027-01-02T06:38:16.399+00:00 END test_visit_mysql.VisitMySQLTest.test_trip_and_visit_purpose_race elapsed=2.433723s
+TIMING 2027-01-02T06:38:16.399+00:00 START test_visit_mysql.VisitMySQLTest.test_visibility_and_pick
+test_visibility_and_pick (test_visit_mysql.VisitMySQLTest.test_visibility_and_pick) ... ok
+TIMING 2027-01-02T06:38:17.701+00:00 END test_visit_mysql.VisitMySQLTest.test_visibility_and_pick elapsed=1.302292s
+TIMING 2027-01-02T06:38:17.701+00:00 START test_visit_mysql.VisitMySQLTest.test_visit_details
+test_visit_details (test_visit_mysql.VisitMySQLTest.test_visit_details) ... ok
+TIMING 2027-01-02T06:38:19.820+00:00 END test_visit_mysql.VisitMySQLTest.test_visit_details elapsed=2.119783s
+TIMING 2027-01-02T06:38:19.820+00:00 START test_visit_mysql.VisitMySQLTest.test_visit_details_race_and_rollback
+test_visit_details_race_and_rollback (test_visit_mysql.VisitMySQLTest.test_visit_details_race_and_rollback) ... FAIL
+TIMING 2027-01-02T06:38:20.740+00:00 END test_visit_mysql.VisitMySQLTest.test_visit_details_race_and_rollback elapsed=0.919888s
+TIMING 2027-01-02T06:38:20.782+00:00 START test_world_map.WorldMapAssetTests.test_csv_matches_json_for_manual_entry
+test_csv_matches_json_for_manual_entry (test_world_map.WorldMapAssetTests.test_csv_matches_json_for_manual_entry) ... ok
+TIMING 2027-01-02T06:38:20.784+00:00 END test_world_map.WorldMapAssetTests.test_csv_matches_json_for_manual_entry elapsed=0.001900s
+TIMING 2027-01-02T06:38:20.784+00:00 START test_world_map.WorldMapAssetTests.test_echarts_render_offline_and_marker_colors
+test_echarts_render_offline_and_marker_colors (test_world_map.WorldMapAssetTests.test_echarts_render_offline_and_marker_colors) ... ok
+TIMING 2027-01-02T06:38:21.101+00:00 END test_world_map.WorldMapAssetTests.test_echarts_render_offline_and_marker_colors elapsed=0.317075s
+TIMING 2027-01-02T06:38:21.101+00:00 START test_world_map.WorldMapAssetTests.test_independent_regions_and_microstates
+test_independent_regions_and_microstates (test_world_map.WorldMapAssetTests.test_independent_regions_and_microstates) ... ok
+TIMING 2027-01-02T06:38:21.101+00:00 END test_world_map.WorldMapAssetTests.test_independent_regions_and_microstates elapsed=0.000080s
+TIMING 2027-01-02T06:38:21.101+00:00 START test_world_map.WorldMapAssetTests.test_unique_exact_keys_and_geometry
+test_unique_exact_keys_and_geometry (test_world_map.WorldMapAssetTests.test_unique_exact_keys_and_geometry) ... ok
+TIMING 2027-01-02T06:38:21.102+00:00 END test_world_map.WorldMapAssetTests.test_unique_exact_keys_and_geometry elapsed=0.000584s
+
+======================================================================
+FAIL: test_link_dates (test_visit_mysql.VisitMySQLTest.test_link_dates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 309, in test_link_dates
+    self.assertEqual(save(start, start).status_code, 422)
+AssertionError: 200 != 422
+
+======================================================================
+FAIL: test_visit_details_race_and_rollback (test_visit_mysql.VisitMySQLTest.test_visit_details_race_and_rollback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_visit_mysql.py", line 344, in test_visit_details_race_and_rollback
+    self.assertEqual(edit("lost"), 422)
+AssertionError: 200 != 422
+
+----------------------------------------------------------------------
+Ran 253 tests in 206.632s
+
+FAILED (failures=2)
+TIMING 2027-01-02T06:38:21.102+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T06:38:21.761+00:00 END mysql-main-cleanup elapsed=0.659000s
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 316, in <module>
+    raise SystemExit(0 if main() else 1)
+                          ^^^^^^
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 299, in main
+    worker(args.worker, mysql_bin)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 274, in worker
+    run_methods(group, root)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 229, in run_methods
+    result.verify(expected, history)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 189, in verify
+    raise RuntimeError(f"Regression failed: skip={len(self.skipped)}, expected failures={len(self.expectedFailures)}")
+RuntimeError: Regression failed: skip=0, expected failures=0
+WORKER current exit=1 abort=False
+CLEANUP scratch removed

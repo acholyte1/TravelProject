@@ -18,15 +18,15 @@ CASES = [
     ("M03-pick",VIEW,"OR COALESCE(p.city_pick,0)=1","","status_ladder","AssertionError"),
     ("M04-delete",VIEW,"WHERE t.is_deleted=0","WHERE 1=1","visibility_and_pick","AssertionError"),
     ("M05-first","dashboard_018.py","first=first_groups(raw)","first=first_groups(selected)","scope_first_and_status","AssertionError"),
-    ("M06-name",APP,"SELECT GET_LOCK('TravelProject.country_add', 5)","SELECT 1","country_global_lock","TimeoutError: name"),
-    ("M07-country",APP,"SELECT country_id FROM country_list WHERE country_id = %s FOR UPDATE",
+    ("M06-name","repositories/masters.py","SELECT GET_LOCK('TravelProject.country_add', 5)","SELECT 1","country_global_lock","TimeoutError: name"),
+    ("M07-country","repositories/masters.py","SELECT country_id FROM country_list WHERE country_id = %s FOR UPDATE",
      "SELECT country_id FROM country_list WHERE country_id = %s","city_name_race","AssertionError"),
-    ("M08-review",APP,'lock_018_destinations(cursor,kind,[target["target"]])',"pass","review_delete_race","TimeoutError: row"),
-    ("M09-delete",APP,'lock_018_destinations(cursor,kind,[dest["target"]])',"pass","review_delete_race","TimeoutError: row"),
-    ("M10-order",APP,"for ident in sorted(set(ids)):","for ident in sorted(set(ids),reverse=True):",
+    ("M08-review","services/reviews.py",'locks.lock_018_destinations(cursor,kind,[target["target"]])',"pass","review_delete_race","TimeoutError: row"),
+    ("M09-delete","services/visits.py",'locks.lock_018_destinations(cursor,kind,[dest["target"]])',"pass","review_delete_race","TimeoutError: row"),
+    ("M10-order","repositories/locks.py","for ident in sorted(set(ids)):","for ident in sorted(set(ids),reverse=True):",
      "trip_and_visit_purpose_race","AssertionError"),
-    ("M11-version",APP,'if version != body["version"]:',"if False:","order_visit_edit_race","AssertionError"),
-    ("M12-isolation",APP,"SET TRANSACTION ISOLATION LEVEL READ COMMITTED",
+    ("M11-version","services/visits.py",'if version != body["version"]:',"if False:","order_visit_edit_race","AssertionError"),
+    ("M12-isolation","repositories/locks.py","SET TRANSACTION ISOLATION LEVEL READ COMMITTED",
      "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ","review_delete_race","IntegrityError: (1452"),
     ("R10-view-mix",VIEW,"a.location_id=m.location_id","a.location_id=1","event_units","AssertionError"),
     ("R10-python-mix","dashboard_018.py","visits=arrivals[ident]","visits=arrivals[1]","event_units","AssertionError"),
@@ -46,6 +46,11 @@ def run_case(index):
         root = Path(directory)
         source = (runner.ROOT / path).read_text(encoding="utf8")
         assert old in source
+        print("MUTATE", label, path, repr(old), source.count(old), flush=True)
+        if path.startswith(("repositories/", "services/")):
+            import shutil
+            package = Path(path).parent
+            shutil.copytree(runner.ROOT / package, root / package, ignore=shutil.ignore_patterns("__pycache__"))
         target = root / path
         target.parent.mkdir(exist_ok=True)
         target.write_text(source.replace(old,new),encoding="utf8")
@@ -57,7 +62,8 @@ def run_case(index):
                 from scripts import migrate_018_data
                 migrate_018_data.ROOT = root
             else:
-                module = sys.modules[target.stem]
+                name = path[:-3].replace("/", ".") if path.startswith(("repositories/", "services/")) else target.stem
+                module = sys.modules[name]
                 assert Path(module.__file__)==target
                 if path==APP:
                     module.app.template_folder = str(runner.ROOT/"templates")

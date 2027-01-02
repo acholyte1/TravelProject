@@ -20,12 +20,14 @@ import pymysql
 from coverage_contract import check_contract
 from legacy_guard import archive_to
 from worker_guard import supervise_process
+from regression_timing import mark
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
 def private_mysql(directory, mysql_bin):
+    startup = mark("START", "mysql-main-startup")
     data = directory / "data"
     init = directory / "init.sql"
     password = secrets.token_hex(24)
@@ -88,9 +90,11 @@ def private_mysql(directory, mysql_bin):
                 time.sleep(0.25)
         else:
             raise startup_error("Private MySQL did not become ready")
+        mark("END", "mysql-main-startup", startup)
         with patch.object(pymysql, "connect", isolated_connect):
             yield
     finally:
+        cleanup = mark("START", "mysql-main-cleanup")
         if process.poll() is None:
             try:
                 if verified:
@@ -101,6 +105,7 @@ def private_mysql(directory, mysql_bin):
                 if process.poll() is None:
                     process.kill()
                     process.wait(timeout=5)
+        mark("END", "mysql-main-cleanup", cleanup)
 
 
 
@@ -156,11 +161,13 @@ class RequiredResult(unittest.TextTestResult):
         if not correct_mode(app, self.history):
             raise RuntimeError(f"Unexpected mode at {test.id()}")
         self.started.append(test.id())
+        self.test_start = mark("START", test.id())
         super().startTest(test)
 
     def stopTest(self, test):
         self.stopped.append(test.id())
         super().stopTest(test)
+        mark("END", test.id(), self.test_start)
 
     def addSuccess(self, test):
         self.passed.append(test.id())
@@ -229,6 +236,7 @@ def run_edge():
     exact(IDS["edge"], list(edge_suite.CASES))
     passed = []
     for case in IDS["edge"]:
+        started = mark("START", case)
         try:
             edge_suite.run_case(case)
         except Exception:
@@ -236,6 +244,8 @@ def run_edge():
         else:
             print("EDGE PASS", case, flush=True)
             passed.append(case)
+        finally:
+            mark("END", case, started)
     exact(IDS["edge"], passed)
 
 

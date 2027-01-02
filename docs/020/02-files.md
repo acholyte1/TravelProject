@@ -1,5 +1,17 @@
 # 디렉터리 및 소스 파일 안내서
 
+> [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
+>
+> **주소에서 파일 찾기** · app.py의 add_url_rule에서 view_func를 찾는다. 예를 들어 trip_pages는 controllers.trips의 별칭이다. Controller는 요청과 HTTP 응답, Service는 업무 판단과 거래 종료, Repository는 전달받은 커서로 SQL 실행을 담당한다. View는 기존 templates와 static 파일이다. [기능별 추적](03-features.md) · [DB 경계](04-data.md) · [주소별 함수](13-routes.md) · [전체 함수 목록](reports/06-logs/structure6.log)
+>
+> 검토 화면은 controllers/stats.py에서 시작하지만 저장은 services/reviews.py와 repositories/reviews.py가 맡는다. 방문 관련 함수는 services/visits.py 안에서 조회(read_detail·read_locations), 저장(save_country_visit·save_city_visit), 정렬(reorder), 평점(save_score), 삭제(delete_visit), 여행 링크(replace_trip_urls)로 찾아간다. trip_urls.py와 visit_details.py에는 입력 해석 등 DB와 독립된 처리가 남는다.
+>
+> 여행 목록과 등록·수정·삭제는 [controllers/trips.py](../../controllers/trips.py) → [services/trips.py](../../services/trips.py) → [repositories/trips.py](../../repositories/trips.py) 순으로 찾는다. 여행 상세와 도시 방문 편집은 [controllers/visits.py](../../controllers/visits.py) → [services/visits.py](../../services/visits.py) → repositories/visits.py와 repositories/links.py 순으로 확인한다.
+>
+> [app.py](../../app.py)는 URL과 화면 함수를 연결한다. 홈과 탐색은 [controllers/explore.py](../../controllers/explore.py), 평점 표시와 요청 보조 함수는 [controllers/inputs.py](../../controllers/inputs.py), 기간 판정은 [services/periods.py](../../services/periods.py)에서 찾는다. 조회 요청은 controllers에서 입력을 읽고 services에서 연결·계산을 관리하며 repositories에서 SQL을 실행한다.
+>
+> 국가·도시는 [controllers/masters.py](../../controllers/masters.py)가 폼과 화면을 연결한다. [services/masters.py](../../services/masters.py)에서 검증과 저장 순서를, [repositories/masters.py](../../repositories/masters.py)에서 실제 SQL과 잠금을 확인한다.
+
 분석 기준 `main` · `6da83ffb3e7c7d6300b75479462a809c9a42e7a1` · [전체 목차](00-index.md)
 
 [읽기 지도](#읽기-지도) · [실행 파일](#실행-파일) · [화면과 자산](#화면과-자산) · [보조 디렉터리](#보조-디렉터리)

@@ -2,7 +2,10 @@ import unittest
 from datetime import date
 from unittest.mock import patch
 
-from app import app, group_trip_cities, timeline_order, visit_period_conflicts
+from app import app
+from services.visits import group_trip_cities, timeline_order
+from services.periods import visit_period_conflicts
+from backend_connections import mock_connection
 
 
 class FakeCursor:
@@ -88,7 +91,7 @@ class FakeConnection:
 
 class TripCountryRoutesTest(unittest.TestCase):
     def test_city_period_boundaries(self):
-        from app import outside_country_period
+        from services.periods import outside_country_period
         first, last = date(2026, 6, 2), date(2026, 6, 4)
         self.assertFalse(outside_country_period(first, last, first, last))
         self.assertFalse(outside_country_period(first, first, first, first))
@@ -102,7 +105,7 @@ class TripCountryRoutesTest(unittest.TestCase):
                       start=date(2026, 6, 2), end=date(2026, 6, 4))
         for choice in ("4", "auto"):
             conn = FakeConnection(FakeCursor([self.trip, parent], [[parent]]))
-            with patch("app.get_connection", return_value=conn):
+            with mock_connection(return_value=conn):
                 result = self.client.post("/trips/7/countries/3/locations",
                     headers={"X-Trip-Detail": "1"}, data=dict(action="add",
                     location_id="8", trip_country_id=choice, location_in="2026-06-05"))
@@ -110,13 +113,13 @@ class TripCountryRoutesTest(unittest.TestCase):
             self.assertIn("국가 방문 기간", result.json["error"])
             self.assertFalse(conn.committed)
 
-    @patch("app.lock_018_destinations")
+    @patch("repositories.locks.lock_018_destinations")
     def test_country_cannot_exclude_child_date(self, lock):
         original = dict(target_id=3, visit_purpose=None, in_date=date(2026, 6, 1),
                         out_date=date(2026, 6, 5))
         child = dict(target=8, location_in=None, location_out=date(2026, 6, 5))
         conn = FakeConnection(FakeCursor([self.trip, original, {"country_id": 3}], [[], [child]]))
-        with patch("app.get_connection", return_value=conn):
+        with mock_connection(return_value=conn):
             result = self.client.post("/trips/7", headers={"X-Trip-Detail": "1"},
                 data=dict(action="edit", country_id="3", trip_country_id="4",
                           in_date="2026-06-01", out_date="2026-06-04"))
@@ -156,7 +159,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get("/trips/7")
 
         query, params = cursor.executions[2]
@@ -196,7 +199,7 @@ class TripCountryRoutesTest(unittest.TestCase):
                 city["trip_country_id"] = expected
         with self.subTest(scenario="stored"):
             cursor = FakeCursor([self.trip], [[], visits, cities, []])
-            with patch("app.get_connection", return_value=FakeConnection(cursor)):
+            with mock_connection(return_value=FakeConnection(cursor)):
                 html = self.client.get("/trips/7").text
             first, second, pending = html.split("</details>")
             self.assertIn('data-key="40"', first)
@@ -213,7 +216,7 @@ class TripCountryRoutesTest(unittest.TestCase):
 
     def test_modal_city_rejects_mismatched_country(self):
         conn = FakeConnection(FakeCursor([self.trip, {"country_id": 3}, None]))
-        with patch("app.get_connection", return_value=conn):
+        with mock_connection(return_value=conn):
             result = self.client.post("/trips/7/countries/3/locations",
                                       headers={"X-Trip-Detail": "1"},
                                       data={"action": "add", "location_id": "4"})
@@ -224,7 +227,7 @@ class TripCountryRoutesTest(unittest.TestCase):
     def test_modal_trip_edit_keeps_calendar_opt_out(self):
         cursor = FakeCursor([self.trip])
         conn = FakeConnection(cursor)
-        with patch("app.get_connection", return_value=conn):
+        with mock_connection(return_value=conn):
             response = self.client.post("/trips/7/edit?modal=edit",
                                         headers={"X-Trip-Detail": "1"},
                                         data={"trip_name": "Updated", "trip_memo": "Notes",
@@ -235,7 +238,7 @@ class TripCountryRoutesTest(unittest.TestCase):
 
     def test_modal_country_commits_before_success(self):
         conn = FakeConnection(FakeCursor([self.trip, {"country_id": 3}]))
-        with patch("app.get_connection", return_value=conn):
+        with mock_connection(return_value=conn):
             result = self.client.post("/trips/7", headers={"X-Trip-Detail": "1"},
                                       data={"action": "add", "country_id": "3"})
         self.assertTrue(conn.committed)
@@ -243,7 +246,7 @@ class TripCountryRoutesTest(unittest.TestCase):
 
     def test_country_retry_retains_dates_and_selection(self):
         cursor = FakeCursor([self.trip], [[{"country_id": 3, "country_name": "Korea"}]])
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             html = self.client.post("/trips/7", data={
                 "action": "add", "country_id": "3", "in_date": "2026-06-10",
                 "out_date": "2026-06-01",
@@ -256,7 +259,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         cursor = FakeCursor(fetchone_results=[self.trip, {"country_id": 3}])
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/trips/7",
                 data={
@@ -286,7 +289,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/trips/7",
                 data={
@@ -314,7 +317,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/trips/7",
                 data={
@@ -364,7 +367,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get("/trips/7/countries/3/locations")
 
         location_query, location_params = cursor.executions[2]
@@ -397,7 +400,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         cursor.parents = [dict(visit_id=11,trip_id=7,country_id=3,start=date(2026,6,1),end=date(2026,6,5))]
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/trips/7/countries/3/locations",
                 data={
@@ -435,7 +438,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         cursor.parents = [dict(visit_id=11,trip_id=7,country_id=3,start=date(2026,6,1),end=date(2026,6,5))]
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/trips/7/countries/3/locations",
                 data={
@@ -473,7 +476,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/trips/7/countries/3/locations",
                 data={
@@ -514,7 +517,7 @@ class TripCountryRoutesTest(unittest.TestCase):
         if not country:
             cursor.parents = [dict(visit_id=11, trip_id=7, country_id=3, start=None, end=None)]
         connection = FakeConnection(cursor)
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(url, data=data)
         return response, connection, cursor
 

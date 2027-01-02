@@ -351,7 +351,7 @@ class AccessGuardTests(unittest.TestCase):
             self.assertEqual(self.client.get("/dashboard").status_code,200)
         before = self.sql("SELECT * FROM trip_list ORDER BY trip_id")
         with patch.dict(app.app.config,TRAVEL_018_REVIEW_ONLY=True):
-            with self.subTest(scenario="blocked"), patch.object(app,"get_connection") as connect:
+            with self.subTest(scenario="blocked"), patch.object(db,"get_connection") as connect:
                 self.assertEqual(self.client.get("/dashboard").status_code,503)
                 self.assertEqual(self.client.post("/trips/add",data={"in_date":"9999-12-31"}).status_code,503)
                 connect.assert_not_called()
@@ -469,7 +469,8 @@ class AccessGuardTests(unittest.TestCase):
                     self.assertEqual(result,0 if migrate_018.gate(self.f.conn)["cutover_allowed"] else 2)
         with self.subTest(scenario="isolation"):
             with db.get_connection() as con, con.cursor() as c:
-                app.begin_018_write(c)
+                from repositories import locks
+                locks.begin_018_write(c)
                 c.execute("SELECT trip_name FROM trip_list WHERE trip_id=1 FOR UPDATE")
                 name=c.fetchone()[0]
                 c.execute("UPDATE trip_list SET trip_name='rollback' WHERE trip_id=1")

@@ -1,4 +1,5 @@
 import unittest
+from backend_connections import mock_connection
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
@@ -39,7 +40,7 @@ class CountryModalTest(unittest.TestCase):
     def test_list_opens_country_detail_and_keeps_search_and_sort(self):
         row = dict(self.country, country_name="일본", region_name="아시아")
         cursor = FakeCursor(fetchall_results=[self.regions, [row]])
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             response = self.client.get("/countries?country_name=Japan&sort=visit_count&direction=asc")
 
         html = response.get_data(as_text=True)
@@ -56,7 +57,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_detail_and_edit_fragments_link_back_to_each_other(self):
         edit_connection = self.connection([self.country])
-        with patch("app.get_connection", side_effect=[
+        with mock_connection(side_effect=[
             self.connection([self.country], locations=[]), edit_connection,
         ]):
             detail = self.client.get(self.detail_url).get_data(as_text=True)
@@ -83,7 +84,7 @@ class CountryModalTest(unittest.TestCase):
             {"location_id": 6, "location_name": "Osaka", "visit_status": "PICK", "visit_count": 0},
             {"location_id": 7, "location_name": "도쿄", "visit_status": "TRIP", "visit_count": 3},
         ])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get(self.detail_url)
 
         self.assertEqual(response.status_code, 200)
@@ -109,7 +110,7 @@ class CountryModalTest(unittest.TestCase):
         connection = self.connection([self.country], locations=[
             {"location_id": 7, "location_name": "도쿄", "visit_status": "TRIP", "visit_count": 3},
         ], total=6)
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get("/countries/1/edit", query_string={
                 "modal": "detail", "city_name": " Tokyo ", "city_page": 20,
             })
@@ -128,7 +129,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_detail_keeps_search_when_no_cities_match(self):
         connection = self.connection([self.country], locations=[])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get(self.detail_url + "&city_name=Missing")
 
         html = response.get_data(as_text=True)
@@ -140,7 +141,7 @@ class CountryModalTest(unittest.TestCase):
         cursor = FakeCursor([self.country], [[
             {"trip_id": 7, "trip_name": "봄 여행", "in_date": "2026-04-01", "out_date": "2026-04-05"},
         ], self.regions])
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             response = self.client.get(self.detail_url + "&country_tab=trips&city_name=Tokyo&city_page=2")
 
         self.assertEqual(response.status_code, 200)
@@ -159,14 +160,14 @@ class CountryModalTest(unittest.TestCase):
 
     def test_trips_tab_shows_empty_state(self):
         cursor = FakeCursor([self.country], [[], self.regions])
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             response = self.client.get(self.detail_url + "&country_tab=trips")
 
         self.assertIn("연결된 여행이 없습니다.", response.get_data(as_text=True))
 
     def test_country_opened_from_city_shows_basic_information_and_back(self):
         cursor = FakeCursor([self.country], [self.regions])
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             response = self.client.get(
                 self.detail_url + "&return_location=7&location_origin_country=2&city_name=Tokyo&city_page=3",
             )
@@ -183,7 +184,7 @@ class CountryModalTest(unittest.TestCase):
     def test_modal_save_commits_and_redirects_to_updated_detail(self):
         connection = self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}])
         updated = dict(self.country, visit_status="WORK", visit_count=3)
-        with patch("app.get_connection", side_effect=[connection, self.connection([updated], locations=[])]):
+        with mock_connection(side_effect=[connection, self.connection([updated], locations=[])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
 
         redirect = response.history[0]
@@ -200,7 +201,7 @@ class CountryModalTest(unittest.TestCase):
         for value in ("-1", "-2", "abc", "1.5", "", "2147483648"):
             with self.subTest(value=value):
                 connection = self.connection([])
-                with patch("app.get_connection", return_value=connection):
+                with mock_connection(return_value=connection):
                     response = self.client.post(self.add_url, data=dict(self.form, unlimited_visit_yn=value))
                 self.assertIn("018 방문 상태는 실제 방문 기록에서 자동 집계됩니다.", response.get_data(as_text=True))
                 self.assertFalse(connection.committed)
@@ -214,7 +215,7 @@ class CountryModalTest(unittest.TestCase):
                     data["visit_status"] = status
                     records = [] if url == self.add_url else [{"acquired": 1}, self.country]
                     connection = self.connection(records)
-                    with patch("app.get_connection", return_value=connection):
+                    with mock_connection(return_value=connection):
                         response = self.client.post(url, data=data)
                     self.assertEqual(response.status_code, 200)
                     self.assertIn("018 방문 상태는 실제 방문 기록에서 자동 집계됩니다.", response.get_data(as_text=True))
@@ -226,7 +227,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_duplicate_keeps_modal_form_and_submitted_values(self):
         connection = self.connection([{"acquired": 1}, self.country, {"country_id": 3}])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(self.edit_url, data=self.form)
 
         html = response.get_data(as_text=True)
@@ -243,7 +244,7 @@ class CountryModalTest(unittest.TestCase):
         connection = self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}])
         cursor = connection.test_cursor
         with (
-            patch("app.get_connection", return_value=connection),
+            mock_connection(return_value=connection),
             patch.object(
                 cursor, "execute",
                 side_effect=[None, None, None, None, pymysql.err.IntegrityError(1062), None],
@@ -257,7 +258,7 @@ class CountryModalTest(unittest.TestCase):
         self.assertFalse(connection.committed)
 
     def test_direct_edit_still_returns_to_list_after_save(self):
-        with patch("app.get_connection", side_effect=[
+        with mock_connection(side_effect=[
             self.connection([self.country]), self.connection([{"acquired": 1}, self.country, None, {"region_id": 2}]),
         ]):
             page = self.client.get("/countries/1/edit").get_data(as_text=True)
@@ -269,14 +270,14 @@ class CountryModalTest(unittest.TestCase):
         self.assertEqual(response.location, "/countries")
 
     def test_missing_country_returns_not_found(self):
-        with patch("app.get_connection", return_value=self.connection([None])):
+        with mock_connection(return_value=self.connection([None])):
             response = self.client.get(self.detail_url)
 
         self.assertEqual(response.status_code, 404)
 
     def test_add_modal_loads_form_and_duplicate_keeps_entered_values(self):
         duplicate = self.connection([{"acquired": 1}, {"country_id": 1}])
-        with patch("app.get_connection", side_effect=[self.connection([]), duplicate]):
+        with mock_connection(side_effect=[self.connection([]), duplicate]):
             form = self.client.get(self.add_url).get_data(as_text=True)
             response = self.client.post(self.add_url, data=self.form)
 
@@ -301,7 +302,7 @@ class CountryModalTest(unittest.TestCase):
         connection = self.connection([{"acquired": 1}, None, {"region_id": 2}])
         connection.test_cursor.lastrowid = 41
         new_country = dict(self.country, country_id=41, visit_count=3, visit_status="WORK")
-        with patch("app.get_connection", side_effect=[connection, self.connection([new_country], locations=[])]):
+        with mock_connection(side_effect=[connection, self.connection([new_country], locations=[])]):
             response = self.client.post(self.add_url, data=self.form, follow_redirects=True)
 
         redirect = response.history[0]
@@ -313,7 +314,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_direct_add_still_returns_to_list_after_save(self):
         connection = self.connection([None, {"region_id": 2}])
-        with patch("app.get_connection", side_effect=[self.connection([]), connection]):
+        with mock_connection(side_effect=[self.connection([]), connection]):
             page = self.client.get("/countries/add").get_data(as_text=True)
             response = self.client.post("/countries/add", data=dict(self.form, country_name_ko="  "))
 
@@ -325,7 +326,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_country_add_wait_timeout_keeps_form_without_inserting(self):
         connection = self.connection([{"acquired": 0}])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(self.add_url, data=self.form)
 
         self.assertIn("다른 국가를 등록 중입니다.", response.get_data(as_text=True))
@@ -339,7 +340,7 @@ class CountryModalTest(unittest.TestCase):
         ):
             with self.subTest(query=query):
                 connection = self.connection([{"country_id": 1}])
-                with patch("app.get_connection", return_value=connection):
+                with mock_connection(return_value=connection):
                     response = self.client.get("/countries/add/check-name", query_string=query)
 
                 self.assertEqual(response.json, {"duplicate": True})
@@ -348,7 +349,7 @@ class CountryModalTest(unittest.TestCase):
                 self.assertTrue(connection.closed)
 
     def test_empty_name_check_skips_database(self):
-        with patch("app.get_connection") as connect:
+        with mock_connection() as connect:
             response = self.client.get("/countries/add/check-name?name=%20")
 
         self.assertEqual(response.json, {"duplicate": False})
@@ -356,7 +357,7 @@ class CountryModalTest(unittest.TestCase):
 
     def test_edit_name_check_excludes_current_country(self):
         connection = self.connection([None])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get("/countries/1/edit/check-name", query_string={
                 "name": "Japan", "name_ko": "일본",
             })

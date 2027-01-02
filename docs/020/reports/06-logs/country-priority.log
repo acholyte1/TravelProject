@@ -1,0 +1,25 @@
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) ... test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) (value='-1') ok
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) (value='-2') ok
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) (value='abc') ok
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) (value='1.5') ok
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) (value='') ok
+test_invalid_unlimited_flag_does_not_write (test_countries.CountryModalTest.test_invalid_unlimited_flag_does_not_write) (value='2147483648') ok
+ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) ... test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/add?modal=add', status='TEST') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/add?modal=add', status='trip') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/add?modal=add', status='') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/add?modal=add', status='TRIP') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/add?modal=add', status='STAY') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/add?modal=add', status='WANT') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/1/edit?modal=edit', status='TEST') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/1/edit?modal=edit', status='trip') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/1/edit?modal=edit', status='') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/1/edit?modal=edit', status='TRIP') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/1/edit?modal=edit', status='STAY') ok
+test_invalid_visit_status_rejected_on_add_and_edit (test_countries.CountryModalTest.test_invalid_visit_status_rejected_on_add_and_edit) (url='/countries/1/edit?modal=edit', status='WANT') ok
+ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.036s
+
+OK

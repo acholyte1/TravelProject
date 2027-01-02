@@ -14,7 +14,8 @@ from werkzeug.datastructures import MultiDict
 import test_018_expand_mysql as expanded
 import test_visit_mysql as mysql
 from app import app
-from trip_urls import load_trip_urls, parse_trip_urls
+from services.visits import load_trip_urls
+from trip_urls import parse_trip_urls
 
 MIGRATIONS = Path(__file__).resolve().parents[1] / "migrations"
 URL = "https://example.org/docs?a=1&share=ABC#sheet"
@@ -243,7 +244,10 @@ class TripURLs(unittest.TestCase):
         synchronized = Event()
         read_both = Barrier(2, action=synchronized.set, timeout=10)
 
+        observed = []
+
         def read_then_wait(cursor, trip_id):
+            observed.append(trip_id)
             result = load_trip_urls(cursor, trip_id)
             self.assertEqual(result[0], [])
             read_both.wait()
@@ -252,8 +256,9 @@ class TripURLs(unittest.TestCase):
         def write(trip):
             return save([dict(title=f"Trip {trip}", url=f"{URL}/{trip}")], tokens[trip], trip)
 
-        with patch("app.load_trip_urls", read_then_wait), ThreadPoolExecutor(2) as pool:
+        with patch("services.visits.load_trip_urls", read_then_wait), ThreadPoolExecutor(2) as pool:
             statuses = list(pool.map(write, (1, 2)))
+        self.assertCountEqual(observed, [1, 2])
         self.assertTrue(synchronized.is_set())
         self.assertEqual(statuses, [200, 200])
         self.assertEqual(self.sql("SELECT trip_id,title,url,sort_order FROM trip_url ORDER BY trip_id"),
@@ -355,7 +360,7 @@ class ExpandedURLs(unittest.TestCase):
             cur.execute("SELECT * FROM trip_url")
             before = cur.fetchall()
         fixture.prepare_review_fixture()
-        with fixture.conn.cursor() as cur, patch("app.get_connection", fixture.route_connection):
+        with fixture.conn.cursor() as cur, patch("db.get_connection", fixture.route_connection):
             token = version()
             cur.execute("SELECT * FROM trip_url")
             self.assertEqual(cur.fetchall(), before)
@@ -391,7 +396,7 @@ class ExpandedURLs(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         fixture.setUp()
         fixture.prepare_review_fixture()
-        with fixture.conn.cursor() as cur, patch("app.get_connection", fixture.route_connection):
+        with fixture.conn.cursor() as cur, patch("db.get_connection", fixture.route_connection):
             cur.execute((MIGRATIONS / "019_trip_url.sql").read_text())
             cur.execute("INSERT INTO trip_list(trip_name,trip_type) VALUES('Trip','TRIP'),('Pick','PICK')")
             cur.execute("INSERT INTO trip_country_review(life_visit_id,ordinary_visit_id,life_trip_id,"

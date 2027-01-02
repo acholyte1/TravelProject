@@ -44,11 +44,11 @@ FAULTS = [
      "build_dashboard(deepcopy(source), dict(filters,calendar_only=False))","AssertionError"),
     ("G01-02-missing","country_name_race","coverage_races",'with self.subTest(scenario="g02_edit_ko"):','if False:',"Missing=Counter({'g02_edit_ko'"),
     ("G02-bypass","country_name_race","coverage_races",'self.duplicate(country("Beta"',
-     "from unittest.mock import patch as mock\n            p=mock('app.lock_country_names',return_value=True)\n            p.start()\n            self.addCleanup(p.stop)\n            self.duplicate(country(\"Beta\"","TimeoutError: name"),
+     "from unittest.mock import patch as mock\n            p=mock('repositories.masters.lock_country_names',return_value=True)\n            p.start()\n            self.addCleanup(p.stop)\n            self.duplicate(country(\"Beta\"","TimeoutError: name"),
     ("G03-duplicate","city_name_race","coverage_races",'self.duplicate(city(en,ko),city(other,alt))',
-     "with patch('app.location_name_exists',return_value=False): self.duplicate(city(en,ko),city(other,alt))","AssertionError"),
+     "with patch('repositories.masters.location_name_exists',return_value=False): self.duplicate(city(en,ko),city(other,alt))","AssertionError"),
     ("G04-scope","city_name_by_country","coverage_races",'self.codes(self.pair(city("X"),city("X",cid=2),"parallel"),302,302)',
-     'with patch("app.location_name_exists",side_effect=lambda cur,cid,*args,**kw: cid==2): self.codes(self.pair(city("X"),city("X",cid=2),"parallel"),302,302)',"AssertionError"),
+     'with patch("repositories.masters.location_name_exists",side_effect=lambda cur,cid,*args,**kw: cid==2): self.codes(self.pair(city("X"),city("X",cid=2),"parallel"),302,302)',"AssertionError"),
     ("G05-lock","city_rename_race","coverage_locks","n = execute(statement, params)",
      """if 'FROM country_list WHERE country_id' in sql and sql.endswith('FOR UPDATE'):
                         statement = statement.replace('FOR UPDATE','')
@@ -59,12 +59,12 @@ FAULTS = [
                 if sql.endswith('FOR UPDATE') and len(trace)>1 and 'FROM country_list' in sql and 'FROM country_list' in trace[-2][0]:
                     trace[-2:] = trace[-2:][::-1]""","AssertionError"),
     ("G10-lock","review_delete_race","coverage_races",'d,r = self.pair(delete,review,kind+"_list")',
-     """import app as product
+     """from repositories import locks as product
                             original = product.lock_018_destinations
                             from flask import request as current
                             def omit(*args):
                                 if current.endpoint != 'review_visits_018': original(*args)
-                            with patch('app.lock_018_destinations',omit): d,r = self.pair(delete,review,kind+"_list")""","TimeoutError: row"),
+                            with patch('repositories.locks.lock_018_destinations',omit): d,r = self.pair(delete,review,kind+"_list")""","TimeoutError: row"),
     ("G10-failure","review_delete_race","coverage_races",'self.codes([d,r],200,409)',
      'if kind=="location": r.status_code=422\n                            self.codes([d,r],200,409)',"AssertionError"),
     ("G11-key","city_add_serializes_country_delete","test_visit_mysql",

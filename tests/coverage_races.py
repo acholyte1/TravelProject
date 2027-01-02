@@ -278,8 +278,8 @@ class RaceCoverage:
                     def committed():
                         self.assertEqual(self.sql(f"SELECT life_visit_id,ordinary_visit_id,state FROM trip_{kind}_review"),
                                          [(1,2,"confirmed_duplicate")])
-                    from review_018 import save_review,load_reviews
-                    with patch("review_018.save_review",wraps=save_review) as save, patch("review_018.load_reviews",wraps=load_reviews) as load:
+                    from services.reviews import save_review,load_reviews
+                    with patch("services.reviews.save_review",wraps=save_review) as save, patch("services.reviews.load_reviews",wraps=load_reviews) as load:
                         if order=="after_lookup":
                             d,r = self.pair(delete,review,kind+"_list")
                             self.codes([d,r],200,409)
@@ -289,7 +289,7 @@ class RaceCoverage:
                         elif order=="after_commit":
                             d = delete()
                             self.assertEqual(self.sql(f"SELECT * FROM {table}"),retained)
-                            with patch("app.lock_018_destinations",side_effect=AssertionError("unexpected destination lock")):
+                            with patch("repositories.locks.lock_018_destinations",side_effect=AssertionError("unexpected destination lock")):
                                 r = review()
                             self.codes([d,r],200,422)
                             self.assertIn("찾을 수 없습니다",r.json["error"])

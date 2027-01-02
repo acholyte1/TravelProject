@@ -1,5 +1,6 @@
 """Counterexamples from Claude's independent review of 7e629de."""
 import unittest
+from backend_connections import mock_connection
 from unittest.mock import patch
 from datetime import date
 
@@ -65,14 +66,17 @@ class ReviewCounterexamples(unittest.TestCase):
 
     def test_h2_review_only_offline_mode_is_not_legacy_ui(self):
         with patch.dict(app.config,TRAVEL_018_REVIEW_ONLY=True):
-            with patch("app.get_connection") as connect, patch("review_018.load_reviews",return_value=({}, {}, [])):
+            with mock_connection() as connect, patch("services.reviews.load_reviews",return_value=({}, {}, [])) as load:
                 r=app.test_client().get("/dashboard/reviews")
                 self.assertEqual(r.status_code,200)
+                connect.assert_called_once_with()
+                load.assert_called_once()
                 connect.reset_mock()
                 for method,path in [("get","/dashboard"),("post","/countries/add"),("post","/trips/1/edit")]:
                     response=getattr(app.test_client(),method)(path)
                     self.assertEqual(response.status_code,503)
-                connect.assert_not_called()
+                    connect.assert_not_called()
+                    load.assert_called_once()
 
     def test_r1_filtered_duplicate_representative_preserves_visible_visit(self):
         # The relation survives in every scope, but suppression needs its

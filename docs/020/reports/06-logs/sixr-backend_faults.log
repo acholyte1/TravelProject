@@ -1,0 +1,6 @@
+control exit 0 Ran 1 test OK
+old-only exit 1 Ran 1 test Unexpected connection outside service mock
+captured exit 1 Ran 1 test Unexpected connection outside service mock
+extra exit 1 Ran 1 test Called 2 times
+missing exit 1 Ran 1 test Called 0 times
+target exit 1 driver calls=0 RuntimeError: Connection outside the disposable MySQL instance

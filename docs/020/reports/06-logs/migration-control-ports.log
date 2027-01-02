@@ -1,0 +1,156 @@
+START migration timeout=300s
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:1806
+COLLECT migration inventory=292 selected=39 history=False
+test_cache_race (test_018_access_guard.AccessGuardTests.test_cache_race) ... ok
+test_cache_scope (test_018_access_guard.AccessGuardTests.test_cache_scope) ... ok
+test_column_contract (test_018_access_guard.AccessGuardTests.test_column_contract) ... ok
+test_failure_classes (test_018_access_guard.AccessGuardTests.test_failure_classes) ... ok
+test_invalidation (test_018_access_guard.AccessGuardTests.test_invalidation) ... ok
+test_partial_prepare (test_018_access_guard.AccessGuardTests.test_partial_prepare) ... ok
+test_post_cutover_unreviewed (test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed) ... ok
+test_probe_timeouts (test_018_access_guard.AccessGuardTests.test_probe_timeouts) ... ok
+test_ready (test_018_access_guard.AccessGuardTests.test_ready) ... ok
+test_relation_contract (test_018_access_guard.AccessGuardTests.test_relation_contract) ... ok
+test_restart_compatibility (test_018_access_guard.AccessGuardTests.test_restart_compatibility) ... ok
+test_review_metadata (test_018_access_guard.AccessGuardTests.test_review_metadata) ... ok
+test_review_only (test_018_access_guard.AccessGuardTests.test_review_only) ... REVIEW_ONLY extra invalid/valid 303 sentinel/urls 422 ordinary 503
+ok
+test_schema_case (test_018_access_guard.AccessGuardTests.test_schema_case) ... isolated lower_case_table_names 1
+ok
+test_transaction_boundary (test_018_access_guard.AccessGuardTests.test_transaction_boundary) ... Warning: A partial dump from a server that has GTIDs will by default include the GTIDs of all transactions, even those that changed suppressed parts of the database. If you don't want to restore GTIDs, pass --set-gtid-purged=OFF. To make a complete dump, pass --all-databases --triggers --routines --events.
+Warning: A dump from a server that has GTIDs enabled will by default include the GTIDs of all transactions, even those that were executed during its extraction and might not be represented in the dumped data. This might result in an inconsistent data dump.
+In order to ensure a consistent backup of the database, pass --single-transaction or --lock-all-tables or --source-data.
+{
+  "data": {
+    "life": 1,
+    "work": 0,
+    "trip": 1
+  },
+  "parents": {
+    "counts": {
+      "unique": 1
+    },
+    "unresolved": []
+  },
+  "block": [
+    {
+      "unreviewed": {
+        "kind": "country",
+        "life_id": 1,
+        "ordinary_id": 2,
+        "id": 1,
+        "country_id": 1,
+        "life_trip_id": 1,
+        "ordinary_trip_id": 2,
+        "priority": "B",
+        "state": "unreviewed",
+        "life_period": [
+          null,
+          null
+        ],
+        "ordinary_period": [
+          null,
+          null
+        ],
+        "duplicate_years": [],
+        "stale": false,
+        "can_duplicate": true
+      }
+    }
+  ],
+  "warn": [],
+  "cutover_allowed": false
+}
+{
+  "block": [
+    {
+      "unreviewed": {
+        "kind": "country",
+        "life_id": 1,
+        "ordinary_id": 2,
+        "id": 1,
+        "country_id": 1,
+        "life_trip_id": 1,
+        "ordinary_trip_id": 2,
+        "priority": "B",
+        "state": "unreviewed",
+        "life_period": [
+          null,
+          null
+        ],
+        "ordinary_period": [
+          null,
+          null
+        ],
+        "duplicate_years": [],
+        "stale": false,
+        "can_duplicate": true
+      }
+    }
+  ],
+  "warn": [],
+  "cutover_allowed": false
+}
+ok
+test_unconverted (test_018_access_guard.AccessGuardTests.test_unconverted) ... ok
+test_view_contract (test_018_access_guard.AccessGuardTests.test_view_contract) ... ok
+test_data_backfill_views_and_life_reversion (test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion) ... ok
+test_h1_gate_blocks_open_and_undated_life_on_real_mysql (test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql) ... ok
+test_interrupted_prepare_and_review_lifecycle (test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle) ... ok
+test_legacy_unlimited_loss_is_explicit_block_or_ack (test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack) ... ok
+test_n2_confirmed_open_life_without_common_observed_year_is_noop (test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop) ... ok
+test_nullable_link_immutable_trip_country_and_rerun (test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun) ... ok
+test_review_fk_cascade_and_same_destination (test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination) ... ok
+test_review_only_and_migrated_db_guard (test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard) ... BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+legacyGuard converted rejected 1644
+ok
+test_h2_review_only_offline_mode_is_not_legacy_ui (test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui) ... ok
+test_review_only_links (test_trip_urls.ExpandedURLs.test_review_only_links) ... ok
+test_migration_and_missing_schema (test_trip_urls.TripURLs.test_migration_and_missing_schema) ... ok
+test_schema_matches_016 (test_trip_urls.TripURLs.test_schema_matches_016) ... ok
+test_cli_requires_success_and_final_marker (test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker) ... ok
+test_incomplete_or_wrong_counts_fail_without_retry (test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry) ... ok
+test_counts_and_review (test_visit_count_views.VisitCountViewsTest.test_counts_and_review) ... 2027-01-02T03:01:59.462442Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2027-01-02T03:01:59.472554Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 33680
+2027-01-02T03:01:59.491604Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:01:59.849548Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:02:01.163387Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2027-01-02T03:02:06.270755Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2027-01-02T03:02:06.348578Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2027-01-02T03:02:06.535711Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 25916
+2027-01-02T03:02:06.535721Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2027-01-02T03:02:06.535729Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2027-01-02T03:02:06.549665Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:02:06.840105Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:02:07.196126Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2027-01-02T03:02:07.196187Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2027-01-02T03:02:07.232453Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2027-01-02T03:02:09.575383Z 26 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2027-01-02T03:02:09.575529Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2027-01-02T03:02:11.236486Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2027-01-02T03:02:11.236516Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+ok
+test_live_counts (test_visit_count_views.VisitCountViewsTest.test_live_counts) ... 2027-01-02T03:02:11.673240Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2027-01-02T03:02:11.681663Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 46896
+2027-01-02T03:02:11.701262Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:02:11.981175Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:02:13.576666Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2027-01-02T03:02:16.361352Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2027-01-02T03:02:16.452538Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2027-01-02T03:02:16.681083Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 5888
+2027-01-02T03:02:16.681098Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2027-01-02T03:02:16.681113Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2027-01-02T03:02:16.693123Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:02:17.148710Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:02:17.733624Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2027-01-02T03:02:17.733930Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2027-01-02T03:02:17.794947Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+TIMEOUT migration pid=63788
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2027-01-02T03:02:23.575959Z 47 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2027-01-02T03:02:23.576102Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+taskkill exit 0
+FORCED job terminated, active=0
+WORKER migration exit=1 abort=False
+CLEANUP scratch removed

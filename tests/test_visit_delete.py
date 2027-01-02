@@ -32,7 +32,7 @@ class VisitDeletionTest(unittest.TestCase):
                 location_out,stayed_day,trip_country_id) VALUES
                 (20,1,3,4,'2026-02-02','2026-02-03',1,11),(21,1,3,4,'2026-02-04','2026-02-05',1,11);
         """)
-        self.enterContext(patch("app.get_connection", side_effect=self.observed_connection))
+        self.enterContext(patch("db.get_connection", side_effect=self.observed_connection))
 
     def execute(self, sql):
         cursor = self.db.cursor()
@@ -198,7 +198,7 @@ class VisitDeletionTest(unittest.TestCase):
         for error in (pymysql.err.OperationalError(1213, "lock"),
                       pymysql.err.IntegrityError(1451, "reference")):
             writer = self.observed_connection()
-            with patch("app.get_connection", return_value=writer), patch.object(
+            with patch("db.get_connection", return_value=writer), patch.object(
                     writer, "commit", side_effect=error) as commit, patch.object(
                     writer, "rollback", wraps=writer.rollback) as rollback:
                 self.assertEqual(self.delete("location", 20).status_code, 409)

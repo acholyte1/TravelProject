@@ -71,7 +71,7 @@ class Test018ExpandMySQL(unittest.TestCase):
         def connect():
             return pymysql.connect(database=self.schema, **{**self.params, "autocommit": False})
 
-        with patch("app.get_connection", connect):
+        with patch("db.get_connection", connect):
             client = app.test_client()
             self.assertFalse(gate(self.conn)["cutover_allowed"])
             self.assertIn("∞", client.get("/dashboard").text)
@@ -183,7 +183,7 @@ class Test018ExpandMySQL(unittest.TestCase):
         with self.subTest(scenario="legacyGuard"):
             probe(self.conn)
         with self.subTest(scenario="reviewGate"):
-            with patch.dict(app.config,TRAVEL_018_REVIEW_ONLY=True), patch("app.get_connection",self.route_connection):
+            with patch.dict(app.config,TRAVEL_018_REVIEW_ONLY=True), patch("db.get_connection", self.route_connection):
                 client=app.test_client()
                 self.assertFalse(gate(self.conn)["cutover_allowed"])
                 self.assertEqual(client.get("/dashboard/reviews").status_code,200)
@@ -212,7 +212,7 @@ class Test018ExpandMySQL(unittest.TestCase):
         from app import app
         self.prepare_review_fixture()
         data=dict(action="edit",trip_country_id="2",country_id="1",in_date="2033-05-01",out_date="2033-05-03")
-        with patch("app.get_connection",self.route_connection):
+        with patch("db.get_connection", self.route_connection):
             client=app.test_client()
             review=dict(kind="country",life_visit_id=1,ordinary_visit_id=2,state="confirmed_duplicate")
             self.assertEqual(client.post("/dashboard/reviews",data=review).status_code,303)
@@ -236,7 +236,7 @@ class Test018ExpandMySQL(unittest.TestCase):
         from unittest.mock import patch
         from app import app
         self.prepare_review_fixture()
-        with patch("app.get_connection",self.route_connection):
+        with patch("db.get_connection", self.route_connection):
             client=app.test_client()
             fields=dict(trip_name="Changed",trip_type="TRIP",in_date="2015-01-01",out_date="2024-05-03",calendar_visible_yn="Y")
             self.assertEqual(client.post("/trips/1/edit",data=fields).status_code,302)
@@ -263,7 +263,7 @@ class Test018ExpandMySQL(unittest.TestCase):
         self.prepare_review_fixture()
         with self.conn.cursor() as cur:
             cur.execute("INSERT INTO location_list(location_id,country_id,location_name) VALUES(2,1,'New city')")
-        with patch("app.get_connection",self.route_connection):
+        with patch("db.get_connection", self.route_connection):
             client=app.test_client()
             page=client.get("/trips/2/countries/1/locations")
             self.assertIn('value="auto"',page.text)
@@ -297,7 +297,8 @@ class Test018ExpandMySQL(unittest.TestCase):
         from unittest.mock import patch
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
-        from app import app, has_visit_period_conflict
+        from app import app
+        from services.visits import has_visit_period_conflict
         self.prepare_review_fixture()
         for index,(kind,edit) in enumerate((("country",False),("country",True),("location",False),("location",True)),10):
             with self.subTest(kind=kind,edit=edit), self.conn.cursor() as cur:
@@ -323,7 +324,7 @@ class Test018ExpandMySQL(unittest.TestCase):
                     value=has_visit_period_conflict(*args,**kwargs)
                     barrier.wait()
                     return value
-                with patch("app.get_connection",self.route_connection), patch("app.has_visit_period_conflict",side_effect=watched):
+                with patch("db.get_connection", self.route_connection), patch("services.visits.has_visit_period_conflict",side_effect=watched):
                     def post(trip_id):
                         form=dict(action="edit" if edit else "add",visit_purpose="TRIP")
                         if kind=="country":
@@ -342,7 +343,9 @@ class Test018ExpandMySQL(unittest.TestCase):
         """Existing 014–016 functionality checked with 018 views and routes."""
         import json
         from unittest.mock import patch
-        from app import app, load_timeline, group_trip_cities, timeline_order
+        from app import app
+        from repositories.visits import load_timeline
+        from services.visits import group_trip_cities, timeline_order
         self.prepare_review_fixture()
         with self.conn.cursor() as cur:
             cur.execute("INSERT INTO location_list(location_id,country_id,location_name) VALUES(2,1,'Second city'),(3,1,'Wanted city')")
@@ -354,7 +357,7 @@ class Test018ExpandMySQL(unittest.TestCase):
             wanted=cur.lastrowid
             # This pair is deliberately independent; no unrelated save prompt.
             cur.execute("INSERT INTO trip_location_review(life_visit_id,ordinary_visit_id,life_trip_id,ordinary_trip_id,country_id,location_id,state) VALUES(1,%s,1,2,1,1,'confirmed_independent')",(second,))
-        with patch("app.get_connection",self.route_connection):
+        with patch("db.get_connection", self.route_connection):
             client=app.test_client()
             page=client.get("/trips/2")
             self.assertEqual(page.status_code,200)
@@ -402,7 +405,8 @@ class Test018ExpandMySQL(unittest.TestCase):
         from unittest.mock import patch
         from concurrent.futures import ThreadPoolExecutor
         from threading import Barrier
-        from app import app, has_visit_period_conflict
+        from app import app
+        from services.visits import has_visit_period_conflict
         self.prepare_review_fixture()
         with self.conn.cursor() as cur:
             cur.execute("INSERT INTO country_list(country_id,country_name) VALUES(10,'Race destination')")
@@ -413,8 +417,8 @@ class Test018ExpandMySQL(unittest.TestCase):
             return value
         def fields():
             return dict(action="add",country_id=10,in_date="2024-05-01",out_date="2024-05-03")
-        with patch("app.get_connection",self.route_connection):
-            with patch("app.has_visit_period_conflict",side_effect=watched):
+        with patch("db.get_connection", self.route_connection):
+            with patch("services.visits.has_visit_period_conflict",side_effect=watched):
                 def save(tid):
                     return app.test_client().post(f"/trips/{tid}",data=fields(),headers={"X-Trip-Detail":"1"})
                 with ThreadPoolExecutor(max_workers=2) as pool:
@@ -453,7 +457,7 @@ class Test018ExpandMySQL(unittest.TestCase):
             before=load_dashboard(cur)
         before_stats=build_dashboard(before,{})
         self.assertFalse(gate(self.conn)["cutover_allowed"])
-        with patch.dict(app.config,TRAVEL_018_REVIEW_ONLY=True), patch("app.get_connection",self.route_connection):
+        with patch.dict(app.config,TRAVEL_018_REVIEW_ONLY=True), patch("db.get_connection", self.route_connection):
             client=app.test_client()
             page=client.get("/dashboard/reviews")
             self.assertEqual(page.status_code,200)

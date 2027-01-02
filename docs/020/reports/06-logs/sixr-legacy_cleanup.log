@@ -1,0 +1,13 @@
+TIMING 2027-01-02T07:04:17.913+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:10788
+TIMING 2027-01-02T07:04:26.800+00:00 END mysql-main-startup elapsed=8.887478s
+MATCH baseline review 0 flag 1 responses 21 extra dates 303 303 422
+MATCH current review 0 flag None responses 21 extra dates 303 303 422
+MATCH current review 0 flag 0 responses 21 extra dates 303 303 422
+MATCH current review 0 flag 1 responses 21 extra dates 303 303 422
+MATCH baseline review 1 flag 1 responses 7 extra dates 303 303 422
+MATCH current review 1 flag None responses 7 extra dates 303 303 422
+MATCH current review 1 flag 0 responses 7 extra dates 303 303 422
+MATCH current review 1 flag 1 responses 7 extra dates 303 303 422
+TIMING 2027-01-02T07:05:02.212+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T07:05:03.527+00:00 END mysql-main-cleanup elapsed=1.313867s

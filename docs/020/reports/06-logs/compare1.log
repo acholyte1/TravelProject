@@ -1,0 +1,18 @@
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:6636
+MATCH baseline review 0 flag None rules 28 SQL/transaction events 228 entries 25 extra dates 303 303 422
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_contract.py", line 145, in <module>
+    main()
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_contract.py", line 136, in main
+    compare(Path(tmp),fixture)
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_contract.py", line 113, in compare
+    raise AssertionError(child.stderr[-650:])
+AssertionError:                 ^^^^^^^^^^^^^^^^^^^^
+NameError: name 'format_average_score' is not defined
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_contract.py", line 143, in <module>
+    snapshot()
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_contract.py", line 78, in snapshot
+    assert r.status_code == (503 if app.app.config["TRAVEL_018_REVIEW_ONLY"] and path!="/dashboard/reviews" else 200), (path,r.status_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('/api/travel/search', 500)

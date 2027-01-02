@@ -1,4 +1,5 @@
 import unittest
+from backend_connections import mock_connection
 from unittest.mock import patch
 
 from app import app
@@ -35,7 +36,7 @@ class RegionValidationTest(unittest.TestCase):
         cursor = FakeCursor(records, lists)
         cursor.lastrowid = 10
         conn = FakeConnection(cursor)
-        with patch("app.get_connection", return_value=conn):
+        with mock_connection(return_value=conn):
             response = self.client.post(url, data=data)
         return response, conn, cursor
 

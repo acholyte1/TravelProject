@@ -15,7 +15,7 @@ CASES = {
 
 @contextmanager
 def server_url(path):
-    from werkzeug.serving import make_server
+    from browser_server import browser_server
     from test_visit_mysql import VisitMySQLTest, app
 
     fixture = VisitMySQLTest()
@@ -44,7 +44,7 @@ def server_url(path):
             raise RuntimeError("Unexpected synthetic search results")
         if client.get("/calendar?month=5").status_code != 200:
             raise RuntimeError("Calendar fixture not ready")
-        server = make_server("127.0.0.1", 0, app, threaded=True)
+        server = browser_server(app, threaded=True)
         cleanup.callback(server.server_close)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

@@ -1,0 +1,53 @@
+base a2fa622ca04429fc340c2931c01056398a3cd3b9 app.py 2698 lines. routes 27 endpoints 25. unchanged templates static migrations db.py config.py scripts
+app.py 134 lines: review_only_018, purpose_context, invalidate_failed_schema, incompatible_database, reject_new_special_dates, page_error, vary_calendar_results
+controllers/__init__.py 0 lines:
+controllers/explore.py 87 lines: home, travel, calendar_page, travel_options, travel_search
+controllers/inputs.py 46 lines: format_average_score, detail_filter_ids, travel_filter_ids, trip_modal_context, detail_submission
+controllers/masters.py 139 lines: countries, locations, check_country_name, check_location_name, add_country, add_location, edit_country, edit_location
+controllers/stats.py 57 lines: dashboard_page, review_visits_018
+controllers/trips.py 81 lines: trips, add_trip, edit_trip, delete_trip
+controllers/visits.py 127 lines: _error_response, save_city_order, score_visit, delete_trip_visit, update_trip_urls, _visit_response, trip_detail, trip_locations
+repositories/__init__.py 0 lines:
+repositories/explore.py 209 lines: fetch_calendar_rows, load_options, resolve_country_ids, search_records
+repositories/links.py 65 lines: fetch_trip_urls, save_trip_urls, fetch_visit_urls, save_urls
+repositories/locks.py 20 lines: begin_018_write, lock_018_destinations, lock_018_trip_destinations
+repositories/masters.py 340 lines: country_name_exists, lock_country_names, location_name_exists, lock_region, regions_for_list, country_choices, load_country, load_location, lock_country, insert_country, update_country, insert_location, update_location, fetch_linked_trips, fetch_cities, fetch_country_page, fetch_location_page
+repositories/reviews.py 46 lines: find_target, delete_decision, upsert_decision, invalidate_review, reconsider_review, reconsider_trip_reviews, invalidate_trip_reviews
+repositories/stats.py 32 lines: load_dashboard, start_snapshot
+repositories/trips.py 86 lines: fetch_trips, insert_trip, get_trip, update_trip, lock_trip, mark_deleted, lock_visit_trip
+repositories/visits.py 431 lines: load_timeline, list_periods, update_order, lock_country_visits, lock_child_visits, get_city_name, lock_visit, get_purpose, write_score, get_destination, get_score, get_city_for_delete, delete_visit, get_country_visit, find_country, child_periods, insert_country_visit, child_ids, update_country_visit, set_country_purpose, list_countries, list_options, get_trip_country, list_parents, get_city_visit, find_location, insert_city_visit, update_city_visit, set_city_parent, update_memo, list_locations, visited_locations
+services/__init__.py 0 lines:
+services/explore.py 71 lines: month, options, search
+services/masters.py 229 lines: master_018_values, validate_region_id, group_scored_visits, list_countries, list_locations, check_name, country_form, save_country, location_form, save_location
+services/periods.py 44 lines: parse_date, parse_optional_date, outside_country_period, visit_period_conflicts, calculate_stayed_day
+services/reviews.py 133 lines: load_reviews, save_review, verify_new_reviews, verify_trip_reviews, verify_country_and_children, verify_reviews, list_candidates, decide, check_018_reviews
+services/stats.py 39 lines: dashboard
+services/trips.py 152 lines: list_trips, calendar_visibility, create_trip, edit_trip, delete_trip
+services/visits.py 653 lines: load_trip_urls, load_details, timeline_order, group_trip_cities, has_visit_period_conflict, country_delete_block, visit_conflict, confirm_city_change, confirm_score_removal, visit_purpose_input, reorder, save_score, delete_visit, replace_trip_urls, save_country_visit, read_detail, save_city_visit, read_locations
+/ controllers.explore.home
+/travel controllers.explore.travel
+/dashboard controllers.stats.dashboard_page
+/dashboard/reviews controllers.stats.review_visits_018
+/calendar controllers.explore.calendar_page
+/api/travel/options controllers.explore.travel_options
+/api/travel/search controllers.explore.travel_search
+/countries controllers.masters.countries
+/countries/<int:country_id>/edit/check-name controllers.masters.check_country_name
+/countries/add/check-name controllers.masters.check_country_name
+/countries/add controllers.masters.add_country
+/countries/<int:country_id>/edit controllers.masters.edit_country
+/locations controllers.masters.locations
+/locations/<int:location_id>/edit/check-name controllers.masters.check_location_name
+/locations/add/check-name controllers.masters.check_location_name
+/locations/add controllers.masters.add_location
+/locations/<int:location_id>/edit controllers.masters.edit_location
+/trips/<int:trip_id>/city-order controllers.visits.save_city_order
+/trips/<int:trip_id>/visits/<kind>/<int:visit_id>/score controllers.visits.score_visit
+/trips/<int:trip_id>/visits/delete controllers.visits.delete_trip_visit
+/trips/<int:trip_id>/urls controllers.visits.update_trip_urls
+/trips/<int:trip_id> controllers.visits.trip_detail
+/trips/<int:trip_id>/countries/<int:country_id>/locations controllers.visits.trip_locations
+/trips controllers.trips.trips
+/trips/add controllers.trips.add_trip
+/trips/<int:trip_id>/edit controllers.trips.edit_trip
+/trips/<int:trip_id>/delete controllers.trips.delete_trip

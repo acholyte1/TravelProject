@@ -1,0 +1,398 @@
+START migration timeout=300s
+
+MEASURE {"event": "mysqld", "at": 0.0805, "pid": 55436, "init": true}
+
+MEASURE {"event": "child", "at": 2.6808, "exe": "mysqld.exe", "role": "init", "sec": 2.6072}
+
+MEASURE {"event": "mysqld", "at": 2.6896, "pid": 59012, "init": false}
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:8218
+
+MEASURE {"event": "ready", "at": 3.7484, "sec": 3.6759}
+
+MEASURE {"event": "stats", "at": 3.7745, "status": {"Aborted_clients": "0", "Innodb_buffer_pool_wait_free": "0", "Innodb_data_fsyncs": "62", "Innodb_log_waits": "0", "Innodb_row_lock_time": "0", "Innodb_row_lock_waits": "0", "Table_locks_waited": "0", "Threads_connected": "1"}, "files": [["wait/io/file/innodb/innodb_data_file", 930, 0.215], ["wait/io/file/innodb/innodb_log_file", 332, 0.091], ["wait/io/file/innodb/innodb_temp_file", 65, 0.01], ["wait/io/file/innodb/innodb_dblwr_file", 8, 0.007], ["wait/io/file/sql/binlog", 8, 0.002], ["wait/io/file/sql/binlog_index", 20, 0.001]], "statements": [["statement/sql/show_status", 1, 0.002, 0.0], ["statement/sql/select", 2, 0.001, 0.0], ["statement/sql/set_option", 2, 0.0, 0.0], ["statement/com/Quit", 1, 0.0, 0.0]], "schemas": 0, "trx": 0}
+COLLECT migration inventory=292 selected=39 history=False
+test_cache_race (test_018_access_guard.AccessGuardTests.test_cache_race) ...
+MEASURE {"event": "start", "at": 4.0749, "id": "test_018_access_guard.AccessGuardTests.test_cache_race"}
+ok
+
+MEASURE {"event": "end", "at": 5.0008, "id": "test_018_access_guard.AccessGuardTests.test_cache_race", "sec": 0.9259, "phases": {"_callSetUp": 0.6386, "_callTestMethod": 0.2028, "_callTearDown": 0.0, "doCleanups": 0.1689}, "sql": {"CREATE": 0.1525, "ALTER": 0.3824, "INSERT": 0.0049, "UPDATE": 0.0059, "SELECT": 0.1157, "DROP": 0.0703}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 195, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_cache_scope (test_018_access_guard.AccessGuardTests.test_cache_scope) ...
+MEASURE {"event": "start", "at": 5.0009, "id": "test_018_access_guard.AccessGuardTests.test_cache_scope"}
+ok
+
+MEASURE {"event": "end", "at": 6.7743, "id": "test_018_access_guard.AccessGuardTests.test_cache_scope", "sec": 1.7734, "phases": {"_callSetUp": 0.6486, "_callTestMethod": 0.9412, "_callTearDown": 0.0, "doCleanups": 0.3667}, "sql": {"CREATE": 0.3087, "ALTER": 0.779, "INSERT": 0.0113, "UPDATE": 0.0139, "SELECT": 0.1406, "DROP": 0.1371}, "n": {"CREATE": 52, "ALTER": 44, "INSERT": 12, "UPDATE": 26, "SELECT": 238, "DROP": 2}, "passed": true, "live": [59012], "threads": 2}
+test_column_contract (test_018_access_guard.AccessGuardTests.test_column_contract) ...
+MEASURE {"event": "start", "at": 6.7744, "id": "test_018_access_guard.AccessGuardTests.test_column_contract"}
+ok
+
+MEASURE {"event": "end", "at": 9.5046, "id": "test_018_access_guard.AccessGuardTests.test_column_contract", "sec": 2.7301, "phases": {"_callSetUp": 0.7315, "_callTestMethod": 1.9076, "_callTearDown": 0.0, "doCleanups": 0.1816}, "sql": {"CREATE": 0.182, "ALTER": 0.8013, "INSERT": 0.0064, "UPDATE": 0.0063, "SELECT": 0.1604, "other": 0.3459, "DROP": 0.062}, "n": {"CREATE": 26, "ALTER": 39, "INSERT": 6, "UPDATE": 13, "SELECT": 306, "other": 16, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_failure_classes (test_018_access_guard.AccessGuardTests.test_failure_classes) ...
+MEASURE {"event": "start", "at": 9.5047, "id": "test_018_access_guard.AccessGuardTests.test_failure_classes"}
+ok
+
+MEASURE {"event": "end", "at": 10.3684, "id": "test_018_access_guard.AccessGuardTests.test_failure_classes", "sec": 0.8636, "phases": {"_callSetUp": 0.6606, "_callTestMethod": 0.1013, "_callTearDown": 0.0, "doCleanups": 0.2033}, "sql": {"CREATE": 0.1522, "ALTER": 0.4233, "INSERT": 0.006, "UPDATE": 0.0073, "SELECT": 0.0505, "DROP": 0.0862}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 78, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_invalidation (test_018_access_guard.AccessGuardTests.test_invalidation) ...
+MEASURE {"event": "start", "at": 10.3685, "id": "test_018_access_guard.AccessGuardTests.test_invalidation"}
+ok
+
+MEASURE {"event": "end", "at": 11.596, "id": "test_018_access_guard.AccessGuardTests.test_invalidation", "sec": 1.2274, "phases": {"_callSetUp": 0.7287, "_callTestMethod": 0.4007, "_callTearDown": 0.0, "doCleanups": 0.1959}, "sql": {"CREATE": 0.1765, "ALTER": 0.4576, "INSERT": 0.0055, "UPDATE": 0.0065, "SELECT": 0.1974, "DROP": 0.0662}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 312, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_partial_prepare (test_018_access_guard.AccessGuardTests.test_partial_prepare) ...
+MEASURE {"event": "start", "at": 11.5962, "id": "test_018_access_guard.AccessGuardTests.test_partial_prepare"}
+ok
+
+MEASURE {"event": "end", "at": 12.9882, "id": "test_018_access_guard.AccessGuardTests.test_partial_prepare", "sec": 1.392, "phases": {"_callSetUp": 0.5303, "_callTestMethod": 0.7584, "_callTearDown": 0.0, "doCleanups": 0.2064}, "sql": {"CREATE": 0.2434, "ALTER": 0.5417, "INSERT": 0.0097, "SELECT": 0.0611, "DROP": 0.0824, "UPDATE": 0.0145, "DELETE": 0.001}, "n": {"CREATE": 27, "ALTER": 22, "INSERT": 7, "SELECT": 93, "DROP": 2, "UPDATE": 13, "DELETE": 1}, "passed": true, "live": [59012], "threads": 2}
+test_post_cutover_unreviewed (test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed) ...
+MEASURE {"event": "start", "at": 12.9883, "id": "test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed"}
+ok
+
+MEASURE {"event": "end", "at": 14.2886, "id": "test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed", "sec": 1.3002, "phases": {"_callSetUp": 0.7594, "_callTestMethod": 0.4315, "_callTearDown": 0.0, "doCleanups": 0.2184}, "sql": {"CREATE": 0.1865, "ALTER": 0.4559, "INSERT": 0.009, "UPDATE": 0.0085, "SELECT": 0.2228, "DELETE": 0.0023, "SET": 0.0003, "other": 0.0003, "DROP": 0.0919}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 8, "UPDATE": 13, "SELECT": 170, "DELETE": 1, "SET": 1, "other": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_probe_timeouts (test_018_access_guard.AccessGuardTests.test_probe_timeouts) ...
+MEASURE {"event": "start", "at": 14.2887, "id": "test_018_access_guard.AccessGuardTests.test_probe_timeouts"}
+ok
+
+MEASURE {"event": "end", "at": 15.7843, "id": "test_018_access_guard.AccessGuardTests.test_probe_timeouts", "sec": 1.4956, "phases": {"_callSetUp": 1.3542, "_callTestMethod": 0.0589, "_callTearDown": 0.0, "doCleanups": 0.1646}, "sql": {"CREATE": 0.3945, "ALTER": 0.7973, "INSERT": 0.014, "UPDATE": 0.0098, "SELECT": 0.091, "DROP": 0.0641}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 76, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_ready (test_018_access_guard.AccessGuardTests.test_ready) ...
+MEASURE {"event": "start", "at": 15.7844, "id": "test_018_access_guard.AccessGuardTests.test_ready"}
+
+MEASURE {"event": "lock", "at": 15.898, "row": 0, "metadata": 1}
+ok
+
+MEASURE {"event": "end", "at": 17.4036, "id": "test_018_access_guard.AccessGuardTests.test_ready", "sec": 1.6191, "phases": {"_callSetUp": 1.1054, "_callTestMethod": 0.4102, "_callTearDown": 0.0, "doCleanups": 0.2063}, "sql": {"CREATE": 0.2556, "ALTER": 0.8086, "INSERT": 0.0101, "UPDATE": 0.014, "SELECT": 0.1939, "DROP": 0.0834}, "n": {"CREATE": 26, "ALTER": 23, "INSERT": 7, "UPDATE": 14, "SELECT": 221, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_relation_contract (test_018_access_guard.AccessGuardTests.test_relation_contract) ...
+MEASURE {"event": "start", "at": 17.4041, "id": "test_018_access_guard.AccessGuardTests.test_relation_contract"}
+ok
+
+MEASURE {"event": "end", "at": 20.9517, "id": "test_018_access_guard.AccessGuardTests.test_relation_contract", "sec": 3.5475, "phases": {"_callSetUp": 0.823, "_callTestMethod": 2.4712, "_callTearDown": 0.0, "doCleanups": 0.5061}, "sql": {"CREATE": 0.1781, "ALTER": 1.0141, "INSERT": 0.0068, "UPDATE": 0.0066, "SELECT": 0.8123, "DROP": 0.2135}, "n": {"CREATE": 26, "ALTER": 49, "INSERT": 6, "UPDATE": 13, "SELECT": 687, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_restart_compatibility (test_018_access_guard.AccessGuardTests.test_restart_compatibility) ...
+MEASURE {"event": "start", "at": 20.9518, "id": "test_018_access_guard.AccessGuardTests.test_restart_compatibility"}
+
+MEASURE {"event": "child", "at": 23.683, "exe": "python.exe", "role": "other", "sec": 0.8507}
+
+MEASURE {"event": "child", "at": 24.5979, "exe": "python.exe", "role": "other", "sec": 0.8356}
+
+MEASURE {"event": "child", "at": 25.3742, "exe": "python.exe", "role": "other", "sec": 0.7409}
+ok
+
+MEASURE {"event": "end", "at": 25.5417, "id": "test_018_access_guard.AccessGuardTests.test_restart_compatibility", "sec": 4.5899, "phases": {"_callSetUp": 1.7684, "_callTestMethod": 2.6546, "_callTearDown": 0.0, "doCleanups": 0.3336}, "sql": {"CREATE": 0.4854, "ALTER": 1.0959, "INSERT": 0.0282, "UPDATE": 0.0263, "SELECT": 0.1608, "SET": 0.0007, "other": 0.001, "DELETE": 0.0033, "DROP": 0.1301}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 7, "UPDATE": 14, "SELECT": 126, "SET": 3, "other": 3, "DELETE": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_review_metadata (test_018_access_guard.AccessGuardTests.test_review_metadata) ...
+MEASURE {"event": "start", "at": 25.5419, "id": "test_018_access_guard.AccessGuardTests.test_review_metadata"}
+ok
+
+MEASURE {"event": "end", "at": 28.0859, "id": "test_018_access_guard.AccessGuardTests.test_review_metadata", "sec": 2.544, "phases": {"_callSetUp": 1.6769, "_callTestMethod": 0.7413, "_callTearDown": 0.0, "doCleanups": 0.2512}, "sql": {"CREATE": 0.5295, "ALTER": 0.8632, "INSERT": 0.0121, "UPDATE": 0.0292, "SELECT": 0.4119, "DROP": 0.105}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 235, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_review_only (test_018_access_guard.AccessGuardTests.test_review_only) ...
+MEASURE {"event": "start", "at": 28.086, "id": "test_018_access_guard.AccessGuardTests.test_review_only"}
+REVIEW_ONLY extra invalid/valid 303 sentinel/urls 422 ordinary 503
+ok
+
+MEASURE {"event": "end", "at": 29.7366, "id": "test_018_access_guard.AccessGuardTests.test_review_only", "sec": 1.6505, "phases": {"_callSetUp": 1.1037, "_callTestMethod": 0.3794, "_callTearDown": 0.0, "doCleanups": 0.3345}, "sql": {"CREATE": 0.2597, "ALTER": 0.717, "INSERT": 0.0118, "UPDATE": 0.0162, "SELECT": 0.1124, "SET": 0.0003, "other": 0.0001, "DROP": 0.149}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 8, "UPDATE": 13, "SELECT": 120, "SET": 3, "other": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_schema_case (test_018_access_guard.AccessGuardTests.test_schema_case) ...
+MEASURE {"event": "start", "at": 29.7366, "id": "test_018_access_guard.AccessGuardTests.test_schema_case"}
+isolated lower_case_table_names 1
+ok
+
+MEASURE {"event": "end", "at": 31.6846, "id": "test_018_access_guard.AccessGuardTests.test_schema_case", "sec": 1.9479, "phases": {"_callSetUp": 1.6545, "_callTestMethod": 0.1164, "_callTearDown": 0.0, "doCleanups": 0.3536}, "sql": {"CREATE": 0.285, "ALTER": 1.1485, "INSERT": 0.0333, "UPDATE": 0.0265, "SELECT": 0.1357, "SET": 0.0001, "other": 0.0002, "DROP": 0.1317}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 95, "SET": 1, "other": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_transaction_boundary (test_018_access_guard.AccessGuardTests.test_transaction_boundary) ...
+MEASURE {"event": "start", "at": 31.6847, "id": "test_018_access_guard.AccessGuardTests.test_transaction_boundary"}
+Warning: A partial dump from a server that has GTIDs will by default include the GTIDs of all transactions, even those that changed suppressed parts of the database. If you don't want to restore GTIDs, pass --set-gtid-purged=OFF. To make a complete dump, pass --all-databases --triggers --routines --events.
+Warning: A dump from a server that has GTIDs enabled will by default include the GTIDs of all transactions, even those that were executed during its extraction and might not be represented in the dumped data. This might result in an inconsistent data dump.
+In order to ensure a consistent backup of the database, pass --single-transaction or --lock-all-tables or --source-data.
+
+MEASURE {"event": "child", "at": 32.8867, "exe": "mysqldump.exe", "role": "other", "sec": 0.2087}
+{
+  "data": {
+    "life": 1,
+    "work": 0,
+    "trip": 1
+  },
+  "parents": {
+    "counts": {
+      "unique": 1
+    },
+    "unresolved": []
+  },
+  "block": [
+    {
+      "unreviewed": {
+        "kind": "country",
+        "life_id": 1,
+        "ordinary_id": 2,
+        "id": 1,
+        "country_id": 1,
+        "life_trip_id": 1,
+        "ordinary_trip_id": 2,
+        "priority": "B",
+        "state": "unreviewed",
+        "life_period": [
+          null,
+          null
+        ],
+        "ordinary_period": [
+          null,
+          null
+        ],
+        "duplicate_years": [],
+        "stale": false,
+        "can_duplicate": true
+      }
+    }
+  ],
+  "warn": [],
+  "cutover_allowed": false
+}
+{
+  "block": [
+    {
+      "unreviewed": {
+        "kind": "country",
+        "life_id": 1,
+        "ordinary_id": 2,
+        "id": 1,
+        "country_id": 1,
+        "life_trip_id": 1,
+        "ordinary_trip_id": 2,
+        "priority": "B",
+        "state": "unreviewed",
+        "life_period": [
+          null,
+          null
+        ],
+        "ordinary_period": [
+          null,
+          null
+        ],
+        "duplicate_years": [],
+        "stale": false,
+        "can_duplicate": true
+      }
+    }
+  ],
+  "warn": [],
+  "cutover_allowed": false
+}
+ok
+
+MEASURE {"event": "end", "at": 34.2501, "id": "test_018_access_guard.AccessGuardTests.test_transaction_boundary", "sec": 2.5653, "phases": {"_callSetUp": 0.9905, "_callTestMethod": 1.2619, "_callTearDown": 0.0, "doCleanups": 0.6255}, "sql": {"CREATE": 0.5553, "ALTER": 1.0935, "INSERT": 0.0182, "UPDATE": 0.0163, "SELECT": 0.2007, "SET": 0.0005, "DROP": 0.282}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 11, "SELECT": 149, "SET": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_unconverted (test_018_access_guard.AccessGuardTests.test_unconverted) ...
+MEASURE {"event": "start", "at": 34.2503, "id": "test_018_access_guard.AccessGuardTests.test_unconverted"}
+ok
+
+MEASURE {"event": "end", "at": 35.3238, "id": "test_018_access_guard.AccessGuardTests.test_unconverted", "sec": 1.0733, "phases": {"_callSetUp": 0.6004, "_callTestMethod": 0.2985, "_callTearDown": 0.0, "doCleanups": 0.3483}, "sql": {"CREATE": 0.1932, "ALTER": 0.3308, "INSERT": 0.0071, "SELECT": 0.0284, "DROP": 0.1282}, "n": {"CREATE": 16, "ALTER": 9, "INSERT": 5, "SELECT": 22, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_view_contract (test_018_access_guard.AccessGuardTests.test_view_contract) ...
+MEASURE {"event": "start", "at": 35.3243, "id": "test_018_access_guard.AccessGuardTests.test_view_contract"}
+ok
+
+MEASURE {"event": "end", "at": 38.631, "id": "test_018_access_guard.AccessGuardTests.test_view_contract", "sec": 3.3066, "phases": {"_callSetUp": 1.907, "_callTestMethod": 1.2856, "_callTearDown": 0.0, "doCleanups": 0.2276}, "sql": {"CREATE": 0.709, "ALTER": 0.9342, "INSERT": 0.0068, "UPDATE": 0.0103, "SELECT": 0.2135, "other": 0.1005, "DROP": 0.1044}, "n": {"CREATE": 28, "ALTER": 22, "INSERT": 6, "UPDATE": 13, "SELECT": 213, "other": 18, "DROP": 2}, "passed": true, "live": [59012], "threads": 2}
+test_data_backfill_views_and_life_reversion (test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion) ...
+MEASURE {"event": "start", "at": 38.6311, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion"}
+ok
+
+MEASURE {"event": "end", "at": 40.7954, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion", "sec": 2.1643, "phases": {"_callSetUp": 0.948, "_callTestMethod": 1.06, "_callTearDown": 0.0, "doCleanups": 0.1562}, "sql": {"CREATE": 0.6299, "ALTER": 1.1131, "INSERT": 0.0207, "UPDATE": 0.0541, "SELECT": 0.1161, "DROP": 0.104}, "n": {"CREATE": 27, "ALTER": 22, "INSERT": 6, "UPDATE": 15, "SELECT": 49, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_h1_gate_blocks_open_and_undated_life_on_real_mysql (test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql) ...
+MEASURE {"event": "start", "at": 40.7959, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql"}
+ok
+
+MEASURE {"event": "end", "at": 43.1862, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql", "sec": 2.39, "phases": {"_callSetUp": 1.1819, "_callTestMethod": 0.8981, "_callTearDown": 0.0, "doCleanups": 0.3098}, "sql": {"CREATE": 0.4794, "ALTER": 1.3262, "INSERT": 0.019, "UPDATE": 0.0239, "SELECT": 0.084, "DROP": 0.2581}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 6, "UPDATE": 15, "SELECT": 73, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_interrupted_prepare_and_review_lifecycle (test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle) ...
+MEASURE {"event": "start", "at": 43.1863, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle"}
+ok
+
+MEASURE {"event": "end", "at": 45.216, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle", "sec": 2.0297, "phases": {"_callSetUp": 0.6071, "_callTestMethod": 1.128, "_callTearDown": 0.0, "doCleanups": 0.2945}, "sql": {"CREATE": 0.2764, "ALTER": 0.8027, "INSERT": 0.0146, "UPDATE": 0.0151, "SELECT": 0.1692, "SET": 0.0018, "other": 0.0004, "DELETE": 0.0014, "DROP": 0.2602}, "n": {"CREATE": 27, "ALTER": 22, "INSERT": 9, "UPDATE": 15, "SELECT": 218, "SET": 7, "other": 2, "DELETE": 3, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_legacy_unlimited_loss_is_explicit_block_or_ack (test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack) ...
+MEASURE {"event": "start", "at": 45.2162, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack"}
+ok
+
+MEASURE {"event": "end", "at": 46.6278, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack", "sec": 1.4116, "phases": {"_callSetUp": 0.7334, "_callTestMethod": 0.5413, "_callTearDown": 0.0, "doCleanups": 0.1368}, "sql": {"CREATE": 0.3253, "ALTER": 0.727, "INSERT": 0.0247, "UPDATE": 0.0166, "SELECT": 0.0686, "DROP": 0.1015}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 9, "UPDATE": 13, "SELECT": 73, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_n2_confirmed_open_life_without_common_observed_year_is_noop (test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop) ...
+MEASURE {"event": "start", "at": 46.6279, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop"}
+ok
+
+MEASURE {"event": "end", "at": 48.2755, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop", "sec": 1.6475, "phases": {"_callSetUp": 0.7211, "_callTestMethod": 0.7882, "_callTearDown": 0.0, "doCleanups": 0.1381}, "sql": {"CREATE": 0.298, "ALTER": 0.7774, "INSERT": 0.0113, "UPDATE": 0.0174, "SELECT": 0.1028, "DELETE": 0.0024, "SET": 0.0006, "DROP": 0.0971}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 9, "UPDATE": 15, "SELECT": 125, "DELETE": 1, "SET": 2, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_nullable_link_immutable_trip_country_and_rerun (test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun) ...
+MEASURE {"event": "start", "at": 48.2756, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun"}
+ok
+
+MEASURE {"event": "end", "at": 49.5155, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun", "sec": 1.2398, "phases": {"_callSetUp": 0.7981, "_callTestMethod": 0.3455, "_callTearDown": 0.0, "doCleanups": 0.0961}, "sql": {"CREATE": 0.2763, "ALTER": 0.7, "INSERT": 0.0064, "SELECT": 0.0522, "UPDATE": 0.0091, "DELETE": 0.0037, "DROP": 0.0647}, "n": {"CREATE": 15, "ALTER": 19, "INSERT": 5, "SELECT": 36, "UPDATE": 6, "DELETE": 2, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_review_fk_cascade_and_same_destination (test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination) ...
+MEASURE {"event": "start", "at": 49.5156, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination"}
+ok
+
+MEASURE {"event": "end", "at": 51.8212, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination", "sec": 2.3055, "phases": {"_callSetUp": 1.2523, "_callTestMethod": 0.836, "_callTearDown": 0.0, "doCleanups": 0.2171}, "sql": {"CREATE": 0.5743, "ALTER": 1.2899, "INSERT": 0.0251, "SELECT": 0.1038, "DELETE": 0.0117, "DROP": 0.1685}, "n": {"CREATE": 19, "ALTER": 20, "INSERT": 7, "SELECT": 41, "DELETE": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_review_only_and_migrated_db_guard (test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard) ...
+MEASURE {"event": "start", "at": 51.8213, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard"}
+
+MEASURE {"event": "child", "at": 53.8607, "exe": "git", "role": "other", "sec": 0.1574}
+BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+
+MEASURE {"event": "child", "at": 54.3327, "exe": "python.exe", "role": "other", "sec": 0.3484}
+legacyGuard converted rejected 1644
+ok
+
+MEASURE {"event": "end", "at": 54.823, "id": "test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard", "sec": 3.0016, "phases": {"_callSetUp": 0.6918, "_callTestMethod": 1.9523, "_callTearDown": 0.0, "doCleanups": 0.3573}, "sql": {"CREATE": 0.2907, "ALTER": 0.8638, "INSERT": 0.01, "UPDATE": 0.0108, "SELECT": 0.0776, "SET": 0.0001, "DROP": 0.3091}, "n": {"CREATE": 26, "ALTER": 22, "INSERT": 7, "UPDATE": 13, "SELECT": 92, "SET": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_h2_review_only_offline_mode_is_not_legacy_ui (test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui) ...
+MEASURE {"event": "start", "at": 54.8231, "id": "test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui"}
+ok
+
+MEASURE {"event": "end", "at": 54.8277, "id": "test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui", "sec": 0.0046, "phases": {"_callSetUp": 0.0, "_callTestMethod": 0.0045, "_callTearDown": 0.0, "doCleanups": 0.0}, "sql": {}, "n": {}, "passed": true, "live": [59012], "threads": 2}
+test_review_only_links (test_trip_urls.ExpandedURLs.test_review_only_links) ...
+MEASURE {"event": "start", "at": 54.8279, "id": "test_trip_urls.ExpandedURLs.test_review_only_links"}
+ok
+
+MEASURE {"event": "end", "at": 57.529, "id": "test_trip_urls.ExpandedURLs.test_review_only_links", "sec": 2.7011, "phases": {"_callSetUp": 0.0, "_callTestMethod": 2.5213, "_callTearDown": 0.0, "doCleanups": 0.3587}, "sql": {"CREATE": 0.3362, "ALTER": 0.9201, "INSERT": 0.0226, "UPDATE": 0.0128, "SELECT": 0.1244, "DELETE": 0.0049, "DROP": 0.1256}, "n": {"CREATE": 27, "ALTER": 22, "INSERT": 24, "UPDATE": 13, "SELECT": 139, "DELETE": 8, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_migration_and_missing_schema (test_trip_urls.TripURLs.test_migration_and_missing_schema) ...
+MEASURE {"event": "start", "at": 57.5292, "id": "test_trip_urls.TripURLs.test_migration_and_missing_schema"}
+ok
+
+MEASURE {"event": "end", "at": 60.3962, "id": "test_trip_urls.TripURLs.test_migration_and_missing_schema", "sec": 2.867, "phases": {"_callSetUp": 1.9938, "_callTestMethod": 0.5207, "_callTearDown": 0.0, "doCleanups": 0.7044}, "sql": {"CREATE": 0.6138, "ALTER": 1.3848, "INSERT": 0.0423, "SELECT": 0.0759, "UPDATE": 0.0197, "DROP": 0.2927, "DELETE": 0.0009}, "n": {"CREATE": 28, "ALTER": 24, "INSERT": 18, "SELECT": 59, "UPDATE": 10, "DROP": 2, "DELETE": 1}, "passed": true, "live": [59012], "threads": 2}
+test_schema_matches_016 (test_trip_urls.TripURLs.test_schema_matches_016) ...
+MEASURE {"event": "start", "at": 60.3963, "id": "test_trip_urls.TripURLs.test_schema_matches_016"}
+ok
+
+MEASURE {"event": "end", "at": 62.2739, "id": "test_trip_urls.TripURLs.test_schema_matches_016", "sec": 1.8775, "phases": {"_callSetUp": 1.5516, "_callTestMethod": 0.011, "_callTearDown": 0.0, "doCleanups": 0.6293}, "sql": {"CREATE": 0.3552, "ALTER": 0.9853, "INSERT": 0.005, "SELECT": 0.0564, "UPDATE": 0.0065, "DROP": 0.2592}, "n": {"CREATE": 27, "ALTER": 22, "INSERT": 4, "SELECT": 45, "UPDATE": 8, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_cli_requires_success_and_final_marker (test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker) ...
+MEASURE {"event": "start", "at": 62.274, "id": "test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker"}
+ok
+
+MEASURE {"event": "end", "at": 62.2795, "id": "test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker", "sec": 0.0054, "phases": {"_callSetUp": 0.0, "_callTestMethod": 0.0053, "_callTearDown": 0.0, "doCleanups": 0.0}, "sql": {}, "n": {}, "passed": true, "live": [59012], "threads": 2}
+test_incomplete_or_wrong_counts_fail_without_retry (test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry) ...
+MEASURE {"event": "start", "at": 62.2797, "id": "test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry"}
+ok
+
+MEASURE {"event": "end", "at": 62.2831, "id": "test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry", "sec": 0.0033, "phases": {"_callSetUp": 0.0, "_callTestMethod": 0.0032, "_callTearDown": 0.0, "doCleanups": 0.0}, "sql": {}, "n": {}, "passed": true, "live": [59012], "threads": 2}
+test_counts_and_review (test_visit_count_views.VisitCountViewsTest.test_counts_and_review) ...
+MEASURE {"event": "start", "at": 62.2833, "id": "test_visit_count_views.VisitCountViewsTest.test_counts_and_review"}
+
+MEASURE {"event": "mysqld", "at": 62.3101, "pid": 60664, "init": true}
+2027-01-02T03:15:43.730285Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2027-01-02T03:15:43.738297Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 60664
+2027-01-02T03:15:43.765192Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:15:44.338059Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:15:46.467353Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2027-01-02T03:15:49.879462Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+
+MEASURE {"event": "child", "at": 68.6278, "exe": "mysqld.exe", "role": "init", "sec": 6.3434}
+
+MEASURE {"event": "mysqld", "at": 68.6381, "pid": 25580, "init": false}
+2027-01-02T03:15:49.981984Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2027-01-02T03:15:50.278595Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 25580
+2027-01-02T03:15:50.278659Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2027-01-02T03:15:50.278723Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2027-01-02T03:15:50.317895Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:15:50.673488Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:15:51.029261Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2027-01-02T03:15:51.029357Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2027-01-02T03:15:51.102222Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+
+MEASURE {"event": "child", "at": 70.3417, "exe": "mysql.exe", "role": "other", "sec": 0.2713}
+
+MEASURE {"event": "child", "at": 70.6343, "exe": "mysql.exe", "role": "other", "sec": 0.1911}
+
+MEASURE {"event": "child", "at": 70.8913, "exe": "mysql.exe", "role": "other", "sec": 0.1539}
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2027-01-02T03:15:53.359240Z 26 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2027-01-02T03:15:53.359390Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2027-01-02T03:15:55.117684Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2027-01-02T03:15:55.117705Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+
+MEASURE {"event": "child", "at": 74.1009, "exe": "mysqladmin.exe", "role": "shutdown", "sec": 2.086}
+ok
+
+MEASURE {"event": "end", "at": 74.1296, "id": "test_visit_count_views.VisitCountViewsTest.test_counts_and_review", "sec": 11.8462, "phases": {"_callSetUp": 8.4537, "_callTestMethod": 1.2778, "_callTearDown": 0.0, "doCleanups": 2.1146}, "sql": {}, "n": {}, "passed": true, "live": [59012], "threads": 2}
+test_live_counts (test_visit_count_views.VisitCountViewsTest.test_live_counts) ...
+MEASURE {"event": "start", "at": 74.1297, "id": "test_visit_count_views.VisitCountViewsTest.test_live_counts"}
+
+MEASURE {"event": "mysqld", "at": 74.139, "pid": 65680, "init": true}
+2027-01-02T03:15:55.446241Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2027-01-02T03:15:55.454442Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 65680
+2027-01-02T03:15:55.468638Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:15:55.690534Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:15:57.049312Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2027-01-02T03:15:59.048311Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+
+MEASURE {"event": "child", "at": 77.7909, "exe": "mysqld.exe", "role": "init", "sec": 3.6605}
+
+MEASURE {"event": "mysqld", "at": 77.8004, "pid": 36460, "init": false}
+2027-01-02T03:15:59.110461Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2027-01-02T03:15:59.387592Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 36460
+2027-01-02T03:15:59.387607Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2027-01-02T03:15:59.387617Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2027-01-02T03:15:59.400847Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T03:15:59.689068Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T03:15:59.969058Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2027-01-02T03:15:59.969378Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2027-01-02T03:15:59.998757Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+
+MEASURE {"event": "child", "at": 79.0434, "exe": "mysql.exe", "role": "other", "sec": 0.1806}
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2027-01-02T03:16:03.239404Z 47 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2027-01-02T03:16:03.239609Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2027-01-02T03:16:05.061156Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2027-01-02T03:16:05.061185Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+
+MEASURE {"event": "child", "at": 83.9811, "exe": "mysqladmin.exe", "role": "shutdown", "sec": 2.054}
+ok
+
+MEASURE {"event": "end", "at": 84.0083, "id": "test_visit_count_views.VisitCountViewsTest.test_live_counts", "sec": 9.8786, "phases": {"_callSetUp": 5.2079, "_callTestMethod": 2.5895, "_callTearDown": 0.0, "doCleanups": 2.0811}, "sql": {}, "n": {}, "passed": true, "live": [59012], "threads": 2}
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+test_calendar_migration_and_rollback (test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback) ...
+MEASURE {"event": "start", "at": 84.028, "id": "test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback"}
+ok
+
+MEASURE {"event": "end", "at": 84.6022, "id": "test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback", "sec": 0.5741, "phases": {"_callSetUp": 0.3546, "_callTestMethod": 0.1427, "_callTearDown": 0.0, "doCleanups": 0.0768}, "sql": {"CREATE": 0.1233, "ALTER": 0.187, "INSERT": 0.0035, "UPDATE": 0.0118, "other": 0.0955, "SHOW": 0.0021, "SELECT": 0.0009, "DROP": 0.0479}, "n": {"CREATE": 16, "ALTER": 9, "INSERT": 3, "UPDATE": 8, "other": 3, "SHOW": 1, "SELECT": 2, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_order_rollback_after_save (test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save) ...
+MEASURE {"event": "start", "at": 84.6023, "id": "test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save"}
+ok
+
+MEASURE {"event": "end", "at": 86.1261, "id": "test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save", "sec": 1.5237, "phases": {"_callSetUp": 0.8064, "_callTestMethod": 0.6182, "_callTearDown": 0.0, "doCleanups": 0.099}, "sql": {"CREATE": 0.2016, "ALTER": 0.8505, "INSERT": 0.0502, "SELECT": 0.0407, "UPDATE": 0.0191, "SHOW": 0.0009, "DROP": 0.0782}, "n": {"CREATE": 27, "ALTER": 26, "INSERT": 16, "SELECT": 59, "UPDATE": 13, "SHOW": 1, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_personal_calendar_transfer (test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer) ...
+MEASURE {"event": "start", "at": 86.1262, "id": "test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer"}
+ok
+
+MEASURE {"event": "end", "at": 86.7646, "id": "test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer", "sec": 0.6384, "phases": {"_callSetUp": 0.4099, "_callTestMethod": 0.1285, "_callTearDown": 0.0, "doCleanups": 0.0998}, "sql": {"CREATE": 0.1494, "ALTER": 0.2031, "INSERT": 0.0034, "other": 0.0006, "UPDATE": 0.0092, "SELECT": 0.0036, "DROP": 0.0574}, "n": {"CREATE": 16, "ALTER": 9, "INSERT": 3, "other": 3, "UPDATE": 12, "SELECT": 12, "DROP": 1}, "passed": true, "live": [59012], "threads": 2}
+test_score_migration_rollback (test_visit_mysql.VisitMySQLTest.test_score_migration_rollback) ...
+MEASURE {"event": "start", "at": 86.7647, "id": "test_visit_mysql.VisitMySQLTest.test_score_migration_rollback"}
+ok
+
+MEASURE {"event": "end", "at": 87.5935, "id": "test_visit_mysql.VisitMySQLTest.test_score_migration_rollback", "sec": 0.8287, "phases": {"_callSetUp": 0.4245, "_callTestMethod": 0.3171, "_callTearDown": 0.0, "doCleanups": 0.087}, "sql": {"CREATE": 0.1611, "ALTER": 0.4201, "INSERT": 0.0159, "DROP": 0.0633, "SET": 0.0005, "SELECT": 0.0027, "other": 0.0013, "SHOW": 0.0113}, "n": {"CREATE": 18, "ALTER": 17, "INSERT": 14, "DROP": 2, "SET": 2, "SELECT": 6, "other": 4, "SHOW": 11}, "passed": true, "live": [59012], "threads": 2}
+test_score_partial_ddl_recovery (test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery) ...
+MEASURE {"event": "start", "at": 87.5936, "id": "test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery"}
+ok
+
+MEASURE {"event": "end", "at": 91.0233, "id": "test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery", "sec": 3.4296, "phases": {"_callSetUp": 0.4132, "_callTestMethod": 2.9375, "_callTearDown": 0.0, "doCleanups": 0.0789}, "sql": {"CREATE": 0.2017, "ALTER": 2.8127, "INSERT": 0.0096, "SHOW": 0.0203, "SELECT": 0.0727, "DROP": 0.0805}, "n": {"CREATE": 33, "ALTER": 103, "INSERT": 7, "SHOW": 44, "SELECT": 110, "DROP": 15}, "passed": true, "live": [59012], "threads": 2}
+test_visit_details_migration (test_visit_mysql.VisitMySQLTest.test_visit_details_migration) ...
+MEASURE {"event": "start", "at": 91.0234, "id": "test_visit_mysql.VisitMySQLTest.test_visit_details_migration"}
+ok
+
+MEASURE {"event": "end", "at": 91.7674, "id": "test_visit_mysql.VisitMySQLTest.test_visit_details_migration", "sec": 0.7438, "phases": {"_callSetUp": 0.4386, "_callTestMethod": 0.2191, "_callTearDown": 0.0, "doCleanups": 0.0859}, "sql": {"CREATE": 0.1637, "ALTER": 0.3029, "INSERT": 0.0097, "UPDATE": 0.0016, "SELECT": 0.0038, "DROP": 0.0662, "SHOW": 0.0142}, "n": {"CREATE": 17, "ALTER": 11, "INSERT": 6, "UPDATE": 1, "SELECT": 2, "DROP": 2, "SHOW": 5}, "passed": true, "live": [59012], "threads": 2}
+
+----------------------------------------------------------------------
+Ran 39 tests in 87.693s
+
+OK
+SCENARIOS test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard legacyGuard reviewGate
+SCENARIOS test_trip_urls.ExpandedURLs.test_review_only_links trip_country_purpose_view/LIFE trip_country_purpose_view/WORK trip_country_purpose_view/TRIP trip_country_purpose_view/PICK trip_location_purpose_view/LIFE trip_location_purpose_view/WORK trip_location_purpose_view/TRIP trip_location_purpose_view/PICK
+SCENARIOS test_018_access_guard.AccessGuardTests.test_schema_case exact windows sensitive preserving unknown different
+SCENARIOS test_018_access_guard.AccessGuardTests.test_invalidation 1054 1146 1356 2003 2006 2013 1062
+SCENARIOS test_018_access_guard.AccessGuardTests.test_probe_timeouts cold cached
+SCENARIOS test_018_access_guard.AccessGuardTests.test_review_metadata country_life country_ordinary country_state country_status location_life location_ordinary location_state location_status
+SCENARIOS test_018_access_guard.AccessGuardTests.test_cache_race cold cached
+SCENARIOS test_018_access_guard.AccessGuardTests.test_unconverted original links
+SCENARIOS test_018_access_guard.AccessGuardTests.test_partial_prepare marker_only expand before_views empty_state
+SCENARIOS test_018_access_guard.AccessGuardTests.test_column_contract country_list location_list trip_country_list trip_location_list trip_country_review trip_location_review migration_018_state trip_list trip_country_id map_code trip_type country_purpose location_purpose country_pick location_pick default type
+SCENARIOS test_018_access_guard.AccessGuardTests.test_view_contract trip_country_purpose_view trip_location_purpose_view country_visit_purpose_union_view country_visit_summary_view location_visit_summary_view country_visit_count_view location_visit_count_view country_region_view wrong_kind output
+SCENARIOS test_018_access_guard.AccessGuardTests.test_relation_contract uq_018_map_code uq_018_country_parent uq_018_location_review_parent country_pk fk_018_country_life_review fk_018_country_ordinary_review location_pk fk_018_location_life_review fk_018_location_ordinary_review parent
+SCENARIOS test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed before after
+SCENARIOS test_018_access_guard.AccessGuardTests.test_review_only general blocked dates
+SCENARIOS test_018_access_guard.AccessGuardTests.test_restart_compatibility normal unreviewed legacy
+SCENARIOS test_018_access_guard.AccessGuardTests.test_ready links nullable final_status
+SCENARIOS test_018_access_guard.AccessGuardTests.test_failure_classes offline denied disconnect recovered
+SCENARIOS test_018_access_guard.AccessGuardTests.test_cache_scope concurrent other_schema return server account target port
+SCENARIOS test_018_access_guard.AccessGuardTests.test_transaction_boundary cli isolation
+
+MEASURE {"event": "samples", "at": 91.7881, "n": 337, "other_sessions": {"2": 97, "3": 209, "4": 30, "5": 1}}
+
+MEASURE {"event": "stats", "at": 91.7938, "status": {"Aborted_clients": "0", "Innodb_buffer_pool_wait_free": "0", "Innodb_data_fsyncs": "22157", "Innodb_log_waits": "0", "Innodb_row_lock_time": "0", "Innodb_row_lock_waits": "0", "Table_locks_waited": "0", "Threads_connected": "1"}, "files": [["wait/io/file/innodb/innodb_log_file", 57187, 9.908], ["wait/io/file/innodb/innodb_data_file", 37139, 5.977], ["wait/io/file/sql/binlog", 4386, 1.076], ["wait/io/file/innodb/innodb_dblwr_file", 335, 0.193], ["wait/io/file/innodb/innodb_temp_file", 584, 0.158], ["wait/io/file/sql/misc", 40, 0.007]], "statements": [["statement/sql/alter_table", 845, 28.216, 0.047], ["statement/sql/create_table", 416, 8.498, 0.012], ["statement/sql/drop_db", 35, 4.359, 0.009], ["statement/sql/select", 5000, 4.057, 0.012], ["statement/sql/create_view", 411, 1.884, 0.005], ["statement/sql/insert", 267, 0.45, 0.002], ["statement/sql/rename_table", 34, 0.44, 0.001], ["statement/sql/update", 378, 0.397, 0.002]], "schemas": 0, "trx": 0}
+
+MEASURE {"event": "shutdown", "at": 92.3834, "sec": 0.5889, "live": []}
+COMPLETE migration
+WORKER migration exit=0 abort=False
+CLEANUP scratch removed

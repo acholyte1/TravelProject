@@ -67,7 +67,8 @@ def main():
                 result = unittest.TestResult()
                 result.failfast = True
                 if name=="db":
-                    with patch.object(guards.app,"get_connection",mod.get_connection):
+                    mod.DatabaseCompatibilityError = sys.modules["db"].DatabaseCompatibilityError
+                    with patch.object(sys.modules["db"],"get_connection",mod.get_connection):
                         AccessGuardTests("test_"+method).run(result)
                 else:
                     AccessGuardTests("test_"+method).run(result)

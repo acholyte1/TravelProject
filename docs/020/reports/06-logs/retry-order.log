@@ -1,0 +1,17 @@
+TIMING 2027-01-02T06:58:51.687+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:6896
+TIMING 2027-01-02T06:59:04.483+00:00 END mysql-main-startup elapsed=12.796028s
+OBSERVED row blocker=10 waiter=11
+OBSERVED name blocker=10 waiter=11
+PREFLIGHT 9.7.0 row/name handoff and release OK
+MATCH country-1205-True 422 unchanged tables 13 open SET SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT close
+MATCH country-1205-False 200 unchanged tables 13 open SET SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT SELECT SELECT SELECT SELECT SELECT close
+MATCH country-1213-True 422 unchanged tables 13 open SET SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT close
+MATCH country-1213-False 200 unchanged tables 13 open SET SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT SELECT SELECT SELECT SELECT SELECT close
+MATCH location-1205-True 422 unchanged tables 13 open SET SELECT SELECT SELECT SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT SELECT close
+MATCH location-1205-False 200 unchanged tables 13 open SET SELECT SELECT SELECT SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT SELECT SELECT SELECT close
+MATCH location-1213-True 422 unchanged tables 13 open SET SELECT SELECT SELECT SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT SELECT close
+MATCH location-1213-False 200 unchanged tables 13 open SET SELECT SELECT SELECT SELECT SELECT SELECT SELECT INSERT inject rollback close open SELECT SELECT SELECT SELECT close
+TIMING 2027-01-02T06:59:11.271+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T06:59:11.597+00:00 END mysql-main-cleanup elapsed=0.326546s
+COMPLETE current

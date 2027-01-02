@@ -94,58 +94,5 @@ def validate_link(row):
         raise ValueError("링크 플랫폼이 올바르지 않습니다.")
 
 
-def load_details(cursor, trip_id, visits, visit_id=None, country_id=None):
-    if not visits:
-        return
-    by_id = {v["trip_location_id"]: v for v in visits}
-    for visit in visits:
-        visit["urls"] = []
-    conditions = ["v.trip_id = %s"]
-    params = [trip_id]
-    if visit_id is not None:
-        conditions.append("u.trip_location_id = %s")
-        params.append(visit_id)
-    if country_id is not None:
-        conditions.append("v.country_id = %s")
-        params.append(country_id)
-    cursor.execute(
-        """SELECT u.trip_location_id, u.trip_location_url_id AS id, u.title, u.url,
-                  u.platform, u.visit_date, u.sort_order, u.created_at, u.updated_at
-           FROM trip_location_url u JOIN trip_location_list v USING (trip_location_id)
-           WHERE """ + " AND ".join(conditions) +
-        " ORDER BY u.trip_location_id, u.visit_date IS NULL, u.visit_date, u.sort_order, u.trip_location_url_id", tuple(params),
-    )
-    for row in cursor.fetchall():
-        if isinstance(row["visit_date"], date):
-            row["visit_date"] = row["visit_date"].isoformat()
-        by_id[row["trip_location_id"]]["urls"].append(row)
-    for visit in visits:
-        snapshot = [visit.get(k) for k in ("trip_location_id", "location_id", "location_in",
-                                            "location_out", "sort_order", "memo", "urls")]
-        visit["version"] = digest(snapshot)
-
-
 def digest(value):
     return hashlib.sha256(json.dumps(value, default=str, sort_keys=True).encode()).hexdigest()
-
-
-def save_urls(cursor, visit_id, existing, rows):
-    if rows is None:
-        return
-    previous = {row["id"]: row for row in existing}
-    for index, row in enumerate(rows):
-        values = (row["title"], row["url"], row["platform"], row["visit_date"], row.get("sort_order", index))
-        if row.get("id") is None:
-            cursor.execute(
-                """INSERT INTO trip_location_url (title, url, platform, visit_date, sort_order, trip_location_id)
-                   VALUES (%s, %s, %s, %s, %s, %s)""", (*values, visit_id))
-        else:
-            old = previous.pop(row["id"])
-            if values != (old["title"], old["url"], old["platform"], old["visit_date"], old["sort_order"]):
-                cursor.execute(
-                    """UPDATE trip_location_url SET title=%s, url=%s, platform=%s, visit_date=%s, sort_order=%s
-                       WHERE trip_location_id=%s AND trip_location_url_id=%s""",
-                    (*values, visit_id, row["id"]))
-    for key in previous:
-        cursor.execute("DELETE FROM trip_location_url WHERE trip_location_id=%s AND trip_location_url_id=%s",
-                       (visit_id, key))

@@ -1,4 +1,5 @@
 import unittest
+from backend_connections import mock_connection
 from unittest.mock import patch
 
 import pymysql
@@ -59,7 +60,7 @@ class LocationRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get("/locations?location_name=Seoul")
 
         query, params = cursor.executions[2]
@@ -81,7 +82,7 @@ class LocationRoutesTest(unittest.TestCase):
         cursor = FakeCursor(fetchone_results=[{"country_id": 1}, None, {"region_id": 1}])
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/locations/add",
                 data={
@@ -112,7 +113,7 @@ class LocationRoutesTest(unittest.TestCase):
         cursor = FakeCursor(fetchone_results=[location, {"country_id": 1}, None, {"region_id": 1}])
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(
                 "/locations/1/edit",
                 data={
@@ -161,7 +162,7 @@ class LocationModalTest(unittest.TestCase):
         ]))
 
     def test_detail_and_edit_fragments_link_to_each_other(self):
-        with patch("app.get_connection", side_effect=[
+        with mock_connection(side_effect=[
             self.connection([self.location]), self.connection([self.location]),
         ]):
             detail = self.client.get(self.detail_url).get_data(as_text=True)
@@ -189,7 +190,7 @@ class LocationModalTest(unittest.TestCase):
             dict(trip, score=8, start_date="2026-04-01", end_date="2026-04-02"),
             dict(trip, score=8, start_date="2026-04-04", end_date=None),
         ])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get(self.detail_url + "&from_country=2")
 
         html = response.get_data(as_text=True)
@@ -209,7 +210,7 @@ class LocationModalTest(unittest.TestCase):
     def test_modal_edit_returns_updated_detail(self):
         save = self.connection([self.location, {"country_id": 1}, None, {"region_id": 2}])
         updated = dict(self.location, location_name="Busan", location_name_ko="부산", visit_count=3)
-        with patch("app.get_connection", side_effect=[save, self.connection([updated])]):
+        with mock_connection(side_effect=[save, self.connection([updated])]):
             response = self.client.post(self.edit_url, data=self.form, follow_redirects=True)
 
         self.assertTrue(save.committed)
@@ -223,7 +224,7 @@ class LocationModalTest(unittest.TestCase):
         return_url = "/countries/1/edit?modal=detail&amp;city_name=Busan&amp;city_page=2"
         save = self.connection([self.location, {"country_id": 2}, None, {"region_id": 2}])
         updated = dict(self.location, country_id=2, location_name_ko="부산", visit_count=3)
-        with patch("app.get_connection", side_effect=[
+        with mock_connection(side_effect=[
             self.connection([self.location]), self.connection([self.location]),
             save, self.connection([updated]),
         ]):
@@ -249,7 +250,7 @@ class LocationModalTest(unittest.TestCase):
         save = self.connection([{"country_id": 1}, None, {"region_id": 2}])
         save.test_cursor.lastrowid = 25
         created = dict(self.location, location_id=25, location_name="Busan", location_name_ko="부산")
-        with patch("app.get_connection", side_effect=[
+        with mock_connection(side_effect=[
             self.connection(), save, self.connection([created]),
         ]):
             form = self.client.get(self.add_url).get_data(as_text=True)
@@ -266,7 +267,7 @@ class LocationModalTest(unittest.TestCase):
 
     def test_add_rejects_name_conflict_within_selected_country(self):
         connection = self.connection([{"country_id": 1}, {"location_id": 9}])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post(self.add_url, data=self.form)
 
         query, params = connection.test_cursor.executions[1]
@@ -280,7 +281,7 @@ class LocationModalTest(unittest.TestCase):
 
     def test_add_without_korean_name_checks_english_name_only(self):
         connection = self.connection([{"country_id": 1}, None, {"region_id": 2}])
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.post("/locations/add", data=dict(self.form, location_name_ko=" "))
 
         self.assertEqual(response.status_code, 302)
@@ -291,7 +292,7 @@ class LocationModalTest(unittest.TestCase):
         for country_id, record in ((1, {"location_id": 9}), (2, None)):
             with self.subTest(country_id=country_id):
                 connection = self.connection([record])
-                with patch("app.get_connection", return_value=connection):
+                with mock_connection(return_value=connection):
                     response = self.client.get("/locations/add/check-name", query_string={
                         "country_id": country_id, "name": " Busan ", "name_ko": " 부산 ",
                     })
@@ -303,7 +304,7 @@ class LocationModalTest(unittest.TestCase):
                 self.assertEqual(len(connection.test_cursor.executions), 1)
 
     def test_check_name_requires_a_country(self):
-        with patch("app.get_connection") as connect:
+        with mock_connection() as connect:
             response = self.client.get("/locations/add/check-name?name=Busan")
 
         self.assertEqual(response.json, {"duplicate": False})
@@ -313,7 +314,7 @@ class LocationModalTest(unittest.TestCase):
         existing = {"location_id": 9}
         check = self.connection([existing])
         save = self.connection([self.location, {"country_id": 2}, existing])
-        with patch("app.get_connection", side_effect=[check, save]):
+        with mock_connection(side_effect=[check, save]):
             preview = self.client.get("/locations/1/edit/check-name", query_string={
                 "country_id": 2, "name_ko": "부산",
             })
@@ -331,7 +332,7 @@ class LocationModalTest(unittest.TestCase):
         for url, records in ((self.add_url, [None]), (self.edit_url, [self.location, None])):
             with self.subTest(url=url):
                 connection = self.connection(records)
-                with patch("app.get_connection", return_value=connection):
+                with mock_connection(return_value=connection):
                     response = self.client.post(url, data=dict(self.form, country_id="99"))
 
                 html = response.get_data(as_text=True)
@@ -361,7 +362,7 @@ class LocationModalTest(unittest.TestCase):
                         original_execute(query, params)
 
                     with (
-                        patch("app.get_connection", return_value=connection),
+                        mock_connection(return_value=connection),
                         patch.object(cursor, "execute", side_effect=execute),
                         patch.object(connection, "rollback", create=True) as rollback,
                     ):
@@ -379,7 +380,7 @@ class LocationModalTest(unittest.TestCase):
         connection = self.connection([{"country_id": 1}, None, {"region_id": 2}])
         cursor = connection.test_cursor
         with (
-            patch("app.get_connection", return_value=connection),
+            mock_connection(return_value=connection),
             patch.object(cursor, "execute", side_effect=[
                 None, None, None, pymysql.err.IntegrityError(1452, "foreign key"),
             ]),

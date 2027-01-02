@@ -9,7 +9,7 @@ import subprocess
 from threading import Thread
 import unittest
 
-from werkzeug.serving import make_server
+from browser_server import browser_server
 import test_visit_mysql as mysql
 
 
@@ -24,7 +24,7 @@ class RatingBrowserTest(unittest.TestCase):
             cur.execute("UPDATE trip_list SET in_date='2026-01-01',out_date='2026-01-03' WHERE trip_id=1")
             cur.execute("INSERT INTO trip_country_list(trip_id,country_id,in_date,out_date) "
                         "VALUES (1,1,'2026-01-01','2026-01-03')")
-        server = make_server("127.0.0.1", 0, mysql.app)
+        server = browser_server(mysql.app)
         self.addCleanup(server.server_close)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -62,7 +62,7 @@ class RatingBrowserTest(unittest.TestCase):
                         scores[kind].append((cur.fetchone() or (None,))[0])
             return response
 
-        server = make_server("127.0.0.1", 0, observe)
+        server = browser_server(observe)
         self.addCleanup(server.server_close)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -88,7 +88,7 @@ class RatingBrowserTest(unittest.TestCase):
                 cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id) VALUES (1,1,%s)", (target,))
                 cur.execute("INSERT INTO trip_location_score(trip_location_id,location_score) VALUES (%s,%s)",
                             (cur.lastrowid, score))
-        server = make_server("127.0.0.1", 0, mysql.app)
+        server = browser_server(mysql.app)
         self.addCleanup(server.server_close)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -115,7 +115,7 @@ class RatingBrowserTest(unittest.TestCase):
             cur.execute("INSERT INTO trip_location_list(trip_id,country_id,location_id,location_in) "
                         "VALUES (1,1,6,'2026-01-03')")
             cur.execute("UPDATE trip_location_list SET trip_country_id=1 WHERE location_id=6")
-        server = make_server("127.0.0.1", 0, mysql.app)
+        server = browser_server(mysql.app)
         self.addCleanup(server.server_close)
         thread = Thread(target=server.serve_forever, daemon=True)
         thread.start()

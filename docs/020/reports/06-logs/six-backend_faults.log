@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_faults.py", line 83, in <module>
+    main()
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_faults.py", line 77, in main
+    raise AssertionError(output)
+AssertionError: Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_faults.py", line 87, in <module>
+    request_probe()
+  File "<HOME>\Desktop\TravelProject\tests\check_backend_faults.py", line 34, in request_probe
+    import app
+  File "<HOME>\Desktop\TravelProject\app.py", line 6, in <module>
+    from controllers import explore, inputs, masters, stats, trips as trip_pages, visits
+  File "<HOME>\Desktop\TravelProject\controllers\explore.py", line 7, in <module>
+    from services import explore
+  File "<HOME>\AppData\Local\Temp\tmpvz1_gggc\services\explore.py", line 5, in <module>
+    import db
+  File "<HOME>\Desktop\TravelProject\db.py", line 6, in <module>
+    from config import DB_HOST, DB_USER, DB_PASSWORD, DB_NAME
+  File "<HOME>\Desktop\TravelProject\config.py", line 12, in <module>
+    raise RuntimeError(
+RuntimeError: Missing required database environment variables: DB_PASSWORD. Set them in the environment or in the project's .env file.

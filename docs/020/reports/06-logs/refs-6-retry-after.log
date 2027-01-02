@@ -1,0 +1,2266 @@
+app:10 call flask.Flask
+app:104 attribute controllers.explore.calendar_page
+app:105 attribute controllers.explore.travel_options
+app:108 attribute controllers.explore.travel_search
+app:110 attribute controllers.masters.countries
+app:111 attribute controllers.masters.check_country_name
+app:112 attribute controllers.masters.check_country_name
+app:113 attribute controllers.masters.add_country
+app:114 attribute controllers.masters.edit_country
+app:115 attribute controllers.masters.locations
+app:116 attribute controllers.masters.check_location_name
+app:117 attribute controllers.masters.check_location_name
+app:118 attribute controllers.masters.add_location
+app:119 attribute controllers.masters.edit_location
+app:122 attribute controllers.visits.save_city_order
+app:123 attribute controllers.visits.score_visit
+app:124 attribute controllers.visits.delete_trip_visit
+app:125 attribute controllers.visits.update_trip_urls
+app:126 attribute controllers.visits.trip_detail
+app:127 attribute controllers.visits.trip_locations
+app:128 attribute controllers.trips.trips
+app:129 attribute controllers.trips.add_trip
+app:130 attribute controllers.trips.edit_trip
+app:131 attribute controllers.trips.delete_trip
+app:19 call flask.render_template
+app:30 call db.invalidate_on_error
+app:4 import flask.request as request
+app:42 call flask.jsonify
+app:43 call flask.render_template
+app:52 call flask.jsonify
+app:57 call flask.jsonify
+app:6 import controllers.trips as trip_pages
+app:61 call flask.jsonify
+app:64 attribute controllers.inputs.format_average_score
+app:7 import db.invalidate_on_error as invalidate_on_error
+app:83 call flask.render_template
+app:87 attribute controllers.explore.home
+app:88 attribute controllers.explore.travel
+app:91 attribute controllers.stats.dashboard_page
+app:94 attribute controllers.stats.review_visits_018
+calendar_view:11 call calendar.monthrange
+calendar_view:62 call calendar.monthrange
+calendar_view:63 call datetime.date
+config:7 call dotenv.load_dotenv
+config:7 call pathlib.Path
+controllers.explore:11 call flask.render_template
+controllers.explore:15 call flask.render_template
+controllers.explore:22 call datetime.timedelta
+controllers.explore:22 call datetime.timezone
+controllers.explore:23 attribute today.month
+controllers.explore:25 call flask.abort
+controllers.explore:26 attribute today.day
+controllers.explore:26 attribute today.month
+controllers.explore:27 call calendar.monthrange
+controllers.explore:28 call flask.abort
+controllers.explore:30 call controllers.inputs.detail_filter_ids
+controllers.explore:32 call flask.abort
+controllers.explore:34 attribute services.explore.month
+controllers.explore:36 call flask.render_template
+controllers.explore:4 import flask.request as request
+controllers.explore:44 attribute services.explore.options
+controllers.explore:46 call flask.jsonify
+controllers.explore:47 call flask.jsonify
+controllers.explore:6 import controllers.inputs.detail_filter_ids as detail_filter_ids
+controllers.explore:6 import controllers.inputs.format_average_score as format_average_score
+controllers.explore:63 call decimal.Decimal
+controllers.explore:74 call flask.jsonify
+controllers.explore:76 call flask.jsonify
+controllers.explore:79 call controllers.inputs.detail_filter_ids
+controllers.explore:81 call flask.jsonify
+controllers.explore:82 attribute services.explore.search
+controllers.explore:84 call flask.jsonify
+controllers.explore:86 call controllers.inputs.format_average_score
+controllers.explore:87 call flask.jsonify
+controllers.inputs:13 call travel_filter_ids
+controllers.inputs:3 import flask.request as request
+controllers.inputs:9 call decimal.Decimal
+controllers.masters:1 import flask.request as request
+controllers.masters:100 call flask.redirect
+controllers.masters:101 call flask.url_for
+controllers.masters:104 call flask.redirect
+controllers.masters:109 call flask.render_template
+controllers.masters:124 attribute services.masters.location_form
+controllers.masters:126 call flask.abort
+controllers.masters:129 call flask.redirect
+controllers.masters:130 call flask.url_for
+controllers.masters:137 call flask.redirect
+controllers.masters:138 call flask.render_template
+controllers.masters:16 attribute services.masters.list_countries
+controllers.masters:17 call flask.render_template
+controllers.masters:38 attribute services.masters.list_locations
+controllers.masters:39 call flask.render_template
+controllers.masters:54 call flask.jsonify
+controllers.masters:55 attribute services.masters.check_name
+controllers.masters:55 call flask.jsonify
+controllers.masters:63 call flask.jsonify
+controllers.masters:64 attribute services.masters.check_name
+controllers.masters:64 call flask.jsonify
+controllers.masters:71 call flask.url_for
+controllers.masters:73 attribute services.masters.country_form
+controllers.masters:75 call flask.redirect
+controllers.masters:76 call flask.render_template
+controllers.masters:84 call flask.url_for
+controllers.masters:86 attribute services.masters.location_form
+controllers.masters:88 call flask.redirect
+controllers.masters:89 call flask.render_template
+controllers.masters:95 attribute services.masters.country_form
+controllers.masters:97 call flask.abort
+controllers.stats:1 import flask.request as request
+controllers.stats:27 call controllers.inputs.detail_filter_ids
+controllers.stats:3 import controllers.inputs.detail_filter_ids as detail_filter_ids
+controllers.stats:38 call flask.abort
+controllers.stats:39 attribute services.stats.dashboard
+controllers.stats:41 call flask.make_response
+controllers.stats:41 call flask.render_template
+controllers.stats:51 attribute services.reviews.decide
+controllers.stats:53 call flask.jsonify
+controllers.stats:55 call flask.jsonify
+controllers.stats:56 call flask.redirect
+controllers.stats:56 call flask.url_for
+controllers.stats:57 attribute services.reviews.list_candidates
+controllers.stats:57 call flask.render_template
+controllers.trips:1 import flask.request as request
+controllers.trips:17 attribute services.trips.list_trips
+controllers.trips:18 call flask.render_template
+controllers.trips:3 import controllers.inputs.detail_submission as detail_submission
+controllers.trips:3 import controllers.inputs.trip_modal_context as trip_modal_context
+controllers.trips:33 call flask.url_for
+controllers.trips:35 attribute services.trips.create_trip
+controllers.trips:37 call flask.jsonify
+controllers.trips:39 call flask.redirect
+controllers.trips:4 import services.trips as service
+controllers.trips:41 call flask.render_template
+controllers.trips:52 call controllers.inputs.trip_modal_context
+controllers.trips:53 attribute services.trips.edit_trip
+controllers.trips:55 call flask.abort
+controllers.trips:57 call flask.jsonify
+controllers.trips:59 call controllers.inputs.detail_submission
+controllers.trips:60 call flask.jsonify
+controllers.trips:61 call flask.render_template
+controllers.trips:63 call controllers.inputs.detail_submission
+controllers.trips:64 call flask.jsonify
+controllers.trips:66 call flask.redirect
+controllers.trips:67 call flask.url_for
+controllers.trips:70 call flask.redirect
+controllers.trips:71 call controllers.inputs.detail_submission
+controllers.trips:72 call flask.jsonify
+controllers.trips:73 call flask.render_template
+controllers.trips:78 attribute services.trips.delete_trip
+controllers.trips:81 call flask.redirect
+controllers.visits:1 import flask.request as request
+controllers.visits:100 call flask.render_template
+controllers.visits:102 call _error_response
+controllers.visits:106 attribute services.visits.read_detail
+controllers.visits:107 call controllers.inputs.detail_submission
+controllers.visits:11 call flask.abort
+controllers.visits:110 call trip_detail
+controllers.visits:112 call controllers.inputs.trip_modal_context
+controllers.visits:112 call flask.render_template
+controllers.visits:113 call _visit_response
+controllers.visits:116 call flask.render_template
+controllers.visits:120 attribute services.visits.read_locations
+controllers.visits:121 call controllers.inputs.detail_submission
+controllers.visits:123 call trip_locations
+controllers.visits:124 call _visit_response
+controllers.visits:127 call flask.render_template
+controllers.visits:13 call flask.jsonify
+controllers.visits:17 call flask.jsonify
+controllers.visits:24 call flask.abort
+controllers.visits:29 call flask.abort
+controllers.visits:3 import controllers.inputs.detail_submission as detail_submission
+controllers.visits:3 import controllers.inputs.trip_modal_context as trip_modal_context
+controllers.visits:30 attribute services.visits.reorder
+controllers.visits:31 call _error_response
+controllers.visits:31 call flask.jsonify
+controllers.visits:36 call flask.abort
+controllers.visits:43 call flask.abort
+controllers.visits:46 call flask.abort
+controllers.visits:47 attribute services.visits.save_score
+controllers.visits:49 call flask.abort
+controllers.visits:51 call flask.abort
+controllers.visits:52 call _error_response
+controllers.visits:55 call controllers.inputs.detail_submission
+controllers.visits:56 call flask.jsonify
+controllers.visits:57 call flask.redirect
+controllers.visits:57 call flask.url_for
+controllers.visits:61 call controllers.inputs.detail_submission
+controllers.visits:62 call flask.jsonify
+controllers.visits:68 call flask.jsonify
+controllers.visits:70 attribute services.visits.delete_visit
+controllers.visits:71 call _error_response
+controllers.visits:71 call flask.jsonify
+controllers.visits:78 call flask.jsonify
+controllers.visits:79 attribute services.visits.replace_trip_urls
+controllers.visits:80 call _error_response
+controllers.visits:80 call flask.jsonify
+controllers.visits:85 call controllers.inputs.detail_submission
+controllers.visits:85 call flask.jsonify
+controllers.visits:85 call flask.redirect
+controllers.visits:88 call controllers.inputs.detail_submission
+controllers.visits:88 call flask.jsonify
+controllers.visits:89 call controllers.inputs.detail_submission
+controllers.visits:9 call flask.abort
+controllers.visits:92 call controllers.inputs.detail_submission
+controllers.visits:93 call flask.jsonify
+controllers.visits:94 call flask.render_template
+controllers.visits:98 call controllers.inputs.detail_submission
+controllers.visits:99 call flask.jsonify
+dashboard:23 call valid_range
+dashboard:27 call valid_range
+dashboard:33 call overlap_year
+dashboard:35 call datetime.date
+dashboard:36 call datetime.date
+dashboard:45 call decimal.Decimal
+dashboard:49 call decimal.Decimal
+dashboard:54 call valid_range
+dashboard:57 call collections.defaultdict
+dashboard:66 call duration
+dashboard:67 call duration
+dashboard:76 call valid_range
+dashboard:93 call duration
+dashboard:94 call duration
+dashboard_018:104 call purpose_018.safe_date
+dashboard_018:105 call purpose_018.normalize_visit
+dashboard_018:106 call purpose_018.normalize_visit
+dashboard_018:109 call purpose_018.review_candidates
+dashboard_018:110 call purpose_018.duplicate_ids
+dashboard_018:111 call purpose_018.duplicate_ids
+dashboard_018:118 call country_events
+dashboard_018:119 call dashboard.date_years
+dashboard_018:139 call collections.defaultdict
+dashboard_018:147 call master_status
+dashboard_018:149 call master_status
+dashboard_018:151 call country_events
+dashboard_018:156 call collections.defaultdict
+dashboard_018:157 call collections.defaultdict
+dashboard_018:170 call purpose_018.rollup
+dashboard_018:172 call groups
+dashboard_018:18 call purpose_018.rollup
+dashboard_018:185 call rank
+dashboard_018:186 call rank
+dashboard_018:188 call collections.defaultdict
+dashboard_018:195 call dashboard.date_years
+dashboard_018:197 call collections.defaultdict
+dashboard_018:198 call collections.Counter
+dashboard_018:2 import repositories.stats.load_dashboard as load_dashboard
+dashboard_018:202 call dashboard.valid_range
+dashboard_018:203 call dashboard.duration
+dashboard_018:205 call dashboard.date_years
+dashboard_018:207 call dashboard.days_in_year
+dashboard_018:208 call collections.defaultdict
+dashboard_018:21 call purpose_018.rollup
+dashboard_018:213 call dashboard.date_years
+dashboard_018:218 call dashboard.valid_range
+dashboard_018:219 call dashboard.days_in_year
+dashboard_018:223 call groups
+dashboard_018:223 call purpose_018.first_groups
+dashboard_018:227 call groups
+dashboard_018:228 call purpose_018.visit_events
+dashboard_018:25 call collections.defaultdict
+dashboard_018:256 call dashboard.percent
+dashboard_018:264 call dashboard.percent
+dashboard_018:265 call dashboard.highlight
+dashboard_018:271 call datetime.date
+dashboard_018:272 call purpose_018.periods_may_overlap
+dashboard_018:280 call dashboard.duration
+dashboard_018:280 call dashboard.mean
+dashboard_018:280 call dashboard.valid_range
+dashboard_018:282 call ratings
+dashboard_018:283 call dashboard.percent
+dashboard_018:40 call collections.defaultdict
+dashboard_018:5 import dashboard.date_years as date_years
+dashboard_018:5 import dashboard.days_in_year as days_in_year
+dashboard_018:5 import dashboard.duration as duration
+dashboard_018:5 import dashboard.highlight as highlight
+dashboard_018:5 import dashboard.mean as mean
+dashboard_018:5 import dashboard.percent as percent
+dashboard_018:5 import dashboard.valid_range as valid_range
+dashboard_018:6 import purpose_018.duplicate_ids as duplicate_ids
+dashboard_018:6 import purpose_018.first_groups as first_groups
+dashboard_018:6 import purpose_018.normalize_visit as normalize_visit
+dashboard_018:6 import purpose_018.periods_may_overlap as periods_may_overlap
+dashboard_018:6 import purpose_018.review_candidates as review_candidates
+dashboard_018:6 import purpose_018.rollup as rollup
+dashboard_018:6 import purpose_018.safe_date as safe_date
+dashboard_018:6 import purpose_018.visit_events as visit_events
+dashboard_018:68 call groups
+dashboard_018:69 call groups
+dashboard_018:78 call dashboard.mean
+dashboard_018:78 call purpose_018.visit_events
+dashboard_018:95 call collections.Counter
+dashboard_018:98 call dashboard.mean
+dashboard_018:98 call dashboard.percent
+db:100 call _review
+db:124 call _check_schema
+db:137 call invalidate_on_error
+db:140 call _verify
+db:145 call invalidate_on_error
+db:29 call threading.Lock
+db:48 call _require
+db:48 call scripts.migrate_018_expand._index
+db:51 call _require
+db:68 call _require
+db:69 call _require
+db:7 import scripts.migrate_018_expand._column as _column
+db:7 import scripts.migrate_018_expand._fk as _fk
+db:7 import scripts.migrate_018_expand._index as _index
+db:79 call _require
+db:80 call _require
+db:81 call _require
+db:81 call scripts.migrate_018_expand._index
+db:84 call _require
+db:86 call _require
+db:88 call _require
+db:88 call scripts.migrate_018_expand._column
+db:90 call _require
+db:90 call scripts.migrate_018_expand._index
+db:91 call _require
+db:91 call scripts.migrate_018_expand._index
+db:93 call _require
+db:93 call scripts.migrate_018_expand._fk
+db:98 call _require
+purpose_018:125 call collections.defaultdict
+purpose_018:147 call safe_date
+purpose_018:150 call safe_date
+purpose_018:151 call safe_date
+purpose_018:178 call periods_may_overlap
+purpose_018:180 call datetime.date
+purpose_018:180 call periods_may_overlap
+purpose_018:181 call datetime.date
+purpose_018:181 call periods_may_overlap
+purpose_018:190 call collections.defaultdict
+purpose_018:201 call review_key
+purpose_018:206 call periods_may_overlap
+purpose_018:216 call intersect_years
+purpose_018:235 call collections.defaultdict
+purpose_018:250 call collections.defaultdict
+purpose_018:27 call purpose
+purpose_018:34 call functools.lru_cache
+purpose_018:36 call pathlib.Path
+purpose_018:43 call map_catalogue
+purpose_018:60 call safe_date
+purpose_018:61 call safe_date
+repositories.explore:1 import purpose_018.valid_visit_statuses as valid_visit_statuses
+repositories.explore:102 call purpose_018.valid_visit_statuses
+repositories.explore:120 call resolve_country_ids
+repositories.locks:20 call lock_018_destinations
+repositories.masters:1 import purpose_018.valid_visit_statuses as valid_visit_statuses
+repositories.masters:234 call purpose_018.valid_visit_statuses
+repositories.masters:247 call regions_for_list
+repositories.masters:300 call purpose_018.valid_visit_statuses
+repositories.masters:313 call country_choices
+repositories.masters:314 call regions_for_list
+review_018:13 call purpose_018.review_candidates
+review_018:2 import purpose_018.normalize_visit as normalize_visit
+review_018:2 import purpose_018.review_candidates as review_candidates
+review_018:9 call purpose_018.normalize_visit
+scripts.build_world_map:14 call pathlib.Path
+scripts.build_world_map:66 call build
+scripts.migrate_018:121 import scripts.migrate_018_expand.apply_expand as apply_expand
+scripts.migrate_018:121 import scripts.migrate_018_expand.create_review_tables as create_review_tables
+scripts.migrate_018:122 import scripts.migrate_018_data.backfill_city_parents as backfill_city_parents
+scripts.migrate_018:122 import scripts.migrate_018_data.create_views as create_views
+scripts.migrate_018:122 import scripts.migrate_018_data.migrate_data as migrate_data
+scripts.migrate_018:125 call scripts.migrate_018_expand.apply_expand
+scripts.migrate_018:126 call scripts.migrate_018_data.migrate_data
+scripts.migrate_018:127 call scripts.migrate_018_data.backfill_city_parents
+scripts.migrate_018:129 call scripts.migrate_018_expand.create_review_tables
+scripts.migrate_018:130 call scripts.migrate_018_data.create_views
+scripts.migrate_018:131 call gate
+scripts.migrate_018:133 call gate
+scripts.migrate_018:135 call contract
+scripts.migrate_018:14 import dashboard_018.load_dashboard as load_dashboard
+scripts.migrate_018:141 call main
+scripts.migrate_018:15 import review_018.prepare_reviews as prepare_reviews
+scripts.migrate_018:17 import scripts.migrate_018_expand._fk as _fk
+scripts.migrate_018:20 call scripts.migrate_018_expand._fk
+scripts.migrate_018:64 call dashboard_018.load_dashboard
+scripts.migrate_018:64 call review_018.prepare_reviews
+scripts.migrate_018:73 call gate
+scripts.migrate_018_data:100 call collections.Counter
+scripts.migrate_018_data:105 call purpose_018.classify_parent
+scripts.migrate_018_data:11 import purpose_018.classify_parent as classify_parent
+scripts.migrate_018_data:13 call pathlib.Path
+scripts.migrate_018_data:46 call prepare_legacy_status
+scripts.migrate_018_expand:11 call dataclasses.dataclass
+scripts.migrate_018_expand:121 call _column
+scripts.migrate_018_expand:123 call _column
+scripts.migrate_018_expand:126 call _index
+scripts.migrate_018_expand:129 call _index
+scripts.migrate_018_expand:131 call _fk
+scripts.migrate_018_expand:138 call _fk
+scripts.migrate_018_expand:150 call _index
+services.explore:17 attribute db.get_connection
+services.explore:19 attribute repositories.explore.fetch_calendar_rows
+services.explore:21 attribute db.invalidate_on_error
+services.explore:28 call calendar_view.build_month
+services.explore:35 attribute db.get_connection
+services.explore:37 attribute repositories.explore.load_options
+services.explore:49 attribute db.invalidate_on_error
+services.explore:6 import calendar_view.build_month as build_month
+services.explore:61 attribute db.get_connection
+services.explore:63 attribute repositories.explore.search_records
+services.explore:66 attribute db.invalidate_on_error
+services.masters:104 attribute repositories.masters.lock_country_names
+services.masters:106 attribute repositories.masters.country_name_exists
+services.masters:109 call validate_region_id
+services.masters:114 attribute repositories.masters.insert_country
+services.masters:118 attribute repositories.masters.update_country
+services.masters:130 attribute repositories.masters.regions_for_list
+services.masters:146 attribute repositories.masters.fetch_linked_trips
+services.masters:146 call group_scored_visits
+services.masters:148 attribute repositories.masters.fetch_cities
+services.masters:152 attribute repositories.masters.regions_for_list
+services.masters:157 attribute db.get_connection
+services.masters:160 call save_location
+services.masters:169 attribute repositories.masters.load_location
+services.masters:179 call master_018_values
+services.masters:18 call purpose_018.map_code
+services.masters:190 attribute repositories.masters.lock_country
+services.masters:192 attribute repositories.masters.location_name_exists
+services.masters:196 call validate_region_id
+services.masters:201 attribute repositories.masters.insert_location
+services.masters:205 attribute repositories.masters.update_location
+services.masters:222 attribute repositories.masters.country_choices
+services.masters:222 attribute repositories.masters.regions_for_list
+services.masters:227 attribute repositories.masters.fetch_linked_trips
+services.masters:227 call group_scored_visits
+services.masters:31 attribute repositories.masters.lock_region
+services.masters:45 attribute db.get_connection
+services.masters:48 attribute repositories.masters.fetch_country_page
+services.masters:54 attribute db.get_connection
+services.masters:57 attribute repositories.masters.fetch_location_page
+services.masters:63 attribute db.get_connection
+services.masters:67 attribute repositories.masters.country_name_exists
+services.masters:68 attribute repositories.masters.location_name_exists
+services.masters:74 attribute db.get_connection
+services.masters:77 call save_country
+services.masters:8 import purpose_018.map_code as map_code
+services.masters:89 attribute repositories.masters.lock_country_names
+services.masters:91 attribute repositories.masters.load_country
+services.masters:99 call master_018_values
+services.periods:19 call parse_date
+services.periods:24 import purpose_018.safe_date as safe_date
+services.periods:25 call purpose_018.safe_date
+services.periods:27 call purpose_018.safe_date
+services.reviews:102 attribute repositories.reviews.find_target
+services.reviews:105 attribute repositories.locks.lock_018_destinations
+services.reviews:106 call load_reviews
+services.reviews:109 call save_review
+services.reviews:12 attribute repositories.stats.load_dashboard
+services.reviews:128 call verify_trip_reviews
+services.reviews:13 attribute review_018.prepare_reviews
+services.reviews:130 call verify_country_and_children
+services.reviews:132 call verify_new_reviews
+services.reviews:27 attribute repositories.reviews.delete_decision
+services.reviews:34 call purpose_018.periods_may_overlap
+services.reviews:36 attribute repositories.reviews.upsert_decision
+services.reviews:49 call verify_reviews
+services.reviews:54 call verify_reviews
+services.reviews:59 call verify_reviews
+services.reviews:67 call load_reviews
+services.reviews:7 import purpose_018.periods_may_overlap as periods_may_overlap
+services.reviews:76 call save_review
+services.reviews:83 attribute db.get_connection
+services.reviews:86 call load_reviews
+services.reviews:92 attribute db.get_connection
+services.reviews:95 attribute repositories.locks.begin_018_write
+services.stats:17 attribute db.get_connection
+services.stats:19 attribute repositories.stats.start_snapshot
+services.stats:20 attribute repositories.stats.load_dashboard
+services.stats:22 attribute db.invalidate_on_error
+services.stats:28 call dashboard_018.build_dashboard
+services.stats:6 import dashboard_018.build_dashboard as build_dashboard
+services.trips:10 call services.periods.parse_date
+services.trips:107 call services.periods.calculate_stayed_day
+services.trips:11 call services.periods.parse_date
+services.trips:111 attribute repositories.locks.lock_018_trip_destinations
+services.trips:113 attribute repositories.reviews.invalidate_trip_reviews
+services.trips:115 attribute repositories.reviews.reconsider_trip_reviews
+services.trips:116 attribute repositories.trips.update_trip
+services.trips:119 attribute services.reviews.check_018_reviews
+services.trips:12 call services.periods.parse_date
+services.trips:13 call services.periods.parse_date
+services.trips:14 attribute db.get_connection
+services.trips:141 attribute db.get_connection
+services.trips:144 attribute repositories.locks.begin_018_write
+services.trips:145 attribute repositories.trips.lock_trip
+services.trips:146 attribute repositories.locks.lock_018_trip_destinations
+services.trips:147 attribute repositories.reviews.invalidate_trip_reviews
+services.trips:149 attribute repositories.trips.mark_deleted
+services.trips:18 attribute repositories.trips.fetch_trips
+services.trips:33 call services.periods.parse_date
+services.trips:34 call services.periods.parse_date
+services.trips:37 import purpose_018.purpose as purpose
+services.trips:39 call purpose_018.purpose
+services.trips:4 import repositories.trips as store
+services.trips:44 call calendar_visibility
+services.trips:56 call services.periods.calculate_stayed_day
+services.trips:57 attribute db.get_connection
+services.trips:6 import services.periods.calculate_stayed_day as calculate_stayed_day
+services.trips:6 import services.periods.parse_date as parse_date
+services.trips:60 attribute repositories.trips.insert_trip
+services.trips:70 attribute db.get_connection
+services.trips:75 attribute repositories.locks.begin_018_write
+services.trips:76 attribute repositories.trips.get_trip
+services.trips:84 call services.periods.parse_date
+services.trips:85 call services.periods.parse_date
+services.trips:88 import purpose_018.purpose as purpose
+services.trips:90 call purpose_018.purpose
+services.trips:95 call calendar_visibility
+services.visits:10 import repositories.trips as trips
+services.visits:100 attribute repositories.visits.list_periods
+services.visits:105 attribute repositories.visits.lock_country_visits
+services.visits:110 attribute repositories.visits.lock_child_visits
+services.visits:111 call group_trip_cities
+services.visits:115 attribute repositories.visits.get_city_name
+services.visits:13 import services.periods.calculate_stayed_day as calculate_stayed_day
+services.visits:13 import services.periods.outside_country_period as outside_country_period
+services.visits:13 import services.periods.parse_optional_date as parse_optional_date
+services.visits:13 import services.periods.visit_period_conflicts as visit_period_conflicts
+services.visits:130 call visit_details.digest
+services.visits:134 call visit_conflict
+services.visits:137 call confirm_score_removal
+services.visits:15 import trip_urls.parse_trip_urls as parse_trip_urls
+services.visits:16 import visit_details.digest as digest
+services.visits:16 import visit_details.parse_details as parse_details
+services.visits:168 import purpose_018.purpose as purpose
+services.visits:169 call purpose_018.purpose
+services.visits:174 attribute db.get_connection
+services.visits:177 attribute repositories.trips.lock_visit_trip
+services.visits:179 attribute repositories.visits.load_timeline
+services.visits:180 call group_trip_cities
+services.visits:181 call timeline_order
+services.visits:191 attribute repositories.visits.update_order
+services.visits:194 attribute db.invalidate_on_error
+services.visits:203 attribute db.get_connection
+services.visits:205 attribute repositories.trips.lock_visit_trip
+services.visits:207 attribute repositories.visits.lock_visit
+services.visits:213 attribute repositories.visits.get_purpose
+services.visits:216 attribute repositories.visits.write_score
+services.visits:219 attribute db.invalidate_on_error
+services.visits:22 attribute repositories.links.fetch_trip_urls
+services.visits:23 call visit_details.digest
+services.visits:230 attribute db.get_connection
+services.visits:232 attribute repositories.locks.begin_018_write
+services.visits:233 attribute repositories.trips.lock_visit_trip
+services.visits:236 attribute repositories.visits.get_destination
+services.visits:238 attribute repositories.locks.lock_018_destinations
+services.visits:239 attribute repositories.visits.get_score
+services.visits:244 attribute repositories.visits.get_city_for_delete
+services.visits:246 call load_details
+services.visits:249 call visit_conflict
+services.visits:251 call visit_conflict
+services.visits:253 call country_delete_block
+services.visits:257 attribute repositories.visits.delete_visit
+services.visits:263 attribute db.invalidate_on_error
+services.visits:268 attribute db.invalidate_on_error
+services.visits:284 attribute db.get_connection
+services.visits:290 attribute repositories.trips.lock_trip
+services.visits:294 call load_trip_urls
+services.visits:299 call trip_urls.parse_trip_urls
+services.visits:303 attribute repositories.links.save_trip_urls
+services.visits:307 attribute db.invalidate_on_error
+services.visits:32 attribute repositories.links.fetch_visit_urls
+services.visits:323 call services.periods.parse_optional_date
+services.visits:324 call services.periods.parse_optional_date
+services.visits:331 attribute repositories.visits.get_country_visit
+services.visits:338 call visit_purpose_input
+services.visits:349 attribute repositories.visits.find_country
+services.visits:352 call has_visit_period_conflict
+services.visits:358 call services.periods.calculate_stayed_day
+services.visits:363 attribute repositories.locks.lock_018_destinations
+services.visits:365 attribute repositories.visits.child_periods
+services.visits:367 call services.periods.outside_country_period
+services.visits:373 attribute repositories.locks.lock_018_destinations
+services.visits:375 attribute repositories.visits.insert_country_visit
+services.visits:377 call confirm_score_removal
+services.visits:384 attribute repositories.reviews.invalidate_review
+services.visits:385 attribute repositories.visits.child_ids
+services.visits:388 attribute repositories.reviews.invalidate_review
+services.visits:39 call visit_details.digest
+services.visits:391 attribute repositories.reviews.reconsider_review
+services.visits:392 attribute repositories.visits.update_country_visit
+services.visits:393 attribute repositories.visits.set_country_purpose
+services.visits:394 attribute services.reviews.check_018_reviews
+services.visits:412 attribute db.get_connection
+services.visits:424 attribute repositories.locks.begin_018_write
+services.visits:426 attribute repositories.trips.get_trip
+services.visits:434 call save_country_visit
+services.visits:443 attribute repositories.visits.list_countries
+services.visits:444 attribute repositories.visits.load_timeline
+services.visits:445 attribute repositories.visits.list_options
+services.visits:446 call load_details
+services.visits:448 call load_trip_urls
+services.visits:450 attribute db.invalidate_on_error
+services.visits:456 attribute db.invalidate_on_error
+services.visits:467 call group_trip_cities
+services.visits:468 call timeline_order
+services.visits:493 call services.periods.parse_optional_date
+services.visits:494 call services.periods.parse_optional_date
+services.visits:501 attribute repositories.visits.get_city_visit
+services.visits:504 call load_details
+services.visits:507 call visit_conflict
+services.visits:511 import purpose_018.classify_parent as classify_parent
+services.visits:513 call visit_purpose_input
+services.visits:517 call purpose_018.classify_parent
+services.visits:523 call purpose_018.classify_parent
+services.visits:533 call visit_details.parse_details
+services.visits:544 call services.periods.outside_country_period
+services.visits:548 attribute repositories.visits.find_location
+services.visits:551 call has_visit_period_conflict
+services.visits:557 call services.periods.calculate_stayed_day
+services.visits:560 attribute repositories.locks.lock_018_destinations
+services.visits:561 attribute repositories.locks.lock_018_destinations
+services.visits:563 attribute repositories.visits.insert_city_visit
+services.visits:567 call confirm_city_change
+services.visits:572 call visit_conflict
+services.visits:575 attribute repositories.reviews.invalidate_review
+services.visits:578 attribute repositories.reviews.reconsider_review
+services.visits:579 attribute repositories.visits.update_city_visit
+services.visits:580 attribute repositories.visits.set_city_parent
+services.visits:581 attribute services.reviews.check_018_reviews
+services.visits:587 attribute repositories.visits.update_memo
+services.visits:588 attribute repositories.links.save_urls
+services.visits:595 attribute db.get_connection
+services.visits:607 attribute repositories.locks.begin_018_write
+services.visits:609 attribute repositories.trips.lock_visit_trip
+services.visits:611 attribute repositories.visits.get_trip_country
+services.visits:616 attribute repositories.visits.list_parents
+services.visits:618 call save_city_visit
+services.visits:627 attribute repositories.visits.list_locations
+services.visits:629 attribute repositories.visits.visited_locations
+services.visits:631 call load_details
+services.visits:633 attribute db.invalidate_on_error
+services.visits:99 call services.periods.visit_period_conflicts
+tests.backend_connections:14 call unittest.mock.patch
+tests.backend_connections:14 dynamic patch 'pymysql.connect'
+tests.backend_connections:15 dynamic patch.object pymysql.connections.Connection,'connect'
+tests.backend_connections:16 call unittest.mock.patch
+tests.backend_connections:16 dynamic patch 'db.get_connection'
+tests.backend_connections:27 call mock_connection
+tests.check_backend_contract:101 call observe
+tests.check_backend_contract:106 attribute r.data
+tests.check_backend_contract:111 attribute r.data
+tests.check_backend_contract:132 attribute response.data
+tests.check_backend_contract:134 attribute r.data
+tests.check_backend_contract:144 attribute subprocess.check_output
+tests.check_backend_contract:15 call pathlib.Path
+tests.check_backend_contract:158 call pathlib.Path
+tests.check_backend_contract:17 call pathlib.Path
+tests.check_backend_contract:178 attribute run_regression.private_mysql
+tests.check_backend_contract:178 call pathlib.Path
+tests.check_backend_contract:180 call test_018_expand_mysql.Test018ExpandMySQL
+tests.check_backend_contract:184 call compare
+tests.check_backend_contract:184 call pathlib.Path
+tests.check_backend_contract:191 call snapshot
+tests.check_backend_contract:193 call main
+tests.check_backend_contract:44 import scripts.migrate_018.gate as gate
+tests.check_backend_contract:47 call pathlib.Path
+tests.check_backend_contract:49 attribute dashboard_018.load_dashboard
+tests.check_backend_contract:49 attribute repositories.stats.load_dashboard
+tests.check_backend_contract:50 call pathlib.Path
+tests.check_backend_contract:56 attribute dashboard_018.load_dashboard
+tests.check_backend_contract:57 dynamic patch.object dashboard_018,'load_dashboard'
+tests.check_backend_contract:58 attribute review_018.prepare_reviews
+tests.check_backend_contract:58 dynamic patch.object review_018,'prepare_reviews'
+tests.check_backend_contract:59 dynamic patch.object pymysql,'connect'
+tests.check_backend_contract:60 dynamic patch.object pymysql.connections.Connection,'connect'
+tests.check_backend_contract:61 call scripts.migrate_018.gate
+tests.check_backend_contract:69 call pathlib.Path
+tests.check_backend_contract:69 string app.py
+tests.check_backend_contract:70 call pathlib.Path
+tests.check_backend_contract:86 call flask.url_for
+tests.check_backend_contract:91 dynamic getattr cls,name
+tests.check_backend_contract:97 dynamic setattr cls,name
+tests.check_backend_contract:99 call observe
+tests.check_backend_faults:11 call pathlib.Path
+tests.check_backend_faults:18 call unittest.mock.Mock
+tests.check_backend_faults:39 call pathlib.Path
+tests.check_backend_faults:50 string app.get_connection
+tests.check_backend_faults:60 call pathlib.Path
+tests.check_backend_faults:73 call pathlib.Path
+tests.check_backend_faults:90 call main
+tests.check_backend_faults:92 call target_probe
+tests.check_backend_faults:94 call request_probe
+tests.check_browser_server:10 import browser_server.browser_server as browser_server
+tests.check_browser_server:15 call werkzeug.wrappers.Response
+tests.check_browser_server:28 dynamic patch.object serving,'make_server'
+tests.check_browser_server:29 call browser_server.browser_server
+tests.check_browser_server:30 call contextlib.closing
+tests.check_browser_server:30 call http.client.HTTPConnection
+tests.check_browser_server:31 call threading.Thread
+tests.check_browser_server:35 attribute client.request
+tests.check_browser_server:52 dynamic patch.object serving,'make_server'
+tests.check_browser_server:54 call browser_server.browser_server
+tests.check_browser_server:64 call main
+tests.check_calendar_qa:101 attribute run_regression.private_mysql
+tests.check_calendar_qa:102 call pathlib.Path
+tests.check_calendar_qa:103 call idle_probe
+tests.check_calendar_qa:104 call idle_probe
+tests.check_calendar_qa:105 call fault_probes
+tests.check_calendar_qa:105 call pathlib.Path
+tests.check_calendar_qa:107 attribute edge_suite.run_case
+tests.check_calendar_qa:112 call main
+tests.check_calendar_qa:20 call threading.Event
+tests.check_calendar_qa:37 attribute edge_suite.server_url
+tests.check_calendar_qa:37 dynamic patch.object serving,'make_server'
+tests.check_calendar_qa:38 call urllib.parse.urlsplit
+tests.check_calendar_qa:39 call contextlib.closing
+tests.check_calendar_qa:40 call http.client.HTTPConnection
+tests.check_calendar_qa:43 attribute active.request
+tests.check_calendar_qa:68 attribute edge_suite.server_url
+tests.check_calendar_qa:89 attribute edge_suite.check_output
+tests.check_calendar_qa:97 attribute sys.version
+tests.check_coverage_faults:103 attribute run_regression.private_mysql
+tests.check_coverage_faults:104 import coverage_locks.preflight as preflight
+tests.check_coverage_faults:105 call coverage_locks.preflight
+tests.check_coverage_faults:107 call pathlib.Path
+tests.check_coverage_faults:109 call test_visit_mysql.VisitMySQLTest
+tests.check_coverage_faults:118 call copy.deepcopy
+tests.check_coverage_faults:133 attribute run_regression.check_contract
+tests.check_coverage_faults:133 attribute run_regression.exact
+tests.check_coverage_faults:143 call contextlib.redirect_stdout
+tests.check_coverage_faults:144 attribute run_regression.supervise
+tests.check_coverage_faults:165 attribute run_regression.private_mysql
+tests.check_coverage_faults:165 call pathlib.Path
+tests.check_coverage_faults:174 import worker_guard.api as api
+tests.check_coverage_faults:174 import worker_guard.checked as checked
+tests.check_coverage_faults:176 call worker_guard.api
+tests.check_coverage_faults:18 call pathlib.Path
+tests.check_coverage_faults:183 call worker_guard.api
+tests.check_coverage_faults:188 call worker_guard.api
+tests.check_coverage_faults:188 call worker_guard.checked
+tests.check_coverage_faults:19 call pathlib.Path
+tests.check_coverage_faults:193 call child
+tests.check_coverage_faults:196 call hung
+tests.check_coverage_faults:198 call manifest_checks
+tests.check_coverage_faults:204 call probe
+tests.check_coverage_faults:208 call probe
+tests.check_coverage_faults:209 attribute re.search
+tests.check_coverage_faults:210 call terminated
+tests.check_coverage_faults:212 call terminated
+tests.check_coverage_faults:220 call main
+tests.check_coverage_faults:47 string repositories.masters.lock_country_names
+tests.check_coverage_faults:49 string repositories.masters.location_name_exists
+tests.check_coverage_faults:51 string repositories.masters.location_name_exists
+tests.check_coverage_faults:62 string repositories.locks.lock_018_destinations
+tests.check_coverage_faults:91 call pathlib.Path
+tests.check_legacy_cleanup:101 attribute run_regression.private_mysql
+tests.check_legacy_cleanup:101 call pathlib.Path
+tests.check_legacy_cleanup:103 call test_018_expand_mysql.Test018ExpandMySQL
+tests.check_legacy_cleanup:107 call compare
+tests.check_legacy_cleanup:107 call pathlib.Path
+tests.check_legacy_cleanup:114 call snapshot
+tests.check_legacy_cleanup:116 call main
+tests.check_legacy_cleanup:15 call pathlib.Path
+tests.check_legacy_cleanup:17 call pathlib.Path
+tests.check_legacy_cleanup:42 call pathlib.Path
+tests.check_legacy_cleanup:42 string app.py
+tests.check_legacy_cleanup:43 call pathlib.Path
+tests.check_legacy_cleanup:71 attribute subprocess.check_output
+tests.check_legacy_cleanup:84 call pathlib.Path
+tests.check_legacy_faults:108 call pathlib.Path
+tests.check_legacy_faults:118 call main
+tests.check_legacy_faults:35 attribute run_regression.private_mysql
+tests.check_legacy_faults:35 call pathlib.Path
+tests.check_legacy_faults:38 call pathlib.Path
+tests.check_legacy_faults:65 call mutation
+tests.check_legacy_faults:65 dynamic patch.object guards,name
+tests.check_legacy_faults:71 attribute mod.get_connection
+tests.check_legacy_faults:71 dynamic patch.object 'get_connection'
+tests.check_legacy_faults:72 call test_018_access_guard.AccessGuardTests
+tests.check_legacy_faults:74 call test_018_access_guard.AccessGuardTests
+tests.check_legacy_faults:91 call temporary_child
+tests.check_legacy_faults:92 dynamic patch.object legacy_guard,'__file__'
+tests.check_legacy_faults:94 attribute legacy_guard.probe
+tests.check_phase4_mutations:15 call pathlib.Path
+tests.check_phase4_mutations:42 attribute run_regression.private_mysql
+tests.check_phase4_mutations:44 attribute check_qa_mutations.run_case
+tests.check_phase4_mutations:46 attribute check_coverage_faults.child
+tests.check_phase4_mutations:50 attribute check_coverage_faults.manifest_checks
+tests.check_phase4_mutations:52 attribute run_regression.private_mysql
+tests.check_phase4_mutations:52 call pathlib.Path
+tests.check_phase4_mutations:61 call pathlib.Path
+tests.check_phase4_mutations:81 call one
+tests.check_phase4_mutations:83 call batch
+tests.check_qa_coverage:11 call pathlib.Path
+tests.check_qa_coverage:16 import coverage_locks.query as query
+tests.check_qa_coverage:17 import coverage_races.country as country
+tests.check_qa_coverage:21 call coverage_locks.query
+tests.check_qa_coverage:23 call coverage_locks.query
+tests.check_qa_coverage:31 call coverage_locks.query
+tests.check_qa_coverage:39 call coverage_races.country
+tests.check_qa_coverage:40 call unittest.mock.patch
+tests.check_qa_coverage:40 dynamic patch 'coverage_locks.observe',sample
+tests.check_qa_coverage:41 call coverage_races.country
+tests.check_qa_coverage:45 import coverage_locks.preflight as preflight
+tests.check_qa_coverage:46 import coverage_races.country as country
+tests.check_qa_coverage:49 call coverage_locks.preflight
+tests.check_qa_coverage:50 call test_visit_mysql.VisitMySQLTest
+tests.check_qa_coverage:54 call compare_cache
+tests.check_qa_coverage:61 call request
+tests.check_qa_coverage:63 dynamic patch.object Pair,'start'
+tests.check_qa_coverage:66 call coverage_races.country
+tests.check_qa_coverage:81 attribute sys.version
+tests.check_qa_coverage:84 attribute run_regression.private_mysql
+tests.check_qa_coverage:84 call pathlib.Path
+tests.check_qa_coverage:85 call exercise
+tests.check_qa_guard:14 import worker_guard.api as api
+tests.check_qa_guard:14 import worker_guard.checked as checked
+tests.check_qa_guard:14 import worker_guard.job as job
+tests.check_qa_guard:16 call worker_guard.api
+tests.check_qa_guard:17 call worker_guard.api
+tests.check_qa_guard:18 call worker_guard.api
+tests.check_qa_guard:26 call worker_guard.job
+tests.check_qa_guard:27 call worker_guard.checked
+tests.check_qa_guard:30 call worker_guard.checked
+tests.check_qa_guard:42 call contextlib.redirect_stdout
+tests.check_qa_guard:43 attribute run_regression.supervise
+tests.check_qa_guard:43 call pathlib.Path
+tests.check_qa_guard:54 attribute re.search
+tests.check_qa_guard:56 attribute pids.groups
+tests.check_qa_guard:61 call worker_guard.api
+tests.check_qa_guard:91 call child
+tests.check_qa_guard:93 attribute sys.version
+tests.check_qa_guard:94 call baseline
+tests.check_qa_guard:96 call exercise
+tests.check_qa_mutations:102 call main
+tests.check_qa_mutations:13 string app.py
+tests.check_qa_mutations:20 string dashboard_018.py
+tests.check_qa_mutations:32 string dashboard_018.py
+tests.check_qa_mutations:46 call pathlib.Path
+tests.check_qa_mutations:52 call pathlib.Path
+tests.check_qa_mutations:59 attribute run_regression.private_mysql
+tests.check_qa_mutations:59 call pathlib.Path
+tests.check_qa_mutations:67 call pathlib.Path
+tests.check_qa_mutations:73 call test_visit_mysql.VisitMySQLTest
+tests.check_qa_mutations:79 call run_case
+tests.check_qa_mutations:81 attribute sys.version
+tests.check_qa_mutations:86 call pathlib.Path
+tests.check_regression_runner:120 attribute edge_suite.check_output
+tests.check_regression_runner:124 attribute edge_suite.check_output
+tests.check_regression_runner:128 call contextlib.redirect_stderr
+tests.check_regression_runner:128 call contextlib.redirect_stdout
+tests.check_regression_runner:129 dynamic patch.object edge_suite,'run_case'
+tests.check_regression_runner:131 attribute run_regression.run_edge
+tests.check_regression_runner:136 call worker_guard.is_abort
+tests.check_regression_runner:137 call worker_guard.is_abort
+tests.check_regression_runner:139 call worker_guard.is_abort
+tests.check_regression_runner:142 dynamic patch.object subprocess,'run'
+tests.check_regression_runner:142 dynamic patch.object sys,'argv'
+tests.check_regression_runner:143 dynamic patch.object runner,'supervise'
+tests.check_regression_runner:144 call contextlib.redirect_stdout
+tests.check_regression_runner:147 attribute run_regression.main
+tests.check_regression_runner:149 attribute run_regression.main
+tests.check_regression_runner:153 call unittest.mock.MagicMock
+tests.check_regression_runner:160 dynamic patch.object sys,'argv'
+tests.check_regression_runner:161 dynamic patch.object subprocess,'Popen'
+tests.check_regression_runner:161 dynamic patch.object subprocess,'run'
+tests.check_regression_runner:162 call contextlib.redirect_stdout
+tests.check_regression_runner:164 attribute run_regression.main
+tests.check_regression_runner:167 attribute run_regression.main
+tests.check_regression_runner:171 attribute unittest.main
+tests.check_regression_runner:19 import worker_guard.is_abort as is_abort
+tests.check_regression_runner:31 attribute forbidden.search
+tests.check_regression_runner:41 attribute run_regression.exact
+tests.check_regression_runner:43 attribute run_regression.check_contract
+tests.check_regression_runner:43 attribute run_regression.exact
+tests.check_regression_runner:46 call copy.deepcopy
+tests.check_regression_runner:49 attribute run_regression.check_contract
+tests.check_regression_runner:49 attribute run_regression.exact
+tests.check_regression_runner:52 attribute run_regression.unique_keys
+tests.check_regression_runner:55 call copy.deepcopy
+tests.check_regression_runner:61 attribute run_regression.check_contract
+tests.check_regression_runner:61 attribute run_regression.exact
+tests.check_regression_runner:74 dynamic patch.object subprocess,'check_output'
+tests.check_regression_runner:76 attribute legacy_guard.archive_to
+tests.check_regression_runner:76 call pathlib.Path
+tests.check_regression_runner:79 call copy.deepcopy
+tests.check_regression_runner:82 attribute run_regression.check_contract
+tests.check_regression_runner:82 attribute run_regression.exact
+tests.check_regression_runner:86 call unittest.mock.MagicMock
+tests.check_regression_runner:88 attribute run_regression.correct_mode
+tests.check_regression_runner:90 attribute run_regression.correct_mode
+tests.coverage_contract:65 call exact
+tests.coverage_contract:66 call exact
+tests.coverage_contract:68 call exact
+tests.coverage_contract:70 call exact
+tests.coverage_locks:100 call query
+tests.coverage_locks:102 call background
+tests.coverage_locks:102 call query
+tests.coverage_locks:104 call observe
+tests.coverage_locks:108 call query
+tests.coverage_locks:115 call query
+tests.coverage_locks:118 call query
+tests.coverage_locks:118 call until
+tests.coverage_locks:119 call query
+tests.coverage_locks:198 call request
+tests.coverage_locks:205 call background
+tests.coverage_locks:21 call probe
+tests.coverage_locks:213 call until
+tests.coverage_locks:216 call control
+tests.coverage_locks:225 call query
+tests.coverage_locks:237 call query
+tests.coverage_locks:239 call query
+tests.coverage_locks:241 call observe
+tests.coverage_locks:265 call query
+tests.coverage_locks:266 call until
+tests.coverage_locks:268 call query
+tests.coverage_locks:268 call until
+tests.coverage_locks:270 call query
+tests.coverage_locks:270 call until
+tests.coverage_locks:30 call query
+tests.coverage_locks:33 call query
+tests.coverage_locks:35 call query
+tests.coverage_locks:41 call query
+tests.coverage_locks:48 call query
+tests.coverage_locks:57 call until
+tests.coverage_locks:62 call concurrent.futures.Future
+tests.coverage_locks:76 dynamic getattr pymysql.connect,'disposable_port'
+tests.coverage_locks:83 call contextlib.ExitStack
+tests.coverage_locks:85 call control
+tests.coverage_locks:90 call query
+tests.coverage_locks:91 call query
+tests.coverage_locks:94 call query
+tests.coverage_metrics:109 call dashboard_018.build_dashboard
+tests.coverage_metrics:139 call dashboard_018.build_dashboard
+tests.coverage_metrics:170 call copy.deepcopy
+tests.coverage_metrics:174 call datetime.date
+tests.coverage_metrics:176 call datetime.date
+tests.coverage_metrics:180 call dashboard_018.load_dashboard
+tests.coverage_metrics:182 call dashboard_018.build_dashboard
+tests.coverage_metrics:192 call dashboard_018.build_dashboard
+tests.coverage_metrics:20 call dashboard_018.load_dashboard
+tests.coverage_metrics:60 call copy.deepcopy
+tests.coverage_metrics:60 call dashboard_018.build_dashboard
+tests.coverage_metrics:7 import dashboard_018.build_dashboard as build_dashboard
+tests.coverage_metrics:7 import dashboard_018.load_dashboard as load_dashboard
+tests.coverage_metrics:8 import purpose_018.effective_purpose as effective_purpose
+tests.coverage_metrics:98 call purpose_018.effective_purpose
+tests.coverage_metrics:99 call purpose_018.effective_purpose
+tests.coverage_races:107 call city
+tests.coverage_races:139 call city
+tests.coverage_races:140 call city
+tests.coverage_races:153 call city
+tests.coverage_races:168 call country
+tests.coverage_races:183 call coverage_locks.Pair
+tests.coverage_races:186 call country
+tests.coverage_races:196 call coverage_locks.control
+tests.coverage_races:197 call coverage_locks.query
+tests.coverage_races:20 call request
+tests.coverage_races:201 call country
+tests.coverage_races:202 call coverage_locks.background
+tests.coverage_races:203 call coverage_locks.observe
+tests.coverage_races:208 call coverage_locks.until
+tests.coverage_races:209 call country
+tests.coverage_races:211 call coverage_locks.until
+tests.coverage_races:232 call request
+tests.coverage_races:235 call edit_city
+tests.coverage_races:25 call request
+tests.coverage_races:274 call request
+tests.coverage_races:276 call request
+tests.coverage_races:281 import services.reviews.load_reviews as load_reviews
+tests.coverage_races:281 import services.reviews.save_review as save_review
+tests.coverage_races:282 call unittest.mock.patch
+tests.coverage_races:282 dynamic patch 'services.reviews.load_reviews'
+tests.coverage_races:282 dynamic patch 'services.reviews.save_review'
+tests.coverage_races:282 string services.reviews.load_reviews
+tests.coverage_races:282 string services.reviews.save_review
+tests.coverage_races:292 call unittest.mock.patch
+tests.coverage_races:292 dynamic patch 'repositories.locks.lock_018_destinations'
+tests.coverage_races:292 string repositories.locks.lock_018_destinations
+tests.coverage_races:30 call request
+tests.coverage_races:303 import dashboard_018.build_dashboard as build_dashboard
+tests.coverage_races:303 import dashboard_018.load_dashboard as load_dashboard
+tests.coverage_races:306 call dashboard_018.build_dashboard
+tests.coverage_races:306 call dashboard_018.load_dashboard
+tests.coverage_races:320 call request
+tests.coverage_races:321 call edit_city
+tests.coverage_races:36 call coverage_locks.Pair
+tests.coverage_races:5 import coverage_locks.background as background
+tests.coverage_races:5 import coverage_locks.control as control
+tests.coverage_races:5 import coverage_locks.observe as observe
+tests.coverage_races:5 import coverage_locks.query as query
+tests.coverage_races:5 import coverage_locks.until as until
+tests.coverage_races:61 call country
+tests.coverage_races:66 call country
+tests.coverage_races:70 call country
+tests.coverage_races:77 call city
+tests.coverage_races:88 call city
+tests.edge_suite:18 import browser_server.browser_server as browser_server
+tests.edge_suite:21 call test_visit_mysql.VisitMySQLTest
+tests.edge_suite:22 call contextlib.ExitStack
+tests.edge_suite:47 call browser_server.browser_server
+tests.edge_suite:49 call threading.Thread
+tests.edge_suite:64 call contextlib.ExitStack
+tests.edge_suite:67 call server_url
+tests.edge_suite:7 call pathlib.Path
+tests.edge_suite:75 call check_output
+tests.legacy_guard:108 attribute run_regression.private_mysql
+tests.legacy_guard:108 call pathlib.Path
+tests.legacy_guard:111 call uuid.uuid4
+tests.legacy_guard:116 call probe
+tests.legacy_guard:122 call child
+tests.legacy_guard:127 call smoke
+tests.legacy_guard:15 call pathlib.Path
+tests.legacy_guard:20 attribute subprocess.check_output
+tests.legacy_guard:24 string app.py
+tests.legacy_guard:31 call pathlib.Path
+tests.legacy_guard:43 dynamic getattr pymysql.connect,'disposable_port'
+tests.legacy_guard:52 call archive_to
+tests.legacy_guard:52 call pathlib.Path
+tests.legacy_guard:55 call pathlib.Path
+tests.legacy_guard:94 call pathlib.Path
+tests.legacy_guard:97 attribute db.get_connection
+tests.run_regression:108 call regression_timing.mark
+tests.run_regression:129 call collections.Counter
+tests.run_regression:138 call flatten
+tests.run_regression:155 call collections.defaultdict
+tests.run_regression:161 call correct_mode
+tests.run_regression:164 call regression_timing.mark
+tests.run_regression:170 call regression_timing.mark
+tests.run_regression:191 call exact
+tests.run_regression:199 call exact
+tests.run_regression:20 import coverage_contract.check_contract as check_contract
+tests.run_regression:208 call flatten
+tests.run_regression:21 import legacy_guard.archive_to as archive_to
+tests.run_regression:212 call correct_mode
+tests.run_regression:212 call pathlib.Path
+tests.run_regression:212 string app.py
+tests.run_regression:215 call pathlib.Path
+tests.run_regression:219 call exact
+tests.run_regression:22 import worker_guard.supervise_process as supervise_process
+tests.run_regression:222 call exact
+tests.run_regression:23 import regression_timing.mark as mark
+tests.run_regression:230 call correct_mode
+tests.run_regression:236 call exact
+tests.run_regression:239 call regression_timing.mark
+tests.run_regression:241 attribute edge_suite.run_case
+tests.run_regression:248 call regression_timing.mark
+tests.run_regression:249 call exact
+tests.run_regression:25 call pathlib.Path
+tests.run_regression:264 call pathlib.Path
+tests.run_regression:265 call legacy_guard.archive_to
+tests.run_regression:267 call pathlib.Path
+tests.run_regression:267 call private_mysql
+tests.run_regression:269 import coverage_locks.preflight as preflight
+tests.run_regression:270 call coverage_locks.preflight
+tests.run_regression:272 call run_edge
+tests.run_regression:274 call run_methods
+tests.run_regression:284 call pathlib.Path
+tests.run_regression:286 call worker_guard.supervise_process
+tests.run_regression:292 call pathlib.Path
+tests.run_regression:296 attribute args.worker
+tests.run_regression:297 call coverage_contract.check_contract
+tests.run_regression:298 attribute args.worker
+tests.run_regression:299 attribute args.worker
+tests.run_regression:299 call worker
+tests.run_regression:30 call regression_timing.mark
+tests.run_regression:302 call supervise
+tests.run_regression:303 attribute sys.version
+tests.run_regression:308 call supervise
+tests.run_regression:310 call exact
+tests.run_regression:316 call main
+tests.run_regression:81 call pathlib.Path
+tests.run_regression:93 call regression_timing.mark
+tests.run_regression:94 dynamic patch.object pymysql,'connect'
+tests.run_regression:97 call regression_timing.mark
+tests.test_018_access_guard:119 dynamic patch.object pymysql.cursors.Cursor,'execute'
+tests.test_018_access_guard:123 dynamic patch.object db,'DB_NAME'
+tests.test_018_access_guard:134 dynamic patch.object db,'DB_NAME'
+tests.test_018_access_guard:134 dynamic patch.object pymysql.cursors.Cursor,'fetchone'
+tests.test_018_access_guard:137 attribute db._verify
+tests.test_018_access_guard:140 attribute db._verify
+tests.test_018_access_guard:144 attribute db._check_schema
+tests.test_018_access_guard:144 dynamic patch.object db,'_check_schema'
+tests.test_018_access_guard:149 attribute db.invalidate_on_error
+tests.test_018_access_guard:157 dynamic patch.object db,'_verify'
+tests.test_018_access_guard:157 dynamic patch.object pymysql,'connect'
+tests.test_018_access_guard:158 attribute db._verify
+tests.test_018_access_guard:165 attribute db.get_connection
+tests.test_018_access_guard:181 call one
+tests.test_018_access_guard:198 dynamic patch.object pymysql.cursors.Cursor,'fetchall'
+tests.test_018_access_guard:198 dynamic patch.object pymysql.cursors.Cursor,'fetchone'
+tests.test_018_access_guard:201 attribute db.get_connection
+tests.test_018_access_guard:213 call threading.Event
+tests.test_018_access_guard:221 attribute db._check_schema
+tests.test_018_access_guard:221 dynamic patch.object db,'_check_schema'
+tests.test_018_access_guard:222 call concurrent.futures.ThreadPoolExecutor
+tests.test_018_access_guard:222 dynamic patch.object pymysql.connections.Connection,'rollback'
+tests.test_018_access_guard:226 attribute db.invalidate_on_error
+tests.test_018_access_guard:250 call scripts.migrate_018_expand.apply_expand
+tests.test_018_access_guard:253 import scripts.migrate_018_data.create_views as create_views
+tests.test_018_access_guard:254 call unittest.mock.patch
+tests.test_018_access_guard:254 dynamic patch 'scripts.migrate_018_data.create_views'
+tests.test_018_access_guard:258 call scripts.migrate_018_data.create_views
+tests.test_018_access_guard:276 attribute db.get_connection
+tests.test_018_access_guard:339 attribute scripts.migrate_018.gate
+tests.test_018_access_guard:341 dynamic patch.object migrate_018,'gate'
+tests.test_018_access_guard:354 dynamic patch.object db,'get_connection'
+tests.test_018_access_guard:382 call pathlib.Path
+tests.test_018_access_guard:40 call pathlib.Path
+tests.test_018_access_guard:406 dynamic patch.object pymysql,'connect'
+tests.test_018_access_guard:408 attribute db.get_connection
+tests.test_018_access_guard:410 dynamic patch.object db,'_check_schema'
+tests.test_018_access_guard:412 attribute db.get_connection
+tests.test_018_access_guard:418 attribute self.fixture
+tests.test_018_access_guard:419 attribute db._check_schema
+tests.test_018_access_guard:419 dynamic patch.object db,'_check_schema'
+tests.test_018_access_guard:421 call concurrent.futures.ThreadPoolExecutor
+tests.test_018_access_guard:424 dynamic patch.object db,'DB_NAME'
+tests.test_018_access_guard:426 attribute db.get_connection
+tests.test_018_access_guard:428 attribute db.get_connection
+tests.test_018_access_guard:43 attribute db._check_schema
+tests.test_018_access_guard:43 dynamic patch.object database,'_check_schema'
+tests.test_018_access_guard:442 dynamic patch.object pymysql.cursors.Cursor,'fetchone'
+tests.test_018_access_guard:447 attribute db.get_connection
+tests.test_018_access_guard:460 call pathlib.Path
+tests.test_018_access_guard:461 call pathlib.Path
+tests.test_018_access_guard:466 dynamic patch.object db,'_check_schema'
+tests.test_018_access_guard:466 dynamic patch.object sys,'argv'
+tests.test_018_access_guard:468 attribute scripts.migrate_018.main
+tests.test_018_access_guard:469 attribute scripts.migrate_018.gate
+tests.test_018_access_guard:471 attribute db.get_connection
+tests.test_018_access_guard:473 attribute repositories.locks.begin_018_write
+tests.test_018_access_guard:49 call restart
+tests.test_018_access_guard:57 import scripts.migrate_018_expand.apply_expand as apply_expand
+tests.test_018_access_guard:61 dynamic getattr pymysql.connect,'disposable_port'
+tests.test_018_access_guard:69 attribute self.fixture
+tests.test_018_access_guard:70 dynamic patch.object db,'DB_NAME'
+tests.test_018_access_guard:87 attribute scripts.migrate_018.gate
+tests.test_018_access_guard:90 attribute db.get_connection
+tests.test_018_access_guard:98 attribute db.get_connection
+tests.test_018_expand_mysql:10 call pathlib.Path
+tests.test_018_expand_mysql:115 import scripts.migrate_018_expand.create_review_tables as create_review_tables
+tests.test_018_expand_mysql:117 call scripts.migrate_018_expand.apply_expand
+tests.test_018_expand_mysql:118 call scripts.migrate_018_expand.create_review_tables
+tests.test_018_expand_mysql:119 call scripts.migrate_018_expand.create_review_tables
+tests.test_018_expand_mysql:128 import scripts.migrate_018_data.backfill_city_parents as backfill_city_parents
+tests.test_018_expand_mysql:128 import scripts.migrate_018_data.create_views as create_views
+tests.test_018_expand_mysql:128 import scripts.migrate_018_data.migrate_data as migrate_data
+tests.test_018_expand_mysql:129 import scripts.migrate_018_expand.create_review_tables as create_review_tables
+tests.test_018_expand_mysql:134 call scripts.migrate_018_expand.apply_expand
+tests.test_018_expand_mysql:135 call scripts.migrate_018_data.migrate_data
+tests.test_018_expand_mysql:136 call scripts.migrate_018_data.migrate_data
+tests.test_018_expand_mysql:137 call scripts.migrate_018_data.backfill_city_parents
+tests.test_018_expand_mysql:138 call scripts.migrate_018_data.backfill_city_parents
+tests.test_018_expand_mysql:140 call scripts.migrate_018_expand.create_review_tables
+tests.test_018_expand_mysql:141 call scripts.migrate_018_data.create_views
+tests.test_018_expand_mysql:160 import scripts.migrate_018_data.backfill_city_parents as backfill_city_parents
+tests.test_018_expand_mysql:160 import scripts.migrate_018_data.create_views as create_views
+tests.test_018_expand_mysql:160 import scripts.migrate_018_data.migrate_data as migrate_data
+tests.test_018_expand_mysql:161 import scripts.migrate_018_expand.create_review_tables as create_review_tables
+tests.test_018_expand_mysql:167 call scripts.migrate_018_expand.apply_expand
+tests.test_018_expand_mysql:168 call scripts.migrate_018_data.migrate_data
+tests.test_018_expand_mysql:169 call scripts.migrate_018_data.backfill_city_parents
+tests.test_018_expand_mysql:171 call scripts.migrate_018_expand.create_review_tables
+tests.test_018_expand_mysql:172 call scripts.migrate_018_data.create_views
+tests.test_018_expand_mysql:179 import legacy_guard.probe as probe
+tests.test_018_expand_mysql:181 import scripts.migrate_018.gate as gate
+tests.test_018_expand_mysql:184 call legacy_guard.probe
+tests.test_018_expand_mysql:186 call unittest.mock.patch
+tests.test_018_expand_mysql:186 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:188 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:19 call uuid.uuid4
+tests.test_018_expand_mysql:194 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:197 import scripts.migrate_018.gate as gate
+tests.test_018_expand_mysql:203 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:206 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:215 call unittest.mock.patch
+tests.test_018_expand_mysql:215 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:239 call unittest.mock.patch
+tests.test_018_expand_mysql:239 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:266 call unittest.mock.patch
+tests.test_018_expand_mysql:266 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:301 import services.visits.has_visit_period_conflict as has_visit_period_conflict
+tests.test_018_expand_mysql:320 call threading.Barrier
+tests.test_018_expand_mysql:324 call services.visits.has_visit_period_conflict
+tests.test_018_expand_mysql:327 call unittest.mock.patch
+tests.test_018_expand_mysql:327 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:327 dynamic patch 'services.visits.has_visit_period_conflict'
+tests.test_018_expand_mysql:327 string services.visits.has_visit_period_conflict
+tests.test_018_expand_mysql:338 call concurrent.futures.ThreadPoolExecutor
+tests.test_018_expand_mysql:347 import repositories.visits.load_timeline as load_timeline
+tests.test_018_expand_mysql:348 import services.visits.group_trip_cities as group_trip_cities
+tests.test_018_expand_mysql:348 import services.visits.timeline_order as timeline_order
+tests.test_018_expand_mysql:360 call unittest.mock.patch
+tests.test_018_expand_mysql:360 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:364 import re.search as search
+tests.test_018_expand_mysql:365 call re.search
+tests.test_018_expand_mysql:372 call repositories.visits.load_timeline
+tests.test_018_expand_mysql:373 call services.visits.group_trip_cities
+tests.test_018_expand_mysql:374 call services.visits.timeline_order
+tests.test_018_expand_mysql:395 import scripts.migrate_018.gate as gate
+tests.test_018_expand_mysql:400 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:409 import services.visits.has_visit_period_conflict as has_visit_period_conflict
+tests.test_018_expand_mysql:413 call threading.Barrier
+tests.test_018_expand_mysql:415 call services.visits.has_visit_period_conflict
+tests.test_018_expand_mysql:420 call unittest.mock.patch
+tests.test_018_expand_mysql:420 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:421 call unittest.mock.patch
+tests.test_018_expand_mysql:421 dynamic patch 'services.visits.has_visit_period_conflict'
+tests.test_018_expand_mysql:421 string services.visits.has_visit_period_conflict
+tests.test_018_expand_mysql:424 call concurrent.futures.ThreadPoolExecutor
+tests.test_018_expand_mysql:446 import dashboard_018.build_dashboard as build_dashboard
+tests.test_018_expand_mysql:446 import dashboard_018.load_dashboard as load_dashboard
+tests.test_018_expand_mysql:447 import review_018.prepare_reviews as prepare_reviews
+tests.test_018_expand_mysql:448 import scripts.migrate_018.gate as gate
+tests.test_018_expand_mysql:457 call dashboard_018.load_dashboard
+tests.test_018_expand_mysql:458 call dashboard_018.build_dashboard
+tests.test_018_expand_mysql:459 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:46 import scripts.migrate_018.gate as gate
+tests.test_018_expand_mysql:460 call unittest.mock.patch
+tests.test_018_expand_mysql:460 dynamic patch 'db.get_connection',self.route_connection
+tests.test_018_expand_mysql:47 import scripts.migrate_018_data.backfill_city_parents as backfill_city_parents
+tests.test_018_expand_mysql:47 import scripts.migrate_018_data.create_views as create_views
+tests.test_018_expand_mysql:47 import scripts.migrate_018_data.migrate_data as migrate_data
+tests.test_018_expand_mysql:471 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:473 call dashboard_018.load_dashboard
+tests.test_018_expand_mysql:474 call review_018.prepare_reviews
+tests.test_018_expand_mysql:477 call dashboard_018.build_dashboard
+tests.test_018_expand_mysql:48 import scripts.migrate_018_expand.create_review_tables as create_review_tables
+tests.test_018_expand_mysql:483 call dashboard_018.build_dashboard
+tests.test_018_expand_mysql:484 call dashboard_018.build_dashboard
+tests.test_018_expand_mysql:54 call scripts.migrate_018_expand.apply_expand
+tests.test_018_expand_mysql:56 call scripts.migrate_018_data.migrate_data
+tests.test_018_expand_mysql:59 call scripts.migrate_018_expand.apply_expand
+tests.test_018_expand_mysql:60 call scripts.migrate_018_data.migrate_data
+tests.test_018_expand_mysql:61 call scripts.migrate_018_data.backfill_city_parents
+tests.test_018_expand_mysql:62 call scripts.migrate_018_expand.create_review_tables
+tests.test_018_expand_mysql:63 call scripts.migrate_018_data.create_views
+tests.test_018_expand_mysql:74 call unittest.mock.patch
+tests.test_018_expand_mysql:74 dynamic patch 'db.get_connection',connect
+tests.test_018_expand_mysql:76 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:8 import scripts.migrate_018_expand.apply_expand as apply_expand
+tests.test_018_expand_mysql:82 call scripts.migrate_018.gate
+tests.test_018_expand_mysql:96 call scripts.migrate_018_expand.apply_expand
+tests.test_018_expand_mysql:97 call scripts.migrate_018_expand.apply_expand
+tests.test_018_independent_review:10 import test_dashboard_018.data as data
+tests.test_018_independent_review:10 import test_dashboard_018.trip as trip
+tests.test_018_independent_review:10 import test_dashboard_018.visit as visit
+tests.test_018_independent_review:11 import review_018.prepare_reviews as prepare_reviews
+tests.test_018_independent_review:111 call test_dashboard_018.trip
+tests.test_018_independent_review:118 call test_dashboard_018.data
+tests.test_018_independent_review:118 call test_dashboard_018.visit
+tests.test_018_independent_review:119 call test_dashboard_018.visit
+tests.test_018_independent_review:120 call dashboard_018.build_dashboard
+tests.test_018_independent_review:124 call dashboard_018.build_dashboard
+tests.test_018_independent_review:135 call test_dashboard_018.trip
+tests.test_018_independent_review:136 call test_dashboard_018.data
+tests.test_018_independent_review:136 call test_dashboard_018.visit
+tests.test_018_independent_review:137 call test_dashboard_018.visit
+tests.test_018_independent_review:140 call dashboard_018.build_dashboard
+tests.test_018_independent_review:142 call dashboard_018.build_dashboard
+tests.test_018_independent_review:149 call test_dashboard_018.trip
+tests.test_018_independent_review:150 call test_dashboard_018.visit
+tests.test_018_independent_review:151 call test_dashboard_018.visit
+tests.test_018_independent_review:152 call test_dashboard_018.data
+tests.test_018_independent_review:153 call dashboard_018.build_dashboard
+tests.test_018_independent_review:158 call dashboard_018.build_dashboard
+tests.test_018_independent_review:16 call test_dashboard_018.trip
+tests.test_018_independent_review:166 call test_dashboard_018.trip
+tests.test_018_independent_review:167 call test_dashboard_018.visit
+tests.test_018_independent_review:169 call test_dashboard_018.visit
+tests.test_018_independent_review:17 call test_dashboard_018.visit
+tests.test_018_independent_review:170 call test_dashboard_018.visit
+tests.test_018_independent_review:171 call test_dashboard_018.data
+tests.test_018_independent_review:176 call dashboard_018.build_dashboard
+tests.test_018_independent_review:182 call test_dashboard_018.trip
+tests.test_018_independent_review:183 call test_dashboard_018.visit
+tests.test_018_independent_review:184 call dashboard_018.build_dashboard
+tests.test_018_independent_review:19 call test_dashboard_018.data
+tests.test_018_independent_review:20 call dashboard_018.build_dashboard
+tests.test_018_independent_review:24 call dashboard_018.build_dashboard
+tests.test_018_independent_review:3 import backend_connections.mock_connection as mock_connection
+tests.test_018_independent_review:31 call test_dashboard_018.trip
+tests.test_018_independent_review:32 call test_dashboard_018.visit
+tests.test_018_independent_review:34 call test_dashboard_018.data
+tests.test_018_independent_review:35 call dashboard_018.build_dashboard
+tests.test_018_independent_review:41 call test_dashboard_018.trip
+tests.test_018_independent_review:43 call test_dashboard_018.visit
+tests.test_018_independent_review:44 call test_dashboard_018.data
+tests.test_018_independent_review:45 call review_018.prepare_reviews
+tests.test_018_independent_review:49 call dashboard_018.build_dashboard
+tests.test_018_independent_review:50 call dashboard_018.build_dashboard
+tests.test_018_independent_review:53 call test_dashboard_018.trip
+tests.test_018_independent_review:54 call test_dashboard_018.trip
+tests.test_018_independent_review:56 call test_dashboard_018.visit
+tests.test_018_independent_review:57 call test_dashboard_018.visit
+tests.test_018_independent_review:58 call test_dashboard_018.data
+tests.test_018_independent_review:59 call dashboard_018.build_dashboard
+tests.test_018_independent_review:62 call dashboard_018.build_dashboard
+tests.test_018_independent_review:64 call review_018.prepare_reviews
+tests.test_018_independent_review:69 call backend_connections.mock_connection
+tests.test_018_independent_review:69 call unittest.mock.patch
+tests.test_018_independent_review:69 dynamic patch 'services.reviews.load_reviews'
+tests.test_018_independent_review:69 string services.reviews.load_reviews
+tests.test_018_independent_review:76 dynamic getattr method
+tests.test_018_independent_review:8 import dashboard_018.build_dashboard as build_dashboard
+tests.test_018_independent_review:84 call test_dashboard_018.trip
+tests.test_018_independent_review:85 call test_dashboard_018.trip
+tests.test_018_independent_review:86 call test_dashboard_018.visit
+tests.test_018_independent_review:87 call test_dashboard_018.visit
+tests.test_018_independent_review:88 call test_dashboard_018.visit
+tests.test_018_independent_review:89 call test_dashboard_018.visit
+tests.test_018_independent_review:90 call test_dashboard_018.visit
+tests.test_018_independent_review:91 call test_dashboard_018.data
+tests.test_018_independent_review:98 call dashboard_018.build_dashboard
+tests.test_calendar:113 call unittest.mock.MagicMock
+tests.test_calendar:115 call datetime.date
+tests.test_calendar:115 call trip
+tests.test_calendar:116 call backend_connections.mock_connection
+tests.test_calendar:126 call backend_connections.mock_connection
+tests.test_calendar:133 attribute unittest.main
+tests.test_calendar:15 call datetime.date
+tests.test_calendar:15 call trip
+tests.test_calendar:19 call datetime.date
+tests.test_calendar:19 call trip
+tests.test_calendar:2 import backend_connections.mock_connection as mock_connection
+tests.test_calendar:20 call calendar_view.build_month
+tests.test_calendar:27 call datetime.date
+tests.test_calendar:28 call trip
+tests.test_calendar:29 call trip
+tests.test_calendar:37 call calendar_view.build_month
+tests.test_calendar:42 call datetime.date
+tests.test_calendar:42 call trip
+tests.test_calendar:43 call calendar_view.build_month
+tests.test_calendar:47 call calendar_view.build_month
+tests.test_calendar:50 call datetime.date
+tests.test_calendar:50 call trip
+tests.test_calendar:51 call calendar_view.build_month
+tests.test_calendar:57 call datetime.date
+tests.test_calendar:57 call trip
+tests.test_calendar:58 call datetime.date
+tests.test_calendar:6 import calendar_view.build_month as build_month
+tests.test_calendar:60 call calendar_view.build_month
+tests.test_calendar:66 call datetime.date
+tests.test_calendar:67 call trip
+tests.test_calendar:72 call calendar_view.build_month
+tests.test_calendar:78 call calendar_view.build_month
+tests.test_calendar:83 call backend_connections.mock_connection
+tests.test_calendar:83 call unittest.mock.MagicMock
+tests.test_calendar:96 call backend_connections.mock_connection
+tests.test_calendar:96 call unittest.mock.MagicMock
+tests.test_countries:110 attribute self.country
+tests.test_countries:113 call backend_connections.mock_connection
+tests.test_countries:131 attribute self.country
+tests.test_countries:132 call backend_connections.mock_connection
+tests.test_countries:141 attribute self.country
+tests.test_countries:141 call test_locations.FakeCursor
+tests.test_countries:144 call backend_connections.mock_connection
+tests.test_countries:144 call test_locations.FakeConnection
+tests.test_countries:15 attribute self.country
+tests.test_countries:162 attribute self.country
+tests.test_countries:162 call test_locations.FakeCursor
+tests.test_countries:163 call backend_connections.mock_connection
+tests.test_countries:163 call test_locations.FakeConnection
+tests.test_countries:169 attribute self.country
+tests.test_countries:169 call test_locations.FakeCursor
+tests.test_countries:170 call backend_connections.mock_connection
+tests.test_countries:170 call test_locations.FakeConnection
+tests.test_countries:185 attribute self.country
+tests.test_countries:186 attribute self.country
+tests.test_countries:187 call backend_connections.mock_connection
+tests.test_countries:192 call urllib.parse.parse_qs
+tests.test_countries:192 call urllib.parse.urlsplit
+tests.test_countries:2 import backend_connections.mock_connection as mock_connection
+tests.test_countries:204 call backend_connections.mock_connection
+tests.test_countries:216 attribute self.country
+tests.test_countries:218 call backend_connections.mock_connection
+tests.test_countries:229 attribute self.country
+tests.test_countries:230 call backend_connections.mock_connection
+tests.test_countries:244 attribute self.country
+tests.test_countries:247 call backend_connections.mock_connection
+tests.test_countries:248 dynamic patch.object cursor,'execute'
+tests.test_countries:252 dynamic patch.object connection,'rollback'
+tests.test_countries:261 call backend_connections.mock_connection
+tests.test_countries:262 attribute self.country
+tests.test_countries:273 call backend_connections.mock_connection
+tests.test_countries:280 call backend_connections.mock_connection
+tests.test_countries:304 attribute self.country
+tests.test_countries:305 call backend_connections.mock_connection
+tests.test_countries:317 call backend_connections.mock_connection
+tests.test_countries:329 call backend_connections.mock_connection
+tests.test_countries:343 call backend_connections.mock_connection
+tests.test_countries:352 call backend_connections.mock_connection
+tests.test_countries:360 call backend_connections.mock_connection
+tests.test_countries:38 call test_locations.FakeConnection
+tests.test_countries:38 call test_locations.FakeCursor
+tests.test_countries:41 attribute self.country
+tests.test_countries:42 call test_locations.FakeCursor
+tests.test_countries:43 call backend_connections.mock_connection
+tests.test_countries:43 call test_locations.FakeConnection
+tests.test_countries:59 attribute self.country
+tests.test_countries:60 call backend_connections.mock_connection
+tests.test_countries:61 attribute self.country
+tests.test_countries:83 attribute self.country
+tests.test_countries:87 call backend_connections.mock_connection
+tests.test_dashboard:108 call dashboard_018.build_dashboard
+tests.test_dashboard:111 call dashboard_018.build_dashboard
+tests.test_dashboard:114 call fixture
+tests.test_dashboard:115 call trip
+tests.test_dashboard:116 call visit
+tests.test_dashboard:118 call dashboard_018.build_dashboard
+tests.test_dashboard:122 call dashboard_018.build_dashboard
+tests.test_dashboard:123 call day
+tests.test_dashboard:124 call dashboard_018.build_dashboard
+tests.test_dashboard:129 call fixture
+tests.test_dashboard:130 call trip
+tests.test_dashboard:132 call visit
+tests.test_dashboard:133 call dashboard_018.build_dashboard
+tests.test_dashboard:137 call day
+tests.test_dashboard:138 call dashboard_018.build_dashboard
+tests.test_dashboard:141 call fixture
+tests.test_dashboard:142 call trip
+tests.test_dashboard:143 call visit
+tests.test_dashboard:144 call visit
+tests.test_dashboard:145 call visit
+tests.test_dashboard:146 call visit
+tests.test_dashboard:148 call dashboard_018.build_dashboard
+tests.test_dashboard:157 call dashboard_018.build_dashboard
+tests.test_dashboard:163 call dashboard_018.build_dashboard
+tests.test_dashboard:168 call visit
+tests.test_dashboard:171 call dashboard_018.build_dashboard
+tests.test_dashboard:172 call visit
+tests.test_dashboard:175 call dashboard_018.build_dashboard
+tests.test_dashboard:178 call fixture
+tests.test_dashboard:179 call trip
+tests.test_dashboard:181 call visit
+tests.test_dashboard:182 call dashboard_018.build_dashboard
+tests.test_dashboard:190 call backend_connections.mock_connection
+tests.test_dashboard:196 call dashboard_018.build_dashboard
+tests.test_dashboard:196 call fixture
+tests.test_dashboard:2 import backend_connections.mock_connection as mock_connection
+tests.test_dashboard:204 call decimal.Decimal
+tests.test_dashboard:214 call dashboard_018.build_dashboard
+tests.test_dashboard:214 call fixture
+tests.test_dashboard:223 call dashboard_018.build_dashboard
+tests.test_dashboard:223 call fixture
+tests.test_dashboard:226 call dashboard_018.build_dashboard
+tests.test_dashboard:226 call fixture
+tests.test_dashboard:233 call dashboard_018.build_dashboard
+tests.test_dashboard:233 call fixture
+tests.test_dashboard:240 call dashboard_018.build_dashboard
+tests.test_dashboard:240 call fixture
+tests.test_dashboard:243 call decimal.Decimal
+tests.test_dashboard:244 call dashboard_018.build_dashboard
+tests.test_dashboard:244 call fixture
+tests.test_dashboard:250 call fixture
+tests.test_dashboard:253 call dashboard_018.build_dashboard
+tests.test_dashboard:259 call dashboard_018.build_dashboard
+tests.test_dashboard:259 call fixture
+tests.test_dashboard:26 call day
+tests.test_dashboard:264 call dashboard_018.build_dashboard
+tests.test_dashboard:264 call fixture
+tests.test_dashboard:267 call dashboard_018.build_dashboard
+tests.test_dashboard:267 call fixture
+tests.test_dashboard:274 call fixture
+tests.test_dashboard:276 call dashboard_018.build_dashboard
+tests.test_dashboard:284 call backend_connections.mock_connection
+tests.test_dashboard:284 call fixture
+tests.test_dashboard:284 call unittest.mock.MagicMock
+tests.test_dashboard:284 call unittest.mock.patch
+tests.test_dashboard:284 dynamic patch 'repositories.stats.load_dashboard'
+tests.test_dashboard:284 string repositories.stats.load_dashboard
+tests.test_dashboard:285 call fixture
+tests.test_dashboard:287 call unittest.mock.patch
+tests.test_dashboard:287 dynamic patch 'repositories.stats.load_dashboard'
+tests.test_dashboard:287 string repositories.stats.load_dashboard
+tests.test_dashboard:301 call backend_connections.mock_connection
+tests.test_dashboard:307 call fixture
+tests.test_dashboard:308 call trip
+tests.test_dashboard:309 call visit
+tests.test_dashboard:31 call day
+tests.test_dashboard:310 call visit
+tests.test_dashboard:311 call visit
+tests.test_dashboard:312 call visit
+tests.test_dashboard:314 call dashboard_018.build_dashboard
+tests.test_dashboard:317 call dashboard_018.build_dashboard
+tests.test_dashboard:322 call fixture
+tests.test_dashboard:323 call trip
+tests.test_dashboard:324 call visit
+tests.test_dashboard:325 call visit
+tests.test_dashboard:326 call dashboard_018.build_dashboard
+tests.test_dashboard:333 call dashboard_018.build_dashboard
+tests.test_dashboard:337 call fixture
+tests.test_dashboard:338 call trip
+tests.test_dashboard:339 call visit
+tests.test_dashboard:340 call visit
+tests.test_dashboard:341 call dashboard_018.build_dashboard
+tests.test_dashboard:345 call dashboard_018.build_dashboard
+tests.test_dashboard:352 call dashboard_018.build_dashboard
+tests.test_dashboard:355 call dashboard_018.build_dashboard
+tests.test_dashboard:357 call dashboard_018.build_dashboard
+tests.test_dashboard:363 call fixture
+tests.test_dashboard:364 call trip
+tests.test_dashboard:365 call visit
+tests.test_dashboard:367 call dashboard_018.build_dashboard
+tests.test_dashboard:368 call dashboard_018.build_dashboard
+tests.test_dashboard:373 call fixture
+tests.test_dashboard:376 call dashboard_018.build_dashboard
+tests.test_dashboard:379 call dashboard_018.build_dashboard
+tests.test_dashboard:38 call master
+tests.test_dashboard:382 call dashboard_018.build_dashboard
+tests.test_dashboard:387 call fixture
+tests.test_dashboard:388 call trip
+tests.test_dashboard:389 call trip
+tests.test_dashboard:39 call master
+tests.test_dashboard:392 call dashboard_018.build_dashboard
+tests.test_dashboard:393 call day
+tests.test_dashboard:399 call fixture
+tests.test_dashboard:40 call master
+tests.test_dashboard:400 call trip
+tests.test_dashboard:401 call trip
+tests.test_dashboard:402 call trip
+tests.test_dashboard:403 call trip
+tests.test_dashboard:406 call dashboard_018.build_dashboard
+tests.test_dashboard:407 call day
+tests.test_dashboard:41 call city
+tests.test_dashboard:412 call trip
+tests.test_dashboard:413 call dashboard_018.build_dashboard
+tests.test_dashboard:414 call day
+tests.test_dashboard:418 call fixture
+tests.test_dashboard:419 call trip
+tests.test_dashboard:42 call city
+tests.test_dashboard:420 call trip
+tests.test_dashboard:421 call visit
+tests.test_dashboard:422 call visit
+tests.test_dashboard:423 call visit
+tests.test_dashboard:424 call dashboard_018.build_dashboard
+tests.test_dashboard:427 call dashboard_018.build_dashboard
+tests.test_dashboard:43 call trip
+tests.test_dashboard:433 call dashboard_018.build_dashboard
+tests.test_dashboard:437 call dashboard.percent
+tests.test_dashboard:438 call dashboard.percent
+tests.test_dashboard:439 call dashboard.percent
+tests.test_dashboard:44 call trip
+tests.test_dashboard:440 call dashboard.percent
+tests.test_dashboard:443 call backend_connections.mock_connection
+tests.test_dashboard:443 call fixture
+tests.test_dashboard:443 call unittest.mock.MagicMock
+tests.test_dashboard:443 call unittest.mock.patch
+tests.test_dashboard:443 dynamic patch 'repositories.stats.load_dashboard'
+tests.test_dashboard:443 string repositories.stats.load_dashboard
+tests.test_dashboard:449 call unittest.mock.MagicMock
+tests.test_dashboard:45 call trip
+tests.test_dashboard:452 call backend_connections.mock_connection
+tests.test_dashboard:460 call unittest.mock.MagicMock
+tests.test_dashboard:462 call dashboard_018.load_dashboard
+tests.test_dashboard:463 call fixture
+tests.test_dashboard:469 call pathlib.Path
+tests.test_dashboard:47 call visit
+tests.test_dashboard:479 attribute unittest.main
+tests.test_dashboard:48 call visit
+tests.test_dashboard:49 call visit
+tests.test_dashboard:50 call visit
+tests.test_dashboard:51 call visit
+tests.test_dashboard:52 call visit
+tests.test_dashboard:55 call visit
+tests.test_dashboard:56 call visit
+tests.test_dashboard:57 call visit
+tests.test_dashboard:58 call visit
+tests.test_dashboard:59 call visit
+tests.test_dashboard:66 call fixture
+tests.test_dashboard:67 call dashboard_018.build_dashboard
+tests.test_dashboard:68 call trip
+tests.test_dashboard:69 call visit
+tests.test_dashboard:70 call visit
+tests.test_dashboard:72 call dashboard_018.build_dashboard
+tests.test_dashboard:78 call dashboard_018.build_dashboard
+tests.test_dashboard:8 import dashboard.percent as percent
+tests.test_dashboard:84 call dashboard_018.build_dashboard
+tests.test_dashboard:87 call fixture
+tests.test_dashboard:88 call trip
+tests.test_dashboard:89 call visit
+tests.test_dashboard:9 import dashboard_018.build_dashboard as build_dashboard
+tests.test_dashboard:9 import dashboard_018.load_dashboard as load_dashboard
+tests.test_dashboard:90 call visit
+tests.test_dashboard:91 call visit
+tests.test_dashboard:92 call visit
+tests.test_dashboard:93 call visit
+tests.test_dashboard:94 call dashboard_018.build_dashboard
+tests.test_dashboard:95 call dashboard_018.build_dashboard
+tests.test_dashboard_018:100 call trip
+tests.test_dashboard_018:101 call dashboard_018.build_dashboard
+tests.test_dashboard_018:101 call data
+tests.test_dashboard_018:101 call visit
+tests.test_dashboard_018:103 call d
+tests.test_dashboard_018:104 call d
+tests.test_dashboard_018:105 call calendar_view.build_month
+tests.test_dashboard_018:109 call calendar_view.build_month
+tests.test_dashboard_018:114 attribute unittest.main
+tests.test_dashboard_018:14 call d
+tests.test_dashboard_018:18 call d
+tests.test_dashboard_018:31 call trip
+tests.test_dashboard_018:32 call data
+tests.test_dashboard_018:32 call visit
+tests.test_dashboard_018:33 call visit
+tests.test_dashboard_018:34 call dashboard_018.build_dashboard
+tests.test_dashboard_018:38 call dashboard_018.build_dashboard
+tests.test_dashboard_018:4 import dashboard_018.build_dashboard as build_dashboard
+tests.test_dashboard_018:44 call trip
+tests.test_dashboard_018:45 call data
+tests.test_dashboard_018:45 call visit
+tests.test_dashboard_018:46 call visit
+tests.test_dashboard_018:47 call dashboard_018.build_dashboard
+tests.test_dashboard_018:52 call trip
+tests.test_dashboard_018:53 call visit
+tests.test_dashboard_018:54 call visit
+tests.test_dashboard_018:55 call dashboard_018.build_dashboard
+tests.test_dashboard_018:55 call data
+tests.test_dashboard_018:6 import calendar_view.build_month as build_month
+tests.test_dashboard_018:64 call trip
+tests.test_dashboard_018:65 call visit
+tests.test_dashboard_018:66 call dashboard_018.build_dashboard
+tests.test_dashboard_018:66 call data
+tests.test_dashboard_018:70 call trip
+tests.test_dashboard_018:71 call visit
+tests.test_dashboard_018:72 call dashboard_018.build_dashboard
+tests.test_dashboard_018:72 call data
+tests.test_dashboard_018:77 call trip
+tests.test_dashboard_018:78 call visit
+tests.test_dashboard_018:80 call dashboard_018.build_dashboard
+tests.test_dashboard_018:80 call data
+tests.test_dashboard_018:83 call dashboard_018.build_dashboard
+tests.test_dashboard_018:83 call data
+tests.test_dashboard_018:88 call trip
+tests.test_dashboard_018:89 call visit
+tests.test_dashboard_018:90 call visit
+tests.test_dashboard_018:91 call dashboard_018.build_dashboard
+tests.test_dashboard_018:91 call data
+tests.test_dashboard_018:95 call dashboard_018.build_dashboard
+tests.test_dashboard_018:95 call data
+tests.test_dashboard_018_http:12 call backend_connections.mock_connection
+tests.test_dashboard_018_http:2 import backend_connections.mock_connection as mock_connection
+tests.test_dashboard_018_http:22 call test_dashboard_018.data
+tests.test_dashboard_018_http:28 call backend_connections.mock_connection
+tests.test_dashboard_018_http:29 call unittest.mock.patch
+tests.test_dashboard_018_http:29 dynamic patch module + '.load_dashboard'
+tests.test_dashboard_018_http:37 call backend_connections.mock_connection
+tests.test_dashboard_018_http:37 call unittest.mock.patch
+tests.test_dashboard_018_http:37 dynamic patch module + '.load_dashboard'
+tests.test_dashboard_018_http:6 import test_dashboard.fixture as fixture
+tests.test_dashboard_018_http:7 import test_dashboard_018.data as data
+tests.test_dashboard_browser:10 import browser_server.browser_server as browser_server
+tests.test_dashboard_browser:101 call playwright.sync_api.expect
+tests.test_dashboard_browser:103 call playwright.sync_api.expect
+tests.test_dashboard_browser:104 call playwright.sync_api.expect
+tests.test_dashboard_browser:106 call playwright.sync_api.expect
+tests.test_dashboard_browser:108 call playwright.sync_api.expect
+tests.test_dashboard_browser:111 call playwright.sync_api.expect
+tests.test_dashboard_browser:113 call playwright.sync_api.expect
+tests.test_dashboard_browser:116 call playwright.sync_api.expect
+tests.test_dashboard_browser:117 call playwright.sync_api.expect
+tests.test_dashboard_browser:118 call playwright.sync_api.expect
+tests.test_dashboard_browser:12 import test_dashboard.fixture as fixture
+tests.test_dashboard_browser:12 import test_dashboard.trip as trip
+tests.test_dashboard_browser:12 import test_dashboard.visit as visit
+tests.test_dashboard_browser:120 call playwright.sync_api.expect
+tests.test_dashboard_browser:122 call playwright.sync_api.expect
+tests.test_dashboard_browser:123 call playwright.sync_api.expect
+tests.test_dashboard_browser:126 call playwright.sync_api.expect
+tests.test_dashboard_browser:128 call playwright.sync_api.expect
+tests.test_dashboard_browser:130 call playwright.sync_api.expect
+tests.test_dashboard_browser:133 call playwright.sync_api.expect
+tests.test_dashboard_browser:139 call playwright.sync_api.expect
+tests.test_dashboard_browser:140 call playwright.sync_api.expect
+tests.test_dashboard_browser:141 call playwright.sync_api.expect
+tests.test_dashboard_browser:142 call playwright.sync_api.expect
+tests.test_dashboard_browser:144 call playwright.sync_api.expect
+tests.test_dashboard_browser:146 call playwright.sync_api.expect
+tests.test_dashboard_browser:147 call playwright.sync_api.expect
+tests.test_dashboard_browser:148 call playwright.sync_api.expect
+tests.test_dashboard_browser:150 call playwright.sync_api.expect
+tests.test_dashboard_browser:152 call playwright.sync_api.expect
+tests.test_dashboard_browser:166 attribute unittest.main
+tests.test_dashboard_browser:21 call test_dashboard.fixture
+tests.test_dashboard_browser:25 call test_dashboard.trip
+tests.test_dashboard_browser:26 call test_dashboard.visit
+tests.test_dashboard_browser:36 call flask.url_for
+tests.test_dashboard_browser:37 call flask.url_for
+tests.test_dashboard_browser:42 call flask.redirect
+tests.test_dashboard_browser:50 call backend_connections.mock_connection
+tests.test_dashboard_browser:50 call unittest.mock.MagicMock
+tests.test_dashboard_browser:50 call unittest.mock.patch
+tests.test_dashboard_browser:50 dynamic patch 'repositories.stats.load_dashboard'
+tests.test_dashboard_browser:50 string repositories.stats.load_dashboard
+tests.test_dashboard_browser:51 call flask.jsonify
+tests.test_dashboard_browser:53 call browser_server.browser_server
+tests.test_dashboard_browser:57 call playwright.sync_api.sync_playwright
+tests.test_dashboard_browser:6 import backend_connections.mock_connection as mock_connection
+tests.test_dashboard_browser:67 call unittest.mock.patch
+tests.test_dashboard_browser:67 dynamic patch 'repositories.stats.load_dashboard'
+tests.test_dashboard_browser:67 string repositories.stats.load_dashboard
+tests.test_dashboard_browser:69 call playwright.sync_api.expect
+tests.test_dashboard_browser:73 call playwright.sync_api.expect
+tests.test_dashboard_browser:75 call playwright.sync_api.expect
+tests.test_dashboard_browser:78 call playwright.sync_api.expect
+tests.test_dashboard_browser:80 call playwright.sync_api.expect
+tests.test_dashboard_browser:81 call playwright.sync_api.expect
+tests.test_dashboard_browser:82 call playwright.sync_api.expect
+tests.test_dashboard_browser:84 call playwright.sync_api.expect
+tests.test_dashboard_browser:86 call playwright.sync_api.expect
+tests.test_dashboard_browser:87 call playwright.sync_api.expect
+tests.test_dashboard_browser:9 import flask.request as request
+tests.test_dashboard_browser:91 call playwright.sync_api.expect
+tests.test_dashboard_browser:92 call playwright.sync_api.expect
+tests.test_dashboard_browser:94 call playwright.sync_api.expect
+tests.test_dashboard_browser:95 call playwright.sync_api.expect
+tests.test_dashboard_browser:97 call playwright.sync_api.expect
+tests.test_dashboard_browser:99 call playwright.sync_api.expect
+tests.test_locations:116 call backend_connections.mock_connection
+tests.test_locations:165 call backend_connections.mock_connection
+tests.test_locations:193 call backend_connections.mock_connection
+tests.test_locations:2 import backend_connections.mock_connection as mock_connection
+tests.test_locations:213 call backend_connections.mock_connection
+tests.test_locations:227 call backend_connections.mock_connection
+tests.test_locations:253 call backend_connections.mock_connection
+tests.test_locations:270 call backend_connections.mock_connection
+tests.test_locations:284 call backend_connections.mock_connection
+tests.test_locations:295 call backend_connections.mock_connection
+tests.test_locations:307 call backend_connections.mock_connection
+tests.test_locations:317 call backend_connections.mock_connection
+tests.test_locations:335 call backend_connections.mock_connection
+tests.test_locations:365 call backend_connections.mock_connection
+tests.test_locations:366 dynamic patch.object cursor,'execute'
+tests.test_locations:367 dynamic patch.object connection,'rollback'
+tests.test_locations:383 call backend_connections.mock_connection
+tests.test_locations:384 dynamic patch.object cursor,'execute'
+tests.test_locations:387 dynamic patch.object connection,'rollback'
+tests.test_locations:398 attribute unittest.main
+tests.test_locations:63 call backend_connections.mock_connection
+tests.test_locations:74 attribute response.data
+tests.test_locations:85 call backend_connections.mock_connection
+tests.test_purpose_018:12 call d
+tests.test_purpose_018:16 call d
+tests.test_purpose_018:16 call purpose_018.normalize_visit
+tests.test_purpose_018:16 call row
+tests.test_purpose_018:21 call purpose_018.effective_purpose
+tests.test_purpose_018:22 call purpose_018.effective_purpose
+tests.test_purpose_018:23 call purpose_018.effective_purpose
+tests.test_purpose_018:24 call purpose_018.rollup
+tests.test_purpose_018:25 call purpose_018.rollup
+tests.test_purpose_018:26 call purpose_018.rollup
+tests.test_purpose_018:29 call timed
+tests.test_purpose_018:3 import purpose_018.classify_parent as classify_parent
+tests.test_purpose_018:3 import purpose_018.duplicate_ids as duplicate_ids
+tests.test_purpose_018:3 import purpose_018.effective_purpose as effective_purpose
+tests.test_purpose_018:3 import purpose_018.first_groups as first_groups
+tests.test_purpose_018:3 import purpose_018.map_code as map_code
+tests.test_purpose_018:3 import purpose_018.normalize_visit as normalize_visit
+tests.test_purpose_018:3 import purpose_018.review_candidates as review_candidates
+tests.test_purpose_018:3 import purpose_018.rollup as rollup
+tests.test_purpose_018:3 import purpose_018.visit_events as visit_events
+tests.test_purpose_018:30 call timed
+tests.test_purpose_018:32 call purpose_018.duplicate_ids
+tests.test_purpose_018:32 call purpose_018.review_candidates
+tests.test_purpose_018:33 call purpose_018.visit_events
+tests.test_purpose_018:34 call purpose_018.visit_events
+tests.test_purpose_018:35 call purpose_018.visit_events
+tests.test_purpose_018:36 call purpose_018.visit_events
+tests.test_purpose_018:39 call timed
+tests.test_purpose_018:40 call timed
+tests.test_purpose_018:41 call d
+tests.test_purpose_018:43 call purpose_018.review_candidates
+tests.test_purpose_018:44 call purpose_018.duplicate_ids
+tests.test_purpose_018:44 call purpose_018.visit_events
+tests.test_purpose_018:47 call timed
+tests.test_purpose_018:48 call timed
+tests.test_purpose_018:49 call purpose_018.first_groups
+tests.test_purpose_018:50 call purpose_018.first_groups
+tests.test_purpose_018:50 call timed
+tests.test_purpose_018:51 call purpose_018.first_groups
+tests.test_purpose_018:51 call timed
+tests.test_purpose_018:54 call timed
+tests.test_purpose_018:55 call timed
+tests.test_purpose_018:58 call purpose_018.review_candidates
+tests.test_purpose_018:61 call purpose_018.duplicate_ids
+tests.test_purpose_018:61 call purpose_018.visit_events
+tests.test_purpose_018:62 call purpose_018.review_candidates
+tests.test_purpose_018:63 call timed
+tests.test_purpose_018:64 call purpose_018.review_candidates
+tests.test_purpose_018:67 call timed
+tests.test_purpose_018:70 call purpose_018.map_code
+tests.test_purpose_018:72 call purpose_018.map_code
+tests.test_purpose_018:75 call row
+tests.test_purpose_018:76 call row
+tests.test_purpose_018:77 call row
+tests.test_purpose_018:78 call purpose_018.classify_parent
+tests.test_purpose_018:79 call purpose_018.classify_parent
+tests.test_purpose_018:80 call purpose_018.classify_parent
+tests.test_purpose_018:81 call purpose_018.classify_parent
+tests.test_rating_browser:118 call browser_server.browser_server
+tests.test_rating_browser:12 import browser_server.browser_server as browser_server
+tests.test_rating_browser:120 call threading.Thread
+tests.test_rating_browser:124 call pathlib.Path
+tests.test_rating_browser:27 call browser_server.browser_server
+tests.test_rating_browser:29 call threading.Thread
+tests.test_rating_browser:33 call pathlib.Path
+tests.test_rating_browser:65 call browser_server.browser_server
+tests.test_rating_browser:67 call threading.Thread
+tests.test_rating_browser:71 call pathlib.Path
+tests.test_rating_browser:91 call browser_server.browser_server
+tests.test_rating_browser:93 call threading.Thread
+tests.test_rating_browser:97 call pathlib.Path
+tests.test_region_validation:13 attribute self.country
+tests.test_region_validation:2 import backend_connections.mock_connection as mock_connection
+tests.test_region_validation:28 attribute self.country
+tests.test_region_validation:29 attribute self.country
+tests.test_region_validation:30 attribute self.country
+tests.test_region_validation:36 call test_locations.FakeCursor
+tests.test_region_validation:38 call test_locations.FakeConnection
+tests.test_region_validation:39 call backend_connections.mock_connection
+tests.test_travel:104 call decimal.Decimal
+tests.test_travel:105 call decimal.Decimal
+tests.test_travel:106 call decimal.Decimal
+tests.test_travel:107 call decimal.Decimal
+tests.test_travel:108 call decimal.Decimal
+tests.test_travel:113 call backend_connections.mock_connection
+tests.test_travel:133 call backend_connections.mock_connection
+tests.test_travel:142 call decimal.Decimal
+tests.test_travel:145 call backend_connections.mock_connection
+tests.test_travel:154 call backend_connections.mock_connection
+tests.test_travel:161 call decimal.Decimal
+tests.test_travel:163 call backend_connections.mock_connection
+tests.test_travel:173 call backend_connections.mock_connection
+tests.test_travel:186 call backend_connections.mock_connection
+tests.test_travel:187 dynamic patch.object cursor,operation
+tests.test_travel:197 call backend_connections.mock_connection
+tests.test_travel:205 attribute unittest.main
+tests.test_travel:3 import backend_connections.mock_connection as mock_connection
+tests.test_travel:48 call backend_connections.mock_connection
+tests.test_travel:56 attribute response.data
+tests.test_travel:57 attribute response.data
+tests.test_travel:58 attribute response.data
+tests.test_travel:60 attribute response.data
+tests.test_travel:62 attribute response.data
+tests.test_travel:80 call backend_connections.mock_connection
+tests.test_trip_countries:100 call services.periods.outside_country_period
+tests.test_trip_countries:101 call services.periods.outside_country_period
+tests.test_trip_countries:105 call datetime.date
+tests.test_trip_countries:107 attribute self.trip
+tests.test_trip_countries:108 call backend_connections.mock_connection
+tests.test_trip_countries:116 call unittest.mock.patch
+tests.test_trip_countries:116 dynamic patch 'repositories.locks.lock_018_destinations'
+tests.test_trip_countries:116 string repositories.locks.lock_018_destinations
+tests.test_trip_countries:118 call datetime.date
+tests.test_trip_countries:119 call datetime.date
+tests.test_trip_countries:120 call datetime.date
+tests.test_trip_countries:121 attribute self.trip
+tests.test_trip_countries:122 call backend_connections.mock_connection
+tests.test_trip_countries:134 attribute self.trip
+tests.test_trip_countries:138 call datetime.date
+tests.test_trip_countries:139 call datetime.date
+tests.test_trip_countries:145 attribute self.trip
+tests.test_trip_countries:153 call datetime.date
+tests.test_trip_countries:154 call datetime.date
+tests.test_trip_countries:162 call backend_connections.mock_connection
+tests.test_trip_countries:167 attribute response.data
+tests.test_trip_countries:168 attribute response.data
+tests.test_trip_countries:169 attribute response.data
+tests.test_trip_countries:170 attribute response.data
+tests.test_trip_countries:177 call datetime.date
+tests.test_trip_countries:181 call day
+tests.test_trip_countries:186 call day
+tests.test_trip_countries:193 import purpose_018.classify_parent as classify_parent
+tests.test_trip_countries:198 call purpose_018.classify_parent
+tests.test_trip_countries:201 attribute self.trip
+tests.test_trip_countries:202 call backend_connections.mock_connection
+tests.test_trip_countries:218 attribute self.trip
+tests.test_trip_countries:219 call backend_connections.mock_connection
+tests.test_trip_countries:228 attribute self.trip
+tests.test_trip_countries:230 call backend_connections.mock_connection
+tests.test_trip_countries:240 attribute self.trip
+tests.test_trip_countries:241 call backend_connections.mock_connection
+tests.test_trip_countries:248 attribute self.trip
+tests.test_trip_countries:249 call backend_connections.mock_connection
+tests.test_trip_countries:259 attribute self.trip
+tests.test_trip_countries:262 call backend_connections.mock_connection
+tests.test_trip_countries:278 call datetime.date
+tests.test_trip_countries:285 attribute self.trip
+tests.test_trip_countries:292 call backend_connections.mock_connection
+tests.test_trip_countries:309 call datetime.date
+tests.test_trip_countries:315 attribute self.trip
+tests.test_trip_countries:320 call backend_connections.mock_connection
+tests.test_trip_countries:344 call datetime.date
+tests.test_trip_countries:345 call datetime.date
+tests.test_trip_countries:347 call datetime.date
+tests.test_trip_countries:348 call datetime.date
+tests.test_trip_countries:361 call datetime.date
+tests.test_trip_countries:362 call datetime.date
+tests.test_trip_countries:370 call backend_connections.mock_connection
+tests.test_trip_countries:376 attribute response.data
+tests.test_trip_countries:377 attribute response.data
+tests.test_trip_countries:378 attribute response.data
+tests.test_trip_countries:400 call datetime.date
+tests.test_trip_countries:403 call backend_connections.mock_connection
+tests.test_trip_countries:419 call datetime.date
+tests.test_trip_countries:438 call datetime.date
+tests.test_trip_countries:441 call backend_connections.mock_connection
+tests.test_trip_countries:458 call datetime.date
+tests.test_trip_countries:479 call backend_connections.mock_connection
+tests.test_trip_countries:502 attribute self.trip
+tests.test_trip_countries:520 call backend_connections.mock_connection
+tests.test_trip_countries:525 call datetime.date
+tests.test_trip_countries:527 call d
+tests.test_trip_countries:528 call d
+tests.test_trip_countries:529 call d
+tests.test_trip_countries:530 call d
+tests.test_trip_countries:531 call d
+tests.test_trip_countries:532 call d
+tests.test_trip_countries:533 call d
+tests.test_trip_countries:534 call d
+tests.test_trip_countries:535 call d
+tests.test_trip_countries:536 call d
+tests.test_trip_countries:537 call d
+tests.test_trip_countries:538 call d
+tests.test_trip_countries:539 call d
+tests.test_trip_countries:540 call d
+tests.test_trip_countries:542 call d
+tests.test_trip_countries:543 call datetime.date
+tests.test_trip_countries:544 call datetime.date
+tests.test_trip_countries:548 call services.periods.visit_period_conflicts
+tests.test_trip_countries:549 call services.periods.visit_period_conflicts
+tests.test_trip_countries:557 call datetime.date
+tests.test_trip_countries:576 call datetime.date
+tests.test_trip_countries:6 import services.visits.group_trip_cities as group_trip_cities
+tests.test_trip_countries:6 import services.visits.timeline_order as timeline_order
+tests.test_trip_countries:622 call datetime.date
+tests.test_trip_countries:625 call datetime.date
+tests.test_trip_countries:626 call datetime.date
+tests.test_trip_countries:632 call services.visits.group_trip_cities
+tests.test_trip_countries:633 call services.visits.timeline_order
+tests.test_trip_countries:638 attribute unittest.main
+tests.test_trip_countries:7 import services.periods.visit_period_conflicts as visit_period_conflicts
+tests.test_trip_countries:8 import backend_connections.mock_connection as mock_connection
+tests.test_trip_countries:94 import services.periods.outside_country_period as outside_country_period
+tests.test_trip_countries:95 call datetime.date
+tests.test_trip_countries:96 call services.periods.outside_country_period
+tests.test_trip_countries:97 call services.periods.outside_country_period
+tests.test_trip_countries:98 call services.periods.outside_country_period
+tests.test_trip_countries:99 call services.periods.outside_country_period
+tests.test_trip_urls:101 call save
+tests.test_trip_urls:101 call version
+tests.test_trip_urls:130 import dashboard_018.load_dashboard as load_dashboard
+tests.test_trip_urls:135 call dashboard_018.load_dashboard
+tests.test_trip_urls:141 call save
+tests.test_trip_urls:141 call version
+tests.test_trip_urls:145 call save
+tests.test_trip_urls:145 call version
+tests.test_trip_urls:150 call save
+tests.test_trip_urls:150 call version
+tests.test_trip_urls:157 call version
+tests.test_trip_urls:158 call save
+tests.test_trip_urls:160 call version
+tests.test_trip_urls:161 call save
+tests.test_trip_urls:164 call save
+tests.test_trip_urls:164 call version
+tests.test_trip_urls:168 call save
+tests.test_trip_urls:168 call version
+tests.test_trip_urls:169 call save
+tests.test_trip_urls:169 call version
+tests.test_trip_urls:17 import services.visits.load_trip_urls as load_trip_urls
+tests.test_trip_urls:171 call version
+tests.test_trip_urls:175 call werkzeug.datastructures.MultiDict
+tests.test_trip_urls:178 call save
+tests.test_trip_urls:18 import trip_urls.parse_trip_urls as parse_trip_urls
+tests.test_trip_urls:180 call save
+tests.test_trip_urls:186 call save
+tests.test_trip_urls:186 call version
+tests.test_trip_urls:188 call version
+tests.test_trip_urls:198 call version
+tests.test_trip_urls:20 call pathlib.Path
+tests.test_trip_urls:201 call version
+tests.test_trip_urls:205 call save
+tests.test_trip_urls:207 call save
+tests.test_trip_urls:208 call version
+tests.test_trip_urls:210 call save
+tests.test_trip_urls:212 call save
+tests.test_trip_urls:214 call version
+tests.test_trip_urls:215 call save
+tests.test_trip_urls:216 call save
+tests.test_trip_urls:218 call version
+tests.test_trip_urls:219 call save
+tests.test_trip_urls:220 call save
+tests.test_trip_urls:224 call version
+tests.test_trip_urls:225 call threading.Barrier
+tests.test_trip_urls:229 call save
+tests.test_trip_urls:230 call concurrent.futures.ThreadPoolExecutor
+tests.test_trip_urls:234 call version
+tests.test_trip_urls:235 call concurrent.futures.ThreadPoolExecutor
+tests.test_trip_urls:243 call version
+tests.test_trip_urls:244 call threading.Event
+tests.test_trip_urls:245 call threading.Barrier
+tests.test_trip_urls:251 call services.visits.load_trip_urls
+tests.test_trip_urls:257 call save
+tests.test_trip_urls:259 call concurrent.futures.ThreadPoolExecutor
+tests.test_trip_urls:259 call unittest.mock.patch
+tests.test_trip_urls:259 dynamic patch 'services.visits.load_trip_urls',read_then_wait
+tests.test_trip_urls:259 string services.visits.load_trip_urls
+tests.test_trip_urls:27 import scripts.migrate_018_data.backfill_city_parents as backfill_city_parents
+tests.test_trip_urls:27 import scripts.migrate_018_data.create_views as create_views
+tests.test_trip_urls:27 import scripts.migrate_018_data.migrate_data as migrate_data
+tests.test_trip_urls:271 attribute re.search
+tests.test_trip_urls:272 call version
+tests.test_trip_urls:273 call threading.Barrier
+tests.test_trip_urls:28 import scripts.migrate_018_expand.apply_expand as apply_expand
+tests.test_trip_urls:28 import scripts.migrate_018_expand.create_review_tables as create_review_tables
+tests.test_trip_urls:281 call concurrent.futures.ThreadPoolExecutor
+tests.test_trip_urls:284 call save
+tests.test_trip_urls:290 call save
+tests.test_trip_urls:290 call version
+tests.test_trip_urls:292 call version
+tests.test_trip_urls:300 call save
+tests.test_trip_urls:304 call save
+tests.test_trip_urls:304 call version
+tests.test_trip_urls:305 call version
+tests.test_trip_urls:307 call threading.Event
+tests.test_trip_urls:31 call scripts.migrate_018_expand.apply_expand
+tests.test_trip_urls:315 call save
+tests.test_trip_urls:316 call concurrent.futures.ThreadPoolExecutor
+tests.test_trip_urls:32 call scripts.migrate_018_data.migrate_data
+tests.test_trip_urls:327 call version
+tests.test_trip_urls:328 call threading.Event
+tests.test_trip_urls:33 call scripts.migrate_018_data.backfill_city_parents
+tests.test_trip_urls:338 call save
+tests.test_trip_urls:339 call concurrent.futures.ThreadPoolExecutor
+tests.test_trip_urls:347 call save
+tests.test_trip_urls:35 call scripts.migrate_018_expand.create_review_tables
+tests.test_trip_urls:36 call scripts.migrate_018_data.create_views
+tests.test_trip_urls:363 call unittest.mock.patch
+tests.test_trip_urls:363 dynamic patch 'db.get_connection',fixture.route_connection
+tests.test_trip_urls:364 call version
+tests.test_trip_urls:374 call version
+tests.test_trip_urls:378 call unittest.mock.patch
+tests.test_trip_urls:378 dynamic patch 'app.json'
+tests.test_trip_urls:378 string app.json
+tests.test_trip_urls:393 import dashboard_018.build_dashboard as build_dashboard
+tests.test_trip_urls:393 import dashboard_018.load_dashboard as load_dashboard
+tests.test_trip_urls:399 call unittest.mock.patch
+tests.test_trip_urls:399 dynamic patch 'db.get_connection',fixture.route_connection
+tests.test_trip_urls:405 call dashboard_018.load_dashboard
+tests.test_trip_urls:41 attribute re.search
+tests.test_trip_urls:414 call save
+tests.test_trip_urls:414 call version
+tests.test_trip_urls:418 call dashboard_018.load_dashboard
+tests.test_trip_urls:420 call dashboard_018.build_dashboard
+tests.test_trip_urls:421 call version
+tests.test_trip_urls:424 call save
+tests.test_trip_urls:54 call trip_urls.parse_trip_urls
+tests.test_trip_urls:57 call trip_urls.parse_trip_urls
+tests.test_trip_urls:67 call trip_urls.parse_trip_urls
+tests.test_trip_urls:78 call expand_url_fixture
+tests.test_trip_urls:97 call save
+tests.test_trips:106 call backend_connections.mock_connection
+tests.test_trips:124 call backend_connections.mock_connection
+tests.test_trips:136 call datetime.date
+tests.test_trips:144 call datetime.date
+tests.test_trips:145 call datetime.date
+tests.test_trips:151 call backend_connections.mock_connection
+tests.test_trips:168 call datetime.date
+tests.test_trips:169 call datetime.date
+tests.test_trips:181 call backend_connections.mock_connection
+tests.test_trips:194 attribute self.trip
+tests.test_trips:198 call datetime.date
+tests.test_trips:199 call datetime.date
+tests.test_trips:2 import backend_connections.mixed_connections as mixed_connections
+tests.test_trips:2 import backend_connections.mock_connection as mock_connection
+tests.test_trips:211 attribute self.trip
+tests.test_trips:212 call backend_connections.mock_connection
+tests.test_trips:226 attribute self.trip
+tests.test_trips:227 call backend_connections.mixed_connections
+tests.test_trips:228 attribute self.trip
+tests.test_trips:250 attribute self.trip
+tests.test_trips:251 attribute self.trip
+tests.test_trips:252 call backend_connections.mixed_connections
+tests.test_trips:253 attribute self.trip
+tests.test_trips:254 attribute self.trip
+tests.test_trips:272 attribute self.trip
+tests.test_trips:273 call backend_connections.mixed_connections
+tests.test_trips:284 attribute self.trip
+tests.test_trips:289 attribute self.trip
+tests.test_trips:290 call backend_connections.mixed_connections
+tests.test_trips:304 attribute self.trip
+tests.test_trips:305 call backend_connections.mock_connection
+tests.test_trips:318 call backend_connections.mock_connection
+tests.test_trips:322 attribute response.data
+tests.test_trips:330 attribute unittest.main
+tests.test_trips:57 call backend_connections.mock_connection
+tests.test_trips:70 call backend_connections.mock_connection
+tests.test_trips:78 call backend_connections.mock_connection
+tests.test_trips:97 call datetime.date
+tests.test_trips:98 call datetime.date
+tests.test_visit_count_views:11 import regression_timing.mark as mark
+tests.test_visit_count_views:13 call pathlib.Path
+tests.test_visit_count_views:214 dynamic patch.object case,'sql'
+tests.test_visit_count_views:22 call uuid.uuid4
+tests.test_visit_count_views:23 call pathlib.Path
+tests.test_visit_count_views:234 dynamic patch.object subprocess,'run'
+tests.test_visit_count_views:244 attribute unittest.main
+tests.test_visit_count_views:25 call regression_timing.mark
+tests.test_visit_count_views:31 call pathlib.Path
+tests.test_visit_count_views:34 call regression_timing.mark
+tests.test_visit_count_views:43 call regression_timing.mark
+tests.test_visit_count_views:54 call regression_timing.mark
+tests.test_visit_count_views:55 call pathlib.Path
+tests.test_visit_count_views:80 call uuid.uuid4
+tests.test_visit_delete:120 call purpose_018.classify_parent
+tests.test_visit_delete:20 attribute self.fixture
+tests.test_visit_delete:201 call unittest.mock.patch
+tests.test_visit_delete:201 dynamic patch 'db.get_connection'
+tests.test_visit_delete:201 dynamic patch.object writer,'commit'
+tests.test_visit_delete:202 dynamic patch.object writer,'rollback'
+tests.test_visit_delete:35 call unittest.mock.patch
+tests.test_visit_delete:35 dynamic patch 'db.get_connection'
+tests.test_visit_delete:49 attribute self.fixture
+tests.test_visit_delete:9 import purpose_018.classify_parent as classify_parent
+tests.test_visit_mysql:1007 call pathlib.Path
+tests.test_visit_mysql:107 import dashboard_018.load_dashboard as load_dashboard
+tests.test_visit_mysql:1070 attribute self.delete_visit
+tests.test_visit_mysql:1072 attribute self.delete_visit
+tests.test_visit_mysql:1080 call threading.Event
+tests.test_visit_mysql:1091 attribute self.delete_visit
+tests.test_visit_mysql:1094 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:1100 call coverage_locks.control
+tests.test_visit_mysql:1101 call coverage_locks.observe
+tests.test_visit_mysql:1130 call threading.Barrier
+tests.test_visit_mysql:1137 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:1147 call datetime.date
+tests.test_visit_mysql:1170 call datetime.date
+tests.test_visit_mysql:1181 call datetime.date
+tests.test_visit_mysql:1182 call datetime.date
+tests.test_visit_mysql:1189 call threading.Event
+tests.test_visit_mysql:1190 call threading.Event
+tests.test_visit_mysql:1209 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:1248 dynamic patch.object conn,'rollback'
+tests.test_visit_mysql:1249 call coverage_locks.control
+tests.test_visit_mysql:125 call dashboard_018.load_dashboard
+tests.test_visit_mysql:1250 call coverage_locks.background
+tests.test_visit_mysql:1251 call coverage_locks.observe
+tests.test_visit_mysql:126 import dashboard_018.build_dashboard as build_dashboard
+tests.test_visit_mysql:127 call dashboard_018.build_dashboard
+tests.test_visit_mysql:1283 dynamic patch.object conn,'rollback'
+tests.test_visit_mysql:1287 call datetime.date
+tests.test_visit_mysql:1290 call threading.Barrier
+tests.test_visit_mysql:1305 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:1318 dynamic patch.object conn,'commit'
+tests.test_visit_mysql:1319 dynamic patch.object conn,'rollback'
+tests.test_visit_mysql:1324 call datetime.date
+tests.test_visit_mysql:1353 call pathlib.Path
+tests.test_visit_mysql:1360 call datetime.date
+tests.test_visit_mysql:1375 attribute re.search
+tests.test_visit_mysql:1417 call pathlib.Path
+tests.test_visit_mysql:142 call dashboard_018.load_dashboard
+tests.test_visit_mysql:1484 dynamic patch.object pymysql.cursors.DictCursor,'executemany'
+tests.test_visit_mysql:1488 call threading.Barrier
+tests.test_visit_mysql:1495 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:151 attribute re.search
+tests.test_visit_mysql:162 call version
+tests.test_visit_mysql:165 call save
+tests.test_visit_mysql:168 call version
+tests.test_visit_mysql:171 call save
+tests.test_visit_mysql:172 call save
+tests.test_visit_mysql:175 call save
+tests.test_visit_mysql:190 call version
+tests.test_visit_mysql:191 call save
+tests.test_visit_mysql:194 call version
+tests.test_visit_mysql:198 call save
+tests.test_visit_mysql:199 call save
+tests.test_visit_mysql:20 import coverage_locks.background as background
+tests.test_visit_mysql:20 import coverage_locks.control as control
+tests.test_visit_mysql:20 import coverage_locks.observe as observe
+tests.test_visit_mysql:202 call save
+tests.test_visit_mysql:203 call save
+tests.test_visit_mysql:206 call save
+tests.test_visit_mysql:206 call version
+tests.test_visit_mysql:208 call version
+tests.test_visit_mysql:210 call save
+tests.test_visit_mysql:225 attribute re.search
+tests.test_visit_mysql:229 call version
+tests.test_visit_mysql:234 call save
+tests.test_visit_mysql:244 call save
+tests.test_visit_mysql:247 call save
+tests.test_visit_mysql:250 call save
+tests.test_visit_mysql:254 call version
+tests.test_visit_mysql:256 call save
+tests.test_visit_mysql:259 call version
+tests.test_visit_mysql:260 call save
+tests.test_visit_mysql:271 attribute re.search
+tests.test_visit_mysql:285 call version
+tests.test_visit_mysql:288 call save
+tests.test_visit_mysql:290 call save
+tests.test_visit_mysql:291 call save
+tests.test_visit_mysql:293 call version
+tests.test_visit_mysql:297 call save
+tests.test_visit_mysql:301 call save
+tests.test_visit_mysql:309 call save
+tests.test_visit_mysql:312 call save
+tests.test_visit_mysql:314 call save
+tests.test_visit_mysql:317 call save
+tests.test_visit_mysql:317 call version
+tests.test_visit_mysql:319 call save
+tests.test_visit_mysql:330 attribute re.search
+tests.test_visit_mysql:332 attribute re.search
+tests.test_visit_mysql:345 call snapshot
+tests.test_visit_mysql:346 call threading.Barrier
+tests.test_visit_mysql:350 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:353 call snapshot
+tests.test_visit_mysql:358 call pathlib.Path
+tests.test_visit_mysql:394 call search
+tests.test_visit_mysql:395 call search
+tests.test_visit_mysql:396 call search
+tests.test_visit_mysql:397 call search
+tests.test_visit_mysql:398 call search
+tests.test_visit_mysql:399 call search
+tests.test_visit_mysql:400 call search
+tests.test_visit_mysql:403 call search
+tests.test_visit_mysql:419 call datetime.date
+tests.test_visit_mysql:421 call datetime.date
+tests.test_visit_mysql:47 call uuid.uuid4
+tests.test_visit_mysql:472 call pathlib.Path
+tests.test_visit_mysql:501 call pathlib.Path
+tests.test_visit_mysql:51 call pathlib.Path
+tests.test_visit_mysql:631 attribute self.delete_visit
+tests.test_visit_mysql:632 attribute self.delete_visit
+tests.test_visit_mysql:642 attribute self.delete_visit
+tests.test_visit_mysql:712 dynamic patch.object conn,'rollback'
+tests.test_visit_mysql:73 import test_trip_urls.expand_url_fixture as expand_url_fixture
+tests.test_visit_mysql:74 call test_trip_urls.expand_url_fixture
+tests.test_visit_mysql:76 call threading.local
+tests.test_visit_mysql:77 call unittest.mock.patch
+tests.test_visit_mysql:77 dynamic patch 'db.get_connection',self.route_connection
+tests.test_visit_mysql:83 dynamic getattr self.request_context,'observer'
+tests.test_visit_mysql:869 call threading.Barrier
+tests.test_visit_mysql:875 call concurrent.futures.ThreadPoolExecutor
+tests.test_visit_mysql:959 call pathlib.Path
+tests.test_world_map:10 call pathlib.Path
+tests.worker_guard:122 call scratch_directory
+tests.worker_guard:123 call pathlib.Path
+tests.worker_guard:137 call is_abort
+tests.worker_guard:143 call job
+tests.worker_guard:174 call completed
+tests.worker_guard:32 dynamic getattr name
+tests.worker_guard:48 call api
+tests.worker_guard:49 call api
+tests.worker_guard:50 call api
+tests.worker_guard:51 call api
+tests.worker_guard:52 call api
+tests.worker_guard:53 call api
+tests.worker_guard:54 call checked
+tests.worker_guard:57 call checked
+tests.worker_guard:58 call checked
+tests.worker_guard:64 call checked
+tests.worker_guard:64 call query
+tests.worker_guard:68 call checked
+tests.worker_guard:77 call checked
+tests.worker_guard:82 call pathlib.Path
+tests.worker_guard:82 call tempfile.mkdtemp
+trip_urls:23 call visit_details.validate_link
+trip_urls:4 import visit_details.validate_link as validate_link
+visit_details:11 attribute re.search
+visit_details:14 call urllib.parse.urlsplit
+visit_details:77 call validate_link
+visit_details:85 attribute re.search
+visit_details:90 call valid_url

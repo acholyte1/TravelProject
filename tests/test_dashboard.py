@@ -1,4 +1,5 @@
 import unittest
+from backend_connections import mock_connection
 from datetime import date
 from decimal import Decimal
 from unittest.mock import MagicMock, patch
@@ -186,7 +187,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_error_keeps_requested_year(self):
         import pymysql
-        with patch("app.get_connection", side_effect=pymysql.OperationalError("fixture")):
+        with mock_connection(side_effect=pymysql.OperationalError("fixture")):
             response = app.test_client().get("/dashboard?year=2015")
         self.assertEqual(response.status_code, 503)
         self.assertIn('value="2015" selected', response.text)
@@ -280,10 +281,10 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(result["region_rows"][0]["name"],"아시아")
 
     def test_route_validation_partial_error_and_escaping(self):
-        with patch("app.get_connection",return_value=MagicMock()), patch("dashboard_018.load_dashboard",return_value=fixture()):
+        with mock_connection(return_value=MagicMock()), patch("repositories.stats.load_dashboard",return_value=fixture()):
             data=fixture()
             data["trips"][0]["name"]="<script>bad()</script>"
-            with patch("dashboard_018.load_dashboard",return_value=data):
+            with patch("repositories.stats.load_dashboard",return_value=data):
                 response=app.test_client().get("/dashboard")
                 self.assertEqual(response.status_code,200)
                 self.assertIn("&lt;script&gt;",response.text)
@@ -297,7 +298,7 @@ class DashboardTests(unittest.TestCase):
             for q in ("year=0","year=abc","trip_id=evil","calendar_only=yes","status=bad","sort=bad"):
                 self.assertEqual(app.test_client().get("/dashboard?"+q).status_code,400,q)
         import pymysql
-        with patch("app.get_connection",side_effect=pymysql.OperationalError("fixture")):
+        with mock_connection(side_effect=pymysql.OperationalError("fixture")):
             response=app.test_client().get("/dashboard")
             self.assertEqual(response.status_code,503)
             self.assertIn("통계를 불러오지 못했습니다",response.text)
@@ -439,7 +440,7 @@ class DashboardTests(unittest.TestCase):
         self.assertIsNone(percent(0,0))
 
     def test_hidden_selection_notice_and_scope_sql(self):
-        with patch("app.get_connection",return_value=MagicMock()), patch("dashboard_018.load_dashboard",return_value=fixture()):
+        with mock_connection(return_value=MagicMock()), patch("repositories.stats.load_dashboard",return_value=fixture()):
             response=app.test_client().get("/dashboard?trip_id=5")
             self.assertIn("선택한 숨김 여행 1건",response.text)
             response=app.test_client().get("/dashboard?trip_id=5&calendar_only=0")
@@ -448,7 +449,7 @@ class DashboardTests(unittest.TestCase):
             conn=MagicMock()
             cursor=conn.cursor.return_value.__enter__.return_value
             cursor.fetchall.side_effect=[[],[],[],[],[]]
-            with patch("app.get_connection",return_value=conn):
+            with mock_connection(return_value=conn):
                 response=app.test_client().get("/api/travel/options?scope="+scope)
                 self.assertEqual(response.status_code,200)
             sql=cursor.execute.call_args_list[0].args[0]

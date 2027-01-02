@@ -1,0 +1,281 @@
+START migration timeout=300s
+TIMING 2027-01-02T06:15:51.972+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:6372
+TIMING 2027-01-02T06:15:55.777+00:00 END mysql-main-startup elapsed=3.804367s
+COLLECT migration inventory=292 selected=39 history=False
+TIMING 2027-01-02T06:15:56.189+00:00 START test_018_access_guard.AccessGuardTests.test_cache_race
+test_cache_race (test_018_access_guard.AccessGuardTests.test_cache_race) ... ok
+TIMING 2027-01-02T06:15:57.503+00:00 END test_018_access_guard.AccessGuardTests.test_cache_race elapsed=1.315318s
+TIMING 2027-01-02T06:15:57.503+00:00 START test_018_access_guard.AccessGuardTests.test_cache_scope
+test_cache_scope (test_018_access_guard.AccessGuardTests.test_cache_scope) ... ok
+TIMING 2027-01-02T06:15:59.824+00:00 END test_018_access_guard.AccessGuardTests.test_cache_scope elapsed=2.319843s
+TIMING 2027-01-02T06:15:59.824+00:00 START test_018_access_guard.AccessGuardTests.test_column_contract
+test_column_contract (test_018_access_guard.AccessGuardTests.test_column_contract) ... ok
+TIMING 2027-01-02T06:16:02.571+00:00 END test_018_access_guard.AccessGuardTests.test_column_contract elapsed=2.746842s
+TIMING 2027-01-02T06:16:02.571+00:00 START test_018_access_guard.AccessGuardTests.test_failure_classes
+test_failure_classes (test_018_access_guard.AccessGuardTests.test_failure_classes) ... ok
+TIMING 2027-01-02T06:16:03.766+00:00 END test_018_access_guard.AccessGuardTests.test_failure_classes elapsed=1.195080s
+TIMING 2027-01-02T06:16:03.766+00:00 START test_018_access_guard.AccessGuardTests.test_invalidation
+test_invalidation (test_018_access_guard.AccessGuardTests.test_invalidation) ... ok
+TIMING 2027-01-02T06:16:05.142+00:00 END test_018_access_guard.AccessGuardTests.test_invalidation elapsed=1.376312s
+TIMING 2027-01-02T06:16:05.142+00:00 START test_018_access_guard.AccessGuardTests.test_partial_prepare
+test_partial_prepare (test_018_access_guard.AccessGuardTests.test_partial_prepare) ... ok
+TIMING 2027-01-02T06:16:06.360+00:00 END test_018_access_guard.AccessGuardTests.test_partial_prepare elapsed=1.217884s
+TIMING 2027-01-02T06:16:06.360+00:00 START test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed
+test_post_cutover_unreviewed (test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed) ... ok
+TIMING 2027-01-02T06:16:07.692+00:00 END test_018_access_guard.AccessGuardTests.test_post_cutover_unreviewed elapsed=1.331858s
+TIMING 2027-01-02T06:16:07.692+00:00 START test_018_access_guard.AccessGuardTests.test_probe_timeouts
+test_probe_timeouts (test_018_access_guard.AccessGuardTests.test_probe_timeouts) ... ok
+TIMING 2027-01-02T06:16:08.635+00:00 END test_018_access_guard.AccessGuardTests.test_probe_timeouts elapsed=0.942935s
+TIMING 2027-01-02T06:16:08.635+00:00 START test_018_access_guard.AccessGuardTests.test_ready
+test_ready (test_018_access_guard.AccessGuardTests.test_ready) ... ok
+TIMING 2027-01-02T06:16:09.876+00:00 END test_018_access_guard.AccessGuardTests.test_ready elapsed=1.241092s
+TIMING 2027-01-02T06:16:09.876+00:00 START test_018_access_guard.AccessGuardTests.test_relation_contract
+test_relation_contract (test_018_access_guard.AccessGuardTests.test_relation_contract) ... ok
+TIMING 2027-01-02T06:16:12.665+00:00 END test_018_access_guard.AccessGuardTests.test_relation_contract elapsed=2.789209s
+TIMING 2027-01-02T06:16:12.665+00:00 START test_018_access_guard.AccessGuardTests.test_restart_compatibility
+test_restart_compatibility (test_018_access_guard.AccessGuardTests.test_restart_compatibility) ... ok
+TIMING 2027-01-02T06:16:15.621+00:00 END test_018_access_guard.AccessGuardTests.test_restart_compatibility elapsed=2.955157s
+TIMING 2027-01-02T06:16:15.621+00:00 START test_018_access_guard.AccessGuardTests.test_review_metadata
+test_review_metadata (test_018_access_guard.AccessGuardTests.test_review_metadata) ... ok
+TIMING 2027-01-02T06:16:16.923+00:00 END test_018_access_guard.AccessGuardTests.test_review_metadata elapsed=1.302967s
+TIMING 2027-01-02T06:16:16.923+00:00 START test_018_access_guard.AccessGuardTests.test_review_only
+test_review_only (test_018_access_guard.AccessGuardTests.test_review_only) ... REVIEW_ONLY extra invalid/valid 303 sentinel/urls 422 ordinary 503
+ok
+TIMING 2027-01-02T06:16:18.116+00:00 END test_018_access_guard.AccessGuardTests.test_review_only elapsed=1.193193s
+TIMING 2027-01-02T06:16:18.116+00:00 START test_018_access_guard.AccessGuardTests.test_schema_case
+test_schema_case (test_018_access_guard.AccessGuardTests.test_schema_case) ... isolated lower_case_table_names 1
+ok
+TIMING 2027-01-02T06:16:19.272+00:00 END test_018_access_guard.AccessGuardTests.test_schema_case elapsed=1.154613s
+TIMING 2027-01-02T06:16:19.272+00:00 START test_018_access_guard.AccessGuardTests.test_transaction_boundary
+test_transaction_boundary (test_018_access_guard.AccessGuardTests.test_transaction_boundary) ... Warning: A partial dump from a server that has GTIDs will by default include the GTIDs of all transactions, even those that changed suppressed parts of the database. If you don't want to restore GTIDs, pass --set-gtid-purged=OFF. To make a complete dump, pass --all-databases --triggers --routines --events.
+Warning: A dump from a server that has GTIDs enabled will by default include the GTIDs of all transactions, even those that were executed during its extraction and might not be represented in the dumped data. This might result in an inconsistent data dump.
+In order to ensure a consistent backup of the database, pass --single-transaction or --lock-all-tables or --source-data.
+{
+  "data": {
+    "life": 1,
+    "work": 0,
+    "trip": 1
+  },
+  "parents": {
+    "counts": {
+      "unique": 1
+    },
+    "unresolved": []
+  },
+  "block": [
+    {
+      "unreviewed": {
+        "kind": "country",
+        "life_id": 1,
+        "ordinary_id": 2,
+        "id": 1,
+        "country_id": 1,
+        "life_trip_id": 1,
+        "ordinary_trip_id": 2,
+        "priority": "B",
+        "state": "unreviewed",
+        "life_period": [
+          null,
+          null
+        ],
+        "ordinary_period": [
+          null,
+          null
+        ],
+        "duplicate_years": [],
+        "stale": false,
+        "can_duplicate": true
+      }
+    }
+  ],
+  "warn": [],
+  "cutover_allowed": false
+}
+{
+  "block": [
+    {
+      "unreviewed": {
+        "kind": "country",
+        "life_id": 1,
+        "ordinary_id": 2,
+        "id": 1,
+        "country_id": 1,
+        "life_trip_id": 1,
+        "ordinary_trip_id": 2,
+        "priority": "B",
+        "state": "unreviewed",
+        "life_period": [
+          null,
+          null
+        ],
+        "ordinary_period": [
+          null,
+          null
+        ],
+        "duplicate_years": [],
+        "stale": false,
+        "can_duplicate": true
+      }
+    }
+  ],
+  "warn": [],
+  "cutover_allowed": false
+}
+
+  test_transaction_boundary (test_018_access_guard.AccessGuardTests.test_transaction_boundary) (scenario='isolation') ... ERROR
+TIMING 2027-01-02T06:16:20.473+00:00 END test_018_access_guard.AccessGuardTests.test_transaction_boundary elapsed=1.200711s
+TIMING 2027-01-02T06:16:20.473+00:00 START test_018_access_guard.AccessGuardTests.test_unconverted
+test_unconverted (test_018_access_guard.AccessGuardTests.test_unconverted) ... ok
+TIMING 2027-01-02T06:16:21.261+00:00 END test_018_access_guard.AccessGuardTests.test_unconverted elapsed=0.788591s
+TIMING 2027-01-02T06:16:21.261+00:00 START test_018_access_guard.AccessGuardTests.test_view_contract
+test_view_contract (test_018_access_guard.AccessGuardTests.test_view_contract) ... ok
+TIMING 2027-01-02T06:16:23.338+00:00 END test_018_access_guard.AccessGuardTests.test_view_contract elapsed=2.077217s
+TIMING 2027-01-02T06:16:23.338+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion
+test_data_backfill_views_and_life_reversion (test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion) ... ok
+TIMING 2027-01-02T06:16:24.192+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_data_backfill_views_and_life_reversion elapsed=0.853993s
+TIMING 2027-01-02T06:16:24.193+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql
+test_h1_gate_blocks_open_and_undated_life_on_real_mysql (test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql) ... ok
+TIMING 2027-01-02T06:16:25.123+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_h1_gate_blocks_open_and_undated_life_on_real_mysql elapsed=0.930634s
+TIMING 2027-01-02T06:16:25.123+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle
+test_interrupted_prepare_and_review_lifecycle (test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle) ... ok
+TIMING 2027-01-02T06:16:26.668+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_interrupted_prepare_and_review_lifecycle elapsed=1.544463s
+TIMING 2027-01-02T06:16:26.668+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack
+test_legacy_unlimited_loss_is_explicit_block_or_ack (test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack) ... ok
+TIMING 2027-01-02T06:16:27.532+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_legacy_unlimited_loss_is_explicit_block_or_ack elapsed=0.863819s
+TIMING 2027-01-02T06:16:27.532+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop
+test_n2_confirmed_open_life_without_common_observed_year_is_noop (test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop) ... ok
+TIMING 2027-01-02T06:16:28.827+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_n2_confirmed_open_life_without_common_observed_year_is_noop elapsed=1.295427s
+TIMING 2027-01-02T06:16:28.827+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun
+test_nullable_link_immutable_trip_country_and_rerun (test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun) ... ok
+TIMING 2027-01-02T06:16:29.547+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_nullable_link_immutable_trip_country_and_rerun elapsed=0.719680s
+TIMING 2027-01-02T06:16:29.547+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination
+test_review_fk_cascade_and_same_destination (test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination) ... ok
+TIMING 2027-01-02T06:16:30.351+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_review_fk_cascade_and_same_destination elapsed=0.804528s
+TIMING 2027-01-02T06:16:30.352+00:00 START test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard
+test_review_only_and_migrated_db_guard (test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard) ... BASE c41b8a09d2574fc1622bb286c2f3e5fe1cc7e499 archive sha256 63d6ec0c4ba3c4bf4b289b20c36b1c4e8a4d04ce3935a24143567d8176889d8a
+legacyGuard converted rejected 1644
+ok
+TIMING 2027-01-02T06:16:32.142+00:00 END test_018_expand_mysql.Test018ExpandMySQL.test_review_only_and_migrated_db_guard elapsed=1.790452s
+TIMING 2027-01-02T06:16:32.142+00:00 START test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui
+test_h2_review_only_offline_mode_is_not_legacy_ui (test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui) ... ok
+TIMING 2027-01-02T06:16:32.146+00:00 END test_018_independent_review.ReviewCounterexamples.test_h2_review_only_offline_mode_is_not_legacy_ui elapsed=0.003567s
+TIMING 2027-01-02T06:16:32.146+00:00 START test_trip_urls.ExpandedURLs.test_review_only_links
+test_review_only_links (test_trip_urls.ExpandedURLs.test_review_only_links) ... ok
+TIMING 2027-01-02T06:16:33.729+00:00 END test_trip_urls.ExpandedURLs.test_review_only_links elapsed=1.582949s
+TIMING 2027-01-02T06:16:33.729+00:00 START test_trip_urls.TripURLs.test_migration_and_missing_schema
+test_migration_and_missing_schema (test_trip_urls.TripURLs.test_migration_and_missing_schema) ... ok
+TIMING 2027-01-02T06:16:34.900+00:00 END test_trip_urls.TripURLs.test_migration_and_missing_schema elapsed=1.171405s
+TIMING 2027-01-02T06:16:34.900+00:00 START test_trip_urls.TripURLs.test_schema_matches_016
+test_schema_matches_016 (test_trip_urls.TripURLs.test_schema_matches_016) ... ok
+TIMING 2027-01-02T06:16:35.858+00:00 END test_trip_urls.TripURLs.test_schema_matches_016 elapsed=0.958553s
+TIMING 2027-01-02T06:16:35.859+00:00 START test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker
+test_cli_requires_success_and_final_marker (test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker) ... ok
+TIMING 2027-01-02T06:16:35.862+00:00 END test_visit_count_views.CountOutputTest.test_cli_requires_success_and_final_marker elapsed=0.004484s
+TIMING 2027-01-02T06:16:35.864+00:00 START test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry
+test_incomplete_or_wrong_counts_fail_without_retry (test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry) ... ok
+TIMING 2027-01-02T06:16:35.866+00:00 END test_visit_count_views.CountOutputTest.test_incomplete_or_wrong_counts_fail_without_retry elapsed=0.002023s
+TIMING 2027-01-02T06:16:35.866+00:00 START test_visit_count_views.VisitCountViewsTest.test_counts_and_review
+test_counts_and_review (test_visit_count_views.VisitCountViewsTest.test_counts_and_review) ... TIMING 2027-01-02T06:16:35.866+00:00 START mysql-pipe-startup
+2027-01-02T06:16:35.909117Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2027-01-02T06:16:35.920119Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 51404
+2027-01-02T06:16:35.938122Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T06:16:36.156263Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T06:16:37.114049Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2027-01-02T06:16:38.533946Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2027-01-02T06:16:38.594369Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2027-01-02T06:16:38.799375Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 16484
+2027-01-02T06:16:38.799386Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2027-01-02T06:16:38.799398Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2027-01-02T06:16:38.811493Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T06:16:39.063938Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T06:16:39.404463Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2027-01-02T06:16:39.404517Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2027-01-02T06:16:39.440062Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+TIMING 2027-01-02T06:16:39.558+00:00 END mysql-pipe-startup elapsed=3.692822s
+TIMING 2027-01-02T06:16:40.733+00:00 START mysql-pipe-cleanup
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2027-01-02T06:16:40.778468Z 26 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2027-01-02T06:16:40.778627Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2027-01-02T06:16:42.430435Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2027-01-02T06:16:42.430464Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+TIMING 2027-01-02T06:16:42.798+00:00 END mysql-pipe-cleanup elapsed=2.064600s
+ok
+TIMING 2027-01-02T06:16:42.828+00:00 END test_visit_count_views.VisitCountViewsTest.test_counts_and_review elapsed=6.962739s
+TIMING 2027-01-02T06:16:42.828+00:00 START test_visit_count_views.VisitCountViewsTest.test_live_counts
+test_live_counts (test_visit_count_views.VisitCountViewsTest.test_live_counts) ... TIMING 2027-01-02T06:16:42.829+00:00 START mysql-pipe-startup
+2027-01-02T06:16:42.865109Z 0 [System] [MY-015017] [Server] MySQL Server Initialization - start.
+2027-01-02T06:16:42.874654Z 0 [System] [MY-013169] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) initializing of server in progress as process 47736
+2027-01-02T06:16:42.889672Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T06:16:43.095952Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T06:16:43.818012Z 5 [Warning] [MY-010453] [Server] root@localhost is created with an empty password ! Please consider switching off the --initialize-insecure option.
+2027-01-02T06:16:45.430464Z 0 [System] [MY-015018] [Server] MySQL Server Initialization - end.
+2027-01-02T06:16:45.562427Z 0 [System] [MY-015015] [Server] MySQL Server - start.
+2027-01-02T06:16:45.755431Z 0 [System] [MY-010116] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe (mysqld 9.7.0) starting as process 19968
+2027-01-02T06:16:45.755444Z 0 [System] [MY-015603] [Server] MySQL Server has access to 24 logical CPUs.
+2027-01-02T06:16:45.755455Z 0 [System] [MY-015603] [Server] MySQL Server has access to 33687650304 bytes of physical memory.
+2027-01-02T06:16:45.772959Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2027-01-02T06:16:46.140719Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2027-01-02T06:16:46.558370Z 0 [Warning] [MY-010068] [Server] CA certificate ca.pem is self signed.
+2027-01-02T06:16:46.558732Z 0 [System] [MY-013602] [Server] Channel mysql_main configured to support TLS. Encrypted connections are now supported for this channel.
+2027-01-02T06:16:46.602093Z 0 [System] [MY-010931] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: ready for connections. Version: '9.7.0'  socket: ''  port: 0  MySQL Community Server - GPL.
+TIMING 2027-01-02T06:16:46.779+00:00 END mysql-pipe-startup elapsed=3.949905s
+TIMING 2027-01-02T06:16:50.031+00:00 START mysql-pipe-cleanup
+mysqladmin: [Warning] Using a password on the command line interface can be insecure.
+2027-01-02T06:16:50.082901Z 47 [System] [MY-013172] [Server] Received SHUTDOWN from user root. Shutting down mysqld (Version: 9.7.0).
+2027-01-02T06:16:50.083065Z 0 [System] [MY-013105] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Normal shutdown.
+2027-01-02T06:16:51.616136Z 0 [System] [MY-010910] [Server] C:\Program Files\MySQL\MySQL Server 9.7\bin\mysqld.exe: Shutdown complete (mysqld 9.7.0)  MySQL Community Server - GPL.
+2027-01-02T06:16:51.616163Z 0 [System] [MY-015016] [Server] MySQL Server - end.
+TIMING 2027-01-02T06:16:52.102+00:00 END mysql-pipe-cleanup elapsed=2.071248s
+ok
+TIMING 2027-01-02T06:16:52.136+00:00 END test_visit_count_views.VisitCountViewsTest.test_live_counts elapsed=9.307871s
+MySQL 9.7.0, transaction isolation: REPEATABLE-READ
+TIMING 2027-01-02T06:16:52.163+00:00 START test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback
+test_calendar_migration_and_rollback (test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback) ... ok
+TIMING 2027-01-02T06:16:52.910+00:00 END test_visit_mysql.VisitMySQLTest.test_calendar_migration_and_rollback elapsed=0.747252s
+TIMING 2027-01-02T06:16:52.910+00:00 START test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save
+test_order_rollback_after_save (test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save) ... ok
+TIMING 2027-01-02T06:16:54.893+00:00 END test_visit_mysql.VisitMySQLTest.test_order_rollback_after_save elapsed=1.982324s
+TIMING 2027-01-02T06:16:54.893+00:00 START test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer
+test_personal_calendar_transfer (test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer) ... ok
+TIMING 2027-01-02T06:16:55.668+00:00 END test_visit_mysql.VisitMySQLTest.test_personal_calendar_transfer elapsed=0.775168s
+TIMING 2027-01-02T06:16:55.668+00:00 START test_visit_mysql.VisitMySQLTest.test_score_migration_rollback
+test_score_migration_rollback (test_visit_mysql.VisitMySQLTest.test_score_migration_rollback) ... ok
+TIMING 2027-01-02T06:16:56.965+00:00 END test_visit_mysql.VisitMySQLTest.test_score_migration_rollback elapsed=1.297128s
+TIMING 2027-01-02T06:16:56.965+00:00 START test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery
+test_score_partial_ddl_recovery (test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery) ... ok
+TIMING 2027-01-02T06:17:04.458+00:00 END test_visit_mysql.VisitMySQLTest.test_score_partial_ddl_recovery elapsed=7.493144s
+TIMING 2027-01-02T06:17:04.458+00:00 START test_visit_mysql.VisitMySQLTest.test_visit_details_migration
+test_visit_details_migration (test_visit_mysql.VisitMySQLTest.test_visit_details_migration) ... ok
+TIMING 2027-01-02T06:17:05.410+00:00 END test_visit_mysql.VisitMySQLTest.test_visit_details_migration elapsed=0.951875s
+
+======================================================================
+ERROR: test_transaction_boundary (test_018_access_guard.AccessGuardTests.test_transaction_boundary) (scenario='isolation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\test_018_access_guard.py", line 473, in test_transaction_boundary
+    app.begin_018_write(c)
+    ^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'app' has no attribute 'begin_018_write'
+
+----------------------------------------------------------------------
+Ran 39 tests in 69.222s
+
+FAILED (errors=1)
+TIMING 2027-01-02T06:17:05.411+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T06:17:06.369+00:00 END mysql-main-cleanup elapsed=0.959300s
+Traceback (most recent call last):
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 316, in <module>
+    raise SystemExit(0 if main() else 1)
+                          ^^^^^^
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 299, in main
+    worker(args.worker, mysql_bin)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 274, in worker
+    run_methods(group, root)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 229, in run_methods
+    result.verify(expected, history)
+  File "<HOME>\Desktop\TravelProject\tests\run_regression.py", line 189, in verify
+    raise RuntimeError(f"Regression failed: skip={len(self.skipped)}, expected failures={len(self.expectedFailures)}")
+RuntimeError: Regression failed: skip=0, expected failures=0
+WORKER migration exit=1 abort=False
+CLEANUP scratch removed

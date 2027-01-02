@@ -1,5 +1,24 @@
 # 라우트 및 API 명세서
 
+> [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
+>
+> [실제 등록 목록](reports/06-logs/structure6.log)에서 정적 파일을 제외한 27개 규칙을 찾을 수 있다. 주소 뒤의 함수명이 Flask의 endpoint다. 아래는 controllers/visits.py에서 받는 /trips/<int:trip_id> 이하 경로다.
+>
+> |하위 주소|방식|화면 함수 → services/visits.py|
+> |---|---|---|
+> |없음|GET·POST|trip_detail → read_detail|
+> |/countries/<int:country_id>/locations|GET·POST|trip_locations → read_locations|
+> |/city-order|POST|save_city_order → reorder|
+> |/visits/<kind>/<int:visit_id>/score|POST|score_visit → save_score|
+> |/visits/delete|POST|delete_trip_visit → delete_visit|
+> |/urls|POST|update_trip_urls → replace_trip_urls|
+>
+> controllers/trips.py에서 /trips는 trips, /trips/add는 add_trip, /trips/<int:trip_id>/edit는 edit_trip, /trips/<int:trip_id>/delete는 delete_trip으로 연결된다. 삭제는 POST만 허용한다. 상세 및 도시 방문 요청은 controllers/visits.py의 trip_detail 및 trip_locations가 맡는다.
+>
+> 기존 URL과 endpoint는 유지한다. GET /, /travel, /calendar, /api/travel/options, /api/travel/search는 controllers/explore.py의 home, travel, calendar_page, travel_options, travel_search에 각각 연결한다. GET /dashboard는 controllers/stats.py의 dashboard_page로 연결한다. /dashboard/reviews는 controllers/stats.py의 review_visits_018이 처리한다. 달력과 통계 부분 응답은 각각 X-Calendar-Results, X-Dashboard-Results 및 Vary를 확인한다.
+>
+> /countries와 /locations의 목록, 이름 확인, 추가·수정은 controllers/masters.py에 있다. 각 check_country_name과 check_location_name은 추가·수정 두 URL을 함께 담당한다. POST 저장 성공 시 일반 화면은 302, 모달은 303으로 이동한다.
+
 분석 기준 `main` · `6da83ffb3e7c7d6300b75479462a809c9a42e7a1` · [전체 목차](00-index.md)
 
 [등록 목록](#등록-목록) · [조회 계약](#조회-계약) · [관리 계약](#관리-계약) · [상세 쓰기 계약](#상세-쓰기-계약)

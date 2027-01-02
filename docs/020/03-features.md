@@ -1,5 +1,25 @@
 # 주요 기능별 동작 해설서
 
+> [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
+>
+> **저장 장애를 좁히는 순서** · 브라우저에서 요청 경로, 전송값, 응답 코드와 본문을 확인한다. 아래 함수는 왼쪽부터 controllers, services, repositories 순이다. 같은 이름이라도 디렉터리를 구분한다.
+>
+> |화면|처리 경로|먼저 확인할 내용|
+> |---|---|---|
+> |국가·도시 편집|masters.edit_country 또는 edit_location → country_form 또는 location_form → save_country 또는 save_location → update_country 또는 update_location|이름 확인 요청과 실제 저장은 별개다. tests/test_countries.py와 test_locations.py에서 입력 순서를 확인한다.|
+> |여행 수정|trips.edit_trip → trips.edit_trip → trips.get_trip 및 update_trip|여행 목적을 바꾸면 검토 후보가 달라질 수 있다. services/reviews.py도 확인한다.|
+> |여행 상세|visits.trip_detail → read_detail → load_timeline|귀속되지 않은 도시는 group_trip_cities와 pending, 순서는 timeline_order에서 확인한다.|
+> |평점·순서|visits.score_visit → save_score → write_score, save_city_order → reorder → update_order|대상 ID와 정렬 버전이 화면을 연 시점과 달라졌는지 본다.|
+> |여행 링크|visits.update_trip_urls → replace_trip_urls → links.save_trip_urls|여행 링크의 버전과 도시 메모의 방문 버전은 다르다. tests/test_trip_urls.py를 참조한다.|
+>
+> 도시 방문 저장 오류는 controllers/visits.py의 trip_locations → services/visits.py의 read_locations → save_city_visit 순으로 확인한다. 잠금 실패 후 reload가 오면 같은 요청에서 저장 없이 다시 조회한다. 이때 상세 요청은 오류 JSON과 422, 일반 폼은 입력값이 남은 화면과 200을 받는다. tests/test_visit_mysql.py의 test_link_dates에서 링크 변경 롤백을 확인한다.
+>
+> 중복 검토 화면에서 controllers/stats.py의 review_visits_018이 목록 조회는 services/reviews.py의 list_candidates로, 판정 저장은 decide로 넘긴다. 검토 대상이 사라졌다면 최초 조회와 잠금 후 재조회 중 어디서 사라졌는지 tests/coverage_races.py의 test_review_delete_race와 비교한다.
+>
+> 여행 탐색에서 평점 표시가 다르면 travel.html → travel.js → GET /api/travel/search → controllers/explore.py의 travel_search → services/explore.py의 search → repositories/explore.py의 search_records 순으로 확인한다. 원본 avg_score와 controllers/inputs.py의 format_average_score가 만든 avg_score_display를 구분한다. tests/test_travel.py에서 필터와 정렬을 확인한다. 달력은 calendar_page → month → fetch_calendar_rows → calendar_view.build_month 순이다.
+>
+> 국가 추가 폼 → POST /countries/add → add_country → country_form → save_country 순으로 추적한다. 기존 상태 필드를 보내면 안내가 표시되고 이름 잠금을 요청하지 않는다. 수정은 edit_country에서 기존 행을 읽기 전에 한글 이름 잠금을 요청한다. tests/test_countries.py의 test_invalid_visit_status_rejected_on_add_and_edit에서 두 경로의 차이를 확인할 수 있다.
+
 분석 기준 `main` · `6da83ffb3e7c7d6300b75479462a809c9a42e7a1` · [전체 목차](00-index.md)
 
 [읽는 법](#읽는-법) · [장소와 여행 관리](#장소와-여행-관리) · [상세와 회차](#상세와-회차) · [찾기와 집계](#찾기와-집계)

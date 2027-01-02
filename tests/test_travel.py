@@ -1,5 +1,6 @@
 from decimal import Decimal
 import unittest
+from backend_connections import mock_connection
 from unittest.mock import patch
 
 import pymysql
@@ -44,7 +45,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
 
     def test_reject_invalid_detail_filters(self):
         for query in ("trip_id=1,x", "country_id=-1", "location_id=0"):
-            with self.subTest(query=query), patch("app.get_connection") as connect:
+            with self.subTest(query=query), mock_connection() as connect:
                 self.assertEqual(self.client.get("/api/travel/search?" + query).status_code, 400)
                 connect.assert_not_called()
 
@@ -76,7 +77,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
         )
         connection = FakeConnection(cursor)
 
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get(
                 "/api/travel/search?q=Ger&kind=country&status=TRIP"
                 "&sort=visit_count&direction=desc"
@@ -109,7 +110,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
         ):
             with self.subTest(search=search):
                 cursor = FakeCursor()
-                with patch("app.get_connection", return_value=FakeConnection(cursor)):
+                with mock_connection(return_value=FakeConnection(cursor)):
                     response = self.client.get("/api/travel/search?kind=location&status=TRIP&" + search)
                 self.assertEqual(response.status_code, 200)
                 query, params = cursor.executions[0]
@@ -129,7 +130,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
             for direction in ("asc", "desc"):
                 with self.subTest(sort=sort, direction=direction):
                     cursor = FakeCursor()
-                    with patch("app.get_connection", return_value=FakeConnection(cursor)):
+                    with mock_connection(return_value=FakeConnection(cursor)):
                         response = self.client.get(
                             f"/api/travel/search?sort={sort}&direction={direction}&min_score=6"
                         )
@@ -141,7 +142,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
                     self.assertEqual(params, [Decimal("6")])
 
         cursor = FakeCursor()
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             response = self.client.get("/api/travel/search?sort=invalid&direction=invalid")
         self.assertEqual(response.status_code, 200)
         self.assertIn("ORDER BY name ASC, kind ASC, id DESC", cursor.executions[0][0])
@@ -150,7 +151,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
         for search in ("min_score=0", "max_score=11", "min_score=foo",
                        "max_score=NaN", "min_score=Infinity",
                        "min_score=9&max_score=8", "max_score=8%20OR%201=1"):
-            with self.subTest(search=search), patch("app.get_connection") as connect:
+            with self.subTest(search=search), mock_connection() as connect:
                 response = self.client.get("/api/travel/search?" + search)
                 self.assertEqual(response.status_code, 400)
                 self.assertIn("error", response.json)
@@ -159,7 +160,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
     def test_average_display_matches_existing_half_up_policy(self):
         cursor = FakeCursor([{"id": 1, "avg_score": Decimal("8.25"), "score_count": 4},
                              {"id": 2, "avg_score": None, "score_count": 0}])
-        with patch("app.get_connection", return_value=FakeConnection(cursor)):
+        with mock_connection(return_value=FakeConnection(cursor)):
             response = self.client.get("/api/travel/search")
         self.assertEqual(response.status_code, 200)
         rated, unrated = response.json["items"]
@@ -169,7 +170,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
         self.assertEqual(unrated["avg_score_display"], "-")
 
     def test_search_connection_failure_returns_json_503(self):
-        with patch("app.get_connection", side_effect=pymysql.err.OperationalError(2003, "test DB details")):
+        with mock_connection(side_effect=pymysql.err.OperationalError(2003, "test DB details")):
             response = self.client.get("/api/travel/search")
         self.assertEqual(response.status_code, 503)
         self.assertTrue(response.is_json)
@@ -182,7 +183,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
                 cursor = FakeCursor()
                 connection = FakeConnection(cursor)
                 with (
-                    patch("app.get_connection", return_value=connection),
+                    mock_connection(return_value=connection),
                     patch.object(cursor, operation, side_effect=pymysql.err.OperationalError(2013, "test DB details")),
                 ):
                     response = self.client.get("/api/travel/search")
@@ -193,7 +194,7 @@ class TravelSearchRoutesTest(unittest.TestCase):
 
     def test_search_empty_results_are_success(self):
         connection = FakeConnection(FakeCursor())
-        with patch("app.get_connection", return_value=connection):
+        with mock_connection(return_value=connection):
             response = self.client.get("/api/travel/search")
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {"items": [], "total": 0})

@@ -3,10 +3,11 @@ import os
 import shutil
 import threading
 import unittest
+from backend_connections import mock_connection
 from unittest.mock import MagicMock, patch
 
 from flask import jsonify, redirect, request, url_for
-from werkzeug.serving import make_server
+from browser_server import browser_server
 from app import app
 from test_dashboard import fixture, trip, visit
 
@@ -46,10 +47,10 @@ class DashboardBrowserTests(unittest.TestCase):
             return (f'<p>기존 국가 상세</p><div class="record-dialog-actions">'
                     f'<button data-record-view="{edit_url}">수정</button></div>')
 
-        with patch("app.get_connection", return_value=MagicMock()), patch("dashboard_018.load_dashboard", return_value=data), \
+        with mock_connection(return_value=MagicMock()), patch("repositories.stats.load_dashboard", return_value=data), \
              patch.dict(app.view_functions, {"travel_options": lambda: jsonify(options),
                  "edit_country": edit_country_fixture}):
-            server = make_server("127.0.0.1", 0, app, threaded=True)
+            server = browser_server(app, threaded=True)
             worker = threading.Thread(target=server.serve_forever, daemon=True)
             worker.start()
             try:
@@ -63,7 +64,7 @@ class DashboardBrowserTests(unittest.TestCase):
                             errors = []
                             page.on("pageerror", lambda e: errors.append(str(e)))
                             url = f"http://127.0.0.1:{server.server_port}/dashboard"
-                            with patch("dashboard_018.load_dashboard", side_effect=pymysql.OperationalError("fixture")) as failed:
+                            with patch("repositories.stats.load_dashboard", side_effect=pymysql.OperationalError("fixture")) as failed:
                                 self.assertEqual(page.goto(url + "?year=2024").status, 503)
                                 expect(page.locator('select[name="year"]')).to_have_value("2024")
                                 failed.assert_called_once()

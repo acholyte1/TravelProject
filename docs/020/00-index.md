@@ -16,6 +16,7 @@
 - [04-1. 017 호환 코드 제거 설계](reports/04-legacy-cleanup-plan.md) — R1 범위 조정 및 R1~R5 최종 승인, 독립 설계 리뷰 종료.
 - [04. 018 단일 실행 전환 최종 보고서](reports/04-legacy-cleanup.md#phase4-close) — 클로 조건부 승인 해제 및 챗 최종 승인으로 4단계 종료. 환경별 회귀 304회·독립 Edge 4종·실행기 자체 검사 5건 통과. [Edge 오류 진단 기술 부채](16-debt.md#edge-diagnostics)와 Q1~Q4는 계속 추적한다.
 - [05. MVC 상세 설계 최종 승인](reports/05-mvc-design-plan.md#phase5-close) — 잼민이의 조건부 승인 해제 및 챗 최종 승인으로 5단계 종료. R1~R6의 설계 지적을 모두 해소했다. 5단계 검증은 정적 대조에 한정했다. [구현 시 검증할 위험](reports/05-mvc-design-plan.md#phase5-risks)은 DB 연결·거래 경계, 함수 이동과 화면 동작의 동일성이다. [Q1~Q4 및 기존 기술 부채](16-debt.md)는 유지하며 6단계 착수는 별도 승인 대상이다.
+- [06. 백엔드 구현 및 자체 검증](reports/06-backend.md) — 6-6 양쪽 Python 각각 304회, 독립 Edge 4종, 실행기 5건 통과. Commit·Push 승인 대기.
 
 2026-12-29 원격 refs/heads/main을 git ls-remote로 조회해 로컬 HEAD 및 origin/main과 대조했다. 019 마지막 변경 6479ff4와 이후 templates/trips/_detail.html의 ‘여행 상세’ 명칭 변경을 포함한다. 아래는 해당 시점의 정적 분석이다. 소스에서 확인한 동작과 운영 환경에서의 실제 발생 여부를 구별한다.
 

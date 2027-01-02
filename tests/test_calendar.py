@@ -1,4 +1,5 @@
 import unittest
+from backend_connections import mock_connection
 from datetime import date
 from unittest.mock import patch
 from app import app
@@ -79,7 +80,7 @@ class CalendarTests(unittest.TestCase):
     def test_panel_state_is_independent_of_calendar_filters(self):
         from unittest.mock import MagicMock
         client = app.test_client()
-        with patch("app.get_connection", return_value=MagicMock()):
+        with mock_connection(return_value=MagicMock()):
             for query, expanded in [("", False), ("&trip_id=1", False),
                                     ("&filters_open=1", True), ("&filters_open=0", False)]:
                 with self.subTest(query=query):
@@ -92,7 +93,7 @@ class CalendarTests(unittest.TestCase):
 
     def test_calendar_vary_full_and_partial(self):
         from unittest.mock import MagicMock
-        with patch("app.get_connection", return_value=MagicMock()):
+        with mock_connection(return_value=MagicMock()):
             for partial in (False, True):
                 headers = {"X-Calendar-Results": "1"} if partial else {}
                 response = app.test_client().get("/calendar", headers=headers)
@@ -112,7 +113,7 @@ class CalendarTests(unittest.TestCase):
         connection=MagicMock()
         cursor=connection.cursor.return_value.__enter__.return_value
         cursor.fetchall.side_effect=[[trip(date(2024,2,29),date(2024,2,29))],[],[]]
-        with patch('app.get_connection',return_value=connection):
+        with mock_connection(return_value=connection):
             response=app.test_client().get('/calendar?month=2&day=29')
         self.assertEqual(response.status_code,200)
         self.assertIn('여행 &lt;test&gt;',response.text)
@@ -122,7 +123,7 @@ class CalendarTests(unittest.TestCase):
 
     def test_database_error_is_not_empty_calendar(self):
         import pymysql
-        with patch('app.get_connection',side_effect=pymysql.OperationalError('unavailable')):
+        with mock_connection(side_effect=pymysql.OperationalError('unavailable')):
             response=app.test_client().get('/calendar')
         self.assertEqual(response.status_code,503)
         self.assertIn("X-Calendar-Results", response.vary)
