@@ -1,5 +1,7 @@
 # 주요 기능별 동작 해설서
 
+> **6단계 독립 QA 보완** · 국가 방문은 trip_detail → read_detail → save_country_visit, 도시는 trip_locations → read_locations → save_city_visit 순이다. GET과 잠금 실패 뒤의 재조회는 마지막 저장 함수를 건너뛴다. 저장 버튼을 한 번 눌렀는데 연결이 두 번 보이면 첫 거래의 rollback·close 뒤 조회만 했는지 [오류 비교 기록](reports/06-logs/retry-order.log)에서 확인한다. 입력 오류 메시지가 사라졌다면 read_detail·read_locations의 error 판정과 controllers/visits.py의 _visit_response를 함께 확인한다.
+>
 > [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
 >
 > **저장 장애를 좁히는 순서** · 브라우저에서 요청 경로, 전송값, 응답 코드와 본문을 확인한다. 아래 함수는 왼쪽부터 controllers, services, repositories 순이다. 같은 이름이라도 디렉터리를 구분한다.

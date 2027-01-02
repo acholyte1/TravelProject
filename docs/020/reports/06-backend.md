@@ -1,6 +1,6 @@
 # 020 6단계 백엔드 구현 및 자체 검증 보고
 
-기준은 `a2fa622ca04429fc340c2931c01056398a3cd3b9`이며 작업 브랜치는 `refactor/020-06-backend`다. **6-6 자체 검증 완료, Commit·Push 승인 대기.** 양쪽 Python 각각 회귀 304회와 독립 Edge 4종, 실행기 5건이 통과했다. [최종 결과](#전체-회귀와-보존-기준) · [승인 설계서](05-mvc-design-plan.md) 아래는 실행 순서대로 남긴 이력이다.
+기준은 `a2fa622ca04429fc340c2931c01056398a3cd3b9`이며 작업 브랜치는 `refactor/020-06-backend`다. **6-6 자체 검증 및 QA 대상 고정 완료. [독립 QA 조건부 승인 보완](#qa6) 검토 대기.** 양쪽 Python 각각 회귀 304회와 독립 Edge 4종, 실행기 5건이 통과했다. [최종 결과](#전체-회귀와-보존-기준) · [승인 설계서](05-mvc-design-plan.md) 아래는 실행 순서대로 남긴 이력이다.
 
 ## 6-0 기준 확인
 
@@ -292,4 +292,73 @@ Windows, 실제 Edge, 격리 MySQL 9.7.0에서 순차 실행했다. 각 환경�
 - Q1~Q4는 미해결이다. G-04의 교착 재현 분기는 정상 정책의 증명이 아니다. 기존 잠금 구현이 달라지면 관측 시험도 검토한다.
 - 이번 마이그레이션은 300초 안에 끝났지만 과거 간헐적 시간 초과 원인은 미확정이다. DB 초기화 최적화는 수행하지 않았다. MySQL lower_case_table_names=1 환경이며 비ASCII DB 이름 및 타 서버 모드 호환성을 추가 입증하지 않았다.
 - Edge 달력의 기존 간헐 실패와 travel-filters·detail-close 오류 은폐 위험을 유지한다. 동적 참조 전부를 정적 분석만으로 보장할 수 없다. [기술 부채](../16-debt.md)를 참조한다.
-- 포트 재할당과 시간 계측은 별도 승인된 테스트 인프라 변경이다. 6-1~6-6 초기 중단 이력과 복구 증빙은 위에 보존했다. 개인 DB·물리 스키마·화면 파일 변경 없이 자체 검증을 마쳤다. Commit·Push 승인 대기 중이며 main 병합 및 7단계는 진행하지 않았다.
+- 포트 재할당과 시간 계측은 별도 승인된 테스트 인프라 변경이다. 6-1~6-6 초기 중단 이력과 복구 증빙은 위에 보존했다. 개인 DB·물리 스키마·화면 파일 변경 없이 자체 검증을 마쳤다. 자체 검증 당시에는 Commit·Push 승인 대기 상태였다. 이후 QA 대상 f13bec3을 고정했다. main 병합 및 7단계는 진행하지 않았다.
+
+<a id="qa6"></a>
+
+## 독립 QA 조건부 승인 및 후속 보완
+
+대상은 `f13bec3eae583befc7f4c226c032fe13a02a5985`다. 아래 클로 항목은 사용자가 전달한 독립 QA 본문과 추가 보고를 정리했다. 추가 보고는 기존 QA 기록을 보충한 것으로 추가 실행 횟수에 합산하지 않는다. 신규 제품 결함과 동작 차이를 발견하지 못했다는 판정이며, 조건부 승인 해제는 별도 판단이다.
+
+### 실행 주체와 환경
+
+|구분|덱스 구현자 자체 검증|클로 독립 QA|
+|---|---|---|
+|환경|Windows, 실제 Edge, 격리 MySQL 9.7.0|Ubuntu 24.04.5 컨테이너, Chromium 158.0.8127.0, Node 24.24.0, MySQL 9.7.0. 양쪽 DB의 lower_case_table_names=1|
+|Python 3.12.14 / 3.14.5|각 304회 통과. 위 원본 실행 로그 참조|각 018-full 304회(253+39+12) 실행·통과. 실패·오류·Skip 각 0건|
+|독립 브라우저와 실행기|각 버전 Edge 4종 및 자체 검사 5/5|각 버전 Chromium에서 city-period, detail-close, calendar-filters, travel-filters 통과. 자체 검사 5/5|
+|필수 조건|고정 171개·자동 16개를 별도로 대조|실행기 누락 검사 통과(누락 0). 두 집합을 별도로 세어 대조하지 않음|
+|해시|실행 전후 186개 파일과 작업본 SHA-256 일치. Git 저장본은 96개 바이트 동일, 90개 줄바꿈 차이|덱스의 186개 목록을 커밋 저장본에 직접 대조해 일치로 보고. 줄바꿈 처리 방식은 전달 자료에 별도 기재 없음|
+
+**클로의 직접 실행** · 백엔드 계약·결함·서버 검사, legacy 21건·QA 17건·coverage 24건의 결함 주입, 기준 대비 테스트 요청 1,402건 및 추가 입력 1,646건과 1,664건, DB 오류 주입 427건과 240건을 수행했다. 독립 구조 결함 주입 4종은 모두 검출했다. 모의 테스트 129건에서 실제 접속 0건을 확인했고 새 계층 커버리지를 91%로 보고했다. 커버리지 산식이나 각 입력 집합의 중복 여부는 추정하지 않는다. SQL 및 연결 종료 순서도 비교했다. 이 수치만으로 §8.2.1의 요청별 연결 시도·성공 수가 입증되지는 않는다.
+
+**클로의 정적 대조** · 함수 이동 157개와 C·S·R 참조 304건, 계층 책임·의존성, 마이그레이션 gate의 import 계약, 사용자 가이드 링크 28개와 파일·함수·테스트 존재를 확인했다. 가이드의 실제 호출 흐름은 일부만 확인했다. 참조 304건과 회귀 304회는 별개다.
+
+**Linux 호환 처리** · 저장소 밖이나 임시 사본에서 mysqld·mysql·mysqldump의 .exe 대체 스크립트를 사용했다. Windows 전용 옵션을 제거하고 named pipe를 Unix 소켓으로 바꿨다. CREATE_NO_WINDOW를 정의하고 Windows 전용 VIEW 시험의 Skip 조건을 해제했다. 작업 객체는 동작 없는 함수로, taskkill은 대체 스크립트로 바꿨다. Edge 경로는 Chromium에 연결했고 덱스 검사 스크립트 사본에서는 MySQL 경로를 바꿨다.
+
+**보고서로만 확인한 범위** · 실제 Windows·Edge, Windows 작업 객체의 강제 종료·정리(check_coverage_faults의 force, check_qa_guard), check_calendar_qa·check_phase4_mutations·check_legacy_cleanup 스크립트 자체는 클로가 이번에 직접 실행하지 않았다. 개별 변형 실행과 묶음 실행기 검증을 구분한다. 과거 마이그레이션 300초 초과도 재현하지 못했고 원인은 미확정이다. 해당 항목 대부분은 원본 로그까지 확인하지 않고 구현 보고서 서술만 읽었다. 이를 독립 검증 통과로 계산하지 않는다.
+
+### 보완 1 · 방문 저장 거래 경계
+
+[설계서 §3.3 정정](05-mvc-design-plan.md#visit-boundary)과 [파일](../02-files.md)·[기능](../03-features.md)·[DB 안내](../04-data.md)에 반영했다. 기존 보고의 R5 설명은 서비스 내부에서 거래를 누가 여는지까지 구분하지 않았다. 최초 설계에서는 두 save 함수 각각이 거래 전체를 소유했다. 구현에서는 read_detail·read_locations가 GET과 저장 POST를 함께 조정한다. 부모 여행 잠금과 원본 조회가 입력 검증보다 앞서고, 오류 재표시는 같은 커서로 이어져야 하기 때문이다. save_country_visit·save_city_visit는 해당 연결을 받아 저장·검토 후 commit하고, 취소 시 저장 함수 또는 확인 함수에서 rollback한다. 상위 함수가 예외 분기와 finally의 close를 맡는다. 1205·1213 후 재조회에서는 저장을 생략해도 오류 판정을 거친다. [8개 비교 결과](06-logs/retry-order.log)가 이 동작을 뒷받침한다. 책임 배치의 차이를 문서에 남기고 제품 코드는 재분리하지 않았다.
+
+### 보완 2 · §8.2.1 요청별 연결 횟수
+
+**기존 증빙 판정** · 정상·실패 통계와 날짜 차단은 tests/test_dashboard_018_http.py, 검토 전용은 tests/test_018_independent_review.py:69, G-10은 tests/coverage_races.py:282~300, 서로 다른 여행 링크는 tests/test_trip_urls.py:247~261에 단언이 있다. [6-6 변형](06-logs/sixr-backend_faults.log)은 우회와 연결 추가·조회 생략 등을 검출한다. [오류 비교](06-logs/retry-order.log)는 8개 조건만 다뤘다. 기존 [기준 회귀](06-logs/baseline312.log)와 최종 로그에는 모든 요청의 개별 연결 횟수표가 없었다. 따라서 6-0에 전수 기록을 확보했다고 볼 수 없다. 이번에 고정된 두 SHA에서 사후 계측했다. 중간 이행본별 옛 경로와 새 경로의 혼재 상태는 소급해 검증하지 않았다.
+
+**이번 덱스 계측** · Python 3.12.14, Windows, 격리 MySQL 9.7.0, 실제 Edge를 사용했다. 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9와 QA 대상 f13bec3eae583befc7f4c226c032fe13a02a5985를 git archive로 각각 풀었다. 임시 사본만 사용했고 개인 .env 로딩을 비활성화했다. 현재 제품을 호출하는 current·migration·edge 그룹만 별도로 계측했다. 구형 고정 SHA만 실행하는 history 12회와 실행기 자체 검사, 다른 Python 환경은 재실행하지 않았다.
+
+- 임시 실행기에서 테스트 ID와 이름 있는 scenario, 독립 Edge 케이스를 표시했다. Flask.wsgi_app에서 정적 파일 이외 요청의 시작 순번과 스레드, 방식·경로와 응답 코드를 기록했다. 쿼리 문자열·폼·인증 정보는 수집하지 않았다. 지정된 scenario가 없는 반복 입력은 같은 ID·방식·경로의 요청 순번으로 추적한다. 병렬 실행의 스레드 번호와 서로 다른 경로 간 도착 순서는 비교 키에서 제외한다.
+- 임시 프로세스의 모듈 로딩 시 app.py·services·review_018.py·dashboard_018.py의 호출식에 관측 함수를 적용했다. 실제 호출 대상을 한 번만 호출하며 원래 반환값과 예외를 전달한다. old는 기준본의 직접 get_connection 호출, new는 QA본의 db.get_connection 호출이다. ok는 호출이 정상 반환한 횟수다. 모의 연결과 미리 연 연결 반환도 포함한다. driver는 HTTP 처리 중 해당 스레드에서 PyMySQL Connection.connect에 진입한 횟수다. 미리 연 연결·관리용 SQL·요청 밖 픽스처 생성은 포함하지 않는다.
+- cursor·commit·rollback·close는 명시적 호출 기록이다. with 종료로 내부에서 닫힌 경우나 드라이버 내부 동작은 이 항목으로 세지 않는다. commit 기록은 시도다. test_edit_deadlock_rolls_back_and_preserves_input의 두 요청은 commit에서 1213을 발생시키고 rollback 후 원래 기간을 확인한다. 조회 함수 호출과 SQL 수 역시 구분한다.
+- 최초 기준본 migration은 임시 폴더 기준으로 git archive가 db.py를 찾지 못해 legacyGuard에서 [오류](06-logs/connections-base-migration-path-error.log)가 발생했다. [해당 요청](06-logs/connections-base-migration-path-error.jsonl)은 집계에서 제외했다. GIT_DIR과 GIT_WORK_TREE로 원 저장소 객체 위치 및 임시 사본 루트를 지정해 원래 SHA와 파일 검증을 유지하고 해당 그룹부터 다시 실행했다.
+
+|실행군|기준본 요청 및 실행 로그|QA 대상 요청 및 실행 로그|
+|---|---|---|
+|current|[요청](06-logs/connections-base-current.jsonl) · [실행](06-logs/connections-base-current.log)|[요청](06-logs/connections-qa-current.jsonl) · [실행](06-logs/connections-qa-current.log)|
+|migration|[요청](06-logs/connections-base-migration.jsonl) · [실행](06-logs/connections-base-migration.log)|[요청](06-logs/connections-qa-migration.jsonl) · [실행](06-logs/connections-qa-migration.log)|
+|edge|[요청](06-logs/connections-base-edge.jsonl) · [실행](06-logs/connections-base-edge.log)|[요청](06-logs/connections-qa-edge.jsonl) · [실행](06-logs/connections-qa-edge.log)|
+
+### 요청별 대조 결과
+
+[요청별 대응표 CSV](06-logs/connections-pairs.csv) · 각 수치는 버전당 건수다. 기준본과 QA본은 같은 횟수다. 정적 파일이 아닌 Flask 요청만 세므로 테스트 메서드 수, 클로의 별도 비교 1,402건과는 집합이 다르다. city-period는 서버 없이 실행되므로 해당 Flask 요청은 없다.
+
+|그룹|요청|연결 0회|1회|2회|시도 합계|정상 반환|드라이버 진입|
+|---|---:|---:|---:|---:|---:|---:|---:|
+|현행|1,123|90|1,023|10|1,043|1,038|562|
+|마이그레이션|132|11|121|0|121|51|120|
+|독립 Edge|177|6|171|0|171|171|171|
+|합계|1,432|107|1,315|10|1,335|1,260|853|
+
+- 테스트 ID·명명된 시나리오·HTTP 방식·경로별로 요청을 시작 순서대로 대응시켰다. 같은 키로 반복된 요청도 한 행씩 보존했다. 기준본은 (old 1,335, new 0), QA본은 (old 0, new 1,335)이다. 호출 경로 이름만 통일한 뒤 각 쌍의 상태 코드와 관측 이벤트 순서가 일치했다. 10건은 첫 rollback → close 후 두 번째 연결을 열고 다시 닫았으며, 두 번째 저장은 없었다.
+- 순서가 바뀐 동시 요청 두 세트는 따로 대응했다. test_l1_same_destination_concurrent_life_and_work_cannot_skip_review에서 처음 성공한 여행은 기준본 1, QA본 2였다. 409를 받은 반대 여행만 후보 확인 뒤 다시 제출했다. 따라서 처음 성공·충돌·확인 재제출로 짝지었다. test_city_order의 retry_pair는 같은 URL에서 200과 409의 선후가 바뀌어 응답별로 짝지었다. 원래 경로와 순번은 CSV에 남겼다. 이들 요청도 모두 시도·성공 각 1회다. 동시 실행의 승자나 스레드 번호가 같다는 뜻은 아니다.
+
+|§8.2.1 지정 사례|기준본과 QA본에서 확인한 결과|
+|---|---|
+|test_ac04_typed_dashboard_recovery|오프라인 시도 1·반환 0·조회 0, 503. 이어지는 정상 요청 두 건은 각각 시도·반환·load_dashboard 1, 200|
+|test_padded_sentinel_is_rejected_before_trip_write|추가와 수정 모두 422, 연결 0|
+|test_h2_review_only_offline_mode_is_not_legacy_ui|검토 GET 연결 1·load_reviews 1. 이어지는 세 차단은 각각 503, 연결 0|
+|test_review_delete_race|국가·도시 각각 after_lookup 409 (조회 1·저장 0), after_commit 422 (0·0), review_first 303 (1·1)|
+|test_empty_lists_read_before_parallel_inserts|여행 1·2 각각 POST 연결 1, load_trip_urls 1. QA본의 observed 명단과 장벽 단언도 통과|
+
+이 비교는 두 고정본의 실행 증빙이다. HTTP 밖에서 이뤄진 직접 DB 호출이나 모든 가능한 입력의 동일성까지 보증하지 않는다. 기존 Q1~Q4와 기술 부채, 마이그레이션 시간 초과의 원인 미확정 상태를 유지한다. 제품·테스트 원본은 바꾸지 않았고 조건부 승인 해제 검토를 기다린다.

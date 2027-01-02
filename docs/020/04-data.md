@@ -1,5 +1,7 @@
 # DB 구조 및 데이터 흐름 이해 가이드
 
+> **6단계 독립 QA 보완** · 방문 저장의 거래(한꺼번에 확정하거나 취소하는 작업 단위)는 read_detail·read_locations에서 연 연결 안에서 처리한다. save_country_visit·save_city_visit는 그 연결과 커서를 받아 성공 시 commit으로 확정한다. 확인이 필요하면 확인 함수나 저장 함수가 rollback으로 취소한다. 마지막 close는 바깥 read 함수의 finally에서 실행한다. 일반 입력 오류는 같은 커서를 사용하며, 잠금 실패 1205·1213은 기존 연결을 닫은 뒤 새 연결에서 다시 읽는다. [설계서 §3.3](reports/05-mvc-design-plan.md#visit-boundary)과 tests/test_visit_mysql.py의 test_visit_details_race_and_rollback을 참조한다.
+>
 > [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
 >
 > **같은 연결에서 추적하기** · services가 연 연결의 커서(한 거래 안에서 SQL을 실행하는 객체)를 repositories로 전달한다. 여행은 trip_list, 국가·도시 방문은 trip_country_list와 trip_location_list, 여행 링크는 trip_url, 도시 링크는 trip_location_url에 저장된다. 도시 메모는 repositories/visits.py의 update_memo, 도시 링크는 repositories/links.py의 save_urls를 추적한다. 둘 중 하나가 실패하면 별도 연결에서 앞선 변경도 남지 않았는지 확인한다.

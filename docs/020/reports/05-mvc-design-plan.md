@@ -214,11 +214,11 @@ flowchart TD
 |add_trip|C.trips.add_trip → S.trips.create_trip → R.trips.insert_trip|여행 목적·날짜·달력 공개·메모, 수정 확인, 논리 삭제와 모달 삭제 204|
 |edit_trip|C.trips.edit_trip → S.trips.edit_trip → R.trips.get_trip, R.trips.update_trip|여행 목적·날짜·달력 공개·메모, 수정 확인, 논리 삭제와 모달 삭제 204|
 |delete_trip|C.trips.delete_trip → S.trips.delete_trip → R.trips.lock_trip, R.trips.mark_deleted|여행 목적·날짜·달력 공개·메모, 수정 확인, 논리 삭제와 모달 삭제 204|
-|trip_detail|C.visits.trip_detail → S.visits.read_detail / S.visits.save_country_visit → R.trips.get_trip, R.visits.load_timeline, R.visits.insert_country_visit / R.visits.update_country_visit|국가 회차·미배정 도시·여행 링크·순서 버전·오류 입력 재표시|
-|trip_locations|C.visits.trip_locations → S.visits.read_locations / S.visits.save_city_visit → R.trips.lock_trip, R.visits.list_parents, R.visits.insert_city_visit / R.visits.update_city_visit, R.visits.update_memo, R.links.save_urls|부모 선택, 도시 교체와 점수 확인, 메모·날짜별 링크 동시 저장|
-|score_visit|C.visits.score_visit → S.visits.save_score → R.trips.lock_trip, R.visits.lock_visit, R.visits.write_score|점수 삭제와 희망 거부, 순서 그룹과 버전 검증|
-|save_city_order|C.visits.save_city_order → S.visits.reorder → R.trips.lock_trip, R.visits.load_timeline, R.visits.update_order|점수 삭제와 희망 거부, 순서 그룹과 버전 검증|
-|delete_trip_visit|C.visits.delete_trip_visit → S.visits.delete_visit → R.trips.lock_trip, R.visits.get_destination, R.visits.get_score, R.visits.delete_visit|평가·상세 버전 재확인, 하위 도시 귀속, 영향 행 수|
+|trip_detail|C.visits.trip_detail → S.visits.read_detail → R.trips.get_trip → 저장 시 S.visits.save_country_visit → R.visits.insert_country_visit / R.visits.update_country_visit, 조회·재표시 시 R.visits.load_timeline|국가 회차·미배정 도시·여행 링크·순서 버전·오류 입력 재표시|
+|trip_locations|C.visits.trip_locations → S.visits.read_locations → 저장 시 R.trips.lock_visit_trip → R.visits.get_trip_country, R.visits.list_parents → 저장 시 S.visits.save_city_visit → R.visits.insert_city_visit / R.visits.update_city_visit, R.visits.update_memo, R.links.save_urls|부모 선택, 도시 교체와 점수 확인, 메모·날짜별 링크 동시 저장|
+|score_visit|C.visits.score_visit → S.visits.save_score → R.trips.lock_visit_trip, R.visits.lock_visit, R.visits.write_score|점수 삭제와 희망 거부, 순서 그룹과 버전 검증|
+|save_city_order|C.visits.save_city_order → S.visits.reorder → R.trips.lock_visit_trip, R.visits.load_timeline, R.visits.update_order|점수 삭제와 희망 거부, 순서 그룹과 버전 검증|
+|delete_trip_visit|C.visits.delete_trip_visit → S.visits.delete_visit → R.trips.lock_visit_trip, R.visits.get_destination, R.visits.get_score, R.visits.delete_visit|평가·상세 버전 재확인, 하위 도시 귀속, 영향 행 수|
 |update_trip_urls|C.visits.update_trip_urls → S.visits.replace_trip_urls → R.trips.lock_trip, S.visits.load_trip_urls, R.links.save_trip_urls|빈 배열의 전체 삭제 의미, ID 소유권, 제목·순서·버전|
 
 **분리 예외와 의존성** — R.trips에 get_trip과 lock_trip을 두어 S.visits에서도 같은 부모 선택 조건을 이용한다. 원본이 서로 다른 열·커서 타입을 요구하면 별도 SQL로 유지한다. R.locks는 begin_018_write와 대상 잠금 전용이다. S.visits.load_details는 빈 목록이면 조회하지 않는다. R.links.fetch_visit_urls의 결과를 기존 방문 행에 붙이고 날짜를 ISO 문자열로 바꾼다. trip_location_id·location_id·location_in·location_out·sort_order·memo·urls 순서로 digest를 만들어 version을 채운다. 목록 보강 효과와 누락 필드를 유지한다. S.visits.load_trip_urls(cursor, trip_id)는 R.links.fetch_trip_urls가 반환한 기존 순서의 행으로 digest([trip_id, rows])를 계산해 (rows, version)을 돌려준다. test_trip_urls의 직접 import와 읽기 후 대기 패치 역시 이 함수를 가리킨다. S.reviews는 review_018.prepare_reviews를 호출해 load_reviews·verify_*의 후보 판정을, R.reviews는 결정의 삭제·저장·재검토 SQL을 담당한다. verify_reviews의 matches·key 콜백은 검토 함수 내부에 남긴다. 여행·방문 저장 중 호출된 검토 함수는 커서만 빌리며 독립 거래를 열지 않는다.
@@ -237,10 +237,25 @@ travel_search의 score_bound는 입력 변환, placeholders는 R.explore로 보�
 
 |묶음|services/visits.py 내부 책임|협력 함수와 금지 경계|
 |---|---|---|
-|읽기·조립|read_detail, read_locations, group_trip_cities, timeline_order, load_details, load_trip_urls|R.visits.load_timeline, R.links.fetch_visit_urls·fetch_trip_urls가 행을 반환한다. GET은 쓰지 않는다. 이미 가진 커서를 쓰는 조립 함수는 연결을 열지 않는다.|
-|국가·도시 저장|save_country_visit, save_city_visit가 각각 거래 소유. visit_purpose_input과 has_visit_period_conflict는 규칙만 판단|R.visits.get_country_visit·get_city_visit·list_periods·list_children, S.periods, R.locks 및 S.reviews 사용. 일반 오류 재표시는 같은 커서로 조회하고 1205/1213 뒤 읽기만 새 연결로 수행한다.|
-|확인·충돌|confirm_city_change, confirm_score_removal, visit_conflict, country_delete_block이 사유와 자료 반환|R.visits.lock_country_visits·lock_child_visits로 귀속 확인. 상위 저장 함수가 취소하고 C.visits가 기존 HTML·JSON·문자열을 선택한다.|
-|독립 명령|save_score, reorder, delete_visit, replace_trip_urls가 각각 거래 하나 소유|부모 잠금은 R.trips.lock_trip, 기간·평가·순서는 R.visits, 링크 저장은 R.links. 같은 이름의 S.visits.delete_visit은 업무 전체, R.visits.delete_visit은 DELETE와 행 수만 담당한다.|
+|요청 조정·읽기·조립|read_detail, read_locations, group_trip_cities, timeline_order, load_details, load_trip_urls|R.visits.load_timeline, R.links.fetch_visit_urls·fetch_trip_urls가 행을 반환한다. GET은 쓰지 않는다. 이미 가진 커서를 쓰는 조립 함수는 연결을 열지 않는다.|
+|국가·도시 저장|read_detail·read_locations가 연결·거래 범위를 관리하고 save_country_visit·save_city_visit는 넘겨받은 연결에서 저장과 성공 확정을 담당한다. visit_purpose_input과 has_visit_period_conflict는 규칙만 판단|R.visits.get_country_visit·get_city_visit·list_periods·child_periods, S.periods, R.locks 및 S.reviews 사용. 일반 오류 재표시는 같은 커서로 조회하고 1205/1213 뒤 읽기만 새 연결로 수행한다.|
+|확인·충돌|confirm_city_change, confirm_score_removal, visit_conflict, country_delete_block이 사유와 자료 반환|R.visits.lock_country_visits·lock_child_visits로 귀속 확인. 확인·충돌 함수 또는 저장 함수가 해당 분기에서 취소하고 C.visits가 기존 HTML·JSON·문자열을 선택한다.|
+|독립 명령|save_score, reorder, delete_visit, replace_trip_urls가 각각 거래 하나 소유|부모 잠금은 앞의 세 명령에서 R.trips.lock_visit_trip, 여행 링크에서 R.trips.lock_trip, 기간·평가·순서는 R.visits, 링크 저장은 R.links. 같은 이름의 S.visits.delete_visit은 업무 전체, R.visits.delete_visit은 DELETE와 행 수만 담당한다.|
+
+<a id="visit-boundary"></a>
+
+#### 6단계 독립 QA 보완 · 방문 저장의 실제 경계
+
+5단계 승인 당시에는 두 save 함수가 각각 거래 전체를 소유하도록 적었다. 6단계 QA 대상 f13bec3eae583befc7f4c226c032fe13a02a5985에서는 §4.1의 최상위 서비스가 연결을 여는 원칙을 적용했다. 위 표와 §3.2·§4.3·부록 A는 실구현을 반영한 정정이다. 과거 설계 승인과 이번 차이에 대한 최종 승인은 구분한다.
+
+기준본 app.py의 trip_detail(1899행)과 trip_locations(2142행)는 저장 전에 여행 행을 먼저 잠그고 같은 커서로 원본과 선택지를 읽었다. 입력 오류 때도 그 커서로 폼을 다시 만든다. 쓰기 함수에 진입한 뒤 별도 연결을 열면 이미 획득한 잠금과 조회 결과를 이어받을 수 없다. 기존 경계와 조회 순서를 유지하기 위해 상위 함수가 연결을 열고 아래 함수로 전달하는 구조를 택했다. 이는 구현상 선택이며 DB가 강제하는 유일한 구조는 아니다.
+
+|단계|실제 책임과 예외|
+|---|---|
+|진입|[controllers/visits.py](../../../controllers/visits.py)의 trip_detail·trip_locations가 GET과 POST 모두 [services/visits.py](../../../services/visits.py)의 read_detail(411행)·read_locations(594행)를 호출한다. DB 연결을 얻은 상위 함수가 커서를 열며 저장 POST에서만 begin_018_write로 격리 수준을 설정한다. 국가 방문은 get_trip(lock=True), 도시는 lock_visit_trip 후 get_trip_country·list_parents를 사용한다.|
+|저장|save_country_visit(318행)·save_city_visit(488행)는 받은 conn과 cursor로 검증·잠금·저장·중복 검토를 수행하고 성공 분기에서 commit한다. 도시 메모와 링크도 이 범위다. 저장 함수는 연결 생성·종료를 하지 않는다. 저장소는 커서로 SQL을 수행한다.|
+|취소와 종료|확인·충돌 도우미, 검토 취소, 도시 입력 해석 오류 등에서 명시적으로 rollback한다. 일반 검증 오류나 조기 반환에 일괄 rollback을 추가하지 않는다. 국가 저장의 IntegrityError 처리는 내부에 있다. 바깥 read_detail은 저장 중 1205·1213에서 rollback하며 다른 OperationalError는 다시 던진다. read_locations는 MySQLError에서 rollback한 뒤 저장 중 1205·1213만 재조회한다. 둘 다 finally에서 연결을 닫는다.|
+|재표시|잠금 오류는 닫은 뒤 reload를 돌려준다. 컨트롤러가 retry_notice=True로 한 번 다시 호출하면 새 연결에서 읽고 쓰기는 생략한다. 상세 요청은 422, 일반 입력 폼은 200이다. 일반 입력 오류는 새 연결 없이 재표시한다. 저장 함수 안에서만 오류를 판정하면 재조회 시 422가 사라진다. [6-5 오류 비교](06-logs/retry-order.log)를 참조한다.|
 
 <a id="locks"></a>
 ## 4. 트랜잭션·잠금·예외 처리
@@ -281,8 +296,9 @@ sequenceDiagram
   participant R as 잠금·방문·검토 저장소
   U->>V: 도시 변경 저장
   V->>C: POST와 현재 버전
-  C->>S: save_city_visit
+  C->>S: read_locations
   S->>R: 같은 연결로 여행 잠금과 현재값 조회
+  S->>S: save_city_visit에 동일 연결과 커서 전달
   S->>R: 기간 검사 후 국가와 도시 잠금
   alt 기존 정보 폐기 확인 필요
     S->>S: rollback 후 연결 종료
@@ -419,7 +435,7 @@ sequenceDiagram
 
 이번 단계에서는 이 설계서만 수정한다. 6단계의 각 서버 이행 묶음이 검증되면 [02-files](../02-files.md)에 실제 경로와 호출 방향, [03-features](../03-features.md)에 화면별 요청·판정·저장 흐름, [04-data](../04-data.md)에 테이블·VIEW·거래 경계를 반영한다. 7단계에서는 JS 진입점·이벤트·선택자·CSS 로드 순서와 [05-edit](../05-edit.md)의 수정 예시를 갱신한다. 단계별 승인본 SHA와 함께 완료된 항목만 현행으로 표시하고 [라우트 명세](../13-routes.md)와 연결한다.
 
-각 안내 행은 **화면 조작 → 템플릿·선택자 → 이벤트와 요청 → C 함수 → S의 판단·거래 → R과 SQL 대상 → 응답과 화면 갱신 → 관련 테스트** 순서다. 예를 들어 도시 메모는 trips/detail.html → trip-detail.js의 submitVisit → trip_locations → S.visits.save_city_visit → R.visits.update_memo와 R.links.save_urls → trip_location_list.memo와 trip_location_url → 409 확인·취소 또는 200 저장 순으로 추적한다. 7단계에 setupNotes가 trip-notes.js로 이동한 뒤에도 제출 소유자는 trip-detail.js다. 점검자는 링크와 함수 존재, 요청 헤더·최종 행·원본 테스트 ID를 따라가고 잘못된 옛 경로가 남으면 해당 안내를 완료 처리하지 않는다.
+각 안내 행은 **화면 조작 → 템플릿·선택자 → 이벤트와 요청 → C 함수 → S의 판단·거래 → R과 SQL 대상 → 응답과 화면 갱신 → 관련 테스트** 순서다. 예를 들어 도시 메모는 trips/detail.html → trip-detail.js의 submitVisit → trip_locations → S.visits.read_locations → S.visits.save_city_visit → R.visits.update_memo와 R.links.save_urls → trip_location_list.memo와 trip_location_url → 409 확인·취소 또는 200 저장 순으로 추적한다. 7단계에 setupNotes가 trip-notes.js로 이동한 뒤에도 제출 소유자는 trip-detail.js다. 점검자는 링크와 함수 존재, 요청 헤더·최종 행·원본 테스트 ID를 따라가고 잘못된 옛 경로가 남으면 해당 안내를 완료 처리하지 않는다.
 
 <a id="steps"></a>
 ## 7. 6·7단계 구현 순서
@@ -498,6 +514,8 @@ R.stats의 기존 이름을 직접 가져간 테스트와 새 서비스의 모�
 패키지 이동 후 임시 파일 하나만 복사하면 원본 패키지가 먼저 로드될 수 있다. 향후 변형 검증은 임시 작업 사본에 필요한 패키지와 __init__.py를 포함하고 새 프로세스에서 전체 모듈 이름과 __file__의 실제 경로를 확인한다. 변형 전 원문과 대체 횟수를 기록한다. 코드가 없어져 변형되지 않음, import 오류, 기본 설정 실패는 결함 검출로 인정하지 않는다. FakeCursor의 SQL 순서·fetch 결과·rowcount·lastrowid·예외 지점과 실제 MySQL의 롤백·잠금 관측을 함께 유지한다.
 
 ### 8.2.1 R2 · 모의 패치 전환과 연결 차단
+
+> 6단계 조건부 승인 보완 · 아래 1항의 6-0 당시 요청별 전수 기록은 확보되지 않았다. 이후 기준 SHA와 f13bec3 임시 사본에서 각각 1,432개 요청을 계측했다. 두 고정본의 연결 횟수와 관측 이벤트 순서가 일치했다. 중간 이행본별 소급 검증은 포함하지 않았다. [실행 범위·한계](06-backend.md#qa6) · [요청별 횟수와 원래 순번](06-logs/connections-pairs.csv)
 
 패치는 테스트 중 특정 이름이 가리키는 함수만 바꾸는 수단이다. 다음은 기준 코드와 목표 경로의 대응이다. **107은 15개 모듈의 직접 문자열 patch 지점 수**다. 실행 횟수와 다르며 patch.object, 조합 문자열, 변형 소스 안의 문자열은 별도다. 아래 모듈명은 tests/test_ 접두사와 .py를 생략했다.
 
@@ -583,22 +601,22 @@ R.stats의 기존 이름을 직접 가져간 테스트와 새 서비스의 모�
 |1430 `detail_submission`|—|C.inputs.detail_submission|—|
 |1434 `load_timeline`|—|R.visits.load_timeline|—|
 |1478 `timeline_order`|—|S.visits.timeline_order|—|
-|1504 `save_city_order`|`POST /trips/<int:trip_id>/city-order`|C.visits.save_city_order → S.visits.reorder → R.trips.lock_trip, R.visits.load_timeline, R.visits.update_order|get_connection, load_timeline, group_trip_cities, timeline_order, invalidate_on_error|
+|1504 `save_city_order`|`POST /trips/<int:trip_id>/city-order`|C.visits.save_city_order → S.visits.reorder → R.trips.lock_visit_trip, R.visits.load_timeline, R.visits.update_order|get_connection, load_timeline, group_trip_cities, timeline_order, invalidate_on_error|
 |1547 `group_trip_cities`|—|S.visits.group_trip_cities|—|
 |1575 `country_delete_block`|—|S.visits.country_delete_block → R.visits.lock_country_visits, R.visits.lock_child_visits|group_trip_cities|
-|1612 `score_visit`|`POST /trips/<int:trip_id>/visits/<kind>/<int:visit_id>/score`|C.visits.score_visit → S.visits.save_score → R.trips.lock_trip, R.visits.lock_visit, R.visits.write_score|get_connection, invalidate_on_error, detail_submission|
+|1612 `score_visit`|`POST /trips/<int:trip_id>/visits/<kind>/<int:visit_id>/score`|C.visits.score_visit → S.visits.save_score → R.trips.lock_visit_trip, R.visits.lock_visit, R.visits.write_score|get_connection, invalidate_on_error, detail_submission|
 |1664 `visit_conflict`|—|S.visits.visit_conflict · C.visits 응답|detail_submission|
 |1670 `confirm_city_change`|—|S.visits.confirm_city_change · C.visits 응답|digest, visit_conflict, confirm_score_removal, detail_submission|
 |1702 `confirm_score_removal`|—|S.visits.confirm_score_removal · C.visits 응답|detail_submission|
-|1716 `delete_trip_visit`|`POST /trips/<int:trip_id>/visits/delete`|C.visits.delete_trip_visit → S.visits.delete_visit → R.trips.lock_trip, R.visits.get_destination, R.visits.get_score, R.visits.delete_visit|detail_submission, get_connection, begin_018_write, lock_018_destinations, load_details, visit_conflict, country_delete_block, invalidate_on_error|
+|1716 `delete_trip_visit`|`POST /trips/<int:trip_id>/visits/delete`|C.visits.delete_trip_visit → S.visits.delete_visit → R.trips.lock_visit_trip, R.visits.get_destination, R.visits.get_score, R.visits.delete_visit|detail_submission, get_connection, begin_018_write, lock_018_destinations, load_details, visit_conflict, country_delete_block, invalidate_on_error|
 |1806 `begin_018_write`|—|R.locks.begin_018_write|—|
 |1813 `lock_018_destinations`|—|R.locks.lock_018_destinations|—|
 |1821 `lock_018_trip_destinations`|—|R.locks.lock_018_trip_destinations|lock_018_destinations|
 |1828 `visit_purpose_input`|—|S.visits.visit_purpose_input|purpose|
 |1833 `check_018_reviews`|—|S.reviews.check_018_reviews · 호출자가 취소와 응답 담당|verify_trip_reviews, verify_country_and_children, verify_new_reviews, detail_submission|
 |1857 `update_trip_urls`|`POST /trips/<int:trip_id>/urls`|C.visits.update_trip_urls → S.visits.replace_trip_urls → R.trips.lock_trip, S.visits.load_trip_urls, R.links.save_trip_urls|get_connection, load_trip_urls, parse_trip_urls, save_trip_urls, invalidate_on_error|
-|1899 `trip_detail`|`GET/POST /trips/<int:trip_id>`|C.visits.trip_detail → S.visits.read_detail / S.visits.save_country_visit → R.trips.get_trip, R.visits.load_timeline, R.visits.insert_country_visit / R.visits.update_country_visit|get_connection, begin_018_write, trip_modal_context, parse_optional_date, visit_purpose_input, has_visit_period_conflict, calculate_stayed_day, lock_018_destinations, outside_country_period, detail_submission, confirm_score_removal, invalidate_review, reconsider_review, check_018_reviews, load_timeline, load_details, load_trip_urls, invalidate_on_error, trip_detail, group_trip_cities, timeline_order|
-|2142 `trip_locations`|`GET/POST /trips/<int:trip_id>/countries/<int:country_id>/locations`|C.visits.trip_locations → S.visits.read_locations / S.visits.save_city_visit → R.trips.lock_trip, R.visits.list_parents, R.visits.insert_city_visit / R.visits.update_city_visit, R.visits.update_memo, R.links.save_urls|get_connection, begin_018_write, parse_optional_date, load_details, visit_conflict, visit_purpose_input, classify_parent, parse_details, detail_submission, outside_country_period, has_visit_period_conflict, calculate_stayed_day, lock_018_destinations, confirm_city_change, invalidate_review, reconsider_review, check_018_reviews, save_urls, invalidate_on_error, trip_locations|
+|1899 `trip_detail`|`GET/POST /trips/<int:trip_id>`|C.visits.trip_detail → S.visits.read_detail → R.trips.get_trip → 저장 시 S.visits.save_country_visit → R.visits.insert_country_visit / R.visits.update_country_visit, 조회·재표시 시 R.visits.load_timeline|get_connection, begin_018_write, trip_modal_context, parse_optional_date, visit_purpose_input, has_visit_period_conflict, calculate_stayed_day, lock_018_destinations, outside_country_period, detail_submission, confirm_score_removal, invalidate_review, reconsider_review, check_018_reviews, load_timeline, load_details, load_trip_urls, invalidate_on_error, trip_detail, group_trip_cities, timeline_order|
+|2142 `trip_locations`|`GET/POST /trips/<int:trip_id>/countries/<int:country_id>/locations`|C.visits.trip_locations → S.visits.read_locations → 저장 시 R.trips.lock_visit_trip → R.visits.get_trip_country, R.visits.list_parents → 저장 시 S.visits.save_city_visit → R.visits.insert_city_visit / R.visits.update_city_visit, R.visits.update_memo, R.links.save_urls|get_connection, begin_018_write, parse_optional_date, load_details, visit_conflict, visit_purpose_input, classify_parent, parse_details, detail_submission, outside_country_period, has_visit_period_conflict, calculate_stayed_day, lock_018_destinations, confirm_city_change, invalidate_review, reconsider_review, check_018_reviews, save_urls, invalidate_on_error, trip_locations|
 |2428 `trips`|`GET /trips`|C.trips.trips → S.trips.list_trips → R.trips.fetch_trips|parse_date, get_connection|
 |2503 `calendar_visibility`|—|S.trips.calendar_visibility|—|
 |2511 `add_trip`|`GET/POST /trips/add`|C.trips.add_trip → S.trips.create_trip → R.trips.insert_trip|parse_date, purpose, calendar_visibility, calculate_stayed_day, get_connection|

@@ -1,0 +1,554 @@
+START edge timeout=900s
+TIMING 2027-01-02T13:26:30.811+00:00 START mysql-main-startup
+Verified private MySQL 9.7.0, REPEATABLE-READ, loopback:3233
+TIMING 2027-01-02T13:26:35.552+00:00 END mysql-main-startup elapsed=4.740390s
+TIMING 2027-01-02T13:26:35.554+00:00 START city-period
+EDGE_OK 1280
+
+EDGE PASS city-period
+TIMING 2027-01-02T13:26:37.153+00:00 END city-period elapsed=1.598052s
+TIMING 2027-01-02T13:26:37.153+00:00 START detail-close
+127.0.0.1 - - [02/Jan/2027 22:26:39] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /calendar?month=1&day=2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:40] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /calendar?month=1&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:41] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /calendar?month=1&day=2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:42] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /calendar?month=1&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:43] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /api/travel/search?sort=name&direction=desc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /calendar?month=1&day=2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:44] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /calendar?month=1&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:45] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+1440 passed
+EDGE_OK 1440
+390 passed
+EDGE_OK 390
+320 passed
+EDGE_OK 320
+
+EDGE PASS detail-close
+TIMING 2027-01-02T13:26:46.133+00:00 END detail-close elapsed=8.980109s
+TIMING 2027-01-02T13:26:46.133+00:00 START calendar-filters
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /calendar?month=1&day=2&trip_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /calendar?month=1&day=2&trip_id=1&country_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:49] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /calendar?month=1&day=2&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /calendar?month=3&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:50] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /calendar?month=4&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /calendar?month=5&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:51] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /calendar?month=5&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:53] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /calendar?month=1&day=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:54] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /calendar?month=1&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:55] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /calendar?month=1&day=2&trip_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /calendar?month=1&day=2&trip_id=1&country_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /calendar?month=1&day=2&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:56] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /calendar?month=3&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /calendar?month=4&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /calendar?month=5&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:57] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:26:58] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /calendar?month=5&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:00] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:02] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:03] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /calendar?month=1&day=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:04] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /calendar?month=1&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:05] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /calendar?month=1&day=2&trip_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /calendar?month=1&day=2&trip_id=1&country_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /calendar?month=1&day=2&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:06] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /calendar?month=2&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /calendar?month=3&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:07] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /calendar?month=4&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /calendar?month=5&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:08] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:09] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /calendar?month=5&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /calendar?month=5&day=1&trip_id=1&country_id=1&location_id=1&filters_open=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:11] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:13] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /calendar?month=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /calendar?month=1&day=1&trip_id=1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:14] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:15] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:15] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /calendar?month=1&day=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /calendar HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/css/archive.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/js/calendar-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:16] "GET /api/travel/options?scope=calendar HTTP/1.1" 200 -
+1280 passed 2 4 4
+EDGE_OK 1280
+375 passed 2 4 4
+EDGE_OK 375
+320 passed 2 4 4
+EDGE_OK 320
+
+EDGE PASS calendar-filters
+TIMING 2027-01-02T13:27:17.306+00:00 END calendar-filters elapsed=31.172446s
+TIMING 2027-01-02T13:27:17.306+00:00 START travel-filters
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:21] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&location_id=1,2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&trip_id=2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?kind=location&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?kind=location&region=대륙&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:22] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /api/travel/search?q=no-match-123&kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:23] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&location_id=1,2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&trip_id=2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?kind=location&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?kind=location&region=대륙&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:24] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/search?q=no-match-123&kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /travel HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /static/css/travel.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /static/css/travel-filters.css HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /static/js/travel-filters.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /static/js/travel.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /static/TravelProject.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/options HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/search HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/search?sort=name&direction=asc&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:25] "GET /api/travel/search?sort=name&direction=asc&location_id=1,2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc&trip_id=2 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?kind=location&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?kind=location&region=대륙&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=asc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?q=no-match-123&kind=location&region=대륙&status=TRIP&min_score=2&max_score=9&sort=name&direction=desc&trip_id=2,1&country_id=1&location_id=1 HTTP/1.1" 200 -
+127.0.0.1 - - [02/Jan/2027 22:27:26] "GET /api/travel/search?sort=name&direction=asc HTTP/1.1" 200 -
+1280 trip 2 [ 72, 72 ]
+1280 country 4 [ 144, 144 ]
+1280 location 4 [ 144, 144 ]
+filtered countries 4
+filtered cities 4
+EDGE_OK 1280
+375 trip 2 [ 72, 72 ]
+375 country 4 [ 144, 144 ]
+375 location 4 [ 144, 144 ]
+filtered countries 4
+filtered cities 4
+EDGE_OK 375
+320 trip 2 [ 72, 72 ]
+320 country 4 [ 144, 144 ]
+320 location 4 [ 144, 144 ]
+filtered countries 4
+filtered cities 4
+EDGE_OK 320
+
+EDGE PASS travel-filters
+TIMING 2027-01-02T13:27:27.497+00:00 END travel-filters elapsed=10.191729s
+TIMING 2027-01-02T13:27:27.497+00:00 START mysql-main-cleanup
+TIMING 2027-01-02T13:27:28.714+00:00 END mysql-main-cleanup elapsed=1.216641s
+COMPLETE edge
+WORKER edge exit=0 abort=False
+CLEANUP scratch removed

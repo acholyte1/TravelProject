@@ -1,5 +1,7 @@
 # 디렉터리 및 소스 파일 안내서
 
+> **6단계 독립 QA 보완** · 여행 상세에서 저장할 때도 첫 진입점은 [services/visits.py](../../services/visits.py)의 read_detail(국가) 또는 read_locations(도시)다. 이름에 read가 있지만 연결 열기, 부모 잠금, 저장 호출, 연결 닫기를 함께 맡는다. save_country_visit·save_city_visit는 이미 열린 연결에서 변경을 확정한다. [실제 책임 경계](reports/05-mvc-design-plan.md#visit-boundary)를 참고한다.
+>
 > [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
 >
 > **주소에서 파일 찾기** · app.py의 add_url_rule에서 view_func를 찾는다. 예를 들어 trip_pages는 controllers.trips의 별칭이다. Controller는 요청과 HTTP 응답, Service는 업무 판단과 거래 종료, Repository는 전달받은 커서로 SQL 실행을 담당한다. View는 기존 templates와 static 파일이다. [기능별 추적](03-features.md) · [DB 경계](04-data.md) · [주소별 함수](13-routes.md) · [전체 함수 목록](reports/06-logs/structure6.log)
