@@ -1,12 +1,12 @@
 # 디렉터리 및 소스 파일 안내서
 
-> **6단계 독립 QA 보완** · 여행 상세에서 저장할 때도 첫 진입점은 [services/visits.py](../../services/visits.py)의 read_detail(국가) 또는 read_locations(도시)다. 이름에 read가 있지만 연결 열기, 부모 잠금, 저장 호출, 연결 닫기를 함께 맡는다. save_country_visit·save_city_visit는 이미 열린 연결에서 변경을 확정한다. [실제 책임 경계](reports/05-mvc-design-plan.md#visit-boundary)를 참고한다.
+> **방문 요청의 거래 책임** · [controllers/visits.py](../../controllers/visits.py)의 trip_detail·trip_locations가 요청을 받아 [services/visits.py](../../services/visits.py)의 read_detail(국가)·read_locations(도시)를 각각 호출한다. 두 read 함수는 GET과 POST 모두에서 연결을 열고 닫는다. 저장 POST에서는 먼저 부모 여행 행을 잠그고 같은 연결과 커서를 save_country_visit·save_city_visit에 넘긴다. 저장 함수가 성공 시 commit하고, 상위 read 함수는 예외 처리와 연결 종료를 맡는다. GET과 잠금 오류 후 재조회에서는 저장 함수를 호출하지 않는다. [실제 책임 경계](reports/05-mvc-design-plan.md#visit-boundary)를 참고한다.
 >
-> [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
+> [6단계 최종 승인본](reports/06-backend.md#phase6-close) · 제품 코드 기준 f13bec3eae583befc7f4c226c032fe13a02a5985. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
 >
 > **주소에서 파일 찾기** · app.py의 add_url_rule에서 view_func를 찾는다. 예를 들어 trip_pages는 controllers.trips의 별칭이다. Controller는 요청과 HTTP 응답, Service는 업무 판단과 거래 종료, Repository는 전달받은 커서로 SQL 실행을 담당한다. View는 기존 templates와 static 파일이다. [기능별 추적](03-features.md) · [DB 경계](04-data.md) · [주소별 함수](13-routes.md) · [전체 함수 목록](reports/06-logs/structure6.log)
 >
-> 검토 화면은 controllers/stats.py에서 시작하지만 저장은 services/reviews.py와 repositories/reviews.py가 맡는다. 방문 관련 함수는 services/visits.py 안에서 조회(read_detail·read_locations), 저장(save_country_visit·save_city_visit), 정렬(reorder), 평점(save_score), 삭제(delete_visit), 여행 링크(replace_trip_urls)로 찾아간다. trip_urls.py와 visit_details.py에는 입력 해석 등 DB와 독립된 처리가 남는다.
+> 검토 화면은 controllers/stats.py에서 시작하지만 저장은 services/reviews.py와 repositories/reviews.py가 맡는다. 방문 관련 함수는 services/visits.py 안에서 조회·저장 요청 조정과 거래 범위 관리(read_detail·read_locations), 변경 검증·저장·성공 확정(save_country_visit·save_city_visit), 정렬(reorder), 평점(save_score), 삭제(delete_visit), 여행 링크(replace_trip_urls)로 찾아간다. trip_urls.py와 visit_details.py에는 입력 해석 등 DB와 독립된 처리가 남는다.
 >
 > 여행 목록과 등록·수정·삭제는 [controllers/trips.py](../../controllers/trips.py) → [services/trips.py](../../services/trips.py) → [repositories/trips.py](../../repositories/trips.py) 순으로 찾는다. 여행 상세와 도시 방문 편집은 [controllers/visits.py](../../controllers/visits.py) → [services/visits.py](../../services/visits.py) → repositories/visits.py와 repositories/links.py 순으로 확인한다.
 >

@@ -1,13 +1,15 @@
 # 라우트 및 API 명세서
 
-> [6단계 작업본](reports/06-backend.md) · 6-6 자체 검증 시점, 기준 a2fa622ca04429fc340c2931c01056398a3cd3b9. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
+> [6단계 최종 승인본](reports/06-backend.md#phase6-close) · 제품 코드 기준 f13bec3eae583befc7f4c226c032fe13a02a5985. 아래 사전 분석의 이동 경로는 이 안내를 우선한다.
 >
-> [실제 등록 목록](reports/06-logs/structure6.log)에서 정적 파일을 제외한 27개 규칙을 찾을 수 있다. 주소 뒤의 함수명이 Flask의 endpoint다. 아래는 controllers/visits.py에서 받는 /trips/<int:trip_id> 이하 경로다.
+> [실제 등록 목록](reports/06-logs/structure6.log)에서 정적 파일을 제외한 27개 규칙을 찾을 수 있다. 주소 뒤의 함수명이 Flask의 endpoint다. 아래는 [controllers/visits.py](../../controllers/visits.py)에서 받는 `/trips/<int:trip_id>` 이하 경로다. 두 방문 저장 경로에서 [services/visits.py](../../services/visits.py)의 read 함수가 부모 여행을 잠그고 기존 자료를 확인한 뒤 동일 연결로 save 함수를 호출한다. 1205·1213 처리 후 재진입할 때는 POST라도 조회만 하고 오류를 표시한다. [거래 경계](reports/05-mvc-design-plan.md#visit-boundary)를 참조한다.
 >
 > |하위 주소|방식|화면 함수 → services/visits.py|
 > |---|---|---|
-> |없음|GET·POST|trip_detail → read_detail|
-> |/countries/<int:country_id>/locations|GET·POST|trip_locations → read_locations|
+> |없음|GET|trip_detail → read_detail|
+> |없음|저장 POST|trip_detail → read_detail → save_country_visit|
+> |`/countries/<int:country_id>/locations`|GET|trip_locations → read_locations|
+> |`/countries/<int:country_id>/locations`|저장 POST|trip_locations → read_locations → save_city_visit|
 > |/city-order|POST|save_city_order → reorder|
 > |/visits/<kind>/<int:visit_id>/score|POST|score_visit → save_score|
 > |/visits/delete|POST|delete_trip_visit → delete_visit|
